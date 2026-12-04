@@ -56,6 +56,8 @@ export default {
     sectorsBody:
       "Chaque secteur a ses propres documents, délais et casse-têtes. InverDocs s'adapte au vôtre, pas l'inverse.",
     sectorsCta: 'Voir tous les secteurs',
+    sectorsOtherTitle: 'Un cas différent ?',
+    sectorsOtherBody: 'Écrivez-nous directement — on vous dira si ça correspond.',
     benefitsTitle: 'Pourquoi InverDocs',
     benefits: [
       {

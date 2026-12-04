@@ -1,5 +1,6 @@
 ---
 import type { Dictionary } from '@inverdocs/i18n';
+import Icon from './Icon.astro';
 
 interface Props {
   dict: Dictionary;
@@ -31,6 +32,7 @@ const rows = demo.docs.map((doc, i) => ({ ...doc, received: i < 2 }));
 				<div class="mock-doc-row">
 					<span class="text-sm">{row.label}</span>
 					<span class:list={['tag', row.received ? 'tag-received' : 'tag-pending']}>
+						<Icon name={row.received ? 'check-circle' : 'clock'} class="h-3.5 w-3.5" />
 						{row.received ? demo.statusReceived : demo.statusPending}
 					</span>
 				</div>

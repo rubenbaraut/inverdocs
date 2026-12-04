@@ -73,6 +73,8 @@ export interface Dictionary {
     sectorsTitle: string;
     sectorsBody: string;
     sectorsCta: string;
+    sectorsOtherTitle: string;
+    sectorsOtherBody: string;
     benefitsTitle: string;
     benefits: { title: string; body: string }[];
     integrationsTitle: string;

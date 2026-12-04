@@ -53,6 +53,8 @@ export default {
     sectorsBody:
       "Cada sector té els seus propis documents, terminis i maldecaps. InverDocs s'adapta al teu, no al revés.",
     sectorsCta: 'Veure tots els sectors',
+    sectorsOtherTitle: 'Tens un cas diferent?',
+    sectorsOtherBody: "Escriu-nos directament — t'expliquem si encaixa.",
     benefitsTitle: 'Per què InverDocs',
     benefits: [
       {

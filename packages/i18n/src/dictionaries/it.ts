@@ -53,6 +53,8 @@ export default {
     sectorsBody:
       'Ogni settore ha i propri documenti, scadenze e grattacapi. InverDocs si adatta al tuo, non il contrario.',
     sectorsCta: 'Vedi tutti i settori',
+    sectorsOtherTitle: 'Un caso diverso?',
+    sectorsOtherBody: 'Scrivici direttamente — ti diciamo se fa al caso tuo.',
     benefitsTitle: 'Perché InverDocs',
     benefits: [
       {

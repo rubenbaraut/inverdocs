@@ -17,6 +17,28 @@
   font-display: swap;
 }
 
+/* Fraunces, autoalojada (variable, solo para titulares de display). Licencia
+ * SIL Open Font License 1.1 — ver /fonts/fraunces/OFL.txt. Pareja serif/sans
+ * deliberada (DESIGN_SYSTEM.md, decisión 2026-12-04): el serif suave aporta
+ * calidez editorial a los titulares; Geist sigue siendo la única fuente de
+ * interfaz/cuerpo de texto. */
+@font-face {
+  font-family: "Fraunces";
+  src: url("/fonts/fraunces/fraunces-latin.woff2") format("woff2-variations");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122;
+}
+@font-face {
+  font-family: "Fraunces";
+  src: url("/fonts/fraunces/fraunces-latin-ext.woff2") format("woff2-variations");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+2020, U+2113;
+}
+
 /*
  * Tokens semánticos — paleta mediterranean-green (DESIGN_SYSTEM.md).
  * Ratios de contraste verificados (WCAG 2.2 AA: texto normal >=4.5:1,
@@ -33,6 +55,10 @@
 @theme {
   --font-display: "Geist", -apple-system, "Segoe UI", sans-serif;
   --font-body: "Geist", -apple-system, "Segoe UI", sans-serif;
+  /* Solo para .text-display/.text-section-title (checkpoint de home,
+   * 2026-12-04) — el resto de usos de font-display (wordmark, UI) se quedan
+   * en Geist hasta que se confirme extender la pareja serif al resto. */
+  --font-serif: "Fraunces", "Geist", -apple-system, "Segoe UI", serif;
 
   --color-ink: #12372a;
   --color-accent: #287d68;
@@ -40,6 +66,10 @@
   --color-soft: #dcece4;
   --color-warm: #f7f8f3;
   --color-surface: #ffffff;
+  /* Tonos auxiliares, misma familia mediterranean-green: para degradados y
+   * fondos con más profundidad, nunca como texto (no verificados para AA). */
+  --color-ink-light: #1c4a37;
+  --color-mist: #eef4f0;
 
   --color-text: #12372a;
   --color-text-muted: #4b6358;
@@ -94,17 +124,58 @@ body {
  * tarjetas). Escala tipográfica fluida (clamp) para titulares.
  */
 .text-display {
-  font-size: clamp(2.25rem, 1.85rem + 2vw, 3.375rem);
-  line-height: 1.05;
-  letter-spacing: -0.02em;
+  font-family: var(--font-serif);
+  font-size: clamp(2.5rem, 1.95rem + 2.4vw, 3.75rem);
+  line-height: 1.04;
+  letter-spacing: -0.01em;
   font-weight: 600;
+  font-variation-settings: "opsz" 72;
 }
 
 .text-section-title {
-  font-size: clamp(1.5rem, 1.32rem + 0.8vw, 1.875rem);
-  line-height: 1.15;
-  letter-spacing: -0.01em;
+  font-family: var(--font-serif);
+  font-size: clamp(1.625rem, 1.4rem + 1vw, 2.125rem);
+  line-height: 1.12;
+  letter-spacing: -0.005em;
   font-weight: 600;
+  font-variation-settings: "opsz" 40;
+}
+
+/* Icono de 24x24 en trazo, mismo lenguaje visual en toda la web (no
+ * emoji — DESIGN_SYSTEM.md). Color y tamaño se heredan del contenedor. */
+.icon {
+  display: inline-block;
+  flex-shrink: 0;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Degradados discretos, siempre dentro de la misma familia
+ * mediterranean-green (nunca un acento nuevo): un lavado radial para
+ * secciones claras, uno lineal para el bloque oscuro final. */
+.gradient-mesh {
+  background:
+    radial-gradient(60% 55% at 85% 10%, color-mix(in srgb, var(--color-soft) 70%, transparent) 0%, transparent 100%),
+    radial-gradient(45% 50% at 10% 90%, color-mix(in srgb, var(--color-accent) 12%, transparent) 0%, transparent 100%);
+}
+.gradient-dark {
+  background: linear-gradient(135deg, var(--color-ink) 0%, var(--color-ink-light) 100%);
+}
+.gradient-glow {
+  background: radial-gradient(70% 70% at 50% 35%, color-mix(in srgb, var(--color-accent) 22%, transparent) 0%, transparent 100%);
+  filter: blur(8px);
+}
+
+.icon-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  background: var(--color-soft);
+  color: var(--color-ink);
 }
 
 .btn {
