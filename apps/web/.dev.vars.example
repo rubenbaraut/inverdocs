@@ -8,3 +8,7 @@ TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
 # Por defecto "mock" (no envía nada real) hasta que Resend tenga el dominio
 # verificado (ver docs/known-issues.md). No actives "resend" en local.
 EMAIL_PROVIDER=mock
+
+# Email del propietario al que avisar de cada lead nuevo. Si se omite,
+# simplemente no se envía ningún aviso (no bloquea el alta del lead).
+ADMIN_NOTIFY_EMAIL=owner@example.com

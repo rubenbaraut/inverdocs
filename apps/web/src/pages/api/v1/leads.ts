@@ -3,7 +3,7 @@ import { env } from 'cloudflare:workers';
 import { createDb, leads, leadAttributions, verificationTokens, emailDeliveries } from '@inverdocs/database';
 import { createLeadSchema } from '@inverdocs/validation';
 import { verifyTurnstileToken, checkRateLimit, generateOpaqueToken, hashToken } from '@inverdocs/security';
-import { createEmailProvider, renderVerificationEmail } from '@inverdocs/email';
+import { createEmailProvider, renderVerificationEmail, renderAdminNotificationEmail } from '@inverdocs/email';
 import type { Locale } from '@inverdocs/i18n';
 
 export const prerender = false;
@@ -129,6 +129,39 @@ export const POST: APIRoute = async ({ request }) => {
         status: 'failed',
         error: err instanceof Error ? err.message : 'unknown_error',
       });
+    }
+
+    // Aviso al propietario (Fase 7): best-effort, nunca bloquea ni revierte
+    // el alta del lead si falla o si no hay email de aviso configurado.
+    if (env.ADMIN_NOTIFY_EMAIL) {
+      const notificationId = crypto.randomUUID();
+      const adminUrl = 'https://admin.inverdocs.com/';
+      const notifyContent = renderAdminNotificationEmail({
+        email: input.email,
+        sector: input.sector,
+        locale: input.locale,
+        interestedPlan: input.interestedPlan,
+        adminUrl,
+      });
+      try {
+        const notifyResult = await provider.send({ to: env.ADMIN_NOTIFY_EMAIL, ...notifyContent });
+        await db.insert(emailDeliveries).values({
+          id: notificationId,
+          leadId,
+          kind: 'admin_notification',
+          status: notifyResult.ok ? 'sent' : 'failed',
+          providerMessageId: notifyResult.ok ? notifyResult.providerMessageId : undefined,
+          error: notifyResult.ok ? undefined : notifyResult.error,
+        });
+      } catch (err) {
+        await db.insert(emailDeliveries).values({
+          id: notificationId,
+          leadId,
+          kind: 'admin_notification',
+          status: 'failed',
+          error: err instanceof Error ? err.message : 'unknown_error',
+        });
+      }
     }
   }
 

@@ -307,3 +307,26 @@ CMP de consentimiento + paquete de analítica (GTM/noop), páginas legales (bloq
 ### Próxima tarea
 
 Seguir con la Fase 7: CMP de consentimiento y paquete de analítica (no requiere datos del propietario, se puede construir ya en modo desactivado/noop), o pedir al propietario los datos de identidad legal para avanzar las páginas legales en paralelo.
+
+## 2026-12-04 — Pivote de alcance: validación comercial (ver ADR 0012)
+
+El propietario pidió reducir el alcance del primer lanzamiento a lo imprescindible para empezar a captar clientes, posponiendo todo lo demás. Revisado el repo contra la lista mínima dada: la mayor parte ya estaba construido (landing, sectores, i18n, precios, demo, formulario+backend, admin, SEO técnico).
+
+### Hecho y comprobado
+
+- **Notificación de nuevo lead**: `ADMIN_NOTIFY_EMAIL` (opcional) + plantilla interna, disparada en cada alta real de lead, sin nuevo paquete.
+- **Cabeceras de seguridad básicas** (CSP, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, HSTS): `public/_headers` para páginas estáticas + middleware para rutas dinámicas, sin nueva dependencia. Verificado con `wrangler dev` real en Docker (no funciona en macOS 12.6 de esta máquina) en ambos tipos de ruta.
+
+### Pendiente, fuera de mi control (ver docs/known-issues.md)
+
+- Identidad legal de InverDocs (forma jurídica) todavía no decidida por el propietario — bloquea aviso legal/privacidad reales.
+- Turnstile de producción: el propietario debe crear un sitio real en Cloudflare y pasarme las claves.
+- Dominio de Resend sin verificar (ya conocido).
+
+### Pospuesto explícitamente
+
+CMP/analítica GTM-GA4 (D1 + atribución UTM ya capturada se considera suficiente para medir conversiones sin campañas de pago activas), resto de páginas legales, SEO adicional, recursos P1, dashboard de marketing avanzado, tests automatizados completos.
+
+### Próxima tarea
+
+Esperar datos del propietario (identidad legal, claves de Turnstile) para desbloquear lo que falta; mientras tanto, revisar si queda algún otro hueco real contra la lista mínima de lanzamiento.

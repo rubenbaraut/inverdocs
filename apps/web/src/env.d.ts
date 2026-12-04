@@ -12,5 +12,7 @@ declare namespace Cloudflare {
     RESEND_API_KEY?: string;
     RESEND_FROM?: string;
     SITE_URL?: string;
+    /** Email del propietario al que avisar de cada lead nuevo (Fase 7). Si no está, simplemente no se envía ningún aviso. */
+    ADMIN_NOTIFY_EMAIL?: string;
   }
 }
