@@ -11,7 +11,7 @@ Se conectó inicialmente Cloudflare Workers Builds (la integración Git nativa d
 2. Tras corregirlo, un build automático quedó con la versión en 0% de tráfico sin causa clara.
 3. Un push posterior (dentro de `apps/web`, debería haber disparado build según "Build watch paths") **no generó ninguna entrada de build**, ni exitosa ni fallida.
 4. El GitHub App de Cloudflare no aparece en GitHub → Settings → GitHub Apps del repositorio, lo que impide diagnosticar entregas de webhook desde ese lado.
-5. Hubo un aviso de Wrangler sobre un posible desajuste de nombre de Worker ("inverdocs-web" vs "inverdocs" esperado por el sistema de CI), aunque resultó no ser la causa raíz final (solo existe un Worker/proyecto `inverdocs` en el dashboard).
+5. Hubo un aviso de Wrangler sobre un posible desajuste de nombre de Worker ("inverdocs-web" en `wrangler.jsonc` vs "inverdocs", el Worker realmente existente en el dashboard). En su momento no se le dio importancia porque Workers Builds lo resolvía solo sobreescribiendo el nombre; al pasar a GitHub Actions con un token acotado a un único Worker, el mismo desajuste causó un fallo explícito (`No access to the specified resource` al intentar actuar sobre el script `inverdocs-web`, que no existe / el token no tiene acceso a él). **Sí era la causa raíz** — se corrigió cambiando `"name"` en `wrangler.jsonc` de `inverdocs-web` a `inverdocs`.
 
 En paralelo, el propietario confirmó que otro proyecto suyo (`baraut-cat`, mismo repositorio de GitHub, misma cuenta) despliega de forma fiable sin usar la integración Git de Cloudflare en absoluto — usando en su lugar un token de API de Cloudflare acotado a un único Worker, consumido desde un pipeline de CI externo (GitHub Actions).
 
