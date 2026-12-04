@@ -325,6 +325,12 @@ export default {
       "Cette démo est entièrement locale : aucun fichier n'est téléversé, aucune donnée n'est enregistrée ni envoyée, et elle ne représente aucun client ni dossier réel.",
   },
 
+  notFound: {
+    title: 'Page introuvable',
+    body: "Cette page n'existe pas ou a été déplacée.",
+    cta: "Retour à l'accueil",
+  },
+
   verify: {
     title: 'Confirmez votre e-mail',
     intro: "Pour terminer votre inscription à l'accès anticipé, confirmez que cet e-mail est bien le vôtre.",

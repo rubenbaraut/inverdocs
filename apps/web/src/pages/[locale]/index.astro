@@ -4,6 +4,7 @@ import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import LocaleSuggestion from '../../components/LocaleSuggestion.astro';
 import DocMockup from '../../components/DocMockup.astro';
+import { organizationJsonLd, websiteJsonLd } from '../../lib/jsonld';
 import { LOCALES, LOCALE_NAMES, SECTOR_ROUTE_IDS, SECTOR_ROUTE_TO_ID, dictionaries, localePath, type Locale } from '@inverdocs/i18n';
 
 export const prerender = true;
@@ -19,7 +20,13 @@ const h = dict.home;
 
 <html lang={locale}>
 	<head>
-		<SeoHead locale={locale} routeId="home" title={`inverdocs — ${h.tagline}`} />
+		<SeoHead
+			locale={locale}
+			routeId="home"
+			title={`inverdocs — ${h.tagline}`}
+			description={h.heroSubtitle}
+			jsonLd={[organizationJsonLd(), websiteJsonLd(locale)]}
+		/>
 	</head>
 	<body class="bg-warm text-text">
 		<Header locale={locale} dict={dict} />

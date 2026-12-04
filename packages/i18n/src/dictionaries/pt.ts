@@ -321,6 +321,12 @@ export default {
       'Esta demonstração é totalmente local: nenhum ficheiro é carregado, nenhum dado é guardado ou enviado, e não representa nenhum cliente ou processo real.',
   },
 
+  notFound: {
+    title: 'Página não encontrada',
+    body: 'Esta página não existe ou foi movida.',
+    cta: 'Voltar ao início',
+  },
+
   verify: {
     title: 'Confirma o teu email',
     intro: 'Para terminares a inscrição no acesso antecipado, confirma que este email é teu.',

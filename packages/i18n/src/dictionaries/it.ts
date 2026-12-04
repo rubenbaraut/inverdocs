@@ -321,6 +321,12 @@ export default {
       'Questa demo è interamente locale: nessun file viene caricato, nessun dato viene salvato o inviato, e non rappresenta alcun cliente o pratica reale.',
   },
 
+  notFound: {
+    title: 'Pagina non trovata',
+    body: 'Questa pagina non esiste o è stata spostata.',
+    cta: 'Torna alla home',
+  },
+
   verify: {
     title: 'Conferma la tua email',
     intro: "Per completare l'iscrizione all'accesso anticipato, conferma che questa email è tua.",

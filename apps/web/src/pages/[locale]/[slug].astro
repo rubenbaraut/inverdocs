@@ -14,6 +14,7 @@ import HowItWorksSection from '../../components/HowItWorksSection.astro';
 import IntegrationsSection from '../../components/IntegrationsSection.astro';
 import ContactSection from '../../components/ContactSection.astro';
 import DemoSection from '../../components/DemoSection.astro';
+import { breadcrumbJsonLd, webPageJsonLd, type BreadcrumbItem } from '../../lib/jsonld';
 import {
   LOCALES,
   ROUTES,
@@ -57,11 +58,81 @@ const titles: Record<RouteId, string> = {
   contact: `inverdocs — ${dict.contact.title}`,
   demo: `inverdocs — ${dict.demo.title}`,
 };
+
+const descriptions: Record<RouteId, string> = {
+  home: '',
+  solutions: dict.solutions.intro,
+  'sector-real-estate': dict.sectors.realEstate.intro,
+  'sector-mortgage': dict.sectors.mortgage.intro,
+  'sector-property': dict.sectors.property.intro,
+  'sector-accounting': dict.sectors.accounting.intro,
+  'sector-landlord': dict.sectors.landlord.intro,
+  pricing: dict.pricing.intro,
+  'early-access': dict.earlyAccess.intro,
+  features: dict.features.intro,
+  'how-it-works': dict.howItWorks.intro,
+  integrations: dict.integrationsPage.intro,
+  security: dict.security.intro,
+  about: dict.about.body,
+  contact: dict.contact.intro,
+  demo: dict.demo.intro,
+};
+
+// Home siempre encabeza la miga de pan (mismo texto que el logo/wordmark en
+// Header.astro, no se inventa una etiqueta nueva). Los sectores cuelgan de
+// Soluciones; el resto cuelga directamente de inicio.
+const breadcrumbs: Record<RouteId, BreadcrumbItem[]> = {
+  home: [],
+  solutions: [{ name: 'inverdocs', routeId: 'home' }, { name: dict.solutions.title, routeId: 'solutions' }],
+  'sector-real-estate': [
+    { name: 'inverdocs', routeId: 'home' },
+    { name: dict.solutions.title, routeId: 'solutions' },
+    { name: dict.sectors.realEstate.name, routeId: 'sector-real-estate' },
+  ],
+  'sector-mortgage': [
+    { name: 'inverdocs', routeId: 'home' },
+    { name: dict.solutions.title, routeId: 'solutions' },
+    { name: dict.sectors.mortgage.name, routeId: 'sector-mortgage' },
+  ],
+  'sector-property': [
+    { name: 'inverdocs', routeId: 'home' },
+    { name: dict.solutions.title, routeId: 'solutions' },
+    { name: dict.sectors.property.name, routeId: 'sector-property' },
+  ],
+  'sector-accounting': [
+    { name: 'inverdocs', routeId: 'home' },
+    { name: dict.solutions.title, routeId: 'solutions' },
+    { name: dict.sectors.accounting.name, routeId: 'sector-accounting' },
+  ],
+  'sector-landlord': [
+    { name: 'inverdocs', routeId: 'home' },
+    { name: dict.solutions.title, routeId: 'solutions' },
+    { name: dict.sectors.landlord.name, routeId: 'sector-landlord' },
+  ],
+  pricing: [{ name: 'inverdocs', routeId: 'home' }, { name: dict.pricing.title, routeId: 'pricing' }],
+  'early-access': [{ name: 'inverdocs', routeId: 'home' }, { name: dict.earlyAccess.title, routeId: 'early-access' }],
+  features: [{ name: 'inverdocs', routeId: 'home' }, { name: dict.features.title, routeId: 'features' }],
+  'how-it-works': [{ name: 'inverdocs', routeId: 'home' }, { name: dict.howItWorks.title, routeId: 'how-it-works' }],
+  integrations: [{ name: 'inverdocs', routeId: 'home' }, { name: dict.integrationsPage.title, routeId: 'integrations' }],
+  security: [{ name: 'inverdocs', routeId: 'home' }, { name: dict.security.title, routeId: 'security' }],
+  about: [{ name: 'inverdocs', routeId: 'home' }, { name: dict.about.title, routeId: 'about' }],
+  contact: [{ name: 'inverdocs', routeId: 'home' }, { name: dict.contact.title, routeId: 'contact' }],
+  demo: [{ name: 'inverdocs', routeId: 'home' }, { name: dict.demo.title, routeId: 'demo' }],
+};
 ---
 
 <html lang={locale}>
 	<head>
-		<SeoHead locale={locale} routeId={routeId} title={titles[routeId]} />
+		<SeoHead
+			locale={locale}
+			routeId={routeId}
+			title={titles[routeId]}
+			description={descriptions[routeId]}
+			jsonLd={[
+				webPageJsonLd(locale, routeId, titles[routeId], descriptions[routeId]),
+				breadcrumbJsonLd(locale, breadcrumbs[routeId]),
+			]}
+		/>
 	</head>
 	<body class="bg-warm text-text">
 		<Header locale={locale} dict={dict} />

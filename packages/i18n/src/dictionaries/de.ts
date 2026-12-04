@@ -323,6 +323,12 @@ export default {
       'Diese Demo ist vollständig lokal: Es wird keine Datei hochgeladen, keine Daten werden gespeichert oder gesendet, und sie stellt keinen echten Kunden oder Fall dar.',
   },
 
+  notFound: {
+    title: 'Seite nicht gefunden',
+    body: 'Diese Seite existiert nicht oder wurde verschoben.',
+    cta: 'Zurück zur Startseite',
+  },
+
   verify: {
     title: 'Bestätige deine E-Mail',
     intro: 'Um die Anmeldung zum frühen Zugang abzuschließen, bestätige, dass diese E-Mail dir gehört.',

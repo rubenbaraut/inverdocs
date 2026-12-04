@@ -177,6 +177,12 @@ export interface Dictionary {
     disclaimer: string;
   };
 
+  notFound: {
+    title: string;
+    body: string;
+    cta: string;
+  };
+
   verify: {
     title: string;
     intro: string;

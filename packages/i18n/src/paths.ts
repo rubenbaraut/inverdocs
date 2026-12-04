@@ -6,6 +6,16 @@ import { ROUTES, type RouteId } from './routes';
 // ahora una sola constante no justifica crear un paquete nuevo.
 export const SITE_URL = 'https://inverdocs.com';
 
+// Interruptor único de indexabilidad (Fase 7 / TECHNICAL_SPEC.md "SEO y
+// GEO"). Mientras sea `false`, cada página fuerza `noindex,nofollow` y
+// `robots.txt` deniega todo rastreo, sin importar que sitemap/JSON-LD/llms.txt
+// ya existan y sean correctos: son infraestructura lista para el lanzamiento,
+// no un anuncio de que el sitio ya es indexable. Según
+// IMPLEMENTATION_PLAN.md ("Gate de producción"), solo se pone a `true` tras
+// aprobación legal y técnica explícita del propietario — nunca por
+// iniciativa propia.
+export const SITE_INDEXABLE = false;
+
 export function localePath(locale: Locale, routeId: RouteId): string {
   const slug = ROUTES[routeId][locale];
   return slug ? `/${locale}/${slug}/` : `/${locale}/`;

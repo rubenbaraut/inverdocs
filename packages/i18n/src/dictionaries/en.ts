@@ -320,6 +320,12 @@ export default {
       'This demo is entirely local: no file is uploaded, no data is saved or sent, and it does not represent any real client or case.',
   },
 
+  notFound: {
+    title: 'Page not found',
+    body: "This page doesn't exist or has moved.",
+    cta: 'Back to home',
+  },
+
   verify: {
     title: 'Confirm your email',
     intro: 'To finish signing up for early access, confirm that this email is yours.',

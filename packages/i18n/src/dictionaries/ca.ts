@@ -320,6 +320,12 @@ export default {
       'Aquesta demo és totalment local: no es puja cap fitxer, no es desa ni s\'envia cap dada, i no representa un client ni un expedient real.',
   },
 
+  notFound: {
+    title: 'Pàgina no trobada',
+    body: "Aquesta pàgina no existeix o s'ha mogut.",
+    cta: "Torna a l'inici",
+  },
+
   verify: {
     title: 'Confirma el teu correu',
     intro: "Per acabar de registrar-te a l'accés anticipat, confirma que aquest correu és teu.",

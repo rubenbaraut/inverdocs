@@ -320,6 +320,12 @@ export default {
       'Esta demo es totalmente local: no se sube ningún archivo, no se guarda ni se envía ningún dato, y no representa a ningún cliente ni expediente real.',
   },
 
+  notFound: {
+    title: 'Página no encontrada',
+    body: 'Esta página no existe o se ha movido.',
+    cta: 'Volver al inicio',
+  },
+
   verify: {
     title: 'Confirma tu correo',
     intro: 'Para terminar de registrarte en el acceso anticipado, confirma que este correo es tuyo.',

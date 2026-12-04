@@ -286,3 +286,24 @@ Desactivar la URL pública `*.workers.dev` del Worker (acción de cuenta; hoy si
 ### Próxima tarea
 
 Fase 7: SEO/GEO, analítica y legal (sitemap/hreflang, llms.txt, CMP que bloquee etiquetas hasta consentimiento, borradores legales y gates) — o lo que el propietario prefiera priorizar.
+
+## 2026-12-04 — Fase 7 (parte 1): SEO técnico (ver ADR 0011)
+
+### Hecho y comprobado
+
+- Interruptor único `SITE_INDEXABLE` (hoy `false`) en `@inverdocs/i18n`: controla a la vez `<meta robots>` de cada página y `robots.txt`. El sitio sigue sin ser indexable hasta aprobación explícita del propietario (gate de producción), aunque toda la infraestructura ya está lista y probada.
+- `SeoHead.astro` ampliado: meta description (reutiliza copy ya revisado, no texto nuevo), Open Graph, Twitter Card, JSON-LD inyectable.
+- JSON-LD real: `Organization`+`WebSite` en portada, `WebPage`+`BreadcrumbList` en el resto (sin datos de identidad legal, eso es aparte).
+- `sitemap-index.xml` + 7 `sitemap-{locale}.xml` generados dinámicamente desde el registro de rutas existente.
+- `robots.txt` dinámico con las reglas de bots de IA de `TECHNICAL_SPEC.md` (listo para cuando se active la indexación).
+- `llms.txt`/`llms-full.txt` generados desde contenido real en catalán.
+- Página 404 localizada (detecta idioma del primer segmento de la URL, como la página de verificación).
+- **Build/typecheck reales verificados**: 0 errores. **Verificación funcional real** con `curl` contra el dev server: meta tags, hreflang, canonical, JSON-LD y `robots.txt` correctos. **Revisión visual real en Chrome** de la página 404.
+
+### Pendiente (misma fase, entregas separadas)
+
+CMP de consentimiento + paquete de analítica (GTM/noop), páginas legales (bloqueadas hasta tener datos reales de identidad del propietario), keyword map, validación SEO automatizada en CI.
+
+### Próxima tarea
+
+Seguir con la Fase 7: CMP de consentimiento y paquete de analítica (no requiere datos del propietario, se puede construir ya en modo desactivado/noop), o pedir al propietario los datos de identidad legal para avanzar las páginas legales en paralelo.
