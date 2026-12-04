@@ -69,6 +69,18 @@ No se ha verificado en esta sesión la configuración real de `inverdocs.com` en
 
 Se sustituyó `apps/web/public/favicon.svg` por el monograma real aprobado en el checkpoint de marca (Fase 2). El `favicon.ico` que generó `create-astro` (placeholder genérico) se dejó tal cual como fallback para navegadores sin soporte de favicon SVG. **Pendiente:** generar un `.ico` multi-tamaño y un `apple-touch-icon.png` a partir de `packages/brand/svg/icon.svg` (herramienta de rasterizado no disponible en esta sesión). No bloqueante — los navegadores modernos usan el SVG.
 
+## Fase 6 (panel admin): pendientes antes de producción real
+
+- **Cloudflare Access sin configurar todavía**: el propietario debe crear en Zero Trust la aplicación Access para `admin.inverdocs.com` (política: One-time PIN por email, decisión ya tomada), y pasar el team domain y el AUD tag para fijarlos como `ACCESS_TEAM_DOMAIN`/`ACCESS_AUDIENCE` en `apps/admin/wrangler.jsonc`. Hasta entonces el panel responde 503 a toda petición (fail closed por diseño, no un bug).
+- **DNS/custom domain de `admin.inverdocs.com`** y **desactivación de la URL pública `*.workers.dev`** del Worker `inverdocs-admin`: pendientes (acción de cuenta/DNS de Cloudflare).
+- **Migración `0001_young_nightmare.sql` (columna `leads.notes` + tabla `admin_audit`) sin aplicar en D1 remoto**: aplicada solo en local (web y admin); requiere la misma autorización explícita que las migraciones anteriores.
+- **Sin primer deploy real de `apps/admin`**: se verificó con `wrangler deploy --dry-run` (solo bindings `DB`/`ASSETS`, sin KV/Images sin aprovisionar gracias a `session: false` e `imageService: 'compile'`), pero no se ha ejecutado un deploy real todavía.
+- **`apps/admin` no está en el pipeline de CI** (`.github/workflows/ci.yml`) — añadir cuando el primer deploy manual esté verificado.
+- **Centro de privacidad incompleto**: "retirar consentimiento" y su historial no implementados (dependen de un sistema de consentimiento que es Fase 7). Localizar/exportar/rectificar/eliminar sí están implementados.
+- **Sin estadísticas de campaña (coste manual/CSV)**: solo hay estadísticas por estado/sector/idioma/plan.
+- **Sin tests automatizados** para el panel (mismo pendiente que Fase 5).
+- **Purga de `rate_limit_events` sin automatizar** (pendiente heredado de Fase 5, también relevante aquí si el panel llega a tener su propio rate limiting de login).
+
 ## Marca "InverDocs": disponibilidad no verificada
 
 No se ha comprobado registro de marca (OEPM/EUIPO) ni colisión con marcas de terceros para el nombre "InverDocs" ni para el monograma. Esto es una decisión de negocio/legal del propietario, fuera del alcance del checkpoint de diseño de Fase 2 — no afirmar en ningún sitio que la marca está "libre" o "comprobada".

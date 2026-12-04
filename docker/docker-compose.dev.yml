@@ -15,6 +15,21 @@ services:
       - inverdocs_node_modules:/work/node_modules
       - inverdocs_web_node_modules:/work/apps/web/node_modules
 
+  admin:
+    build:
+      context: ..
+      dockerfile: docker/dev.Dockerfile
+    working_dir: /work
+    command: >
+      bash -lc "pnpm install && pnpm --filter @inverdocs/admin dev --host 0.0.0.0 --port 4322"
+    ports:
+      - "4322:4322"
+    volumes:
+      - ..:/work
+      - inverdocs_node_modules:/work/node_modules
+      - inverdocs_admin_node_modules:/work/apps/admin/node_modules
+
 volumes:
   inverdocs_node_modules:
   inverdocs_web_node_modules:
+  inverdocs_admin_node_modules:

@@ -235,3 +235,34 @@ Dominio de Resend sin verificar, base D1 remota sin crear, secretos de producci�
 ### Próxima tarea
 
 Seguir con Fase 5 (completar lo pendiente de arriba cuando el propietario dé el visto bueno/credenciales) o avanzar a Fase 6 (admin básico) según prefiera el propietario.
+
+## 2026-12-04 — Fijado el deploy de CI y arranque de Fase 6: panel de administración (ver ADR 0010)
+
+### Fijado el fallo de deploy en CI
+
+La causa real no era (solo) el `database_id` placeholder de D1: `@astrojs/cloudflare` inyecta automáticamente un binding KV `SESSION` (sesiones de Astro, no usadas en este proyecto) que necesita aprovisionarse en el primer deploy; en el contexto no interactivo de GitHub Actions ese aprovisionamiento no se completaba. Se desplegó una vez manualmente (autorización explícita del propietario) para que se aprovisionara, y se fijó su id real en `wrangler.jsonc`. **CI confirmado en verde de extremo a extremo** tras el push (run `47375288928`, commit `872efbe0`).
+
+También se configuró `RESEND_API_KEY` como secreto remoto del Worker, reutilizando la clave de la misma cuenta de Resend usada en `baraut.cat` (ofrecida por el propietario). El dominio `inverdocs.com` sigue sin verificar en Resend, así que el envío real sigue inactivo (`EMAIL_PROVIDER` no activado) — pendiente de que el propietario lo verifique.
+
+### Fase 6: panel de administración y privacidad — base construida
+
+El propietario eligió Cloudflare Access con **One-time PIN por email** como método de login del panel (sin IdP externo).
+
+- Nueva app `@inverdocs/admin` (`apps/admin`), Worker propio `inverdocs-admin`, Astro en modo `server`, sin páginas prerenderizadas.
+- Middleware de autenticación (`src/middleware.ts`): valida el JWT de Cloudflare Access (`jose` + JWKS remoto del team domain), fail closed (503 si falta configuración, 403 si el JWT no es válido), `Cache-Control: no-store` en toda respuesta.
+- Esquema ampliado (migración `0001_young_nightmare.sql`): `leads.notes` y tabla `admin_audit` (acción, lead, actor, detalle breve no-PII, timestamp).
+- Listado de leads con búsqueda/filtros (sector/estado/idioma)/paginación, estadísticas por estado/sector/idioma/plan, página de detalle con edición de estado/notas, envíos de email y atribución visibles.
+- Exportación CSV (con neutralización de inyección de fórmulas) y exportación JSON individual (centro de privacidad).
+- Eliminación de lead (cascada por FK existente), con registro de auditoría en cada acción (cambio de estado, edición de notas, exportación, borrado).
+- **Build y typecheck verificados realmente**: 0 errores.
+- **`wrangler deploy --dry-run` verificado**: solo bindings `DB` y `ASSETS` (se desactivaron sesiones de Astro e Images del adaptador desde el principio para no repetir el problema de KV sin aprovisionar de Fase 5).
+- **Flujo funcional comprobado de extremo a extremo con datos reales** (bypass temporal del middleware solo para esta prueba local, revertido antes de cualquier commit): alta, listado, filtro, export CSV, página de detalle, `PATCH` (estado+notas), `DELETE` (cascada + 404 posterior), export JSON, y las 4 acciones correctamente registradas en `admin_audit` sin PII.
+- **Fail-closed reconfirmado** con el middleware real repuesto: sin `ACCESS_TEAM_DOMAIN`/`ACCESS_AUDIENCE`, toda petición devuelve 503.
+
+### Pendiente (ver docs/known-issues.md y ADR 0010)
+
+El propietario debe crear la aplicación Access en Zero Trust (política One-time PIN + su email), darme el team domain y el AUD tag, y decidir cuándo autorizar la aplicación de la migración en D1 remoto y el primer `wrangler deploy` real de `apps/admin`. DNS de `admin.inverdocs.com` y desactivación de la URL `*.workers.dev` también pendientes (acción de cuenta).
+
+### Próxima tarea
+
+Esperar los datos de Cloudflare Access del propietario para activar la autenticación real y desplegar `apps/admin`; mientras tanto, se puede seguir avanzando en funcionalidad del panel (p. ej. estadísticas de campaña) o pasar a otra fase si el propietario lo prefiere.

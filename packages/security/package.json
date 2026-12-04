@@ -10,7 +10,8 @@
   },
   "dependencies": {
     "@inverdocs/database": "workspace:*",
-    "drizzle-orm": "^0.45.4"
+    "drizzle-orm": "^0.45.4",
+    "jose": "^6.2.19"
   },
   "devDependencies": {
     "typescript": "^6.0.3"

@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+/* Paleta reducida, coherente con DESIGN_SYSTEM.md, para una herramienta
+ * interna (no la web comercial): sin tipografía ni componentes de marketing. */
+@theme {
+  --color-ink: #12372a;
+  --color-accent: #287d68;
+  --color-warm: #f7f8f3;
+  --color-surface: #ffffff;
+  --color-text: #12372a;
+  --color-text-muted: #4b6358;
+  --color-border: #dcece4;
+  --color-error: #b33f2e;
+}
+
+body {
+  background: var(--color-warm);
+  color: var(--color-text);
+  font-family: -apple-system, "Segoe UI", sans-serif;
+}

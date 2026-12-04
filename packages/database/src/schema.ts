@@ -36,6 +36,7 @@ export const leads = sqliteTable(
     willingToPay: integer('willing_to_pay', { mode: 'boolean' }),
     interviewInterest: integer('interview_interest', { mode: 'boolean' }).notNull().default(false),
     status: text('status').notNull().default('new'),
+    notes: text('notes'),
     emailVerifiedAt: integer('email_verified_at', { mode: 'timestamp_ms' }),
     createdAt: integer('created_at', { mode: 'timestamp_ms' })
       .notNull()
@@ -124,4 +125,22 @@ export const rateLimitEvents = sqliteTable(
       .default(sql`(unixepoch('subsec') * 1000)`),
   },
   (table) => [index('rate_limit_events_scope_key_idx').on(table.scope, table.key)],
+);
+
+// Auditoría mínima del panel de administración (Fase 6): quién hizo qué y
+// cuándo, sin copiar PII del lead en la propia fila de auditoría
+// (TECHNICAL_SPEC.md: "auditoría mínima sin copias de PII").
+export const adminAudit = sqliteTable(
+  'admin_audit',
+  {
+    id: text('id').primaryKey(),
+    actorEmail: text('actor_email').notNull(),
+    action: text('action').notNull(), // 'status_change' | 'notes_update' | 'export_csv' | 'export_lead' | 'delete_lead'
+    leadId: text('lead_id'),
+    detail: text('detail'), // texto corto no-PII, p.ej. "new -> qualified"
+    createdAt: integer('created_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+  },
+  (table) => [index('admin_audit_lead_id_idx').on(table.leadId)],
 );

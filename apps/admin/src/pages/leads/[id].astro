@@ -1,0 +1,105 @@
+---
+import '../../styles/global.css';
+import { env } from 'cloudflare:workers';
+import { createDb, leads, emailDeliveries, leadAttributions, LEAD_STATUSES } from '@inverdocs/database';
+import { eq } from 'drizzle-orm';
+
+const db = createDb(env.DB);
+const { id } = Astro.params as { id: string };
+
+const [lead] = await db.select().from(leads).where(eq(leads.id, id)).limit(1);
+if (!lead) {
+  return new Response('No encontrado', { status: 404 });
+}
+
+const deliveries = await db.select().from(emailDeliveries).where(eq(emailDeliveries.leadId, id));
+const attributions = await db.select().from(leadAttributions).where(eq(leadAttributions.leadId, id));
+---
+
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>inverdocs admin — {lead.email}</title>
+  </head>
+  <body class="min-h-screen p-6">
+    <div class="mx-auto max-w-3xl">
+      <a href="/" class="text-sm text-accent">&larr; Volver al listado</a>
+      <h1 class="mt-2 mb-6 text-xl font-semibold">{lead.email}</h1>
+
+      <section class="mb-6 rounded-lg border border-border bg-surface p-5 text-sm">
+        <dl class="grid grid-cols-2 gap-3">
+          <div><dt class="text-text-muted">Sector</dt><dd>{lead.sector}</dd></div>
+          <div><dt class="text-text-muted">Idioma</dt><dd>{lead.locale}</dd></div>
+          <div><dt class="text-text-muted">Plan de interés</dt><dd>{lead.interestedPlan ?? '—'}</dd></div>
+          <div><dt class="text-text-muted">Email verificado</dt><dd>{lead.emailVerifiedAt ? new Date(lead.emailVerifiedAt).toLocaleString('es-ES') : 'No'}</dd></div>
+          <div><dt class="text-text-muted">Nombre</dt><dd>{lead.name ?? '—'}</dd></div>
+          <div><dt class="text-text-muted">Empresa</dt><dd>{lead.company ?? '—'}</dd></div>
+          <div><dt class="text-text-muted">Alta</dt><dd>{new Date(lead.createdAt).toLocaleString('es-ES')}</dd></div>
+          <div><dt class="text-text-muted">Última actualización</dt><dd>{new Date(lead.updatedAt).toLocaleString('es-ES')}</dd></div>
+        </dl>
+      </section>
+
+      <form id="edit-form" class="mb-6 rounded-lg border border-border bg-surface p-5 text-sm flex flex-col gap-3">
+        <label class="flex flex-col gap-1">
+          <span class="font-semibold">Estado</span>
+          <select name="status" class="rounded-md border border-border px-3 py-1.5">
+            {LEAD_STATUSES.map((s) => <option value={s} selected={s === lead.status}>{s}</option>)}
+          </select>
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-semibold">Notas internas</span>
+          <textarea name="notes" rows="4" class="rounded-md border border-border px-3 py-1.5">{lead.notes ?? ''}</textarea>
+        </label>
+        <div class="flex gap-2">
+          <button type="submit" class="rounded-md bg-accent px-3 py-1.5 text-white">Guardar</button>
+          <a href={`/api/leads/${lead.id}/export`} class="rounded-md border border-border px-3 py-1.5">Exportar datos (JSON)</a>
+          <button type="button" id="delete-btn" class="rounded-md border border-error px-3 py-1.5 text-error">Eliminar lead</button>
+        </div>
+        <p id="form-status" class="text-xs text-text-muted"></p>
+      </form>
+
+      <section class="mb-6 rounded-lg border border-border bg-surface p-5 text-sm">
+        <h2 class="mb-2 font-semibold">Envíos de email</h2>
+        {deliveries.length === 0 && <p class="text-text-muted">Sin envíos registrados.</p>}
+        {deliveries.map((d) => (
+          <p>{d.kind} — {d.status}{d.error ? ` (${d.error})` : ''} — {new Date(d.createdAt).toLocaleString('es-ES')}</p>
+        ))}
+      </section>
+
+      <section class="rounded-lg border border-border bg-surface p-5 text-sm">
+        <h2 class="mb-2 font-semibold">Atribución</h2>
+        {attributions.length === 0 && <p class="text-text-muted">Sin datos de atribución.</p>}
+        {attributions.map((a) => (
+          <p>utm_source={a.utmSource ?? '—'}, utm_medium={a.utmMedium ?? '—'}, utm_campaign={a.utmCampaign ?? '—'}, landing={a.landing ?? '—'}</p>
+        ))}
+      </section>
+    </div>
+
+    <script define:vars={{ leadId: lead.id }}>
+      const form = document.getElementById('edit-form');
+      const statusEl = document.getElementById('form-status');
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const body = {
+          status: form.status.value,
+          notes: form.notes.value,
+        };
+        const res = await fetch(`/api/leads/${leadId}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        statusEl.textContent = res.ok ? 'Guardado.' : 'Error al guardar.';
+      });
+
+      document.getElementById('delete-btn').addEventListener('click', async () => {
+        if (!confirm('¿Eliminar este lead permanentemente? Esta acción no se puede deshacer.')) return;
+        const res = await fetch(`/api/leads/${leadId}`, { method: 'DELETE' });
+        if (res.ok) window.location.href = '/';
+        else statusEl.textContent = 'Error al eliminar.';
+      });
+    </script>
+  </body>
+</html>

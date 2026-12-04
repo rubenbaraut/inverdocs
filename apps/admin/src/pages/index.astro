@@ -1,0 +1,169 @@
+---
+import '../styles/global.css';
+import { env } from 'cloudflare:workers';
+import { createDb, leads } from '@inverdocs/database';
+import { and, desc, eq, like, or, sql } from 'drizzle-orm';
+
+const db = createDb(env.DB);
+const url = new URL(Astro.request.url);
+const q = url.searchParams.get('q')?.trim() ?? '';
+const sector = url.searchParams.get('sector') ?? '';
+const status = url.searchParams.get('status') ?? '';
+const locale = url.searchParams.get('locale') ?? '';
+const page = Math.max(1, Number(url.searchParams.get('page') ?? '1') || 1);
+const pageSize = 25;
+
+const conditions = [];
+if (q) {
+  conditions.push(
+    or(like(leads.email, `%${q}%`), like(leads.name, `%${q}%`), like(leads.company, `%${q}%`)),
+  );
+}
+if (sector) conditions.push(eq(leads.sector, sector));
+if (status) conditions.push(eq(leads.status, status));
+if (locale) conditions.push(eq(leads.locale, locale));
+const where = conditions.length ? and(...conditions) : undefined;
+
+const [{ total }] = await db
+  .select({ total: sql<number>`count(*)` })
+  .from(leads)
+  .where(where);
+
+const rows = await db
+  .select()
+  .from(leads)
+  .where(where)
+  .orderBy(desc(leads.createdAt))
+  .limit(pageSize)
+  .offset((page - 1) * pageSize);
+
+const bySector = await db
+  .select({ sector: leads.sector, count: sql<number>`count(*)` })
+  .from(leads)
+  .groupBy(leads.sector);
+const byLocale = await db
+  .select({ locale: leads.locale, count: sql<number>`count(*)` })
+  .from(leads)
+  .groupBy(leads.locale);
+const byPlan = await db
+  .select({ plan: leads.interestedPlan, count: sql<number>`count(*)` })
+  .from(leads)
+  .groupBy(leads.interestedPlan);
+const byStatus = await db
+  .select({ status: leads.status, count: sql<number>`count(*)` })
+  .from(leads)
+  .groupBy(leads.status);
+
+const totalPages = Math.max(1, Math.ceil(Number(total) / pageSize));
+
+function keepParams(overrides: Record<string, string>) {
+  const p = new URLSearchParams(url.search);
+  for (const [k, v] of Object.entries(overrides)) {
+    if (v) p.set(k, v);
+    else p.delete(k);
+  }
+  return `?${p.toString()}`;
+}
+---
+
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>inverdocs admin</title>
+  </head>
+  <body class="min-h-screen p-6">
+    <div class="mx-auto max-w-6xl">
+      <header class="mb-6 flex items-center justify-between">
+        <h1 class="text-xl font-semibold">inverdocs — admin</h1>
+        <span class="text-sm text-text-muted">{Astro.locals.identity.email}</span>
+      </header>
+
+      <section class="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <div class="rounded-lg border border-border bg-surface p-4">
+          <p class="text-xs text-text-muted">Total leads</p>
+          <p class="text-2xl font-semibold">{total}</p>
+        </div>
+        {byStatus.map((s) => (
+          <div class="rounded-lg border border-border bg-surface p-4">
+            <p class="text-xs text-text-muted">{s.status}</p>
+            <p class="text-2xl font-semibold">{s.count}</p>
+          </div>
+        ))}
+      </section>
+
+      <section class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3 text-sm">
+        <div class="rounded-lg border border-border bg-surface p-4">
+          <p class="mb-2 font-semibold">Por sector</p>
+          {bySector.map((s) => <p>{s.sector}: {s.count}</p>)}
+        </div>
+        <div class="rounded-lg border border-border bg-surface p-4">
+          <p class="mb-2 font-semibold">Por idioma</p>
+          {byLocale.map((s) => <p>{s.locale}: {s.count}</p>)}
+        </div>
+        <div class="rounded-lg border border-border bg-surface p-4">
+          <p class="mb-2 font-semibold">Por plan</p>
+          {byPlan.map((s) => <p>{s.plan ?? 'sin indicar'}: {s.count}</p>)}
+        </div>
+      </section>
+
+      <form class="mb-4 flex flex-wrap gap-2" method="get">
+        <input name="q" value={q} placeholder="Buscar email, nombre, empresa" class="rounded-md border border-border px-3 py-1.5 text-sm" />
+        <select name="sector" class="rounded-md border border-border px-3 py-1.5 text-sm">
+          <option value="">Todos los sectores</option>
+          {['realEstate', 'mortgage', 'property', 'accounting', 'landlord'].map((s) => (
+            <option value={s} selected={s === sector}>{s}</option>
+          ))}
+        </select>
+        <select name="status" class="rounded-md border border-border px-3 py-1.5 text-sm">
+          <option value="">Todos los estados</option>
+          {['new', 'qualified', 'contacted', 'interviewed', 'pilot', 'converted', 'archived'].map((s) => (
+            <option value={s} selected={s === status}>{s}</option>
+          ))}
+        </select>
+        <select name="locale" class="rounded-md border border-border px-3 py-1.5 text-sm">
+          <option value="">Todos los idiomas</option>
+          {['ca', 'es', 'en', 'fr', 'de', 'it', 'pt'].map((l) => (
+            <option value={l} selected={l === locale}>{l}</option>
+          ))}
+        </select>
+        <button type="submit" class="rounded-md bg-accent px-3 py-1.5 text-sm text-white">Filtrar</button>
+        <a href={`/api/leads/export.csv${url.search}`} class="rounded-md border border-border px-3 py-1.5 text-sm">Exportar CSV</a>
+      </form>
+
+      <table class="w-full border-collapse text-sm">
+        <thead>
+          <tr class="border-b border-border text-left text-text-muted">
+            <th class="py-2 pr-4">Email</th>
+            <th class="py-2 pr-4">Sector</th>
+            <th class="py-2 pr-4">Idioma</th>
+            <th class="py-2 pr-4">Plan</th>
+            <th class="py-2 pr-4">Estado</th>
+            <th class="py-2 pr-4">Verificado</th>
+            <th class="py-2 pr-4">Alta</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((lead) => (
+            <tr class="border-b border-border">
+              <td class="py-2 pr-4"><a class="text-accent" href={`/leads/${lead.id}`}>{lead.email}</a></td>
+              <td class="py-2 pr-4">{lead.sector}</td>
+              <td class="py-2 pr-4">{lead.locale}</td>
+              <td class="py-2 pr-4">{lead.interestedPlan ?? '—'}</td>
+              <td class="py-2 pr-4">{lead.status}</td>
+              <td class="py-2 pr-4">{lead.emailVerifiedAt ? 'Sí' : 'No'}</td>
+              <td class="py-2 pr-4">{new Date(lead.createdAt).toLocaleDateString('es-ES')}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <nav class="mt-4 flex gap-2 text-sm">
+        {page > 1 && <a class="text-accent" href={keepParams({ page: String(page - 1) })}>&larr; Anterior</a>}
+        <span class="text-text-muted">Página {page} de {totalPages}</span>
+        {page < totalPages && <a class="text-accent" href={keepParams({ page: String(page + 1) })}>Siguiente &rarr;</a>}
+      </nav>
+    </div>
+  </body>
+</html>
