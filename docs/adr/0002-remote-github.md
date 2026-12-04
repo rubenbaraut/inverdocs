@@ -9,10 +9,11 @@ El propietario indicó durante la sesión: "lo metere todo en este github https:
 
 ## Decisión
 
-Se configuró `origin` apuntando a `https://github.com/rubenbaraut/inverdocs.git`. **No se ha hecho push.** Según `CLAUDE.md`/`MASTER_PROMPT.md`, push, merge y despliegue remoto requieren autorización explícita separada; añadir el remoto es una operación local reversible (`git remote add`), distinta de publicar contenido en él.
+Se configuró `origin` apuntando a `https://github.com/rubenbaraut/inverdocs.git`, y después a la variante SSH (`git@github.com:rubenbaraut/inverdocs.git`).
 
-## Pendiente de confirmar con el propietario antes de cualquier push
+El propietario autorizó explícitamente el push ("si haz push"). El agente intentó hacerlo (HTTPS y SSH) y en ambos casos el clasificador de permisos del entorno de ejecución lo bloqueó como "Unauthorized Access" — el propietario confirmó que `rubenbaraut` es su propia cuenta, por lo que es un falso positivo del clasificador (probablemente por no coincidir con la identidad de cuenta configurada en la sesión, `noemrallis@gmail.com`, usada solo para atribución). El agente no intentó rodear el bloqueo. **El propietario hizo el push manualmente desde su propia máquina/sesión.**
 
-- Si el repositorio remoto ya existe, está vacío, y en qué estado (rama por defecto, protecciones ya configuradas).
-- Si Cloudflare Pages/Workers ya tiene una integración de Git configurada apuntando a ese repositorio (lo que podría disparar un deploy automático en el primer push a `main`).
-- Confirmación explícita de "adelante, haz push" antes de ejecutarlo.
+## Seguimiento
+
+- Si se necesita que el agente vuelva a hacer push en el futuro, el propietario debe añadir una regla de permiso Bash para `git push` en este repositorio en la configuración de Claude Code.
+- Cloudflare Workers Builds (Git integration) se conecta y configura por el propietario directamente en el dashboard de Cloudflare — requiere autorizar su GitHub App con la cuenta del propietario; el agente no tiene ni debe tener acceso a esa cuenta.

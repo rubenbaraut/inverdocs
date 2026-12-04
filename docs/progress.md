@@ -27,6 +27,13 @@
 2. **Checkpoint de marca (Fase 2):** antes de generar el logo/monograma SVG y la paleta definitiva, ¿se quiere ver una propuesta primero (bocetos/opciones) o continuar directo con la paleta ya fijada en `DESIGN_SYSTEM.md` (mediterranean-green) y solo el logo como propuesta?
 3. Sin credenciales reales de Resend/Turnstile/Cloudflare D1/Access todavía — se usarán mocks locales en fases posteriores según el plan; no se ha pedido nada de esto aún porque no hace falta en Fase 0/1.
 
+## 2026-12-04 — Push manual y Cloudflare Workers Builds
+
+- El propietario hizo `git push` manualmente (bloqueado para el agente por el clasificador de permisos del entorno, al apuntar a una cuenta GitHub distinta a la configurada en la sesión — ver ADR 0002 actualizado).
+- Decisión: un único entorno/Worker por ahora (sin split staging/producción todavía), consistente con el `wrangler.jsonc` actual (`inverdocs-web`, sin bindings). El split staging/producción de `TECHNICAL_SPEC.md` se revisará más adelante, no es necesario para este andamiaje inicial.
+- Conexión de Cloudflare Workers Builds (Git integration) al repositorio **debe hacerla el propietario en el dashboard de Cloudflare** — requiere autorizar la GitHub App de Cloudflare con su propia cuenta; el agente no tiene ni debe intentar tener acceso a esa cuenta. Pasos indicados: Root directory `apps/web`, build command `pnpm install && pnpm run build`, deploy command por defecto (`npx wrangler deploy`).
+- Pendiente de confirmar: resultado del primer build en Cloudflare (no verificado por el agente, al no tener acceso al dashboard).
+
 ### Próxima tarea
 
 Fase 2: propuesta de marca (paleta ya definida en `DESIGN_SYSTEM.md`, falta wordmark/monograma SVG) + instalación de Tailwind 4 + primeros componentes base, con checkpoint visual antes de extender a todas las páginas.
