@@ -10,6 +10,7 @@ export default {
     solutions: 'Soluzioni',
     features: 'Funzionalità',
     pricing: 'Prezzi',
+    demo: 'Demo',
     earlyAccess: 'Accesso anticipato',
   },
 
@@ -45,6 +46,9 @@ export default {
         body: 'Vedi cosa manca, invia promemoria e ricevi un avviso quando la pratica è completa.',
       },
     ],
+    demoTitle: 'Demo interattiva',
+    demoBody: 'Prova il flusso completo con una pratica fittizia, senza caricare alcun file reale.',
+    demoCta: 'Prova la demo',
     sectorsTitle: 'Pensato per il tuo settore',
     sectorsBody:
       'Ogni settore ha i propri documenti, scadenze e grattacapi. InverDocs si adatta al tuo, non il contrario.',
@@ -272,5 +276,33 @@ export default {
     intro: 'Scrivici direttamente; siamo una piccola azienda in fase di validazione, quindi rispondiamo noi stessi.',
     emailLabel: 'Email',
     note: 'Non abbiamo ancora un team di supporto ampio né un tempo di risposta garantito — ti risponderemo appena possibile.',
+  },
+
+  demo: {
+    title: 'Demo interattiva',
+    intro: 'Prova il flusso completo con una pratica fittizia. Nessun file reale viene caricato e nessun dato reale viene richiesto.',
+    caseLabel: 'Pratica fittizia',
+    caseName: "Affitto — Appartamento nell'Eixample, 3° piano",
+    createLinkButton: 'Crea il link fittizio',
+    linkLabel: "Link fittizio per l'inquilino",
+    linkValue: 'inverdocs.com/d/demo-7f3a2b',
+    docsTitle: 'Documenti richiesti (fittizi)',
+    docs: [
+      { id: 'id', label: "Carta d'identità o passaporto" },
+      { id: 'payslips', label: 'Ultime 3 buste paga' },
+      { id: 'contract', label: 'Contratto di lavoro' },
+      { id: 'guarantee', label: 'Garanzia bancaria o garante' },
+    ],
+    sendButton: 'Invia il link (simulato)',
+    progressTitle: 'Avanzamento della pratica',
+    markReceivedHint: 'Clicca su un documento per simulare che sia stato ricevuto.',
+    reminderButton: 'Invia un promemoria (simulato)',
+    reminderSent: 'Promemoria simulato inviato — non è stata inviata alcuna email reale.',
+    reviewTitle: 'Revisione',
+    reviewComplete: 'Tutti i documenti fittizi sono contrassegnati come ricevuti. Puoi contrassegnare la pratica come revisionata.',
+    reviewPending: 'Mancano ancora documenti da ricevere.',
+    resetButton: 'Reimposta la demo',
+    disclaimer:
+      'Questa demo è interamente locale: nessun file viene caricato, nessun dato viene salvato o inviato, e non rappresenta alcun cliente o pratica reale.',
   },
 } satisfies Dictionary;

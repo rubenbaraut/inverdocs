@@ -10,6 +10,7 @@ export default {
     solutions: 'Solutions',
     features: 'Features',
     pricing: 'Pricing',
+    demo: 'Demo',
     earlyAccess: 'Early access',
   },
 
@@ -45,6 +46,9 @@ export default {
         body: "See what's missing, send reminders, and get notified once the case is complete.",
       },
     ],
+    demoTitle: 'Interactive demo',
+    demoBody: 'Try the full flow with a fictitious case, without uploading any real file.',
+    demoCta: 'Try the demo',
     sectorsTitle: 'Built for your sector',
     sectorsBody:
       'Every sector has its own documents, deadlines and headaches. InverDocs adapts to yours — not the other way around.',
@@ -271,5 +275,33 @@ export default {
     intro: "Write to us directly; we're a small company in a validation phase, so we answer ourselves.",
     emailLabel: 'Email',
     note: "We don't yet have a large support team or a guaranteed response time — we'll write back as soon as we can.",
+  },
+
+  demo: {
+    title: 'Interactive demo',
+    intro: 'Try the full flow with a fictitious case. No real file is uploaded and no real data is requested.',
+    caseLabel: 'Fictitious case',
+    caseName: 'Rental — Flat in the Eixample, 3rd floor',
+    createLinkButton: 'Create the fictitious link',
+    linkLabel: 'Fictitious link for the tenant',
+    linkValue: 'inverdocs.com/d/demo-7f3a2b',
+    docsTitle: 'Requested documents (fictitious)',
+    docs: [
+      { id: 'id', label: 'ID card or passport' },
+      { id: 'payslips', label: 'Last 3 payslips' },
+      { id: 'contract', label: 'Employment contract' },
+      { id: 'guarantee', label: 'Bank guarantee or guarantor' },
+    ],
+    sendButton: 'Send the link (simulated)',
+    progressTitle: 'Case progress',
+    markReceivedHint: 'Click a document to simulate it being received.',
+    reminderButton: 'Send a reminder (simulated)',
+    reminderSent: 'Simulated reminder sent — no real email was sent.',
+    reviewTitle: 'Review',
+    reviewComplete: 'All fictitious documents are marked as received. You can mark the case as reviewed.',
+    reviewPending: 'Some documents are still missing.',
+    resetButton: 'Reset the demo',
+    disclaimer:
+      'This demo is entirely local: no file is uploaded, no data is saved or sent, and it does not represent any real client or case.',
   },
 } satisfies Dictionary;

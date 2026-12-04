@@ -35,6 +35,7 @@ export interface Dictionary {
     solutions: string;
     features: string;
     pricing: string;
+    demo: string;
     earlyAccess: string;
   };
 
@@ -61,6 +62,9 @@ export interface Dictionary {
     problemBody: string;
     stepsTitle: string;
     steps: { title: string; body: string }[];
+    demoTitle: string;
+    demoBody: string;
+    demoCta: string;
     sectorsTitle: string;
     sectorsBody: string;
     sectorsCta: string;
@@ -146,5 +150,27 @@ export interface Dictionary {
     intro: string;
     emailLabel: string;
     note: string;
+  };
+
+  demo: {
+    title: string;
+    intro: string;
+    caseLabel: string;
+    caseName: string;
+    createLinkButton: string;
+    linkLabel: string;
+    linkValue: string;
+    docsTitle: string;
+    docs: { id: string; label: string }[];
+    sendButton: string;
+    progressTitle: string;
+    markReceivedHint: string;
+    reminderButton: string;
+    reminderSent: string;
+    reviewTitle: string;
+    reviewComplete: string;
+    reviewPending: string;
+    resetButton: string;
+    disclaimer: string;
   };
 }

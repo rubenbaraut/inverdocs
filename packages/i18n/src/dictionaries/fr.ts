@@ -10,6 +10,7 @@ export default {
     solutions: 'Solutions',
     features: 'Fonctionnalités',
     pricing: 'Tarifs',
+    demo: 'Démo',
     earlyAccess: 'Accès anticipé',
   },
 
@@ -48,6 +49,9 @@ export default {
         body: "Voyez ce qu'il manque, envoyez des rappels et soyez averti dès que le dossier est complet.",
       },
     ],
+    demoTitle: 'Démo interactive',
+    demoBody: 'Essayez le flux complet avec un dossier fictif, sans téléverser aucun fichier réel.',
+    demoCta: 'Essayer la démo',
     sectorsTitle: 'Pensé pour votre secteur',
     sectorsBody:
       "Chaque secteur a ses propres documents, délais et casse-têtes. InverDocs s'adapte au vôtre, pas l'inverse.",
@@ -276,5 +280,33 @@ export default {
     intro: 'Écrivez-nous directement ; nous sommes une petite entreprise en phase de validation, donc nous répondons nous-mêmes.',
     emailLabel: 'E-mail',
     note: 'Nous n’avons pas encore une grande équipe de support ni un délai de réponse garanti — nous vous répondrons dès que possible.',
+  },
+
+  demo: {
+    title: 'Démo interactive',
+    intro: "Essayez le flux complet avec un dossier fictif. Aucun fichier réel n'est téléversé et aucune donnée réelle n'est demandée.",
+    caseLabel: 'Dossier fictif',
+    caseName: "Location — Appartement à l'Eixample, 3e étage",
+    createLinkButton: 'Créer le lien fictif',
+    linkLabel: 'Lien fictif pour le locataire',
+    linkValue: 'inverdocs.com/d/demo-7f3a2b',
+    docsTitle: 'Documents demandés (fictifs)',
+    docs: [
+      { id: 'id', label: "Carte d'identité ou passeport" },
+      { id: 'payslips', label: '3 derniers bulletins de salaire' },
+      { id: 'contract', label: 'Contrat de travail' },
+      { id: 'guarantee', label: 'Garantie bancaire ou garant' },
+    ],
+    sendButton: 'Envoyer le lien (simulé)',
+    progressTitle: 'Progression du dossier',
+    markReceivedHint: 'Cliquez sur un document pour simuler sa réception.',
+    reminderButton: 'Envoyer un rappel (simulé)',
+    reminderSent: "Rappel simulé envoyé — aucun e-mail réel n'a été envoyé.",
+    reviewTitle: 'Révision',
+    reviewComplete: 'Tous les documents fictifs sont marqués comme reçus. Vous pouvez marquer le dossier comme révisé.',
+    reviewPending: 'Il manque encore des documents.',
+    resetButton: 'Réinitialiser la démo',
+    disclaimer:
+      "Cette démo est entièrement locale : aucun fichier n'est téléversé, aucune donnée n'est enregistrée ni envoyée, et elle ne représente aucun client ni dossier réel.",
   },
 } satisfies Dictionary;

@@ -10,6 +10,7 @@ export default {
     solutions: 'Lösungen',
     features: 'Funktionen',
     pricing: 'Preise',
+    demo: 'Demo',
     earlyAccess: 'Früher Zugang',
   },
 
@@ -45,6 +46,9 @@ export default {
         body: 'Sehen Sie, was fehlt, senden Sie Erinnerungen und werden Sie benachrichtigt, sobald der Fall vollständig ist.',
       },
     ],
+    demoTitle: 'Interaktive Demo',
+    demoBody: 'Probieren Sie den gesamten Ablauf mit einem fiktiven Fall aus, ohne eine echte Datei hochzuladen.',
+    demoCta: 'Demo ausprobieren',
     sectorsTitle: 'Für Ihre Branche gemacht',
     sectorsBody:
       'Jede Branche hat ihre eigenen Dokumente, Fristen und Kopfschmerzen. InverDocs passt sich Ihrer Branche an — nicht umgekehrt.',
@@ -274,5 +278,33 @@ export default {
     intro: 'Schreiben Sie uns direkt; wir sind ein kleines Unternehmen in der Validierungsphase und antworten selbst.',
     emailLabel: 'E-Mail',
     note: 'Wir haben noch kein großes Support-Team und keine garantierte Antwortzeit — wir melden uns, sobald wir können.',
+  },
+
+  demo: {
+    title: 'Interaktive Demo',
+    intro: 'Probieren Sie den gesamten Ablauf mit einem fiktiven Fall aus. Es wird keine echte Datei hochgeladen und keine echte Daten werden abgefragt.',
+    caseLabel: 'Fiktiver Fall',
+    caseName: 'Miete — Wohnung im Eixample, 3. Stock',
+    createLinkButton: 'Fiktiven Link erstellen',
+    linkLabel: 'Fiktiver Link für den Mieter',
+    linkValue: 'inverdocs.com/d/demo-7f3a2b',
+    docsTitle: 'Angeforderte Dokumente (fiktiv)',
+    docs: [
+      { id: 'id', label: 'Personalausweis oder Reisepass' },
+      { id: 'payslips', label: 'Letzte 3 Gehaltsabrechnungen' },
+      { id: 'contract', label: 'Arbeitsvertrag' },
+      { id: 'guarantee', label: 'Bankbürgschaft oder Bürge' },
+    ],
+    sendButton: 'Link senden (simuliert)',
+    progressTitle: 'Fortschritt des Falls',
+    markReceivedHint: 'Klicken Sie auf ein Dokument, um den Empfang zu simulieren.',
+    reminderButton: 'Erinnerung senden (simuliert)',
+    reminderSent: 'Simulierte Erinnerung gesendet — es wurde keine echte E-Mail verschickt.',
+    reviewTitle: 'Überprüfung',
+    reviewComplete: 'Alle fiktiven Dokumente sind als erhalten markiert. Sie können den Fall als überprüft markieren.',
+    reviewPending: 'Es fehlen noch Dokumente.',
+    resetButton: 'Demo zurücksetzen',
+    disclaimer:
+      'Diese Demo ist vollständig lokal: Es wird keine Datei hochgeladen, keine Daten werden gespeichert oder gesendet, und sie stellt keinen echten Kunden oder Fall dar.',
   },
 } satisfies Dictionary;

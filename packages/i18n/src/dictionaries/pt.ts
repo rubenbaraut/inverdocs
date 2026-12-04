@@ -10,6 +10,7 @@ export default {
     solutions: 'Soluções',
     features: 'Funcionalidades',
     pricing: 'Preços',
+    demo: 'Demonstração',
     earlyAccess: 'Acesso antecipado',
   },
 
@@ -45,6 +46,9 @@ export default {
         body: 'Veja o que falta, envie lembretes e receba um aviso quando o processo estiver completo.',
       },
     ],
+    demoTitle: 'Demonstração interativa',
+    demoBody: 'Experimente o fluxo completo com um processo fictício, sem carregar nenhum ficheiro real.',
+    demoCta: 'Experimentar a demonstração',
     sectorsTitle: 'Pensado para o seu setor',
     sectorsBody:
       'Cada setor tem os seus próprios documentos, prazos e dores de cabeça. O InverDocs se adapta ao seu, não o contrário.',
@@ -272,5 +276,33 @@ export default {
     intro: 'Escreva-nos diretamente; somos uma pequena empresa em fase de validação, por isso respondemos nós próprios.',
     emailLabel: 'Email',
     note: 'Ainda não temos uma equipa de suporte ampla nem um tempo de resposta garantido — responderemos assim que possível.',
+  },
+
+  demo: {
+    title: 'Demonstração interativa',
+    intro: 'Experimente o fluxo completo com um processo fictício. Nenhum ficheiro real é carregado e nenhum dado real é pedido.',
+    caseLabel: 'Processo fictício',
+    caseName: 'Arrendamento — Apartamento no Eixample, 3º andar',
+    createLinkButton: 'Criar o link fictício',
+    linkLabel: 'Link fictício para o inquilino',
+    linkValue: 'inverdocs.com/d/demo-7f3a2b',
+    docsTitle: 'Documentos solicitados (fictícios)',
+    docs: [
+      { id: 'id', label: 'Cartão de cidadão ou passaporte' },
+      { id: 'payslips', label: 'Últimos 3 recibos de vencimento' },
+      { id: 'contract', label: 'Contrato de trabalho' },
+      { id: 'guarantee', label: 'Fiança bancária ou fiador' },
+    ],
+    sendButton: 'Enviar o link (simulado)',
+    progressTitle: 'Progresso do processo',
+    markReceivedHint: 'Clique num documento para simular que foi recebido.',
+    reminderButton: 'Enviar um lembrete (simulado)',
+    reminderSent: 'Lembrete simulado enviado — não foi enviado nenhum email real.',
+    reviewTitle: 'Revisão',
+    reviewComplete: 'Todos os documentos fictícios estão marcados como recebidos. Pode marcar o processo como revisto.',
+    reviewPending: 'Ainda faltam documentos por receber.',
+    resetButton: 'Reiniciar a demonstração',
+    disclaimer:
+      'Esta demonstração é totalmente local: nenhum ficheiro é carregado, nenhum dado é guardado ou enviado, e não representa nenhum cliente ou processo real.',
   },
 } satisfies Dictionary;

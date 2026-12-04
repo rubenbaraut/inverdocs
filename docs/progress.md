@@ -147,3 +147,29 @@ Demo interactiva (Fase 4) — es el único elemento grande de Fase 4 que no depe
 ### Próxima tarea
 
 Demo interactiva (Fase 4) — único elemento grande de Fase 4 que queda pendiente.
+
+## 2026-12-04 — Fase 4 (cierre): demo interactiva local
+
+### Hecho y comprobado
+
+- **Demo interactiva** × 7 idiomas (7 páginas nuevas), slug `demo` en todos los idiomas, añadida a la navegación principal y enlazada también desde una nueva sección teaser en la home (entre "cómo funciona" y "sectores", siguiendo el orden de `PRODUCT_SPEC.md`: "hero, problema, tres pasos, demo, sectores...").
+- Flujo 100% local y sin backend, tal como exige el spec ("expediente ficticio de alquiler, enlace simulado, selección de documentos ficticios, progreso, revisión y recordatorio simulado; reinicio; sin subir archivos ni pedir datos reales"):
+  1. Expediente ficticio fijo ("Lloguer — Pis a l'Eixample, 3r 2a").
+  2. Botón que revela un enlace simulado (texto `inverdocs.com/d/demo-7f3a2b`, no un enlace real) y un botón "Envia l'enllaç (simulat)" que solo cambia su propio estado visual.
+  3. Checklist de 4 documentos ficticios (DNI/NIE, nóminas, contrato, aval) que el usuario marca como "rebut" haciendo clic — simula la recepción, no sube ningún archivo.
+  4. Barra de progreso que se actualiza en tiempo real según los documentos marcados.
+  5. Sección de revisión que cambia de "faltan documentos" a "todo recibido" automáticamente al completar el 100%.
+  6. Botón de recordatorio simulado que muestra un aviso temporal (4s) sin enviar ningún correo real.
+  7. Botón de reinicio que vuelve todo el estado a cero.
+  - Todo implementado con JavaScript vanilla en el propio navegador (sin `fetch`, sin `localStorage`, sin backend) — ningún dato sale del navegador del visitante.
+- **Build verificado realmente**: 105 páginas generadas sin errores.
+- **Typecheck verificado realmente**: 0 errores/warnings/hints (20 archivos).
+- **Prueba funcional real en Chrome** (no solo visual): se ejecutó el flujo completo paso a paso — crear enlace, enviar (simulado), marcar los 4 documentos uno a uno, verificar que la barra de progreso sube a 100% y el texto de revisión cambia correctamente, y confirmar que "Reinicia la demo" vuelve la página exactamente al estado inicial.
+
+### Estado de Fase 4
+
+Con esto, todas las páginas previstas en `PRODUCT_SPEC.md` para Fase 4 están construidas y en producción: home, 4 sectores, precios, acceso anticipado, funcionalidades, cómo funciona, integraciones, seguridad, sobre nosotros, contacto y demo interactiva — en los 7 idiomas.
+
+### Próxima tarea
+
+Revisar con el propietario qué sigue según `IMPLEMENTATION_PLAN.md` (probablemente Fase 5: backend real para el formulario de acceso anticipado — D1, Turnstile, envío de email).

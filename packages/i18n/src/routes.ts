@@ -22,7 +22,8 @@ export type RouteId =
   | 'integrations'
   | 'security'
   | 'about'
-  | 'contact';
+  | 'contact'
+  | 'demo';
 
 export const ROUTES: Record<RouteId, Record<Locale, string>> = {
   home: { ca: '', es: '', en: '', fr: '', de: '', it: '', pt: '' },
@@ -142,6 +143,15 @@ export const ROUTES: Record<RouteId, Record<Locale, string>> = {
     de: 'kontakt',
     it: 'contatti',
     pt: 'contacto',
+  },
+  demo: {
+    ca: 'demo',
+    es: 'demo',
+    en: 'demo',
+    fr: 'demo',
+    de: 'demo',
+    it: 'demo',
+    pt: 'demo',
   },
 };
 

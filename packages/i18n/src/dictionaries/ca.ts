@@ -10,6 +10,7 @@ export default {
     solutions: 'Solucions',
     features: 'Funcionalitats',
     pricing: 'Preus',
+    demo: 'Demo',
     earlyAccess: 'Accés anticipat',
   },
 
@@ -45,6 +46,9 @@ export default {
         body: "Veus què falta, envies recordatoris i reps avís quan l'expedient està complet.",
       },
     ],
+    demoTitle: 'Demo interactiva',
+    demoBody: 'Prova el flux complet amb un expedient fictici, sense pujar cap fitxer real.',
+    demoCta: 'Prova la demo',
     sectorsTitle: 'Pensat per al teu sector',
     sectorsBody:
       "Cada sector té els seus propis documents, terminis i maldecaps. InverDocs s'adapta al teu, no al revés.",
@@ -271,5 +275,33 @@ export default {
     intro: 'Escriu-nos directament; som una empresa petita en fase de validació, així que responem nosaltres mateixos.',
     emailLabel: 'Correu',
     note: "Encara no tenim un equip de suport ampli ni un horari garantit de resposta — t'escriurem tan aviat com puguem.",
+  },
+
+  demo: {
+    title: 'Demo interactiva',
+    intro: 'Prova el flux sencer amb un expedient fictici. No es puja cap fitxer real ni es demana cap dada real.',
+    caseLabel: 'Expedient fictici',
+    caseName: 'Lloguer — Pis a l\'Eixample, 3r 2a',
+    createLinkButton: "Crea l'enllaç fictici",
+    linkLabel: 'Enllaç fictici per al llogater',
+    linkValue: 'inverdocs.com/d/demo-7f3a2b',
+    docsTitle: 'Documents sol·licitats (ficticis)',
+    docs: [
+      { id: 'id', label: 'DNI o NIE' },
+      { id: 'payslips', label: 'Últimes 3 nòmines' },
+      { id: 'contract', label: 'Contracte de treball' },
+      { id: 'guarantee', label: 'Aval bancari o fiador' },
+    ],
+    sendButton: "Envia l'enllaç (simulat)",
+    progressTitle: "Progrés de l'expedient",
+    markReceivedHint: "Clica un document per simular que s'ha rebut.",
+    reminderButton: 'Envia un recordatori (simulat)',
+    reminderSent: "Recordatori simulat enviat — no s'ha enviat cap correu real.",
+    reviewTitle: 'Revisió',
+    reviewComplete: "Tots els documents ficticis estan marcats com a rebuts. Pots marcar l'expedient com a revisat.",
+    reviewPending: 'Encara falten documents per rebre.',
+    resetButton: 'Reinicia la demo',
+    disclaimer:
+      'Aquesta demo és totalment local: no es puja cap fitxer, no es desa ni s\'envia cap dada, i no representa un client ni un expedient real.',
   },
 } satisfies Dictionary;

@@ -10,6 +10,7 @@ export default {
     solutions: 'Soluciones',
     features: 'Funcionalidades',
     pricing: 'Precios',
+    demo: 'Demo',
     earlyAccess: 'Acceso anticipado',
   },
 
@@ -45,6 +46,9 @@ export default {
         body: 'Ves qué falta, envías recordatorios y recibes aviso cuando el expediente está completo.',
       },
     ],
+    demoTitle: 'Demo interactiva',
+    demoBody: 'Prueba el flujo completo con un expediente ficticio, sin subir ningún archivo real.',
+    demoCta: 'Prueba la demo',
     sectorsTitle: 'Pensado para tu sector',
     sectorsBody:
       'Cada sector tiene sus propios documentos, plazos y quebraderos de cabeza. InverDocs se adapta al tuyo, no al revés.',
@@ -271,5 +275,33 @@ export default {
     intro: 'Escríbenos directamente; somos una empresa pequeña en fase de validación, así que respondemos nosotros mismos.',
     emailLabel: 'Correo',
     note: 'Todavía no tenemos un equipo de soporte amplio ni un horario garantizado de respuesta — te escribiremos en cuanto podamos.',
+  },
+
+  demo: {
+    title: 'Demo interactiva',
+    intro: 'Prueba el flujo completo con un expediente ficticio. No se sube ningún archivo real ni se pide ningún dato real.',
+    caseLabel: 'Expediente ficticio',
+    caseName: 'Alquiler — Piso en el Eixample, 3º 2ª',
+    createLinkButton: 'Crea el enlace ficticio',
+    linkLabel: 'Enlace ficticio para el inquilino',
+    linkValue: 'inverdocs.com/d/demo-7f3a2b',
+    docsTitle: 'Documentos solicitados (ficticios)',
+    docs: [
+      { id: 'id', label: 'DNI o NIE' },
+      { id: 'payslips', label: 'Últimas 3 nóminas' },
+      { id: 'contract', label: 'Contrato de trabajo' },
+      { id: 'guarantee', label: 'Aval bancario o fiador' },
+    ],
+    sendButton: 'Envía el enlace (simulado)',
+    progressTitle: 'Progreso del expediente',
+    markReceivedHint: 'Haz clic en un documento para simular que se ha recibido.',
+    reminderButton: 'Envía un recordatorio (simulado)',
+    reminderSent: 'Recordatorio simulado enviado — no se ha enviado ningún correo real.',
+    reviewTitle: 'Revisión',
+    reviewComplete: 'Todos los documentos ficticios están marcados como recibidos. Puedes marcar el expediente como revisado.',
+    reviewPending: 'Todavía faltan documentos por recibir.',
+    resetButton: 'Reinicia la demo',
+    disclaimer:
+      'Esta demo es totalmente local: no se sube ningún archivo, no se guarda ni se envía ningún dato, y no representa a ningún cliente ni expediente real.',
   },
 } satisfies Dictionary;
