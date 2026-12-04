@@ -46,7 +46,9 @@ pnpm build:docker   # equivalente a `pnpm build`, dentro de un contenedor Linux
 
 ## Despliegue
 
-No hay despliegue automatizado a producción desde este repositorio todavía. Ver el "Gate de producción" en `IMPLEMENTATION_PLAN.md` — requiere aprobación explícita del propietario y verificación legal/técnica antes de cualquier publicación real.
+`apps/web` se despliega a Cloudflare Workers mediante GitHub Actions (`.github/workflows/ci.yml`, job `deploy`): en cada push a `main` que pase typecheck/lint/build, se ejecuta `npx wrangler deploy` autenticado con el secret `CLOUDFLARE_API_TOKEN` (token acotado a este único Worker). Ver ADR 0003 para el porqué (se abandonó la integración Git nativa de Cloudflare Workers Builds por inconsistente).
+
+Esto es un único entorno (sin split staging/producción todavía — ver ADR y `docs/progress.md`). No implica aprobación de lanzamiento comercial: ver el "Gate de producción" en `IMPLEMENTATION_PLAN.md` — requiere aprobación explícita del propietario y verificación legal/técnica antes de cualquier publicación real orientada a usuarios finales.
 
 ## Documentación
 
