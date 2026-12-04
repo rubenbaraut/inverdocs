@@ -3,7 +3,8 @@ import SeoHead from '../../components/SeoHead.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import LocaleSuggestion from '../../components/LocaleSuggestion.astro';
-import { LOCALES, dictionaries, localePath, type Locale } from '@inverdocs/i18n';
+import DocMockup from '../../components/DocMockup.astro';
+import { LOCALES, LOCALE_NAMES, SECTOR_ROUTE_IDS, SECTOR_ROUTE_TO_ID, dictionaries, localePath, type Locale } from '@inverdocs/i18n';
 
 export function getStaticPaths() {
   return LOCALES.map((locale) => ({ params: { locale }, props: { locale } }));
@@ -22,37 +23,44 @@ const h = dict.home;
 		<Header locale={locale} dict={dict} />
 
 		<main>
-			<section class="mx-auto max-w-3xl px-6 py-20 text-center">
-				<p class="text-xs font-semibold uppercase tracking-wide text-accent">{h.heroEyebrow}</p>
-				<h1 class="mt-3 font-display text-3xl font-semibold tracking-tight sm:text-4xl">{h.tagline}</h1>
-				<p class="mx-auto mt-4 max-w-xl text-base text-text-muted sm:text-lg">{h.heroSubtitle}</p>
-				<div class="mt-8 flex flex-wrap items-center justify-center gap-4">
-					<a
-						href={localePath(locale, 'early-access')}
-						class="rounded-md bg-accent px-5 py-2.5 font-semibold text-text-on-dark hover:bg-accent-hover"
-					>
-						{h.ctaPrimary}
-					</a>
-					<a href="#how-it-works" class="font-semibold text-accent hover:text-accent-hover">
-						{h.ctaSecondary}
-					</a>
+			<section class="px-6 pb-20 pt-16 sm:pt-20">
+				<div class="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
+					<div>
+						<span class="tag border border-border-strong text-text-muted">
+							<span class="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true"></span>
+							{h.heroEyebrow}
+						</span>
+						<h1 class="text-display mt-5 max-w-xl">{h.tagline}</h1>
+						<p class="mt-5 max-w-md text-base text-text-muted sm:text-lg">{h.heroSubtitle}</p>
+						<div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+							<a href={localePath(locale, 'early-access')} class="btn btn-primary">{h.ctaPrimary}</a>
+							<a href="#how-it-works" class="link-accent">{h.ctaSecondary}</a>
+						</div>
+					</div>
+					<div class="relative">
+						<div class="absolute -right-4 -top-4 hidden h-full w-full rounded-lg bg-soft sm:block" aria-hidden="true"></div>
+						<div class="relative">
+							<DocMockup dict={dict} />
+						</div>
+					</div>
 				</div>
 			</section>
 
-			<section class="border-t border-border bg-surface px-6 py-16">
-				<div class="mx-auto max-w-2xl text-center">
-					<h2 class="font-display text-2xl font-semibold">{h.problemTitle}</h2>
+			<section class="border-y border-border bg-surface px-6 py-16">
+				<div class="mx-auto max-w-2xl border-l-2 border-accent pl-6">
+					<h2 class="text-section-title">{h.problemTitle}</h2>
 					<p class="mt-4 text-text-muted">{h.problemBody}</p>
 				</div>
 			</section>
 
-			<section id="how-it-works" class="px-6 py-16">
-				<div class="mx-auto max-w-4xl">
-					<h2 class="text-center font-display text-2xl font-semibold">{h.stepsTitle}</h2>
-					<ol class="mt-8 grid gap-8 sm:grid-cols-3">
+			<section id="how-it-works" class="px-6 py-20">
+				<div class="mx-auto max-w-5xl">
+					<h2 class="text-section-title">{h.stepsTitle}</h2>
+					<ol class="relative mt-10 grid gap-10 sm:grid-cols-3">
+						<div class="pointer-events-none absolute left-0 right-0 top-[0.6rem] hidden h-px bg-border sm:block" aria-hidden="true"></div>
 						{h.steps.map((step, i) => (
-							<li class="flex flex-col gap-2">
-								<span class="font-display text-sm font-semibold text-accent">0{i + 1}</span>
+							<li class="relative flex flex-col gap-2">
+								<span class="relative w-fit bg-warm pr-3 font-display text-sm font-semibold text-accent">0{i + 1}</span>
 								<h3 class="font-semibold">{step.title}</h3>
 								<p class="text-sm text-text-muted">{step.body}</p>
 							</li>
@@ -61,98 +69,104 @@ const h = dict.home;
 				</div>
 			</section>
 
-			<section class="border-t border-border px-6 py-16">
-				<div class="mx-auto max-w-2xl text-center">
-					<h2 class="font-display text-2xl font-semibold">{h.demoTitle}</h2>
-					<p class="mt-4 text-text-muted">{h.demoBody}</p>
-					<a
-						href={localePath(locale, 'demo')}
-						class="mt-6 inline-block font-semibold text-accent hover:text-accent-hover"
-					>
-						{h.demoCta} →
-					</a>
-				</div>
-			</section>
-
-			<section class="border-t border-border bg-surface px-6 py-16">
-				<div class="mx-auto max-w-2xl text-center">
-					<h2 class="font-display text-2xl font-semibold">{h.sectorsTitle}</h2>
-					<p class="mt-4 text-text-muted">{h.sectorsBody}</p>
-					<a
-						href={localePath(locale, 'solutions')}
-						class="mt-6 inline-block font-semibold text-accent hover:text-accent-hover"
-					>
-						{h.sectorsCta} →
-					</a>
+			<section class="border-y border-border bg-surface px-6 py-16">
+				<div class="mx-auto flex max-w-2xl flex-col items-start gap-3">
+					<h2 class="text-section-title">{h.demoTitle}</h2>
+					<p class="text-text-muted">{h.demoBody}</p>
+					<a href={localePath(locale, 'demo')} class="link-accent">{h.demoCta}</a>
 				</div>
 			</section>
 
 			<section class="px-6 py-16">
-				<div class="mx-auto max-w-4xl">
-					<h2 class="text-center font-display text-2xl font-semibold">{h.benefitsTitle}</h2>
-					<ul class="mt-8 grid gap-8 sm:grid-cols-2">
+				<div class="mx-auto max-w-5xl">
+					<div class="flex flex-wrap items-end justify-between gap-4">
+						<h2 class="text-section-title">{h.sectorsTitle}</h2>
+						<a href={localePath(locale, 'solutions')} class="link-accent">{h.sectorsCta}</a>
+					</div>
+					<p class="mt-3 max-w-xl text-text-muted">{h.sectorsBody}</p>
+					<ul class="mt-8 grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2">
+						{SECTOR_ROUTE_IDS.map((routeId) => {
+							const sector = dict.sectors[SECTOR_ROUTE_TO_ID[routeId]];
+							return (
+								<li class="bg-surface">
+									<a href={localePath(locale, routeId)} class="block p-5 hover:bg-soft/40">
+										<h3 class="font-semibold">{sector.name}</h3>
+										<p class="mt-1 text-sm text-text-muted">{sector.tagline}</p>
+									</a>
+								</li>
+							);
+						})}
+					</ul>
+				</div>
+			</section>
+
+			<section class="border-y border-border bg-surface px-6 py-16">
+				<div class="mx-auto max-w-5xl">
+					<h2 class="text-section-title">{h.benefitsTitle}</h2>
+					<ul class="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2">
 						{h.benefits.map((b) => (
-							<li>
-								<h3 class="font-semibold">{b.title}</h3>
-								<p class="mt-1 text-sm text-text-muted">{b.body}</p>
+							<li class="flex gap-4">
+								<span class="mt-1.5 h-2 w-2 shrink-0 rounded-sm bg-accent" aria-hidden="true"></span>
+								<div>
+									<h3 class="font-semibold">{b.title}</h3>
+									<p class="mt-1 text-sm text-text-muted">{b.body}</p>
+								</div>
 							</li>
 						))}
 					</ul>
 				</div>
 			</section>
 
-			<section class="border-t border-border bg-surface px-6 py-16">
-				<div class="mx-auto max-w-2xl text-center">
-					<h2 class="font-display text-2xl font-semibold">{h.integrationsTitle}</h2>
-					<p class="mt-4 text-text-muted">{h.integrationsBody}</p>
-					<p class="mt-2 text-xs font-semibold uppercase tracking-wide text-accent">{h.integrationsNote}</p>
-				</div>
-			</section>
-
-			<section class="px-6 py-16">
-				<div class="mx-auto max-w-2xl text-center">
-					<h2 class="font-display text-2xl font-semibold">{h.languagesTitle}</h2>
-					<p class="mt-4 text-text-muted">{h.languagesBody}</p>
-				</div>
-			</section>
-
-			<section class="border-t border-border bg-surface px-6 py-16">
-				<div class="mx-auto max-w-2xl text-center">
-					<h2 class="font-display text-2xl font-semibold">{h.pricingTeaserTitle}</h2>
-					<p class="mt-4 text-text-muted">{h.pricingTeaserBody}</p>
-					<a
-						href={localePath(locale, 'pricing')}
-						class="mt-6 inline-block font-semibold text-accent hover:text-accent-hover"
-					>
-						{h.pricingTeaserCta} →
-					</a>
-				</div>
-			</section>
-
 			<section class="px-6 py-16">
 				<div class="mx-auto max-w-2xl">
-					<h2 class="text-center font-display text-2xl font-semibold">{h.faqTitle}</h2>
-					<dl class="mt-8 flex flex-col gap-6">
-						{h.faq.map((item) => (
-							<div>
-								<dt class="font-semibold">{item.q}</dt>
-								<dd class="mt-1 text-sm text-text-muted">{item.a}</dd>
-							</div>
-						))}
-					</dl>
+					<h2 class="text-section-title">{h.integrationsTitle}</h2>
+					<p class="mt-4 text-text-muted">{h.integrationsBody}</p>
+					<span class="tag tag-pending mt-4">{h.integrationsNote}</span>
 				</div>
 			</section>
 
-			<section class="border-t border-border bg-ink px-6 py-16 text-center">
-				<div class="mx-auto max-w-xl">
-					<h2 class="font-display text-2xl font-semibold text-text-on-dark">{h.finalCtaTitle}</h2>
+			<section class="border-y border-border bg-surface px-6 py-16">
+				<div class="mx-auto max-w-2xl">
+					<h2 class="text-section-title">{h.languagesTitle}</h2>
+					<p class="mt-4 text-text-muted">{h.languagesBody}</p>
+					<ul class="mt-5 flex flex-wrap gap-2">
+						{LOCALES.map((l) => (
+							<li class="rounded-md border border-border px-2.5 py-1 text-sm text-text-muted">{LOCALE_NAMES[l]}</li>
+						))}
+					</ul>
+				</div>
+			</section>
+
+			<section class="px-6 py-16">
+				<div class="mx-auto flex max-w-2xl flex-col items-start gap-3">
+					<h2 class="text-section-title">{h.pricingTeaserTitle}</h2>
+					<p class="text-text-muted">{h.pricingTeaserBody}</p>
+					<a href={localePath(locale, 'pricing')} class="link-accent">{h.pricingTeaserCta}</a>
+				</div>
+			</section>
+
+			<section class="border-t border-border bg-surface px-6 py-16">
+				<div class="mx-auto max-w-2xl">
+					<h2 class="text-section-title">{h.faqTitle}</h2>
+					<div class="mt-8 flex flex-col divide-y divide-border border-t border-border">
+						{h.faq.map((item) => (
+							<details class="group py-4">
+								<summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold marker:content-none">
+									{item.q}
+									<span class="shrink-0 text-text-muted transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+								</summary>
+								<p class="mt-2 max-w-prose text-sm text-text-muted">{item.a}</p>
+							</details>
+						))}
+					</div>
+				</div>
+			</section>
+
+			<section class="border-t border-border bg-ink px-6 py-16">
+				<div class="mx-auto max-w-xl text-center">
+					<h2 class="text-section-title text-text-on-dark">{h.finalCtaTitle}</h2>
 					<p class="mt-3 text-text-on-dark-muted">{h.finalCtaBody}</p>
-					<a
-						href={localePath(locale, 'early-access')}
-						class="mt-6 inline-block rounded-md bg-warm px-5 py-2.5 font-semibold text-ink hover:bg-soft"
-					>
-						{h.finalCtaButton}
-					</a>
+					<a href={localePath(locale, 'early-access')} class="btn btn-on-dark mt-6">{h.finalCtaButton}</a>
 				</div>
 			</section>
 		</main>

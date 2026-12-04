@@ -293,6 +293,8 @@ export default {
       { id: 'contract', label: 'Contrato de trabalho' },
       { id: 'guarantee', label: 'Fiança bancária ou fiador' },
     ],
+    statusPending: 'Pendente',
+    statusReceived: 'Recebido',
     sendButton: 'Enviar o link (simulado)',
     progressTitle: 'Progresso do processo',
     markReceivedHint: 'Clique num documento para simular que foi recebido.',

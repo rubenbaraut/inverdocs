@@ -9,7 +9,9 @@ const { dict } = Astro.props;
 const a = dict.about;
 ---
 
-<section class="mx-auto max-w-2xl px-6 py-16 text-center">
-	<h1 class="font-display text-3xl font-semibold tracking-tight">{a.title}</h1>
-	<p class="mx-auto mt-6 max-w-xl text-left text-text-muted sm:text-center">{a.body}</p>
+<section class="px-6 py-16">
+	<div class="mx-auto max-w-2xl">
+		<h1 class="text-display">{a.title}</h1>
+		<p class="mt-6 max-w-xl border-l-2 border-accent pl-6 text-text-muted">{a.body}</p>
+	</div>
 </section>

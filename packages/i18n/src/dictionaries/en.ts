@@ -292,6 +292,8 @@ export default {
       { id: 'contract', label: 'Employment contract' },
       { id: 'guarantee', label: 'Bank guarantee or guarantor' },
     ],
+    statusPending: 'Pending',
+    statusReceived: 'Received',
     sendButton: 'Send the link (simulated)',
     progressTitle: 'Case progress',
     markReceivedHint: 'Click a document to simulate it being received.',

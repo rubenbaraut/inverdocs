@@ -9,26 +9,26 @@ interface Props {
 const { locale, dict } = Astro.props;
 ---
 
-<header class="border-b border-border">
-	<div class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-6 py-4">
-		<a href={localePath(locale, 'home')} class="flex items-center gap-2">
-			<svg viewBox="0 0 64 64" class="h-8 w-8" role="img" aria-label="InverDocs">
+<header class="sticky top-0 z-20 border-b border-border bg-warm/90 backdrop-blur">
+	<div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-3.5">
+		<a href={localePath(locale, 'home')} class="flex items-center gap-2.5">
+			<svg viewBox="0 0 64 64" class="h-7 w-7" role="img" aria-label="InverDocs">
 				<rect x="1" y="1" width="62" height="62" rx="16" fill="#12372A" />
 				<rect x="18" y="26" width="7" height="22" rx="3.5" fill="#F7F8F3" />
 				<rect x="18" y="15" width="7" height="7" rx="2" fill="#287D68" />
 				<rect x="33" y="18" width="7" height="30" rx="2" fill="#F7F8F3" />
 				<path d="M40 18 A15 15 0 0 1 40 48 L40 41 A8 8 0 0 0 40 25 Z" fill="#F7F8F3" />
 			</svg>
-			<span class="font-display font-semibold text-lg tracking-tight">inverdocs</span>
+			<span class="font-display text-[1.05rem] font-semibold tracking-tight">inverdocs</span>
 		</a>
-		<nav class="flex items-center gap-5 text-sm">
-			<a href={localePath(locale, 'solutions')} class="text-text hover:text-accent">{dict.nav.solutions}</a>
-			<a href={localePath(locale, 'features')} class="hidden text-text hover:text-accent sm:inline">{dict.nav.features}</a>
-			<a href={localePath(locale, 'pricing')} class="text-text hover:text-accent">{dict.nav.pricing}</a>
-			<a href={localePath(locale, 'demo')} class="hidden text-text hover:text-accent sm:inline">{dict.nav.demo}</a>
+		<nav class="flex items-center gap-6 text-sm">
+			<a href={localePath(locale, 'solutions')} class="hidden text-text/80 hover:text-text md:inline">{dict.nav.solutions}</a>
+			<a href={localePath(locale, 'features')} class="hidden text-text/80 hover:text-text md:inline">{dict.nav.features}</a>
+			<a href={localePath(locale, 'pricing')} class="hidden text-text/80 hover:text-text sm:inline">{dict.nav.pricing}</a>
+			<a href={localePath(locale, 'demo')} class="hidden text-text/80 hover:text-text sm:inline">{dict.nav.demo}</a>
 			<a
 				href={localePath(locale, 'early-access')}
-				class="rounded-md bg-accent px-3 py-1.5 font-semibold text-text-on-dark hover:bg-accent-hover"
+				class="btn btn-primary"
 			>
 				{dict.nav.earlyAccess}
 			</a>

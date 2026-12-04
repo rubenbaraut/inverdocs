@@ -10,12 +10,11 @@ const ip = dict.integrationsPage;
 const h = dict.home;
 ---
 
-<section class="mx-auto max-w-2xl px-6 py-16 text-center">
-	<h1 class="font-display text-3xl font-semibold tracking-tight">{ip.title}</h1>
-	<p class="mx-auto mt-4 max-w-xl text-text-muted">{ip.intro}</p>
-</section>
-
-<section class="border-t border-border bg-surface px-6 py-12 text-center">
-	<p class="mx-auto max-w-xl text-text-muted">{h.integrationsBody}</p>
-	<p class="mt-3 text-xs font-semibold uppercase tracking-wide text-accent">{h.integrationsNote}</p>
+<section class="px-6 py-16">
+	<div class="mx-auto max-w-2xl">
+		<h1 class="text-display">{ip.title}</h1>
+		<p class="mt-4 max-w-xl text-text-muted">{ip.intro}</p>
+		<p class="mt-6 max-w-xl border-l-2 border-accent pl-6 text-text-muted">{h.integrationsBody}</p>
+		<span class="tag tag-pending mt-5">{h.integrationsNote}</span>
+	</div>
 </section>

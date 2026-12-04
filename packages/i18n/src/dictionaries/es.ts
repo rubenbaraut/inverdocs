@@ -292,6 +292,8 @@ export default {
       { id: 'contract', label: 'Contrato de trabajo' },
       { id: 'guarantee', label: 'Aval bancario o fiador' },
     ],
+    statusPending: 'Pendiente',
+    statusReceived: 'Recibido',
     sendButton: 'Envía el enlace (simulado)',
     progressTitle: 'Progreso del expediente',
     markReceivedHint: 'Haz clic en un documento para simular que se ha recibido.',

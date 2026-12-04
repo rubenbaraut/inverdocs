@@ -10,39 +10,43 @@ const { locale, dict } = Astro.props;
 const p = dict.pricing;
 ---
 
-<section class="mx-auto max-w-2xl px-6 py-16 text-center">
-	<h1 class="font-display text-3xl font-semibold tracking-tight">{p.title}</h1>
-	<p class="mx-auto mt-4 max-w-xl text-text-muted">{p.intro}</p>
-	<p class="mt-2 text-xs font-semibold uppercase tracking-wide text-accent">{p.prelaunchNote}</p>
+<section class="px-6 pb-12 pt-16">
+	<div class="mx-auto max-w-2xl">
+		<h1 class="text-display">{p.title}</h1>
+		<p class="mt-4 max-w-xl text-text-muted">{p.intro}</p>
+		<span class="tag tag-pending mt-4">{p.prelaunchNote}</span>
+	</div>
 </section>
 
 <section class="border-t border-border px-6 py-12">
-	<div class="mx-auto grid max-w-4xl gap-6 sm:grid-cols-3">
+	<div class="mx-auto grid max-w-5xl gap-6 lg:grid-cols-3">
 		{p.plans.map((plan) => (
 			<div
 				class:list={[
-					'flex flex-col gap-4 rounded-lg border p-6',
-					plan.highlighted ? 'border-accent bg-surface ring-1 ring-accent' : 'border-border bg-surface',
+					'flex flex-col gap-5 rounded-lg p-7',
+					plan.highlighted ? 'bg-ink text-text-on-dark lg:-my-4 lg:py-11' : 'border border-border bg-surface',
 				]}
 			>
-				<h2 class="font-display font-semibold">{plan.name}</h2>
-				<p class="font-display text-2xl font-semibold">{plan.price}</p>
-				<ul class="flex flex-col gap-2 text-sm text-text-muted">
+				<div>
+					<h2 class="font-display font-semibold">{plan.name}</h2>
+					<p class:list={['mt-2 font-display text-3xl font-semibold', plan.highlighted && 'text-text-on-dark']}>
+						{plan.price}
+					</p>
+				</div>
+				<ul class="flex flex-col gap-2.5 text-sm">
 					{plan.features.map((f) => (
-						<li class="flex items-start gap-2">
-							<span aria-hidden="true" class="mt-0.5 text-accent">—</span>
-							<span>{f}</span>
+						<li class="flex items-start gap-2.5">
+							<span
+								class:list={['mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full', plan.highlighted ? 'bg-text-on-dark' : 'bg-accent']}
+								aria-hidden="true"
+							></span>
+							<span class={plan.highlighted ? 'text-text-on-dark-muted' : 'text-text-muted'}>{f}</span>
 						</li>
 					))}
 				</ul>
 				<a
 					href={`${localePath(locale, 'early-access')}?plan=${plan.id}`}
-					class:list={[
-						'mt-auto rounded-md px-4 py-2 text-center font-semibold',
-						plan.highlighted
-							? 'bg-accent text-text-on-dark hover:bg-accent-hover'
-							: 'border border-border-strong text-text hover:bg-soft',
-					]}
+					class:list={['mt-auto', plan.highlighted ? 'btn btn-on-dark' : 'btn btn-secondary']}
 				>
 					{plan.cta}
 				</a>

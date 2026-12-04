@@ -297,6 +297,8 @@ export default {
       { id: 'contract', label: 'Contrat de travail' },
       { id: 'guarantee', label: 'Garantie bancaire ou garant' },
     ],
+    statusPending: 'En attente',
+    statusReceived: 'Reçu',
     sendButton: 'Envoyer le lien (simulé)',
     progressTitle: 'Progression du dossier',
     markReceivedHint: 'Cliquez sur un document pour simuler sa réception.',

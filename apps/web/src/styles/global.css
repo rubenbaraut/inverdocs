@@ -85,3 +85,134 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/*
+ * Lenguaje visual compartido, reutilizado en todas las páginas en vez de
+ * repetir utilidades ad hoc por componente (DESIGN_SYSTEM.md: jerarquía
+ * tipográfica clara, radios 6–12px, sombras limitadas, sin exceso de
+ * tarjetas). Escala tipográfica fluida (clamp) para titulares.
+ */
+.text-display {
+  font-size: clamp(2.25rem, 1.85rem + 2vw, 3.375rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+
+.text-section-title {
+  font-size: clamp(1.5rem, 1.32rem + 0.8vw, 1.875rem);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  font-weight: 600;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: var(--radius-md);
+  padding: 0.7rem 1.35rem;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.btn-primary {
+  background: var(--color-accent);
+  color: var(--color-text-on-dark);
+}
+.btn-primary:hover {
+  background: var(--color-accent-hover);
+}
+
+.btn-secondary {
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-text);
+}
+.btn-secondary:hover {
+  background: var(--color-soft);
+}
+
+.btn-on-dark {
+  background: var(--color-warm);
+  color: var(--color-ink);
+}
+.btn-on-dark:hover {
+  background: var(--color-soft);
+}
+
+.btn-sm {
+  padding: 0.4rem 0.9rem;
+  font-size: 0.8125rem;
+}
+
+.link-accent {
+  color: var(--color-accent);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+.link-accent:hover {
+  color: var(--color-accent-hover);
+  text-decoration: underline;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: 999px;
+  padding: 0.1875rem 0.625rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.tag-pending {
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-text-muted);
+}
+.tag-received {
+  background: var(--color-soft);
+  color: var(--color-ink);
+}
+
+/* Ventana de producto: usada en el mockup del héroe y en la demo
+ * interactiva, para que ambas compartan el mismo lenguaje visual
+ * (DESIGN_SYSTEM.md: "mockups de producto realistas... y etiqueta de
+ * demostración"). */
+.mock-window {
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  box-shadow: 0 1px 2px rgba(18, 55, 42, 0.05), 0 12px 32px rgba(18, 55, 42, 0.07);
+  overflow: hidden;
+}
+.mock-window-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-warm);
+  padding: 0.7rem 1rem;
+}
+.mock-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--color-border-strong);
+  opacity: 0.45;
+}
+.mock-doc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-top: 1px solid var(--color-border);
+  padding: 0.7rem 0;
+}
+.mock-doc-row:first-child {
+  border-top: none;
+}

@@ -295,6 +295,8 @@ export default {
       { id: 'contract', label: 'Arbeitsvertrag' },
       { id: 'guarantee', label: 'Bankbürgschaft oder Bürge' },
     ],
+    statusPending: 'Ausstehend',
+    statusReceived: 'Erhalten',
     sendButton: 'Link senden (simuliert)',
     progressTitle: 'Fortschritt des Falls',
     markReceivedHint: 'Klicken Sie auf ein Dokument, um den Empfang zu simulieren.',

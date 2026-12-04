@@ -1,0 +1,40 @@
+---
+import type { Dictionary } from '@inverdocs/i18n';
+
+interface Props {
+  dict: Dictionary;
+}
+
+const { dict } = Astro.props;
+const { demo, nav } = dict;
+// Vista estática del mismo expedient fictici que la demo interactiva (no
+// inventa datos nuevos): dos documents ja marcats com a "rebut" y dos
+// pendents, para mostrar de un vistazo lo que hace el producto.
+const rows = demo.docs.map((doc, i) => ({ ...doc, received: i < 2 }));
+---
+
+<div class="mock-window w-full max-w-md">
+	<div class="mock-window-bar">
+		<span class="mock-dot" aria-hidden="true"></span>
+		<span class="mock-dot" aria-hidden="true"></span>
+		<span class="mock-dot" aria-hidden="true"></span>
+		<span class="ml-2 flex-1 truncate rounded-sm bg-surface px-2 py-0.5 font-mono text-xs text-text-muted">
+			{demo.linkValue}
+		</span>
+		<span class="tag border border-border-strong text-text-muted">{nav.demo}</span>
+	</div>
+	<div class="p-5">
+		<p class="text-xs text-text-muted">{demo.caseLabel}</p>
+		<p class="mt-0.5 font-display font-semibold">{demo.caseName}</p>
+		<div class="mt-4">
+			{rows.map((row) => (
+				<div class="mock-doc-row">
+					<span class="text-sm">{row.label}</span>
+					<span class:list={['tag', row.received ? 'tag-received' : 'tag-pending']}>
+						{row.received ? demo.statusReceived : demo.statusPending}
+					</span>
+				</div>
+			))}
+		</div>
+	</div>
+</div>

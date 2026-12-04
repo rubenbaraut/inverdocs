@@ -162,6 +162,8 @@ export interface Dictionary {
     linkValue: string;
     docsTitle: string;
     docs: { id: string; label: string }[];
+    statusPending: string;
+    statusReceived: string;
     sendButton: string;
     progressTitle: string;
     markReceivedHint: string;

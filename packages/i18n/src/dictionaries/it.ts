@@ -293,6 +293,8 @@ export default {
       { id: 'contract', label: 'Contratto di lavoro' },
       { id: 'guarantee', label: 'Garanzia bancaria o garante' },
     ],
+    statusPending: 'In attesa',
+    statusReceived: 'Ricevuto',
     sendButton: 'Invia il link (simulato)',
     progressTitle: 'Avanzamento della pratica',
     markReceivedHint: 'Clicca su un documento per simulare che sia stato ricevuto.',

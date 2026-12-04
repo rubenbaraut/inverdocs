@@ -9,90 +9,88 @@ const { dict } = Astro.props;
 const d = dict.demo;
 ---
 
-<section class="mx-auto max-w-2xl px-6 py-16 text-center">
-	<h1 class="font-display text-3xl font-semibold tracking-tight">{d.title}</h1>
-	<p class="mx-auto mt-4 max-w-xl text-text-muted">{d.intro}</p>
+<section class="px-6 pb-12 pt-16">
+	<div class="mx-auto max-w-2xl">
+		<h1 class="text-display">{d.title}</h1>
+		<p class="mt-4 max-w-xl text-text-muted">{d.intro}</p>
+	</div>
 </section>
 
 <section class="border-t border-border px-6 py-12">
-	<div id="demo-app" class="mx-auto max-w-xl rounded-lg border border-border bg-surface p-6 text-left">
-		<p class="text-xs font-semibold uppercase tracking-wide text-text-muted">{d.caseLabel}</p>
-		<p class="mt-1 font-display text-lg font-semibold">{d.caseName}</p>
-
-		<div data-step="intro" class="mt-6">
-			<button
-				type="button"
-				data-action="create-link"
-				class="rounded-md bg-accent px-4 py-2 font-semibold text-text-on-dark hover:bg-accent-hover"
-			>
-				{d.createLinkButton}
-			</button>
+	<div id="demo-app" class="mock-window mx-auto max-w-xl" data-status-received={d.statusReceived}>
+		<div class="mock-window-bar">
+			<span class="mock-dot" aria-hidden="true"></span>
+			<span class="mock-dot" aria-hidden="true"></span>
+			<span class="mock-dot" aria-hidden="true"></span>
+			<span class="ml-2 flex-1 truncate rounded-sm bg-surface px-2 py-0.5 font-mono text-xs text-text-muted">
+				{d.linkValue}
+			</span>
 		</div>
 
-		<div data-step="flow" hidden class="mt-6 flex flex-col gap-6">
-			<div>
-				<p class="text-xs font-semibold uppercase tracking-wide text-text-muted">{d.linkLabel}</p>
-				<div class="mt-1 flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-warm px-3 py-2">
-					<span class="font-mono text-sm">{d.linkValue}</span>
-					<button
-						type="button"
-						data-action="send"
-						class="shrink-0 rounded-md bg-accent px-3 py-1.5 text-xs font-semibold text-text-on-dark hover:bg-accent-hover disabled:opacity-60"
-					>
+		<div class="p-6">
+			<p class="text-xs text-text-muted">{d.caseLabel}</p>
+			<p class="mt-0.5 font-display text-lg font-semibold">{d.caseName}</p>
+
+			<div data-step="intro" class="mt-6">
+				<button type="button" data-action="create-link" class="btn btn-primary">
+					{d.createLinkButton}
+				</button>
+			</div>
+
+			<div data-step="flow" hidden class="mt-6 flex flex-col gap-6">
+				<div>
+					<p class="text-xs text-text-muted">{d.linkLabel}</p>
+					<button type="button" data-action="send" class="btn btn-secondary btn-sm mt-2">
 						{d.sendButton}
 					</button>
 				</div>
-			</div>
 
-			<div>
-				<p class="font-semibold">{d.docsTitle}</p>
-				<p class="mt-1 text-xs text-text-muted">{d.markReceivedHint}</p>
-				<ul class="mt-3 flex flex-col gap-2">
-					{d.docs.map((doc) => (
-						<li>
-							<button
-								type="button"
-								data-action="toggle-doc"
-								data-received="false"
-								class="flex w-full items-center gap-2 rounded-md border border-border px-3 py-2 text-left text-sm hover:border-accent"
-							>
-								<span data-el="check" class="inline-block h-4 w-4 shrink-0 rounded border border-border"></span>
-								<span>{doc.label}</span>
-							</button>
-						</li>
-					))}
-				</ul>
-			</div>
+				<div>
+					<p class="font-semibold">{d.docsTitle}</p>
+					<p class="mt-1 text-xs text-text-muted">{d.markReceivedHint}</p>
+					<ul class="mt-3 flex flex-col gap-2">
+						{d.docs.map((doc) => (
+							<li>
+								<button
+									type="button"
+									data-action="toggle-doc"
+									data-received="false"
+									class="flex w-full items-center justify-between gap-3 rounded-md border border-border px-3 py-2.5 text-left text-sm hover:border-border-strong"
+								>
+									<span>{doc.label}</span>
+									<span data-el="tag" class="tag tag-pending">{d.statusPending}</span>
+								</button>
+							</li>
+						))}
+					</ul>
+				</div>
 
-			<div>
-				<p class="font-semibold">{d.progressTitle}</p>
-				<div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-warm">
-					<div data-el="progress-bar" class="h-2 rounded-full bg-accent transition-all" style="width: 0%"></div>
+				<div>
+					<p class="font-semibold">{d.progressTitle}</p>
+					<div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-soft">
+						<div data-el="progress-bar" class="h-1.5 rounded-full bg-accent transition-all" style="width: 0%"></div>
+					</div>
+				</div>
+
+				<div>
+					<button type="button" data-action="reminder" class="btn btn-secondary btn-sm">
+						{d.reminderButton}
+					</button>
+					<p data-el="reminder-note" hidden class="mt-2 text-xs text-accent">{d.reminderSent}</p>
+				</div>
+
+				<div class="border-t border-border pt-5">
+					<p class="font-semibold">{d.reviewTitle}</p>
+					<p data-el="review-pending" class="mt-1 text-sm text-text-muted">{d.reviewPending}</p>
+					<p data-el="review-complete" hidden class="mt-1 text-sm text-text-muted">{d.reviewComplete}</p>
 				</div>
 			</div>
 
-			<div>
-				<button
-					type="button"
-					data-action="reminder"
-					class="rounded-md border border-border px-3 py-1.5 text-sm font-semibold hover:border-accent"
-				>
-					{d.reminderButton}
+			<div class="mt-6 border-t border-border pt-4">
+				<button type="button" data-action="reset" class="text-sm font-semibold text-text-muted hover:text-accent">
+					{d.resetButton}
 				</button>
-				<p data-el="reminder-note" hidden class="mt-2 text-xs text-accent">{d.reminderSent}</p>
 			</div>
-
-			<div class="border-t border-border pt-4">
-				<p class="font-semibold">{d.reviewTitle}</p>
-				<p data-el="review-pending" class="mt-1 text-sm text-text-muted">{d.reviewPending}</p>
-				<p data-el="review-complete" hidden class="mt-1 text-sm text-text-muted">{d.reviewComplete}</p>
-			</div>
-		</div>
-
-		<div class="mt-6 border-t border-border pt-4">
-			<button type="button" data-action="reset" class="text-sm font-semibold text-text-muted hover:text-accent">
-				{d.resetButton}
-			</button>
 		</div>
 	</div>
 
@@ -111,6 +109,7 @@ const d = dict.demo;
 		const reviewPending = app.querySelector('[data-el="review-pending"]');
 		const reviewComplete = app.querySelector('[data-el="review-complete"]');
 		const docButtons = Array.from(app.querySelectorAll('[data-action="toggle-doc"]'));
+		const statusReceived = app.dataset.statusReceived;
 		let reminderTimeout;
 
 		function updateProgress() {
@@ -134,10 +133,20 @@ const d = dict.demo;
 			}
 			docButtons.forEach((btn) => {
 				btn.dataset.received = 'false';
-				btn.querySelector('[data-el="check"]')?.classList.remove('bg-accent', 'border-accent');
+				const tag = btn.querySelector('[data-el="tag"]');
+				if (tag) {
+					tag.textContent = tag.dataset.pendingLabel;
+					tag.classList.remove('tag-received');
+					tag.classList.add('tag-pending');
+				}
 			});
 			updateProgress();
 		}
+
+		docButtons.forEach((btn) => {
+			const tag = btn.querySelector('[data-el="tag"]');
+			if (tag) tag.dataset.pendingLabel = tag.textContent ?? '';
+		});
 
 		app.querySelector('[data-action="create-link"]')?.addEventListener('click', () => {
 			introStep?.setAttribute('hidden', '');
@@ -159,9 +168,12 @@ const d = dict.demo;
 			btn.addEventListener('click', () => {
 				const received = btn.dataset.received === 'true';
 				btn.dataset.received = received ? 'false' : 'true';
-				const check = btn.querySelector('[data-el="check"]');
-				check?.classList.toggle('bg-accent', !received);
-				check?.classList.toggle('border-accent', !received);
+				const tag = btn.querySelector('[data-el="tag"]');
+				if (tag) {
+					tag.textContent = received ? tag.dataset.pendingLabel : statusReceived;
+					tag.classList.toggle('tag-received', !received);
+					tag.classList.toggle('tag-pending', received);
+				}
 				updateProgress();
 			});
 		});

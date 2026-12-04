@@ -173,3 +173,25 @@ Con esto, todas las páginas previstas en `PRODUCT_SPEC.md` para Fase 4 están c
 ### Próxima tarea
 
 Revisar con el propietario qué sigue según `IMPLEMENTATION_PLAN.md` (probablemente Fase 5: backend real para el formulario de acceso anticipado — D1, Turnstile, envío de email).
+
+## 2026-12-04 — Rediseño visual de Fase 4 (ver ADR 0007)
+
+### Motivo
+
+El propietario revisó el resultado y lo consideró "cero atractivo... muy sencillo... de página creada por alguien que no tiene ni idea de montar páginas web", pidiendo explícitamente un diseño más cuidado porque "el diseño de la página es muy importante".
+
+### Hecho y comprobado
+
+- Nuevo dispositivo visual propio: ventana de producto (`DocMockup.astro`) que reutiliza el mismo expediente ficticio de la demo (sin inventar contenido nuevo), usado como imagen de héroe en la home y en la propia página de Demo.
+- Chips de estado (pendiente/recibido) como lenguaje visual consistente entre el mockup del héroe, la demo interactiva y la página de Seguridad (controles actuales vs. previstos).
+- Héroe a dos columnas, bloque de "problema" como cita editorial, pasos conectados con línea, sectores como lista compacta, FAQ como acordeón interactivo, plan de precios destacado con fondo oscuro.
+- Eliminados los patrones genéricos: etiquetas en versales con tracking, flechas "→" en enlaces, bullets de guion repetidos.
+- Capa de componentes compartida en `global.css` (`.btn`, `.tag`, `.mock-window`, escala tipográfica fluida) aplicada de forma consistente en las 14 páginas de Fase 4.
+- Sin cambios de paleta, tipografía ni monograma — mejora de implementación dentro del sistema de diseño ya aprobado (`DESIGN_SYSTEM.md`), no un nuevo checkpoint de marca.
+- **Build verificado realmente**: 105 páginas sin errores.
+- **Typecheck verificado realmente**: 0 errores/warnings/hints.
+- **Revisión visual real en Chrome**: catalán en móvil (~614px: héroe, problema, pasos, sectores, FAQ interactivo, CTA final, footer) y alemán en escritorio (1400px: héroe a dos columnas, precios con plan destacado, sectores, beneficios) para confirmar que los textos largos en alemán no desbordan. Probado también el flujo interactivo completo de la demo con el nuevo estilo de chips.
+
+### Próxima tarea
+
+Pendiente de confirmación del propietario sobre el nuevo diseño antes de continuar con Fase 5.
