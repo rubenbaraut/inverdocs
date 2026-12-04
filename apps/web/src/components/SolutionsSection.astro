@@ -1,4 +1,5 @@
 ---
+import Icon, { SECTOR_ICONS } from './Icon.astro';
 import { SECTOR_ROUTE_IDS, SECTOR_ROUTE_TO_ID, localePath, type Dictionary, type Locale } from '@inverdocs/i18n';
 
 interface Props {
@@ -9,7 +10,7 @@ interface Props {
 const { locale, dict } = Astro.props;
 ---
 
-<section class="px-6 pb-12 pt-16">
+<section class="gradient-mesh px-6 pb-12 pt-16">
 	<div class="mx-auto max-w-2xl">
 		<h1 class="text-display">{dict.solutions.title}</h1>
 		<p class="mt-4 max-w-xl text-text-muted">{dict.solutions.intro}</p>
@@ -17,12 +18,19 @@ const { locale, dict } = Astro.props;
 </section>
 
 <section class="border-t border-border px-6 py-12">
-	<div class="mx-auto grid max-w-5xl gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2">
+	<div class="mx-auto grid max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-3">
 		{SECTOR_ROUTE_IDS.map((routeId) => {
-			const sector = dict.sectors[SECTOR_ROUTE_TO_ID[routeId]];
+			const sectorId = SECTOR_ROUTE_TO_ID[routeId];
+			const sector = dict.sectors[sectorId];
 			return (
-				<a href={localePath(locale, routeId)} class="flex flex-col gap-2 bg-surface p-6 hover:bg-soft/40">
-					<h2 class="font-display font-semibold">{sector.name}</h2>
+				<a
+					href={localePath(locale, routeId)}
+					class="group flex flex-col gap-2 rounded-lg border border-border bg-surface p-6 transition-shadow hover:border-border-strong hover:shadow-[0_8px_24px_rgba(18,55,42,0.08)]"
+				>
+					<span class="icon-badge h-10 w-10 transition-colors group-hover:bg-accent group-hover:text-text-on-dark">
+						<Icon name={SECTOR_ICONS[sectorId]} class="h-5 w-5" />
+					</span>
+					<h2 class="mt-2 font-display font-semibold">{sector.name}</h2>
 					<p class="text-sm font-semibold text-accent">{sector.tagline}</p>
 					<p class="mt-1 text-sm text-text-muted">{sector.intro}</p>
 				</a>

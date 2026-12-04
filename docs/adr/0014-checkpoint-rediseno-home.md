@@ -1,7 +1,7 @@
 # ADR 0014 — Checkpoint de diseño: rediseño visual de la home (muestra)
 
 Fecha: 2026-12-04
-Estado: Propuesto (pendiente de aprobación del propietario)
+Estado: Aceptado — el propietario aprobó la muestra ("ara ha millorat moltíssim") y pidió extenderla a todo el sitio; ver ADR 0015 para el alcance completo.
 
 ## Contexto
 
@@ -23,6 +23,6 @@ Rediseño de `/[locale]/index.astro` (y los componentes que usa: `Header`, `Foot
 
 Build + typecheck reales (0 errores) y revisión visual real en Chrome de la home en catalán (hero, pasos, sectores, beneficios, integraciones, FAQ, CTA final).
 
-## Pendiente
+## Resultado
 
-Aprobación explícita del propietario para extender este lenguaje visual (iconos, tarjetas, degradados) al resto de páginas (soluciones, sectores individuales, precios, funcionalidades, seguridad, sobre nosotros, contacto, demo) y componentes compartidos (Header/Footer ya se ven en todo el sitio sin cambios de fondo; solo se tocó tipografía de titulares). Si se aprueba, se actualizará `DESIGN_SYSTEM.md` para reflejar esta decisión (reemplaza "evitar gradientes decorativos").
+Aprobado y extendido a todo el sitio el mismo día — ver ADR 0015.

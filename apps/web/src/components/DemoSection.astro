@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 import type { Dictionary } from '@inverdocs/i18n';
 
 interface Props {
@@ -9,7 +10,7 @@ const { dict } = Astro.props;
 const d = dict.demo;
 ---
 
-<section class="px-6 pb-12 pt-16">
+<section class="gradient-mesh px-6 pb-12 pt-16">
 	<div class="mx-auto max-w-2xl">
 		<h1 class="text-display">{d.title}</h1>
 		<p class="mt-4 max-w-xl text-text-muted">{d.intro}</p>
@@ -58,7 +59,11 @@ const d = dict.demo;
 									class="flex w-full items-center justify-between gap-3 rounded-md border border-border px-3 py-2.5 text-left text-sm hover:border-border-strong"
 								>
 									<span>{doc.label}</span>
-									<span data-el="tag" class="tag tag-pending">{d.statusPending}</span>
+									<span data-el="tag" class="tag tag-pending">
+										<Icon name="clock" data-el="tag-icon-pending" class="h-3.5 w-3.5" />
+										<Icon name="check-circle" data-el="tag-icon-received" class="hidden h-3.5 w-3.5" />
+										<span data-el="tag-text">{d.statusPending}</span>
+									</span>
 								</button>
 							</li>
 						))}
@@ -112,6 +117,17 @@ const d = dict.demo;
 		const statusReceived = app.dataset.statusReceived;
 		let reminderTimeout;
 
+		function setTagState(tag, received, pendingLabel) {
+			const text = tag.querySelector('[data-el="tag-text"]');
+			const pendingIcon = tag.querySelector('[data-el="tag-icon-pending"]');
+			const receivedIcon = tag.querySelector('[data-el="tag-icon-received"]');
+			if (text) text.textContent = received ? statusReceived : pendingLabel;
+			pendingIcon?.classList.toggle('hidden', received);
+			receivedIcon?.classList.toggle('hidden', !received);
+			tag.classList.toggle('tag-received', received);
+			tag.classList.toggle('tag-pending', !received);
+		}
+
 		function updateProgress() {
 			const total = docButtons.length;
 			const received = docButtons.filter((btn) => btn.dataset.received === 'true').length;
@@ -134,18 +150,15 @@ const d = dict.demo;
 			docButtons.forEach((btn) => {
 				btn.dataset.received = 'false';
 				const tag = btn.querySelector('[data-el="tag"]');
-				if (tag) {
-					tag.textContent = tag.dataset.pendingLabel;
-					tag.classList.remove('tag-received');
-					tag.classList.add('tag-pending');
-				}
+				if (tag) setTagState(tag, false, tag.dataset.pendingLabel);
 			});
 			updateProgress();
 		}
 
 		docButtons.forEach((btn) => {
 			const tag = btn.querySelector('[data-el="tag"]');
-			if (tag) tag.dataset.pendingLabel = tag.textContent ?? '';
+			const text = tag?.querySelector('[data-el="tag-text"]');
+			if (tag && text) tag.dataset.pendingLabel = text.textContent ?? '';
 		});
 
 		app.querySelector('[data-action="create-link"]')?.addEventListener('click', () => {
@@ -169,11 +182,7 @@ const d = dict.demo;
 				const received = btn.dataset.received === 'true';
 				btn.dataset.received = received ? 'false' : 'true';
 				const tag = btn.querySelector('[data-el="tag"]');
-				if (tag) {
-					tag.textContent = received ? tag.dataset.pendingLabel : statusReceived;
-					tag.classList.toggle('tag-received', !received);
-					tag.classList.toggle('tag-pending', received);
-				}
+				if (tag) setTagState(tag, !received, tag.dataset.pendingLabel);
 				updateProgress();
 			});
 		});

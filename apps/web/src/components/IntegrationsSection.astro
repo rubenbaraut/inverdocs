@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 import type { Dictionary } from '@inverdocs/i18n';
 
 interface Props {
@@ -10,11 +11,19 @@ const ip = dict.integrationsPage;
 const h = dict.home;
 ---
 
-<section class="px-6 py-16">
+<section class="gradient-mesh px-6 py-16">
 	<div class="mx-auto max-w-2xl">
 		<h1 class="text-display">{ip.title}</h1>
 		<p class="mt-4 max-w-xl text-text-muted">{ip.intro}</p>
 		<p class="mt-6 max-w-xl border-l-2 border-accent pl-6 text-text-muted">{h.integrationsBody}</p>
+		<ul class="mt-6 flex flex-wrap gap-3">
+			{['Google Drive', 'OneDrive', 'Dropbox'].map((provider) => (
+				<li class="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-2 text-sm">
+					<Icon name="cloud" class="h-4 w-4 text-text-muted" />
+					{provider}
+				</li>
+			))}
+		</ul>
 		<span class="tag tag-pending mt-5">{h.integrationsNote}</span>
 	</div>
 </section>

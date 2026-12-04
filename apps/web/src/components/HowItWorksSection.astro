@@ -1,4 +1,5 @@
 ---
+import Icon, { STEP_ICONS } from './Icon.astro';
 import { localePath, type Dictionary, type Locale } from '@inverdocs/i18n';
 
 interface Props {
@@ -11,7 +12,7 @@ const hw = dict.howItWorks;
 const steps = dict.home.steps;
 ---
 
-<section class="px-6 pb-12 pt-16">
+<section class="gradient-mesh px-6 pb-12 pt-16">
 	<div class="mx-auto max-w-2xl">
 		<h1 class="text-display">{hw.title}</h1>
 		<p class="mt-4 max-w-xl text-text-muted">{hw.intro}</p>
@@ -19,13 +20,15 @@ const steps = dict.home.steps;
 </section>
 
 <section class="border-t border-border px-6 py-12">
-	<ol class="relative mx-auto grid max-w-4xl gap-10 sm:grid-cols-3">
-		<div class="pointer-events-none absolute left-0 right-0 top-[0.6rem] hidden h-px bg-border sm:block" aria-hidden="true"></div>
+	<ol class="mx-auto grid max-w-4xl gap-6 sm:grid-cols-3">
 		{steps.map((step, i) => (
-			<li class="relative flex flex-col gap-2">
-				<span class="relative w-fit bg-warm pr-3 font-display text-sm font-semibold text-accent">0{i + 1}</span>
-				<h2 class="font-semibold">{step.title}</h2>
-				<p class="text-sm text-text-muted">{step.body}</p>
+			<li class="relative rounded-lg border border-border bg-surface p-6">
+				<span class="absolute right-5 top-5 font-display text-sm font-semibold text-border-strong">0{i + 1}</span>
+				<span class="icon-badge h-11 w-11">
+					<Icon name={STEP_ICONS[i]} class="h-5 w-5" />
+				</span>
+				<h2 class="mt-4 font-semibold">{step.title}</h2>
+				<p class="mt-1.5 text-sm text-text-muted">{step.body}</p>
 			</li>
 		))}
 	</ol>

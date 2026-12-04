@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 import { localePath, type Dictionary, type Locale } from '@inverdocs/i18n';
 
 interface Props {
@@ -10,7 +11,7 @@ const { locale, dict } = Astro.props;
 const p = dict.pricing;
 ---
 
-<section class="px-6 pb-12 pt-16">
+<section class="gradient-mesh px-6 pb-12 pt-16">
 	<div class="mx-auto max-w-2xl">
 		<h1 class="text-display">{p.title}</h1>
 		<p class="mt-4 max-w-xl text-text-muted">{p.intro}</p>
@@ -24,7 +25,9 @@ const p = dict.pricing;
 			<div
 				class:list={[
 					'flex flex-col gap-5 rounded-lg p-7',
-					plan.highlighted ? 'bg-ink text-text-on-dark lg:-my-4 lg:py-11' : 'border border-border bg-surface',
+					plan.highlighted
+						? 'gradient-dark text-text-on-dark shadow-[0_16px_40px_rgba(18,55,42,0.25)] lg:-my-4 lg:py-11'
+						: 'border border-border bg-surface',
 				]}
 			>
 				<div>
@@ -36,10 +39,10 @@ const p = dict.pricing;
 				<ul class="flex flex-col gap-2.5 text-sm">
 					{plan.features.map((f) => (
 						<li class="flex items-start gap-2.5">
-							<span
-								class:list={['mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full', plan.highlighted ? 'bg-text-on-dark' : 'bg-accent']}
-								aria-hidden="true"
-							></span>
+							<Icon
+								name="check-circle"
+								class={`mt-0.5 h-4 w-4 shrink-0 ${plan.highlighted ? 'text-text-on-dark' : 'text-accent'}`}
+							/>
 							<span class={plan.highlighted ? 'text-text-on-dark-muted' : 'text-text-muted'}>{f}</span>
 						</li>
 					))}

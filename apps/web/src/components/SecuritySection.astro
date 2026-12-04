@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 import type { Dictionary } from '@inverdocs/i18n';
 
 interface Props {
@@ -9,9 +10,12 @@ const { dict } = Astro.props;
 const s = dict.security;
 ---
 
-<section class="px-6 pb-12 pt-16">
+<section class="gradient-mesh px-6 pb-12 pt-16">
 	<div class="mx-auto max-w-2xl">
-		<h1 class="text-display">{s.title}</h1>
+		<span class="icon-badge h-12 w-12">
+			<Icon name="shield-check" class="h-6 w-6" />
+		</span>
+		<h1 class="text-display mt-5">{s.title}</h1>
 		<p class="mt-4 max-w-xl text-text-muted">{s.intro}</p>
 	</div>
 </section>
@@ -25,7 +29,7 @@ const s = dict.security;
 			<ul class="mt-5 flex flex-col gap-3">
 				{s.currentItems.map((item) => (
 					<li class="flex items-start gap-2.5 text-sm text-text-muted">
-						<span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true"></span>
+						<Icon name="check-circle" class="mt-0.5 h-4 w-4 shrink-0 text-accent" />
 						<span>{item}</span>
 					</li>
 				))}
@@ -39,7 +43,7 @@ const s = dict.security;
 			<ul class="mt-5 flex flex-col gap-3">
 				{s.plannedItems.map((item) => (
 					<li class="flex items-start gap-2.5 text-sm text-text-muted">
-						<span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-border-strong" aria-hidden="true"></span>
+						<Icon name="clock" class="mt-0.5 h-4 w-4 shrink-0 text-text-muted" />
 						<span>{item}</span>
 					</li>
 				))}

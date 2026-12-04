@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 import type { Dictionary, Locale } from '@inverdocs/i18n';
 
 interface Props {
@@ -16,7 +17,7 @@ const planEntries = Object.entries(ea.planOptions) as [string, string][];
 const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x00000000000000000000AA';
 ---
 
-<section class="px-6 py-16">
+<section class="gradient-mesh px-6 py-16">
 	<div class="mx-auto max-w-md">
 		<h1 class="text-display">{ea.title}</h1>
 		<p class="mt-4 text-text-muted">{ea.intro}</p>
@@ -61,7 +62,10 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x0000000
 		</form>
 
 		<div id="early-access-success" hidden class="mt-8 rounded-lg border border-border bg-surface p-6">
-			<h2 class="font-display font-semibold">{ea.successTitle}</h2>
+			<span class="icon-badge h-11 w-11">
+				<Icon name="check-circle" class="h-5 w-5" />
+			</span>
+			<h2 class="mt-4 font-display font-semibold">{ea.successTitle}</h2>
 			<p class="mt-2 text-sm text-text-muted">{ea.successBody}</p>
 		</div>
 	</div>

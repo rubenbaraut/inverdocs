@@ -4,24 +4,9 @@ import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import LocaleSuggestion from '../../components/LocaleSuggestion.astro';
 import DocMockup from '../../components/DocMockup.astro';
-import Icon, { type IconName } from '../../components/Icon.astro';
+import Icon, { SECTOR_ICONS, STEP_ICONS, BENEFIT_ICONS } from '../../components/Icon.astro';
 import { organizationJsonLd, websiteJsonLd } from '../../lib/jsonld';
 import { LOCALES, LOCALE_NAMES, SECTOR_ROUTE_IDS, SECTOR_ROUTE_TO_ID, dictionaries, localePath, type Locale } from '@inverdocs/i18n';
-
-// Un icono por sector, elegido por lo que de verdad hace cada profesión (no
-// decorativo al azar): agencia (edificio), banca hipotecaria (landmark),
-// varias finques (dos edificios), números (calculadora), una sola vivienda
-// propia (llave).
-const SECTOR_ICONS: Record<(typeof SECTOR_ROUTE_IDS)[number], IconName> = {
-  'sector-real-estate': 'building',
-  'sector-mortgage': 'landmark',
-  'sector-property': 'buildings',
-  'sector-accounting': 'calculator',
-  'sector-landlord': 'key',
-};
-
-const STEP_ICONS: IconName[] = ['folder-plus', 'send', 'activity'];
-const BENEFIT_ICONS: IconName[] = ['link', 'activity', 'cloud', 'puzzle'];
 
 export const prerender = true;
 
@@ -119,7 +104,7 @@ const h = dict.home;
 										class="group block h-full rounded-lg border border-border bg-surface p-5 transition-shadow hover:border-border-strong hover:shadow-[0_8px_24px_rgba(18,55,42,0.08)]"
 									>
 										<span class="icon-badge h-10 w-10 transition-colors group-hover:bg-accent group-hover:text-text-on-dark">
-											<Icon name={SECTOR_ICONS[routeId]} class="h-5 w-5" />
+											<Icon name={SECTOR_ICONS[SECTOR_ROUTE_TO_ID[routeId]]} class="h-5 w-5" />
 										</span>
 										<h3 class="mt-4 font-semibold">{sector.name}</h3>
 										<p class="mt-1 text-sm text-text-muted">{sector.tagline}</p>

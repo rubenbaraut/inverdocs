@@ -354,3 +354,24 @@ El propietario pidió explícitamente avanzar el resto del contenido legal ya, d
 ### Próxima tarea
 
 Seguir esperando identidad legal y claves de Turnstile del propietario; revisar si queda algún otro hueco real contra la lista mínima de lanzamiento.
+
+## 2026-12-04 — Checkpoint de diseño y rediseño visual de todo el sitio (ADR 0014, ADR 0015)
+
+El propietario dio feedback explícito: la web se veía "muy simple", le faltaba profesionalidad cercana (iconos, imágenes, tipografía, degradados y efectos sutiles), pero confirmó que la paleta de color le gusta.
+
+### Hecho y comprobado
+
+- Checkpoint inicial: rediseño solo de la home (Fraunces para titulares, iconos SVG propios, degradados sutiles dentro de la misma paleta, arreglo de la rejilla de sectores que dejaba una celda vacía). Aprobado por el propietario tras verlo desplegado en producción.
+- Extendido a todo el sitio: soluciones, cada sector individual, cómo funciona, funcionalidades, seguridad, integraciones, precios, sobre nosotros, contacto, acceso anticipado y la demo interactiva (incluyendo el mockup con estado interactivo).
+- **Corrección real de contenido encontrada de paso**: `security.currentItems` en los 7 idiomas afirmaba que el formulario "todavía no guarda ni envía ningún dato", falso desde la Fase 5 y en contradicción directa con la Política de Privacidad recién escrita. Corregido en los 7 idiomas para reflejar el estado real (persistencia y verificación reales, cabeceras de seguridad, Cloudflare Access ya en producción; Turnstile de producción sigue pendiente, eso sí es real).
+- `DESIGN_SYSTEM.md` actualizado para documentar la decisión (sustituye "evitar gradientes decorativos").
+- **Build/typecheck reales verificados** (0 errores) y **revisión visual real en Chrome** de solucions, sector individual, preus, funcionalitats, seguretat (contenido corregido visible), demo (interacción real: togglear un documento cambia de reloj a check sin romper el script), contacte.
+- **Desplegado a producción** (`inverdocs.com`) tanto el checkpoint de home como la extensión a todo el sitio, cada vez con confirmación explícita del propietario. El deploy real lo hace la propia CI (GitHub Actions) en cada push a `main`, no un `wrangler deploy` manual.
+
+### Pendiente
+
+Nada pendiente de este encargo. Sigue pendiente, sin cambios: identidad legal, claves de Turnstile de producción, dominio de Resend verificado, `ADMIN_NOTIFY_EMAIL` real (ver `docs/known-issues.md`).
+
+### Próxima tarea
+
+Seguir esperando esos datos del propietario; mientras tanto, seguir disponible para ajustes de detalle sobre el nuevo diseño si al verlo en vivo algo no convence.

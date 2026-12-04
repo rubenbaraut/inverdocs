@@ -1,4 +1,5 @@
 ---
+import Icon, { FEATURE_ICONS } from './Icon.astro';
 import type { Dictionary } from '@inverdocs/i18n';
 
 interface Props {
@@ -9,7 +10,7 @@ const { dict } = Astro.props;
 const f = dict.features;
 ---
 
-<section class="px-6 pb-12 pt-16">
+<section class="gradient-mesh px-6 pb-12 pt-16">
 	<div class="mx-auto max-w-2xl">
 		<h1 class="text-display">{f.title}</h1>
 		<p class="mt-4 max-w-xl text-text-muted">{f.intro}</p>
@@ -18,9 +19,11 @@ const f = dict.features;
 
 <section class="border-t border-border px-6 py-12">
 	<ul class="mx-auto grid max-w-4xl gap-x-10 gap-y-8 sm:grid-cols-2">
-		{f.items.map((item) => (
+		{f.items.map((item, i) => (
 			<li class="flex gap-4">
-				<span class="mt-1.5 h-2 w-2 shrink-0 rounded-sm bg-accent" aria-hidden="true"></span>
+				<span class="icon-badge h-10 w-10 shrink-0">
+					<Icon name={FEATURE_ICONS[i]} class="h-5 w-5" />
+				</span>
 				<div>
 					<h2 class="font-semibold">{item.title}</h2>
 					<p class="mt-1 text-sm text-text-muted">{item.body}</p>
