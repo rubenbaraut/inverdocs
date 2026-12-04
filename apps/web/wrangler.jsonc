@@ -32,5 +32,16 @@
       "database_id": "059ae3a7-3774-4e26-ad4a-6bd5d109e1d8",
       "migrations_dir": "../../packages/database/migrations"
     }
+  ],
+  // No se usan sesiones de Astro en este proyecto; @astrojs/cloudflare
+  // inyecta igualmente un binding KV "SESSION" (aprovisionamiento
+  // automático de Cloudflare). Sin un id fijo aquí, el CI (no interactivo)
+  // no podía completar ese aprovisionamiento y el deploy fallaba. Se fija
+  // el id real, creado al desplegar manualmente una vez (2026-12-04).
+  "kv_namespaces": [
+    {
+      "binding": "SESSION",
+      "id": "528fd7b2e75044589a33bcab727a76be"
+    }
   ]
 }
