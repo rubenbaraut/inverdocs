@@ -6,9 +6,8 @@ import type { SectorId } from './types';
 // un único canonical por página"). Slug vacío = raíz del prefijo de idioma.
 //
 // Solo se declara aquí lo que ya existe como página real; el resto de rutas
-// de PRODUCT_SPEC.md (funcionalidades, cómo funciona, integraciones,
-// seguridad, demo, sobre nosotros, contacto, recursos, legal...) se añade
-// cuando se construya cada página, no de antemano.
+// de PRODUCT_SPEC.md (demo, contacto, recursos, legal...) se añade cuando se
+// construya cada página, no de antemano.
 export type RouteId =
   | 'home'
   | 'solutions'
@@ -17,7 +16,12 @@ export type RouteId =
   | 'sector-property'
   | 'sector-accounting'
   | 'pricing'
-  | 'early-access';
+  | 'early-access'
+  | 'features'
+  | 'how-it-works'
+  | 'integrations'
+  | 'security'
+  | 'about';
 
 export const ROUTES: Record<RouteId, Record<Locale, string>> = {
   home: { ca: '', es: '', en: '', fr: '', de: '', it: '', pt: '' },
@@ -83,6 +87,51 @@ export const ROUTES: Record<RouteId, Record<Locale, string>> = {
     de: 'fruehzugang',
     it: 'accesso-anticipato',
     pt: 'acesso-antecipado',
+  },
+  features: {
+    ca: 'funcionalitats',
+    es: 'funcionalidades',
+    en: 'features',
+    fr: 'fonctionnalites',
+    de: 'funktionen',
+    it: 'funzionalita',
+    pt: 'funcionalidades',
+  },
+  'how-it-works': {
+    ca: 'com-funciona',
+    es: 'como-funciona',
+    en: 'how-it-works',
+    fr: 'comment-ca-marche',
+    de: 'funktionsweise',
+    it: 'come-funziona',
+    pt: 'como-funciona',
+  },
+  integrations: {
+    ca: 'integracions',
+    es: 'integraciones',
+    en: 'integrations',
+    fr: 'integrations',
+    de: 'integrationen',
+    it: 'integrazioni',
+    pt: 'integracoes',
+  },
+  security: {
+    ca: 'seguretat',
+    es: 'seguridad',
+    en: 'security',
+    fr: 'securite',
+    de: 'sicherheit',
+    it: 'sicurezza',
+    pt: 'seguranca',
+  },
+  about: {
+    ca: 'sobre-nosaltres',
+    es: 'sobre-nosotros',
+    en: 'about',
+    fr: 'a-propos',
+    de: 'ueber-uns',
+    it: 'chi-siamo',
+    pt: 'sobre-nos',
   },
 };
 

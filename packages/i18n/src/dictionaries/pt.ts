@@ -8,8 +8,16 @@ export default {
 
   nav: {
     solutions: 'Soluções',
+    features: 'Funcionalidades',
     pricing: 'Preços',
     earlyAccess: 'Acesso antecipado',
+  },
+
+  footerNav: {
+    howItWorks: 'Como funciona',
+    integrations: 'Integrações',
+    security: 'Segurança',
+    about: 'Sobre nós',
   },
 
   footer: {
@@ -195,5 +203,66 @@ export default {
     successBody: 'Registámos o seu interesse. Entraremos em contacto quando abrirmos o acesso antecipado.',
     prototypeNote:
       'Pré-visualização do formulário: o envio real será ativado quando o backend for conectado (Fase 5). Neste momento, nenhum dado é guardado ou enviado.',
+  },
+
+  features: {
+    title: 'Funcionalidades',
+    intro: 'O que torna o InverDocs útil desde o primeiro processo.',
+    items: [
+      {
+        title: 'Modelos por setor',
+        body: 'Escolha o modelo do seu setor e comece com os documentos que já sabe que vai precisar.',
+      },
+      {
+        title: 'Um link único revogável',
+        body: 'Um link por processo, sem conta para o cliente, revogável quando for preciso.',
+      },
+      {
+        title: 'Acompanhamento em tempo real',
+        body: 'Veja o estado de cada processo e o que falta, sem precisar perguntar.',
+      },
+      {
+        title: 'Lembretes automáticos',
+        body: 'Disponível nos planos Professional e Business: lembretes para o cliente não se esquecer.',
+      },
+      {
+        title: 'Equipas e permissões',
+        body: 'Disponível no plano Business: vários utilizadores com permissões diferenciadas.',
+      },
+    ],
+  },
+
+  security: {
+    title: 'Segurança',
+    intro: 'Separamos claramente o que já é real hoje (este site) do que está previsto para o futuro produto.',
+    currentTitle: 'Neste site, hoje',
+    currentItems: [
+      'Ligação cifrada (HTTPS) servida pela Cloudflare.',
+      'Esta página não tem backend: o formulário de acesso antecipado ainda não guarda nem envia qualquer dado.',
+      'Não há contas de utilizador, palavras-passe nem documentos reais nesta fase.',
+    ],
+    plannedTitle: 'Previsto para o futuro produto (ainda não implementado)',
+    plannedItems: [
+      'Os seus documentos seriam guardados no seu próprio Drive, OneDrive ou Dropbox — não nos nossos servidores.',
+      'Acesso de administração protegido com autenticação forte (Cloudflare Access) e tokens verificados em cada pedido.',
+      'Proteção anti-bot (Turnstile) nos formulários públicos.',
+      'Minimização de dados, registos sem informação sensível, e política de retenção e eliminação configurável.',
+    ],
+    disclaimer: 'Não afirmamos nenhuma certificação nem auditoria externa — ainda não foi realizada nenhuma.',
+  },
+
+  about: {
+    title: 'Sobre o InverDocs',
+    body: 'O InverDocs nasce na Catalunha para resolver um problema muito concreto: a recolha de documentos junto dos clientes consome demasiado tempo a profissionais de setores como o imobiliário, a intermediação de crédito, a administração de condomínios e a contabilidade. Estamos em fase de validação: antes de construir o produto completo, queremos confirmar convosco que vale a pena fazê-lo. Ainda não somos uma equipa ampla nem temos histórico — esse é, deliberadamente, o ponto de partida.',
+  },
+
+  howItWorks: {
+    title: 'Como funciona',
+    intro: 'Três passos, sem que o seu cliente precise de criar conta.',
+  },
+
+  integrationsPage: {
+    title: 'Armazenamento e integrações',
+    intro: 'Os documentos são guardados no seu próprio espaço, não no nosso.',
   },
 } satisfies Dictionary;

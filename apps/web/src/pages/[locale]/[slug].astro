@@ -7,6 +7,11 @@ import SolutionsSection from '../../components/SolutionsSection.astro';
 import SectorSection from '../../components/SectorSection.astro';
 import PricingSection from '../../components/PricingSection.astro';
 import EarlyAccessSection from '../../components/EarlyAccessSection.astro';
+import FeaturesSection from '../../components/FeaturesSection.astro';
+import SecuritySection from '../../components/SecuritySection.astro';
+import AboutSection from '../../components/AboutSection.astro';
+import HowItWorksSection from '../../components/HowItWorksSection.astro';
+import IntegrationsSection from '../../components/IntegrationsSection.astro';
 import {
   LOCALES,
   ROUTES,
@@ -39,6 +44,11 @@ const titles: Record<RouteId, string> = {
   'sector-accounting': `inverdocs — ${dict.sectors.accounting.name}`,
   pricing: `inverdocs — ${dict.pricing.title}`,
   'early-access': `inverdocs — ${dict.earlyAccess.title}`,
+  features: `inverdocs — ${dict.features.title}`,
+  'how-it-works': `inverdocs — ${dict.howItWorks.title}`,
+  integrations: `inverdocs — ${dict.integrationsPage.title}`,
+  security: `inverdocs — ${dict.security.title}`,
+  about: `inverdocs — ${dict.about.title}`,
 };
 ---
 
@@ -60,6 +70,11 @@ const titles: Record<RouteId, string> = {
 			)}
 			{routeId === 'pricing' && <PricingSection locale={locale} dict={dict} />}
 			{routeId === 'early-access' && <EarlyAccessSection locale={locale} dict={dict} />}
+			{routeId === 'features' && <FeaturesSection dict={dict} />}
+			{routeId === 'how-it-works' && <HowItWorksSection locale={locale} dict={dict} />}
+			{routeId === 'integrations' && <IntegrationsSection dict={dict} />}
+			{routeId === 'security' && <SecuritySection dict={dict} />}
+			{routeId === 'about' && <AboutSection dict={dict} />}
 		</main>
 
 		<Footer locale={locale} dict={dict} routeId={routeId} />

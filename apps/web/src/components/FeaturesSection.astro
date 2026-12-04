@@ -1,0 +1,26 @@
+---
+import type { Dictionary } from '@inverdocs/i18n';
+
+interface Props {
+  dict: Dictionary;
+}
+
+const { dict } = Astro.props;
+const f = dict.features;
+---
+
+<section class="mx-auto max-w-3xl px-6 py-16 text-center">
+	<h1 class="font-display text-3xl font-semibold tracking-tight">{f.title}</h1>
+	<p class="mx-auto mt-4 max-w-xl text-text-muted">{f.intro}</p>
+</section>
+
+<section class="border-t border-border px-6 py-12">
+	<ul class="mx-auto grid max-w-4xl gap-8 sm:grid-cols-2">
+		{f.items.map((item) => (
+			<li>
+				<h2 class="font-semibold">{item.title}</h2>
+				<p class="mt-1 text-sm text-text-muted">{item.body}</p>
+			</li>
+		))}
+	</ul>
+</section>

@@ -8,8 +8,16 @@ export default {
 
   nav: {
     solutions: 'Solucions',
+    features: 'Funcionalitats',
     pricing: 'Preus',
     earlyAccess: 'Accés anticipat',
+  },
+
+  footerNav: {
+    howItWorks: 'Com funciona',
+    integrations: 'Integracions',
+    security: 'Seguretat',
+    about: 'Sobre nosaltres',
   },
 
   footer: {
@@ -194,5 +202,66 @@ export default {
     successBody: "Hem registrat el teu interès. Et contactarem quan obrim l'accés anticipat.",
     prototypeNote:
       "Vista prèvia del formulari: l'enviament real s'activarà quan connectem el backend (Fase 5). Ara mateix no es desa ni s'envia cap dada.",
+  },
+
+  features: {
+    title: 'Funcionalitats',
+    intro: 'El que fa InverDocs útil des del primer expedient.',
+    items: [
+      {
+        title: 'Plantilles per sector',
+        body: 'Tria la plantilla del teu sector i comença amb els documents que ja saps que necessitaràs.',
+      },
+      {
+        title: 'Enllaç únic revocable',
+        body: 'Un enllaç per expedient, sense compte per al client, que pots revocar quan calgui.',
+      },
+      {
+        title: 'Seguiment en temps real',
+        body: "Veus l'estat de cada expedient i què falta, sense haver de preguntar.",
+      },
+      {
+        title: 'Recordatoris automàtics',
+        body: "Disponible als plans Professional i Business: recordatoris perquè el client no s'oblidi.",
+      },
+      {
+        title: 'Equips i permisos',
+        body: 'Disponible al pla Business: diversos usuaris amb permisos diferenciats.',
+      },
+    ],
+  },
+
+  security: {
+    title: 'Seguretat',
+    intro: 'Separem clarament el que ja és real avui (aquesta web) del que està previst per al futur producte.',
+    currentTitle: 'En aquesta web, avui',
+    currentItems: [
+      'Connexió xifrada (HTTPS) servida per Cloudflare.',
+      "Aquesta pàgina no té backend: el formulari d'accés anticipat encara no desa ni envia cap dada.",
+      'No hi ha comptes d\'usuari, contrasenyes ni documents reals en aquesta fase.',
+    ],
+    plannedTitle: 'Previst per al futur producte (no implementat)',
+    plannedItems: [
+      'Els teus documents es guardarien al teu propi Drive, OneDrive o Dropbox — no als nostres servidors.',
+      "Accés d'administració protegit amb autenticació forta (Cloudflare Access) i tokens verificats a cada petició.",
+      'Protecció anti-bot (Turnstile) als formularis públics.',
+      'Minimització de dades, registres sense informació sensible, i política de conservació i esborrat configurable.',
+    ],
+    disclaimer: 'No afirmem cap certificació ni auditoria externa — encara no se n\'ha fet cap.',
+  },
+
+  about: {
+    title: 'Sobre InverDocs',
+    body: "InverDocs neix a Catalunya per resoldre un problema molt concret: la recopilació de documents amb clients consumeix massa temps a professionals de sectors com l'immobiliari, les hipoteques, l'administració de finques i les gestories. Som en fase de validació: abans de construir el producte complet, volem confirmar amb vosaltres que val la pena fer-ho. Encara no som un equip ampli ni tenim un historial — això és, deliberadament, el principi.",
+  },
+
+  howItWorks: {
+    title: 'Com funciona',
+    intro: 'Tres passos, sense que el teu client necessiti cap compte.',
+  },
+
+  integrationsPage: {
+    title: 'Emmagatzematge i integracions',
+    intro: 'Els documents es guarden al teu propi espai, no al nostre.',
   },
 } satisfies Dictionary;

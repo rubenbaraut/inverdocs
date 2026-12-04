@@ -33,8 +33,16 @@ export interface Dictionary {
 
   nav: {
     solutions: string;
+    features: string;
     pricing: string;
     earlyAccess: string;
+  };
+
+  footerNav: {
+    howItWorks: string;
+    integrations: string;
+    security: string;
+    about: string;
   };
 
   footer: {
@@ -99,5 +107,36 @@ export interface Dictionary {
     successTitle: string;
     successBody: string;
     prototypeNote: string;
+  };
+
+  features: {
+    title: string;
+    intro: string;
+    items: { title: string; body: string }[];
+  };
+
+  security: {
+    title: string;
+    intro: string;
+    currentTitle: string;
+    currentItems: string[];
+    plannedTitle: string;
+    plannedItems: string[];
+    disclaimer: string;
+  };
+
+  about: {
+    title: string;
+    body: string;
+  };
+
+  howItWorks: {
+    title: string;
+    intro: string;
+  };
+
+  integrationsPage: {
+    title: string;
+    intro: string;
   };
 }

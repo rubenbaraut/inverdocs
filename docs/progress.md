@@ -107,3 +107,28 @@
 ### Próxima tarea
 
 Seguir Fase 4 (funcionalidades/cómo funciona/integraciones/seguridad/about/contacto) o pasar a la demo interactiva — a decidir con el propietario; ambas requieren más detalle de producto del que da el spec para evitar inventar contenido.
+
+## 2026-12-04 — Fase 4 (continuación): funcionalidades, cómo funciona, integraciones, seguridad, sobre nosotros
+
+### Hecho y comprobado
+
+- **5 páginas nuevas** × 7 idiomas (35 páginas): Funcionalidades, Cómo funciona, Integraciones, Seguridad, Sobre nosotros. Registro de rutas ampliado con slugs localizados reales para cada una (`seguridad`/`security`/`sécurité`/`Sicherheit`/`sicurezza`/`segurança`, etc.).
+- **Seguridad**: contenido redactado distinguiendo explícitamente controles reales de esta web hoy (HTTPS vía Cloudflare, sin backend, sin cuentas ni documentos reales) de lo previsto para el futuro producto (almacenamiento propio del cliente, Cloudflare Access, Turnstile, minimización de datos) — tal como exige `PRODUCT_SPEC.md` ("distinguir controles de web actual y planes futuros"), con descargo explícito de que no se afirma ninguna certificación.
+- **Sobre nosotros**: origen catalán y fase de validación, sin inventar equipo ni historial — tal como exige el spec ("origen catalán sin inventar equipo").
+- **Cómo funciona** e **Integraciones** reutilizan el contenido ya aprobado de la home (pasos, texto de integraciones) en vez de duplicar traducciones nuevas.
+- **Funcionalidades**: lista de capacidades derivada de las ya fijadas en los planes de precios (plantillas, enlace único, seguimiento, recordatorios, equipos/permisos) — nada inventado.
+- **Cabecera y pie de página actualizados**: cabecera añade "Funcionalitats"; pie añade navegación secundaria (Cómo funciona / Integraciones / Seguridad / Sobre nosotros) en los 7 idiomas.
+- **Contacto pendiente de un dato real**: el propietario preguntó si puede crear `hola@inverdocs.com` en Cloudflare Email Routing y reenviarlo a un Gmail — se le explicó cómo hacerlo (función gratuita de Cloudflare, requiere verificación manual en su dashboard, el agente no tiene acceso). Pendiente de que confirme la dirección final antes de construir la página de Contacto — mientras tanto no se ha enlazado ningún "Contacto" desde ningún sitio, para no publicar un enlace roto.
+- **Build verificado realmente**: 91 páginas generadas sin errores.
+- **Typecheck verificado realmente**: 0 errores/warnings/hints (18 archivos).
+- **Revisión visual real en Chrome**: página de Seguridad en catalán comprobada completa (controles actuales, previstos, descargo, navegación secundaria del pie, selector de idioma).
+
+### No hecho todavía (siguiente)
+
+- Página de Contacto — bloqueada hasta que el propietario confirme el email real de Cloudflare Email Routing.
+- Demo interactiva (expediente ficticio de alquiler, enlace simulado, progreso, recordatorio simulado, reinicio) — todavía no enlazada desde ningún sitio.
+- Push de estos cambios a GitHub (pendiente).
+
+### Próxima tarea
+
+Demo interactiva (Fase 4) — es el único elemento grande de Fase 4 que no depende de ningún dato que falte por confirmar, así que puede construirse ya.

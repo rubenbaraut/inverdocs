@@ -1,0 +1,47 @@
+---
+import type { Dictionary } from '@inverdocs/i18n';
+
+interface Props {
+  dict: Dictionary;
+}
+
+const { dict } = Astro.props;
+const s = dict.security;
+---
+
+<section class="mx-auto max-w-2xl px-6 py-16 text-center">
+	<h1 class="font-display text-3xl font-semibold tracking-tight">{s.title}</h1>
+	<p class="mx-auto mt-4 max-w-xl text-text-muted">{s.intro}</p>
+</section>
+
+<section class="border-t border-border bg-surface px-6 py-12">
+	<div class="mx-auto max-w-2xl">
+		<h2 class="font-display font-semibold">{s.currentTitle}</h2>
+		<ul class="mt-4 flex flex-col gap-3">
+			{s.currentItems.map((item) => (
+				<li class="flex items-start gap-2 text-sm text-text-muted">
+					<span aria-hidden="true" class="mt-0.5 text-accent">—</span>
+					<span>{item}</span>
+				</li>
+			))}
+		</ul>
+	</div>
+</section>
+
+<section class="px-6 py-12">
+	<div class="mx-auto max-w-2xl">
+		<h2 class="font-display font-semibold">{s.plannedTitle}</h2>
+		<ul class="mt-4 flex flex-col gap-3">
+			{s.plannedItems.map((item) => (
+				<li class="flex items-start gap-2 text-sm text-text-muted">
+					<span aria-hidden="true" class="mt-0.5 text-text-muted">—</span>
+					<span>{item}</span>
+				</li>
+			))}
+		</ul>
+	</div>
+</section>
+
+<section class="border-t border-border px-6 py-8">
+	<p class="mx-auto max-w-2xl text-center text-xs text-text-muted">{s.disclaimer}</p>
+</section>

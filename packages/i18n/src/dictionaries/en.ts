@@ -8,8 +8,16 @@ export default {
 
   nav: {
     solutions: 'Solutions',
+    features: 'Features',
     pricing: 'Pricing',
     earlyAccess: 'Early access',
+  },
+
+  footerNav: {
+    howItWorks: 'How it works',
+    integrations: 'Integrations',
+    security: 'Security',
+    about: 'About',
   },
 
   footer: {
@@ -194,5 +202,66 @@ export default {
     successBody: "We've recorded your interest. We'll contact you when early access opens.",
     prototypeNote:
       'Form preview: real submission will be enabled once the backend is connected (Phase 5). Right now no data is saved or sent.',
+  },
+
+  features: {
+    title: 'Features',
+    intro: 'What makes InverDocs useful from the very first case.',
+    items: [
+      {
+        title: 'Sector templates',
+        body: "Pick your sector's template and start with the documents you already know you'll need.",
+      },
+      {
+        title: 'One revocable link',
+        body: 'One link per case, no account for the client, which you can revoke whenever needed.',
+      },
+      {
+        title: 'Real-time tracking',
+        body: "See the status of every case and what's missing, without having to ask.",
+      },
+      {
+        title: 'Automatic reminders',
+        body: "Available on the Professional and Business plans: reminders so the client doesn't forget.",
+      },
+      {
+        title: 'Teams and permissions',
+        body: 'Available on the Business plan: multiple users with differentiated permissions.',
+      },
+    ],
+  },
+
+  security: {
+    title: 'Security',
+    intro: "We clearly separate what's already real today (this website) from what's planned for the future product.",
+    currentTitle: 'On this website, today',
+    currentItems: [
+      'Encrypted connection (HTTPS) served by Cloudflare.',
+      "This page has no backend: the early access form doesn't yet save or send any data.",
+      'There are no user accounts, passwords or real documents at this stage.',
+    ],
+    plannedTitle: 'Planned for the future product (not implemented)',
+    plannedItems: [
+      'Your documents would be saved to your own Drive, OneDrive or Dropbox — not on our servers.',
+      'Admin access protected with strong authentication (Cloudflare Access) and tokens verified on every request.',
+      'Anti-bot protection (Turnstile) on public forms.',
+      'Data minimization, logs without sensitive information, and a configurable retention and deletion policy.',
+    ],
+    disclaimer: "We don't claim any certification or external audit — none has been carried out yet.",
+  },
+
+  about: {
+    title: 'About InverDocs',
+    body: "InverDocs was born in Catalonia to solve a very specific problem: collecting documents from clients takes up too much time for professionals in sectors like real estate, mortgages, property management and accounting. We're in a validation phase: before building the full product, we want to confirm with you that it's worth building. We're not yet a large team, nor do we have a track record — that is, deliberately, the starting point.",
+  },
+
+  howItWorks: {
+    title: 'How it works',
+    intro: 'Three steps, with no account required from your client.',
+  },
+
+  integrationsPage: {
+    title: 'Storage and integrations',
+    intro: 'Documents are saved to your own space, not ours.',
   },
 } satisfies Dictionary;
