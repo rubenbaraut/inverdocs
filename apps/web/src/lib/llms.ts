@@ -25,6 +25,8 @@ function pageLabel(routeId: RouteId): string {
     about: dict.about.title,
     contact: dict.contact.title,
     demo: dict.demo.title,
+    'legal-notice': dict.legalNotice.title,
+    privacy: dict.privacyPolicy.title,
   };
   return labels[routeId];
 }
@@ -48,11 +50,17 @@ function pageDescription(routeId: RouteId): string {
     about: dict.about.body,
     contact: dict.contact.intro,
     demo: dict.demo.intro,
+    'legal-notice': dict.legalNotice.sections[0]?.body ?? dict.legalNotice.title,
+    privacy: dict.privacyPolicy.sections[0]?.body ?? dict.privacyPolicy.title,
   };
   return descriptions[routeId];
 }
 
-const ROUTE_IDS = Object.keys(ROUTES) as RouteId[];
+// Las páginas legales quedan fuera a propósito: no son contenido de
+// producto, son avisos legales (y hoy, además, borradores sin identidad
+// confirmada — ver packages/i18n/src/legal.ts).
+const EXCLUDED_FROM_LLMS: RouteId[] = ['legal-notice', 'privacy'];
+const ROUTE_IDS = (Object.keys(ROUTES) as RouteId[]).filter((id) => !EXCLUDED_FROM_LLMS.includes(id));
 
 export function buildLlmsTxt(): string {
   const dict = dictionaries[DEFAULT_LOCALE];

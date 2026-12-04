@@ -320,6 +320,87 @@ export default {
       'Esta demo es totalmente local: no se sube ningún archivo, no se guarda ni se envía ningún dato, y no representa a ningún cliente ni expediente real.',
   },
 
+  legalDraftNotice:
+    'Esta página es un borrador: todavía falta confirmar la identidad legal del responsable del tratamiento (nombre o razón social, NIF y domicilio). Se actualizará antes del lanzamiento real.',
+
+  legalNotice: {
+    title: 'Aviso legal',
+    updated: 'Última actualización: 4 de diciembre de 2026',
+    sections: [
+      {
+        heading: 'Identificación del titular',
+        body: 'Titular pendiente de confirmar (nombre o razón social, NIF y domicilio). Mientras esta información no esté confirmada, este sitio web se encuentra en fase de prelanzamiento y validación, y no debe considerarse un servicio comercial plenamente operativo. Puedes contactarnos en hola@inverdocs.com.',
+      },
+      {
+        heading: 'Objeto',
+        body: 'Este sitio web (inverdocs.com) presenta InverDocs, un proyecto en fase de validación comercial. Todavía no ofrece el producto completo descrito: es una página de presentación y un formulario de acceso anticipado para recoger interés real de profesionales de los sectores inmobiliario, hipotecario, de administración de fincas, de gestoría y de alquiler particular.',
+      },
+      {
+        heading: 'Condiciones de uso',
+        body: 'El uso de este sitio web implica la aceptación de estas condiciones. Te comprometes a hacer un uso lícito del mismo, sin perjudicar los derechos de terceros ni el funcionamiento del sitio. No se permite introducir datos de terceros sin su consentimiento, ni utilizar el formulario de acceso anticipado con finalidades distintas de las previstas.',
+      },
+      {
+        heading: 'Propiedad intelectual',
+        body: 'Los contenidos de este sitio (textos, diseño, marca y logotipo InverDocs) son propiedad de su creador y no pueden reproducirse, distribuirse ni modificarse sin autorización, salvo cuando la ley lo permita expresamente.',
+      },
+      {
+        heading: 'Responsabilidad',
+        body: 'Se usan datos y documentos ficticios en la demo interactiva: no se sube, guarda ni envía ningún archivo real. Los precios mostrados son provisionales, orientativos y no contratables mientras el producto esté en fase de validación. No se garantiza la disponibilidad continua del sitio ni la ausencia total de errores.',
+      },
+      {
+        heading: 'Legislación aplicable',
+        body: 'Estas condiciones se rigen por la legislación española. Para cualquier controversia, las partes se someten a los juzgados y tribunales que correspondan según la normativa aplicable.',
+      },
+    ],
+  },
+
+  privacyPolicy: {
+    title: 'Política de privacidad',
+    updated: 'Última actualización: 4 de diciembre de 2026',
+    sections: [
+      {
+        heading: 'Responsable del tratamiento',
+        body: 'Responsable pendiente de confirmar (nombre o razón social, NIF y domicilio). Mientras esta información no esté confirmada, puedes dirigir cualquier consulta sobre privacidad a hola@inverdocs.com.',
+      },
+      {
+        heading: 'Qué datos tratamos',
+        body: 'Cuando te apuntas al acceso anticipado, tratamos: tu correo electrónico, el sector profesional que indicas, el idioma, y opcionalmente el plan por el que muestras interés. También registramos datos técnicos de atribución (fuente, campaña, página de entrada) si llegas desde un enlace con parámetros de seguimiento, y tu dirección IP de forma temporal para prevenir abuso del formulario (límite de peticiones y verificación anti-robots).',
+      },
+      {
+        heading: 'Finalidad y base jurídica',
+        body: 'Tratamos estos datos para gestionar la lista de acceso anticipado, contactarte sobre el proyecto y, si lo indicas expresamente, para valorarte como candidato a una entrevista o piloto. La base jurídica es tu consentimiento explícito al marcar la casilla correspondiente del formulario.',
+      },
+      {
+        heading: 'Conservación',
+        body: 'Conservamos tus datos mientras puedan ser útiles para contactarte sobre el acceso anticipado, o hasta que solicites su supresión. Puedes pedir en cualquier momento que eliminemos tus datos escribiendo a hola@inverdocs.com; la solicitud se gestiona manualmente desde nuestro panel interno.',
+      },
+      {
+        heading: 'A quién cedemos los datos',
+        body: 'No vendemos ni cedemos tus datos a terceros con fines comerciales. Usamos proveedores técnicos que tienen acceso a ellos como encargados del tratamiento, únicamente para prestar el servicio: Cloudflare (alojamiento, base de datos y protección anti-robots Turnstile) y Resend (envío de los correos de verificación).',
+      },
+      {
+        heading: 'Transferencias internacionales',
+        body: 'Algunos de los proveedores anteriores pueden procesar datos en servidores fuera del Espacio Económico Europeo, amparados en los mecanismos de transferencia internacional vigentes (como las cláusulas contractuales tipo de la Comisión Europea).',
+      },
+      {
+        heading: 'Tus derechos',
+        body: 'Puedes ejercer en cualquier momento tus derechos de acceso, rectificación, supresión, oposición, limitación y portabilidad escribiendo a hola@inverdocs.com. También tienes derecho a presentar una reclamación ante la Agencia Española de Protección de Datos (aepd.es) si consideras que no hemos tratado tus datos correctamente.',
+      },
+      {
+        heading: 'Seguridad',
+        body: 'Los enlaces de verificación de correo son de un solo uso, caducan a las 24 horas y se generan con un algoritmo criptográficamente seguro. El acceso a nuestro panel interno está protegido con autenticación de doble paso (Cloudflare Access) y solo lo usa el equipo del proyecto.',
+      },
+      {
+        heading: 'Menores de edad',
+        body: 'Este sitio web no está dirigido a menores de 16 años. Si eres menor de esta edad, por favor no nos envíes tus datos.',
+      },
+      {
+        heading: 'Cambios en esta política',
+        body: 'Podemos actualizar esta política a medida que el proyecto avance; la fecha de la última actualización aparece arriba de esta página.',
+      },
+    ],
+  },
+
   notFound: {
     title: 'Página no encontrada',
     body: 'Esta página no existe o se ha movido.',

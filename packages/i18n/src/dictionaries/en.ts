@@ -320,6 +320,87 @@ export default {
       'This demo is entirely local: no file is uploaded, no data is saved or sent, and it does not represent any real client or case.',
   },
 
+  legalDraftNotice:
+    "This page is a draft: the legal identity of the data controller (name or company name, tax ID and registered address) is still pending confirmation. It will be updated before the real launch.",
+
+  legalNotice: {
+    title: 'Legal notice',
+    updated: 'Last updated: December 4, 2026',
+    sections: [
+      {
+        heading: 'Identification of the owner',
+        body: "Owner identity pending confirmation (name or company name, tax ID and registered address). Until this information is confirmed, this website is in a prelaunch and validation phase, and should not be considered a fully operational commercial service. You can contact us at hola@inverdocs.com.",
+      },
+      {
+        heading: 'Purpose',
+        body: "This website (inverdocs.com) presents InverDocs, a project in a commercial validation phase. It does not yet offer the full product described: it is a presentation page and an early-access form to gather genuine interest from professionals in the real estate, mortgage brokerage, property management, accounting firm and private landlord sectors.",
+      },
+      {
+        heading: 'Terms of use',
+        body: "Using this website implies acceptance of these terms. You agree to use it lawfully, without harming third-party rights or the site's operation. Entering third-party data without their consent is not allowed, nor is using the early-access form for purposes other than intended.",
+      },
+      {
+        heading: 'Intellectual property',
+        body: "The contents of this site (text, design, the InverDocs brand and logo) belong to its creator and may not be reproduced, distributed or modified without authorization, except where the law expressly permits it.",
+      },
+      {
+        heading: 'Liability',
+        body: "The interactive demo uses fictitious data and documents: no real file is uploaded, stored or sent. Prices shown are provisional, indicative and not purchasable while the product is in validation phase. Continuous availability of the site and the total absence of errors are not guaranteed.",
+      },
+      {
+        heading: 'Applicable law',
+        body: "These terms are governed by Spanish law. For any dispute, the parties submit to the competent courts under applicable regulations.",
+      },
+    ],
+  },
+
+  privacyPolicy: {
+    title: 'Privacy policy',
+    updated: 'Last updated: December 4, 2026',
+    sections: [
+      {
+        heading: 'Data controller',
+        body: "Controller identity pending confirmation (name or company name, tax ID and registered address). Until this information is confirmed, you can direct any privacy question to hola@inverdocs.com.",
+      },
+      {
+        heading: 'What data we process',
+        body: "When you sign up for early access, we process: your email address, the professional sector you select, your language, and optionally the plan you're interested in. We also log technical attribution data (source, campaign, landing page) if you arrive via a link with tracking parameters, and your IP address temporarily, to prevent form abuse (rate limiting and anti-bot verification).",
+      },
+      {
+        heading: 'Purpose and legal basis',
+        body: "We process this data to manage the early-access list, to contact you about the project and, if you explicitly indicate it, to consider you as a candidate for an interview or pilot. The legal basis is your explicit consent when you check the corresponding box in the form.",
+      },
+      {
+        heading: 'Retention',
+        body: "We keep your data for as long as it may be useful to contact you about early access, or until you request its deletion. You can ask us at any time to delete your data by writing to hola@inverdocs.com; the request is handled manually from our internal panel.",
+      },
+      {
+        heading: 'Who we share data with',
+        body: "We do not sell or share your data with third parties for commercial purposes. We use technical providers that have access to it as data processors, solely to deliver the service: Cloudflare (hosting, database and the Turnstile anti-bot protection) and Resend (sending verification emails).",
+      },
+      {
+        heading: 'International transfers',
+        body: "Some of the providers above may process data on servers outside the European Economic Area, under the international transfer safeguards currently in force (such as the European Commission's standard contractual clauses).",
+      },
+      {
+        heading: 'Your rights',
+        body: "You can exercise your rights of access, rectification, erasure, objection, restriction and portability at any time by writing to hola@inverdocs.com. You also have the right to lodge a complaint with the Spanish Data Protection Agency (aepd.es) if you believe we have not handled your data correctly.",
+      },
+      {
+        heading: 'Security',
+        body: "Email verification links are single-use, expire after 24 hours and are generated with a cryptographically secure algorithm. Access to our internal panel is protected with two-step authentication (Cloudflare Access) and is used only by the project team.",
+      },
+      {
+        heading: 'Minors',
+        body: "This website is not directed at minors under 16. If you are under this age, please do not send us your data.",
+      },
+      {
+        heading: 'Changes to this policy',
+        body: "We may update this policy as the project progresses; the last-updated date appears at the top of this page.",
+      },
+    ],
+  },
+
   notFound: {
     title: 'Page not found',
     body: "This page doesn't exist or has moved.",

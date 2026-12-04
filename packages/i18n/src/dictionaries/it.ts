@@ -321,6 +321,87 @@ export default {
       'Questa demo è interamente locale: nessun file viene caricato, nessun dato viene salvato o inviato, e non rappresenta alcun cliente o pratica reale.',
   },
 
+  legalDraftNotice:
+    "Questa pagina è una bozza: manca ancora la conferma dell'identità legale del titolare del trattamento (nome o ragione sociale, partita IVA e indirizzo). Sarà aggiornata prima del lancio reale.",
+
+  legalNotice: {
+    title: 'Note legali',
+    updated: 'Ultimo aggiornamento: 4 dicembre 2026',
+    sections: [
+      {
+        heading: 'Identificazione del titolare',
+        body: "Titolare in attesa di conferma (nome o ragione sociale, partita IVA e indirizzo). Finché queste informazioni non saranno confermate, questo sito web si trova in fase di prelancio e validazione e non deve essere considerato un servizio commerciale pienamente operativo. Puoi contattarci all'indirizzo hola@inverdocs.com.",
+      },
+      {
+        heading: 'Oggetto',
+        body: "Questo sito (inverdocs.com) presenta InverDocs, un progetto in fase di validazione commerciale. Non offre ancora il prodotto completo descritto: è una pagina di presentazione con un modulo di accesso anticipato per raccogliere interesse reale da professionisti dei settori immobiliare, dell'intermediazione creditizia, dell'amministrazione di condominio, della consulenza fiscale e della locazione privata.",
+      },
+      {
+        heading: "Condizioni d'uso",
+        body: "L'uso di questo sito implica l'accettazione di queste condizioni. Ti impegni a farne un uso lecito, senza ledere i diritti di terzi né il funzionamento del sito. Non è consentito inserire dati di terzi senza il loro consenso, né utilizzare il modulo di accesso anticipato per finalità diverse da quelle previste.",
+      },
+      {
+        heading: 'Proprietà intellettuale',
+        body: 'I contenuti di questo sito (testi, design, marchio e logo InverDocs) appartengono al suo creatore e non possono essere riprodotti, distribuiti né modificati senza autorizzazione, salvo quando la legge lo consenta espressamente.',
+      },
+      {
+        heading: 'Responsabilità',
+        body: 'La demo interattiva utilizza dati e documenti fittizi: nessun file reale viene caricato, salvato o inviato. I prezzi mostrati sono provvisori, indicativi e non acquistabili finché il prodotto è in fase di validazione. Non si garantisce la disponibilità continua del sito né la totale assenza di errori.',
+      },
+      {
+        heading: 'Legge applicabile',
+        body: 'Queste condizioni sono disciplinate dalla legge spagnola. Per qualsiasi controversia, le parti si sottopongono ai tribunali competenti secondo la normativa applicabile.',
+      },
+    ],
+  },
+
+  privacyPolicy: {
+    title: 'Informativa sulla privacy',
+    updated: 'Ultimo aggiornamento: 4 dicembre 2026',
+    sections: [
+      {
+        heading: 'Titolare del trattamento',
+        body: "Titolare in attesa di conferma (nome o ragione sociale, partita IVA e indirizzo). Finché queste informazioni non saranno confermate, puoi rivolgere qualsiasi domanda sulla privacy a hola@inverdocs.com.",
+      },
+      {
+        heading: 'Quali dati trattiamo',
+        body: "Quando ti iscrivi all'accesso anticipato, trattiamo: il tuo indirizzo email, il settore professionale indicato, la lingua e, facoltativamente, il piano di tuo interesse. Registriamo anche dati tecnici di attribuzione (fonte, campagna, pagina di atterraggio) se arrivi da un link con parametri di tracciamento, e temporaneamente il tuo indirizzo IP per prevenire abusi del modulo (limite di richieste e verifica anti-bot).",
+      },
+      {
+        heading: 'Finalità e base giuridica',
+        body: "Trattiamo questi dati per gestire la lista di accesso anticipato, contattarti riguardo al progetto e, se lo indichi espressamente, per valutarti come candidato a un colloquio o a un pilota. La base giuridica è il tuo consenso esplicito nel selezionare la relativa casella nel modulo.",
+      },
+      {
+        heading: 'Conservazione',
+        body: "Conserviamo i tuoi dati finché possono essere utili per contattarti riguardo all'accesso anticipato, o fino a quando ne richiedi la cancellazione. Puoi chiedere in qualsiasi momento la cancellazione dei tuoi dati scrivendo a hola@inverdocs.com; la richiesta viene gestita manualmente dal nostro pannello interno.",
+      },
+      {
+        heading: 'A chi comunichiamo i dati',
+        body: "Non vendiamo né cediamo i tuoi dati a terzi per finalità commerciali. Utilizziamo fornitori tecnici che vi hanno accesso in qualità di responsabili del trattamento, unicamente per erogare il servizio: Cloudflare (hosting, database e protezione anti-bot Turnstile) e Resend (invio delle email di verifica).",
+      },
+      {
+        heading: 'Trasferimenti internazionali',
+        body: "Alcuni dei fornitori sopra indicati possono trattare dati su server situati al di fuori dello Spazio Economico Europeo, con le garanzie previste dai meccanismi di trasferimento internazionale vigenti (come le clausole contrattuali tipo della Commissione Europea).",
+      },
+      {
+        heading: 'I tuoi diritti',
+        body: "Puoi esercitare in qualsiasi momento i tuoi diritti di accesso, rettifica, cancellazione, opposizione, limitazione e portabilità scrivendo a hola@inverdocs.com. Hai inoltre diritto di presentare reclamo all'Agenzia spagnola per la protezione dei dati (aepd.es) se ritieni che i tuoi dati non siano stati trattati correttamente.",
+      },
+      {
+        heading: 'Sicurezza',
+        body: "I link di verifica dell'email sono monouso, scadono dopo 24 ore e vengono generati con un algoritmo crittograficamente sicuro. L'accesso al nostro pannello interno è protetto da autenticazione a due fattori (Cloudflare Access) ed è utilizzato solo dal team del progetto.",
+      },
+      {
+        heading: 'Minori',
+        body: 'Questo sito non è destinato a minori di 16 anni. Se hai meno di questa età, ti preghiamo di non inviarci i tuoi dati.',
+      },
+      {
+        heading: "Modifiche a questa informativa",
+        body: "Potremmo aggiornare questa informativa con l'avanzare del progetto; la data dell'ultimo aggiornamento è indicata in alto in questa pagina.",
+      },
+    ],
+  },
+
   notFound: {
     title: 'Pagina non trovata',
     body: 'Questa pagina non esiste o è stata spostata.',

@@ -14,12 +14,14 @@ import HowItWorksSection from '../../components/HowItWorksSection.astro';
 import IntegrationsSection from '../../components/IntegrationsSection.astro';
 import ContactSection from '../../components/ContactSection.astro';
 import DemoSection from '../../components/DemoSection.astro';
+import LegalPageSection from '../../components/LegalPageSection.astro';
 import { breadcrumbJsonLd, webPageJsonLd, type BreadcrumbItem } from '../../lib/jsonld';
 import {
   LOCALES,
   ROUTES,
   SECTOR_ROUTE_IDS,
   SECTOR_ROUTE_TO_ID,
+  LEGAL_IDENTITY_COMPLETE,
   dictionaries,
   type Locale,
   type RouteId,
@@ -57,6 +59,8 @@ const titles: Record<RouteId, string> = {
   about: `inverdocs — ${dict.about.title}`,
   contact: `inverdocs — ${dict.contact.title}`,
   demo: `inverdocs — ${dict.demo.title}`,
+  'legal-notice': `inverdocs — ${dict.legalNotice.title}`,
+  privacy: `inverdocs — ${dict.privacyPolicy.title}`,
 };
 
 const descriptions: Record<RouteId, string> = {
@@ -76,6 +80,8 @@ const descriptions: Record<RouteId, string> = {
   about: dict.about.body,
   contact: dict.contact.intro,
   demo: dict.demo.intro,
+  'legal-notice': dict.legalNotice.sections[0]?.body ?? dict.legalNotice.title,
+  privacy: dict.privacyPolicy.sections[0]?.body ?? dict.privacyPolicy.title,
 };
 
 // Home siempre encabeza la miga de pan (mismo texto que el logo/wordmark en
@@ -118,7 +124,15 @@ const breadcrumbs: Record<RouteId, BreadcrumbItem[]> = {
   about: [{ name: 'inverdocs', routeId: 'home' }, { name: dict.about.title, routeId: 'about' }],
   contact: [{ name: 'inverdocs', routeId: 'home' }, { name: dict.contact.title, routeId: 'contact' }],
   demo: [{ name: 'inverdocs', routeId: 'home' }, { name: dict.demo.title, routeId: 'demo' }],
+  'legal-notice': [{ name: 'inverdocs', routeId: 'home' }, { name: dict.legalNotice.title, routeId: 'legal-notice' }],
+  privacy: [{ name: 'inverdocs', routeId: 'home' }, { name: dict.privacyPolicy.title, routeId: 'privacy' }],
 };
+
+// Mientras falte la identidad legal real (nombre/NIF/domicilio), estas dos
+// páginas se mantienen fuera de indexación pase lo que pase con
+// SITE_INDEXABLE (ver packages/i18n/src/legal.ts).
+const LEGAL_ROUTE_IDS: RouteId[] = ['legal-notice', 'privacy'];
+const forceNoindex = LEGAL_ROUTE_IDS.includes(routeId) && !LEGAL_IDENTITY_COMPLETE;
 ---
 
 <html lang={locale}>
@@ -128,6 +142,7 @@ const breadcrumbs: Record<RouteId, BreadcrumbItem[]> = {
 			routeId={routeId}
 			title={titles[routeId]}
 			description={descriptions[routeId]}
+			forceNoindex={forceNoindex}
 			jsonLd={[
 				webPageJsonLd(locale, routeId, titles[routeId], descriptions[routeId]),
 				breadcrumbJsonLd(locale, breadcrumbs[routeId]),
@@ -155,6 +170,22 @@ const breadcrumbs: Record<RouteId, BreadcrumbItem[]> = {
 			{routeId === 'about' && <AboutSection dict={dict} />}
 			{routeId === 'contact' && <ContactSection dict={dict} />}
 			{routeId === 'demo' && <DemoSection dict={dict} />}
+			{routeId === 'legal-notice' && (
+				<LegalPageSection
+					title={dict.legalNotice.title}
+					updated={dict.legalNotice.updated}
+					sections={dict.legalNotice.sections}
+					draftNotice={!LEGAL_IDENTITY_COMPLETE ? dict.legalDraftNotice : undefined}
+				/>
+			)}
+			{routeId === 'privacy' && (
+				<LegalPageSection
+					title={dict.privacyPolicy.title}
+					updated={dict.privacyPolicy.updated}
+					sections={dict.privacyPolicy.sections}
+					draftNotice={!LEGAL_IDENTITY_COMPLETE ? dict.legalDraftNotice : undefined}
+				/>
+			)}
 		</main>
 
 		<Footer locale={locale} dict={dict} routeId={routeId} />

@@ -325,6 +325,87 @@ export default {
       "Cette démo est entièrement locale : aucun fichier n'est téléversé, aucune donnée n'est enregistrée ni envoyée, et elle ne représente aucun client ni dossier réel.",
   },
 
+  legalDraftNotice:
+    "Cette page est un brouillon : l'identité légale du responsable du traitement (nom ou raison sociale, numéro fiscal et adresse) reste à confirmer. Elle sera mise à jour avant le lancement réel.",
+
+  legalNotice: {
+    title: 'Mentions légales',
+    updated: 'Dernière mise à jour : 4 décembre 2026',
+    sections: [
+      {
+        heading: 'Identification du titulaire',
+        body: "Titulaire en attente de confirmation (nom ou raison sociale, numéro fiscal et adresse). Tant que ces informations ne sont pas confirmées, ce site est en phase de prélancement et de validation, et ne doit pas être considéré comme un service commercial pleinement opérationnel. Vous pouvez nous contacter à hola@inverdocs.com.",
+      },
+      {
+        heading: 'Objet',
+        body: "Ce site (inverdocs.com) présente InverDocs, un projet en phase de validation commerciale. Il n'offre pas encore le produit complet décrit : il s'agit d'une page de présentation et d'un formulaire d'accès anticipé pour recueillir l'intérêt réel de professionnels des secteurs immobilier, du courtage hypothécaire, de la gestion de copropriétés, de la comptabilité et de la location privée.",
+      },
+      {
+        heading: "Conditions d'utilisation",
+        body: "L'utilisation de ce site implique l'acceptation de ces conditions. Vous vous engagez à en faire un usage licite, sans porter atteinte aux droits de tiers ni au fonctionnement du site. Il est interdit de saisir des données de tiers sans leur consentement, ou d'utiliser le formulaire d'accès anticipé à des fins autres que prévues.",
+      },
+      {
+        heading: 'Propriété intellectuelle',
+        body: "Les contenus de ce site (textes, design, marque et logo InverDocs) appartiennent à son créateur et ne peuvent être reproduits, distribués ni modifiés sans autorisation, sauf lorsque la loi le permet expressément.",
+      },
+      {
+        heading: 'Responsabilité',
+        body: "La démo interactive utilise des données et documents fictifs : aucun fichier réel n'est téléversé, enregistré ni envoyé. Les prix affichés sont provisoires, indicatifs et non contractuels tant que le produit est en phase de validation. La disponibilité continue du site et l'absence totale d'erreurs ne sont pas garanties.",
+      },
+      {
+        heading: 'Droit applicable',
+        body: "Ces conditions sont régies par le droit espagnol. Pour tout litige, les parties se soumettent aux tribunaux compétents selon la réglementation applicable.",
+      },
+    ],
+  },
+
+  privacyPolicy: {
+    title: 'Politique de confidentialité',
+    updated: 'Dernière mise à jour : 4 décembre 2026',
+    sections: [
+      {
+        heading: 'Responsable du traitement',
+        body: "Responsable en attente de confirmation (nom ou raison sociale, numéro fiscal et adresse). Tant que ces informations ne sont pas confirmées, vous pouvez adresser toute question relative à la confidentialité à hola@inverdocs.com.",
+      },
+      {
+        heading: 'Quelles données nous traitons',
+        body: "Lorsque vous vous inscrivez à l'accès anticipé, nous traitons : votre adresse e-mail, le secteur professionnel indiqué, votre langue, et éventuellement le forfait qui vous intéresse. Nous enregistrons aussi des données techniques d'attribution (source, campagne, page d'entrée) si vous arrivez via un lien avec des paramètres de suivi, ainsi que votre adresse IP de façon temporaire pour prévenir les abus du formulaire (limitation du nombre de requêtes et vérification anti-robots).",
+      },
+      {
+        heading: 'Finalité et base juridique',
+        body: "Nous traitons ces données pour gérer la liste d'accès anticipé, vous contacter au sujet du projet et, si vous l'indiquez expressément, vous considérer comme candidat à un entretien ou à un pilote. La base juridique est votre consentement explicite en cochant la case correspondante du formulaire.",
+      },
+      {
+        heading: 'Conservation',
+        body: "Nous conservons vos données tant qu'elles peuvent être utiles pour vous contacter au sujet de l'accès anticipé, ou jusqu'à ce que vous en demandiez la suppression. Vous pouvez à tout moment demander la suppression de vos données en écrivant à hola@inverdocs.com ; la demande est traitée manuellement depuis notre panneau interne.",
+      },
+      {
+        heading: 'À qui nous partageons les données',
+        body: "Nous ne vendons ni ne partageons vos données avec des tiers à des fins commerciales. Nous utilisons des prestataires techniques qui y ont accès en tant que sous-traitants, uniquement pour fournir le service : Cloudflare (hébergement, base de données et protection anti-robots Turnstile) et Resend (envoi des e-mails de vérification).",
+      },
+      {
+        heading: 'Transferts internationaux',
+        body: "Certains des prestataires ci-dessus peuvent traiter des données sur des serveurs situés hors de l'Espace économique européen, encadrés par les mécanismes de transfert international en vigueur (comme les clauses contractuelles types de la Commission européenne).",
+      },
+      {
+        heading: 'Vos droits',
+        body: "Vous pouvez exercer à tout moment vos droits d'accès, de rectification, d'effacement, d'opposition, de limitation et de portabilité en écrivant à hola@inverdocs.com. Vous avez également le droit d'introduire une réclamation auprès de l'Agence espagnole de protection des données (aepd.es) si vous estimez que vos données n'ont pas été traitées correctement.",
+      },
+      {
+        heading: 'Sécurité',
+        body: "Les liens de vérification d'e-mail sont à usage unique, expirent au bout de 24 heures et sont générés avec un algorithme cryptographiquement sûr. L'accès à notre panneau interne est protégé par une authentification à deux facteurs (Cloudflare Access) et n'est utilisé que par l'équipe du projet.",
+      },
+      {
+        heading: 'Mineurs',
+        body: "Ce site n'est pas destiné aux personnes de moins de 16 ans. Si vous avez moins de cet âge, merci de ne pas nous transmettre vos données.",
+      },
+      {
+        heading: 'Modifications de cette politique',
+        body: "Nous pouvons mettre à jour cette politique au fur et à mesure de l'avancement du projet ; la date de dernière mise à jour figure en haut de cette page.",
+      },
+    ],
+  },
+
   notFound: {
     title: 'Page introuvable',
     body: "Cette page n'existe pas ou a été déplacée.",

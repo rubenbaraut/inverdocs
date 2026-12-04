@@ -24,7 +24,9 @@ export type RouteId =
   | 'security'
   | 'about'
   | 'contact'
-  | 'demo';
+  | 'demo'
+  | 'legal-notice'
+  | 'privacy';
 
 export const ROUTES: Record<RouteId, Record<Locale, string>> = {
   home: { ca: '', es: '', en: '', fr: '', de: '', it: '', pt: '' },
@@ -162,6 +164,27 @@ export const ROUTES: Record<RouteId, Record<Locale, string>> = {
     de: 'demo',
     it: 'demo',
     pt: 'demo',
+  },
+  // Rutas planas (no anidadas bajo /legal/) a propósito: el mismo patrón de
+  // slug único por idioma que ya usa el resto del sitio, sin introducir un
+  // segmento de ruta adicional ([...slug]) solo para estas dos páginas.
+  'legal-notice': {
+    ca: 'avis-legal',
+    es: 'aviso-legal',
+    en: 'legal-notice',
+    fr: 'mentions-legales',
+    de: 'impressum',
+    it: 'note-legali',
+    pt: 'aviso-legal',
+  },
+  privacy: {
+    ca: 'privacitat',
+    es: 'privacidad',
+    en: 'privacy-policy',
+    fr: 'confidentialite',
+    de: 'datenschutz',
+    it: 'privacy',
+    pt: 'privacidade',
   },
 };
 

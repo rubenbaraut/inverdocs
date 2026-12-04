@@ -320,6 +320,87 @@ export default {
       'Aquesta demo és totalment local: no es puja cap fitxer, no es desa ni s\'envia cap dada, i no representa un client ni un expedient real.',
   },
 
+  legalDraftNotice:
+    'Aquesta pàgina és un esborrany: encara falta confirmar la identitat legal del responsable del tractament (nom o raó social, NIF i domicili). S\'actualitzarà abans del llançament real.',
+
+  legalNotice: {
+    title: 'Avís legal',
+    updated: 'Darrera actualització: 4 de desembre de 2026',
+    sections: [
+      {
+        heading: 'Identificació del titular',
+        body: 'Titular pendent de confirmar (nom o raó social, NIF i domicili). Mentre aquesta informació no estigui confirmada, aquest lloc web es troba en fase de prellançament i validació, i no s\'ha de considerar un servei comercial plenament operatiu. Pots contactar-nos a hola@inverdocs.com.',
+      },
+      {
+        heading: 'Objecte',
+        body: 'Aquest lloc web (inverdocs.com) presenta InverDocs, un projecte en fase de validació comercial. No ofereix encara el producte complet descrit: és una pàgina de presentació i un formulari d\'accés anticipat per recollir interès real de professionals dels sectors immobiliari, hipotecari, d\'administració de finques, de gestoria i de lloguer particular.',
+      },
+      {
+        heading: 'Condicions d\'ús',
+        body: 'L\'ús d\'aquest lloc web n\'implica l\'acceptació d\'aquestes condicions. Et comprometes a fer-ne un ús lícit, sense perjudicar els drets de tercers ni el funcionament del lloc. No es permet introduir dades de tercers sense el seu consentiment, ni utilitzar el formulari d\'accés anticipat amb finalitats diferents de les previstes.',
+      },
+      {
+        heading: 'Propietat intel·lectual',
+        body: 'Els continguts d\'aquest lloc (textos, disseny, marca i logotip InverDocs) són propietat del seu creador i no es poden reproduir, distribuir ni modificar sense autorització, excepte quan la llei ho permeti expressament.',
+      },
+      {
+        heading: 'Responsabilitat',
+        body: 'Es fan servir dades i documents ficticis a la demo interactiva: cap fitxer real es puja, es desa ni s\'envia. Els preus mostrats són provisionals, orientatius i no contractables mentre el producte estigui en fase de validació. No es garanteix la disponibilitat contínua del lloc ni l\'absència total d\'errors.',
+      },
+      {
+        heading: 'Legislació aplicable',
+        body: 'Aquestes condicions es regeixen per la legislació espanyola. Per a qualsevol controvèrsia, les parts se sotmeten als jutjats i tribunals que correspongui segons la normativa aplicable.',
+      },
+    ],
+  },
+
+  privacyPolicy: {
+    title: 'Política de privacitat',
+    updated: 'Darrera actualització: 4 de desembre de 2026',
+    sections: [
+      {
+        heading: 'Responsable del tractament',
+        body: 'Responsable pendent de confirmar (nom o raó social, NIF i domicili). Mentre aquesta informació no estigui confirmada, pots adreçar qualsevol consulta sobre privacitat a hola@inverdocs.com.',
+      },
+      {
+        heading: 'Quines dades tractem',
+        body: 'Quan t\'apuntes a l\'accés anticipat, tractem: el teu correu electrònic, el sector professional que indiques, l\'idioma, i opcionalment el pla pel qual mostres interès. També registrem dades tècniques d\'atribució (font, campanya, pàgina d\'entrada) si arribes des d\'un enllaç amb paràmetres de seguiment, i la teva adreça IP de manera temporal per prevenir abús del formulari (límit de peticions i verificació anti-robots).',
+      },
+      {
+        heading: 'Finalitat i base jurídica',
+        body: 'Tractem aquestes dades per gestionar la llista d\'accés anticipat, contactar-te sobre el projecte i, si ho indiques expressament, per valorar-te com a candidat a una entrevista o pilot. La base jurídica és el teu consentiment explícit en marcar la casella corresponent del formulari.',
+      },
+      {
+        heading: 'Conservació',
+        body: 'Conservem les teves dades mentre puguin ser útils per contactar-te sobre l\'accés anticipat, o fins que sol·licitis la seva supressió. Pots demanar en qualsevol moment que eliminem les teves dades escrivint a hola@inverdocs.com; la sol·licitud es gestiona manualment des del nostre panell intern.',
+      },
+      {
+        heading: 'A qui cedim les dades',
+        body: 'No venem ni cedim les teves dades a tercers amb finalitats comercials. Utilitzem proveïdors tècnics que hi tenen accés com a encarregats del tractament, únicament per prestar el servei: Cloudflare (allotjament, base de dades i protecció anti-robots Turnstile) i Resend (enviament dels correus de verificació).',
+      },
+      {
+        heading: 'Transferències internacionals',
+        body: 'Alguns dels proveïdors anteriors poden processar dades en servidors fora de l\'Espai Econòmic Europeu, emparats en els mecanismes de transferència internacional vigents (com les clàusules contractuals tipus de la Comissió Europea).',
+      },
+      {
+        heading: 'Els teus drets',
+        body: 'Pots exercir en qualsevol moment els teus drets d\'accés, rectificació, supressió, oposició, limitació i portabilitat escrivint a hola@inverdocs.com. També tens dret a presentar una reclamació davant l\'Agència Espanyola de Protecció de Dades (aepd.es) si consideres que no hem tractat les teves dades correctament.',
+      },
+      {
+        heading: 'Seguretat',
+        body: 'Els enllaços de verificació de correu són d\'un sol ús, caduquen a les 24 hores i es generen amb un algoritme criptogràficament segur. L\'accés al nostre panell intern està protegit amb autenticació de doble pas (Cloudflare Access) i només hi accedeix l\'equip del projecte.',
+      },
+      {
+        heading: 'Menors d\'edat',
+        body: 'Aquest lloc web no està dirigit a menors de 16 anys. Si ets menor d\'aquesta edat, si us plau no ens enviïs les teves dades.',
+      },
+      {
+        heading: 'Canvis en aquesta política',
+        body: 'Podem actualitzar aquesta política a mesura que el projecte avanci; la data de l\'última actualització apareix a dalt d\'aquesta pàgina.',
+      },
+    ],
+  },
+
   notFound: {
     title: 'Pàgina no trobada',
     body: "Aquesta pàgina no existeix o s'ha mogut.",

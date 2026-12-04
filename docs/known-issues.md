@@ -83,6 +83,10 @@ Se sustituyó `apps/web/public/favicon.svg` por el monograma real aprobado en el
 - **Sin tests automatizados** para el panel (mismo pendiente que Fase 5).
 - **Purga de `rate_limit_events` sin automatizar** (pendiente heredado de Fase 5, también relevante aquí si el panel llega a tener su propio rate limiting de login).
 
+## Páginas legales: identidad del responsable pendiente
+
+Aviso legal y Política de privacidad (`/legal-notice`, `/privacy`) están escritas y publicadas en las 7 traducciones, pero `LEGAL_CONFIG.controllerName`/`taxId`/`registeredAddress` en `packages/i18n/src/legal.ts` siguen en `null` — el propietario aún no ha decidido la forma jurídica de InverDocs. Mientras tanto, `LEGAL_IDENTITY_COMPLETE` es `false` y ambas páginas fuerzan `noindex,nofollow` con independencia del interruptor global `SITE_INDEXABLE`. **Acción pendiente del propietario:** confirmar nombre/razón social, NIF y domicilio; rellenar esos tres campos es el único cambio necesario para destrabarlo. No se han implementado páginas de cookies ni condiciones de acceso anticipado (pospuestas explícitamente, ver ADR 0012).
+
 ## Marca "InverDocs": disponibilidad no verificada
 
 No se ha comprobado registro de marca (OEPM/EUIPO) ni colisión con marcas de terceros para el nombre "InverDocs" ni para el monograma. Esto es una decisión de negocio/legal del propietario, fuera del alcance del checkpoint de diseño de Fase 2 — no afirmar en ningún sitio que la marca está "libre" o "comprobada".

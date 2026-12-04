@@ -1,0 +1,34 @@
+---
+import type { LegalSection } from '@inverdocs/i18n';
+
+interface Props {
+  title: string;
+  updated: string;
+  sections: LegalSection[];
+  draftNotice?: string;
+}
+
+const { title, updated, sections, draftNotice } = Astro.props;
+---
+
+<section class="px-6 py-16 sm:py-20">
+  <div class="mx-auto max-w-2xl">
+    <h1 class="text-display">{title}</h1>
+    <p class="mt-2 text-sm text-text-muted">{updated}</p>
+
+    {
+      draftNotice && (
+        <p class="tag mt-6 border border-border-strong bg-warm text-text-muted">{draftNotice}</p>
+      )
+    }
+
+    <div class="mt-10 flex flex-col gap-8">
+      {sections.map((s) => (
+        <div>
+          <h2 class="text-lg font-semibold">{s.heading}</h2>
+          <p class="mt-2 text-text-muted">{s.body}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

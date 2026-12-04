@@ -25,6 +25,11 @@ export interface PricingPlan {
   highlighted?: boolean;
 }
 
+export interface LegalSection {
+  heading: string;
+  body: string;
+}
+
 export interface Dictionary {
   languageSwitchLabel: string;
   suggestionTemplate: string;
@@ -175,6 +180,21 @@ export interface Dictionary {
     reviewPending: string;
     resetButton: string;
     disclaimer: string;
+  };
+
+  /** Visible en las páginas legales mientras LEGAL_IDENTITY_COMPLETE sea false (packages/i18n/src/legal.ts). */
+  legalDraftNotice: string;
+
+  legalNotice: {
+    title: string;
+    updated: string;
+    sections: LegalSection[];
+  };
+
+  privacyPolicy: {
+    title: string;
+    updated: string;
+    sections: LegalSection[];
   };
 
   notFound: {

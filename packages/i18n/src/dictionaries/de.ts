@@ -323,6 +323,87 @@ export default {
       'Diese Demo ist vollständig lokal: Es wird keine Datei hochgeladen, keine Daten werden gespeichert oder gesendet, und sie stellt keinen echten Kunden oder Fall dar.',
   },
 
+  legalDraftNotice:
+    'Diese Seite ist ein Entwurf: Die rechtliche Identität des Verantwortlichen (Name oder Firmenname, Steuernummer und Anschrift) steht noch aus. Sie wird vor dem tatsächlichen Start aktualisiert.',
+
+  legalNotice: {
+    title: 'Impressum',
+    updated: 'Letzte Aktualisierung: 4. Dezember 2026',
+    sections: [
+      {
+        heading: 'Angaben zum Betreiber',
+        body: 'Betreiberangaben noch zu bestätigen (Name oder Firmenname, Steuernummer und Anschrift). Solange diese Angaben nicht bestätigt sind, befindet sich diese Website in der Vorstart- und Validierungsphase und sollte nicht als voll funktionsfähiger kommerzieller Dienst betrachtet werden. Du erreichst uns unter hola@inverdocs.com.',
+      },
+      {
+        heading: 'Zweck',
+        body: 'Diese Website (inverdocs.com) stellt InverDocs vor, ein Projekt in der Phase der kommerziellen Validierung. Das beschriebene vollständige Produkt wird noch nicht angeboten: Es handelt sich um eine Präsentationsseite mit einem Formular für den Frühzugang, um echtes Interesse von Fachleuten aus den Bereichen Immobilien, Hypothekenvermittlung, Hausverwaltung, Steuerberatung und private Vermietung zu erfassen.',
+      },
+      {
+        heading: 'Nutzungsbedingungen',
+        body: 'Die Nutzung dieser Website setzt die Annahme dieser Bedingungen voraus. Du verpflichtest dich zu einer rechtmäßigen Nutzung, ohne Rechte Dritter oder den Betrieb der Website zu beeinträchtigen. Es ist nicht erlaubt, Daten Dritter ohne deren Zustimmung einzugeben oder das Formular für den Frühzugang zu anderen als den vorgesehenen Zwecken zu nutzen.',
+      },
+      {
+        heading: 'Geistiges Eigentum',
+        body: 'Die Inhalte dieser Website (Texte, Design, Marke und Logo InverDocs) gehören ihrem Urheber und dürfen ohne Genehmigung weder vervielfältigt noch verbreitet oder verändert werden, außer soweit das Gesetz dies ausdrücklich erlaubt.',
+      },
+      {
+        heading: 'Haftung',
+        body: 'Die interaktive Demo verwendet fiktive Daten und Dokumente: Es wird keine echte Datei hochgeladen, gespeichert oder versendet. Die angezeigten Preise sind vorläufig, unverbindlich und nicht abschließbar, solange sich das Produkt in der Validierungsphase befindet. Eine durchgehende Verfügbarkeit der Website oder völlige Fehlerfreiheit wird nicht garantiert.',
+      },
+      {
+        heading: 'Anwendbares Recht',
+        body: 'Diese Bedingungen unterliegen spanischem Recht. Bei Streitigkeiten unterwerfen sich die Parteien den nach den geltenden Vorschriften zuständigen Gerichten.',
+      },
+    ],
+  },
+
+  privacyPolicy: {
+    title: 'Datenschutzerklärung',
+    updated: 'Letzte Aktualisierung: 4. Dezember 2026',
+    sections: [
+      {
+        heading: 'Verantwortlicher',
+        body: 'Verantwortliche Angaben noch zu bestätigen (Name oder Firmenname, Steuernummer und Anschrift). Solange diese Angaben nicht bestätigt sind, kannst du dich mit Datenschutzfragen an hola@inverdocs.com wenden.',
+      },
+      {
+        heading: 'Welche Daten wir verarbeiten',
+        body: 'Wenn du dich für den Frühzugang anmeldest, verarbeiten wir: deine E-Mail-Adresse, den angegebenen Berufssektor, deine Sprache und optional das Paket, an dem du interessiert bist. Außerdem erfassen wir technische Zuordnungsdaten (Quelle, Kampagne, Landingpage), wenn du über einen Link mit Tracking-Parametern kommst, sowie vorübergehend deine IP-Adresse, um Missbrauch des Formulars zu verhindern (Ratenbegrenzung und Anti-Bot-Prüfung).',
+      },
+      {
+        heading: 'Zweck und Rechtsgrundlage',
+        body: 'Wir verarbeiten diese Daten, um die Liste der Frühzugangsinteressenten zu verwalten, dich zum Projekt zu kontaktieren und, wenn du dies ausdrücklich angibst, dich als Kandidaten für ein Interview oder einen Pilotversuch zu berücksichtigen. Rechtsgrundlage ist deine ausdrückliche Einwilligung durch Ankreuzen des entsprechenden Kästchens im Formular.',
+      },
+      {
+        heading: 'Aufbewahrung',
+        body: 'Wir bewahren deine Daten auf, solange sie nützlich sein können, um dich zum Frühzugang zu kontaktieren, oder bis du deren Löschung beantragst. Du kannst jederzeit die Löschung deiner Daten beantragen, indem du an hola@inverdocs.com schreibst; die Anfrage wird manuell über unser internes Panel bearbeitet.',
+      },
+      {
+        heading: 'An wen wir Daten weitergeben',
+        body: 'Wir verkaufen oder teilen deine Daten nicht zu kommerziellen Zwecken mit Dritten. Wir nutzen technische Dienstleister, die als Auftragsverarbeiter Zugriff darauf haben, ausschließlich zur Erbringung des Dienstes: Cloudflare (Hosting, Datenbank und Anti-Bot-Schutz Turnstile) und Resend (Versand der Bestätigungs-E-Mails).',
+      },
+      {
+        heading: 'Internationale Übermittlungen',
+        body: 'Einige der oben genannten Anbieter können Daten auf Servern außerhalb des Europäischen Wirtschaftsraums verarbeiten, abgesichert durch die geltenden Mechanismen für internationale Datenübermittlungen (etwa die Standardvertragsklauseln der Europäischen Kommission).',
+      },
+      {
+        heading: 'Deine Rechte',
+        body: 'Du kannst jederzeit deine Rechte auf Auskunft, Berichtigung, Löschung, Widerspruch, Einschränkung und Datenübertragbarkeit ausüben, indem du an hola@inverdocs.com schreibst. Du hast außerdem das Recht, bei der spanischen Datenschutzbehörde (aepd.es) Beschwerde einzulegen, wenn du der Ansicht bist, dass wir deine Daten nicht korrekt verarbeitet haben.',
+      },
+      {
+        heading: 'Sicherheit',
+        body: 'E-Mail-Bestätigungslinks sind nur einmal verwendbar, laufen nach 24 Stunden ab und werden mit einem kryptografisch sicheren Algorithmus erzeugt. Der Zugriff auf unser internes Panel ist mit Zwei-Schritt-Authentifizierung (Cloudflare Access) geschützt und wird nur vom Projektteam genutzt.',
+      },
+      {
+        heading: 'Minderjährige',
+        body: 'Diese Website richtet sich nicht an Personen unter 16 Jahren. Solltest du jünger sein, sende uns bitte keine Daten.',
+      },
+      {
+        heading: 'Änderungen dieser Richtlinie',
+        body: 'Wir können diese Richtlinie im Zuge des Projektfortschritts aktualisieren; das Datum der letzten Aktualisierung erscheint oben auf dieser Seite.',
+      },
+    ],
+  },
+
   notFound: {
     title: 'Seite nicht gefunden',
     body: 'Diese Seite existiert nicht oder wurde verschoben.',

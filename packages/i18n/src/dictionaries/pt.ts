@@ -321,6 +321,87 @@ export default {
       'Esta demonstração é totalmente local: nenhum ficheiro é carregado, nenhum dado é guardado ou enviado, e não representa nenhum cliente ou processo real.',
   },
 
+  legalDraftNotice:
+    'Esta página é um rascunho: ainda falta confirmar a identidade legal do responsável pelo tratamento (nome ou razão social, NIF e morada). Será atualizada antes do lançamento real.',
+
+  legalNotice: {
+    title: 'Aviso legal',
+    updated: 'Última atualização: 4 de dezembro de 2026',
+    sections: [
+      {
+        heading: 'Identificação do titular',
+        body: 'Titular pendente de confirmação (nome ou razão social, NIF e morada). Enquanto esta informação não estiver confirmada, este site encontra-se em fase de pré-lançamento e validação, e não deve ser considerado um serviço comercial plenamente operacional. Podes contactar-nos em hola@inverdocs.com.',
+      },
+      {
+        heading: 'Objeto',
+        body: 'Este site (inverdocs.com) apresenta a InverDocs, um projeto em fase de validação comercial. Ainda não oferece o produto completo descrito: é uma página de apresentação com um formulário de acesso antecipado para recolher interesse real de profissionais dos setores imobiliário, de intermediação de crédito, de administração de condomínios, de contabilidade e de arrendamento particular.',
+      },
+      {
+        heading: 'Condições de utilização',
+        body: 'A utilização deste site implica a aceitação destas condições. Comprometes-te a fazer um uso lícito do mesmo, sem prejudicar os direitos de terceiros nem o funcionamento do site. Não é permitido introduzir dados de terceiros sem o seu consentimento, nem utilizar o formulário de acesso antecipado para fins diferentes dos previstos.',
+      },
+      {
+        heading: 'Propriedade intelectual',
+        body: 'Os conteúdos deste site (textos, design, marca e logótipo InverDocs) pertencem ao seu criador e não podem ser reproduzidos, distribuídos nem modificados sem autorização, exceto quando a lei o permita expressamente.',
+      },
+      {
+        heading: 'Responsabilidade',
+        body: 'A demo interativa utiliza dados e documentos fictícios: nenhum ficheiro real é carregado, guardado ou enviado. Os preços apresentados são provisórios, indicativos e não contratáveis enquanto o produto estiver em fase de validação. Não se garante a disponibilidade contínua do site nem a ausência total de erros.',
+      },
+      {
+        heading: 'Lei aplicável',
+        body: 'Estas condições regem-se pela legislação espanhola. Para qualquer litígio, as partes submetem-se aos tribunais competentes segundo a normativa aplicável.',
+      },
+    ],
+  },
+
+  privacyPolicy: {
+    title: 'Política de privacidade',
+    updated: 'Última atualização: 4 de dezembro de 2026',
+    sections: [
+      {
+        heading: 'Responsável pelo tratamento',
+        body: 'Responsável pendente de confirmação (nome ou razão social, NIF e morada). Enquanto esta informação não estiver confirmada, podes dirigir qualquer questão sobre privacidade a hola@inverdocs.com.',
+      },
+      {
+        heading: 'Que dados tratamos',
+        body: 'Quando te inscreves no acesso antecipado, tratamos: o teu email, o setor profissional indicado, o idioma e, opcionalmente, o plano pelo qual demonstras interesse. Também registamos dados técnicos de atribuição (fonte, campanha, página de entrada) se chegares através de um link com parâmetros de rastreio, e o teu endereço IP de forma temporária para prevenir abuso do formulário (limite de pedidos e verificação anti-robôs).',
+      },
+      {
+        heading: 'Finalidade e base jurídica',
+        body: 'Tratamos estes dados para gerir a lista de acesso antecipado, contactar-te sobre o projeto e, se o indicares expressamente, para te considerar candidato a uma entrevista ou piloto. A base jurídica é o teu consentimento explícito ao marcar a casa correspondente no formulário.',
+      },
+      {
+        heading: 'Conservação',
+        body: 'Conservamos os teus dados enquanto possam ser úteis para te contactar sobre o acesso antecipado, ou até que solicites a sua eliminação. Podes pedir a qualquer momento que eliminemos os teus dados escrevendo para hola@inverdocs.com; o pedido é gerido manualmente a partir do nosso painel interno.',
+      },
+      {
+        heading: 'A quem cedemos os dados',
+        body: 'Não vendemos nem cedemos os teus dados a terceiros para fins comerciais. Utilizamos fornecedores técnicos que têm acesso a eles como subcontratantes, apenas para prestar o serviço: Cloudflare (alojamento, base de dados e proteção anti-robôs Turnstile) e Resend (envio dos emails de verificação).',
+      },
+      {
+        heading: 'Transferências internacionais',
+        body: 'Alguns dos fornecedores acima podem processar dados em servidores fora do Espaço Económico Europeu, amparados nos mecanismos de transferência internacional em vigor (como as cláusulas contratuais-tipo da Comissão Europeia).',
+      },
+      {
+        heading: 'Os teus direitos',
+        body: 'Podes exercer a qualquer momento os teus direitos de acesso, retificação, eliminação, oposição, limitação e portabilidade escrevendo para hola@inverdocs.com. Também tens direito a apresentar reclamação junto da Agência Espanhola de Proteção de Dados (aepd.es) se considerares que os teus dados não foram tratados corretamente.',
+      },
+      {
+        heading: 'Segurança',
+        body: 'Os links de verificação de email são de utilização única, expiram ao fim de 24 horas e são gerados com um algoritmo criptograficamente seguro. O acesso ao nosso painel interno está protegido com autenticação em dois passos (Cloudflare Access) e é usado apenas pela equipa do projeto.',
+      },
+      {
+        heading: 'Menores de idade',
+        body: 'Este site não se destina a menores de 16 anos. Se tiveres menos desta idade, por favor não nos envies os teus dados.',
+      },
+      {
+        heading: 'Alterações a esta política',
+        body: 'Podemos atualizar esta política à medida que o projeto avança; a data da última atualização aparece no topo desta página.',
+      },
+    ],
+  },
+
   notFound: {
     title: 'Página não encontrada',
     body: 'Esta página não existe ou foi movida.',

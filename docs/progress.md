@@ -330,3 +330,27 @@ CMP/analítica GTM-GA4 (D1 + atribución UTM ya capturada se considera suficient
 ### Próxima tarea
 
 Esperar datos del propietario (identidad legal, claves de Turnstile) para desbloquear lo que falta; mientras tanto, revisar si queda algún otro hueco real contra la lista mínima de lanzamiento.
+
+## 2026-12-04 — Páginas legales (Aviso legal / Privacidad), identidad pendiente
+
+El propietario pidió explícitamente avanzar el resto del contenido legal ya, dejando solo nombre/razón social, NIF y domicilio en blanco/pendiente ("por ahora deja el espacio del nombre y nif ni direccion sin rellenar, pero haz todo lo otro").
+
+### Hecho y comprobado
+
+- `packages/i18n/src/legal.ts`: configuración legal centralizada (`LEGAL_CONFIG`, `LEGAL_IDENTITY_COMPLETE`). `controllerName`/`taxId`/`registeredAddress` quedan en `null` a propósito; `contactEmail`/`privacyEmail` reutilizan el email real ya en uso (`hola@inverdocs.com`, de `ContactSection.astro`), no se inventa ninguno nuevo.
+- Dos `RouteId` nuevos (`legal-notice`, `privacy`) con slugs propios por idioma en `packages/i18n/src/routes.ts`, rutas planas (sin anidar bajo `/legal/`) para no introducir un segmento de ruta adicional.
+- Contenido completo y real (no relleno) en los 7 idiomas (`Dictionary.legalNotice` / `Dictionary.privacyPolicy`): identificación del titular (con el hueco marcado como pendiente), objeto, condiciones de uso, propiedad intelectual, responsabilidad (demo ficticia, precios no contratables), ley aplicable; y en privacidad: qué datos se tratan (reflejando el formulario real de acceso anticipado), finalidad/base jurídica, conservación (manual vía panel admin, sin automatizar todavía — no se promete lo que no existe), destinatarios reales (Cloudflare, Resend), transferencias internacionales, derechos + AEPD, seguridad (tokens de verificación, Cloudflare Access), menores, cambios.
+- `LegalPageSection.astro`: componente único reutilizado por ambas páginas, integrado en el patrón de ruta dinámica `[slug].astro` existente (sin nueva abstracción de enrutado).
+- **Gate de indexación específico**: mientras `LEGAL_IDENTITY_COMPLETE` sea `false`, estas dos páginas fuerzan `noindex,nofollow` vía `forceNoindex` en `SeoHead`, con independencia de lo que valga `SITE_INDEXABLE` para el resto del sitio — no se "publican" de verdad sin identidad real.
+- Excluidas a propósito de `llms.txt`/`llms-full.txt` (no son contenido de producto, y hoy son borrador).
+- Enlaces añadidos al footer (`Footer.astro`) en las 7 traducciones.
+- **Build/typecheck reales verificados** (`astro check` + `astro build` vía Docker): 0 errores. **Verificación visual real en Chrome**: `/ca/privacitat/` y `/es/aviso-legal/`, aviso de borrador visible, footer con enlaces funcionando. **Verificación real con `curl`**: `<meta name="robots">` en `noindex, nofollow` en la página legal igual que el resto del sitio (ambos casos iguales hoy porque `SITE_INDEXABLE` ya es `false`; el gate específico se activará en cuanto el resto del sitio se indexe primero).
+
+### Pendiente
+
+- Rellenar `LEGAL_CONFIG.controllerName`/`taxId`/`registeredAddress` en `packages/i18n/src/legal.ts` en cuanto el propietario decida la forma jurídica — eso solo (sin tocar el resto del contenido) activa `LEGAL_IDENTITY_COMPLETE` y permite indexar estas páginas cuando se apruebe `SITE_INDEXABLE`.
+- Páginas de cookies/condiciones de acceso anticipado explícitamente pospuestas (fuera de la lista mínima de lanzamiento, ver ADR 0012).
+
+### Próxima tarea
+
+Seguir esperando identidad legal y claves de Turnstile del propietario; revisar si queda algún otro hueco real contra la lista mínima de lanzamiento.
