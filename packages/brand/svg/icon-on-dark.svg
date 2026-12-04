@@ -1,0 +1,7 @@
+<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="InverDocs">
+  <rect x="1" y="1" width="62" height="62" rx="16" fill="none" stroke="#F7F8F3" stroke-width="2"/>
+  <rect x="18" y="26" width="7" height="22" rx="3.5" fill="#F7F8F3"/>
+  <rect x="18" y="15" width="7" height="7" rx="2" fill="#287D68"/>
+  <rect x="33" y="18" width="7" height="30" rx="2" fill="#F7F8F3"/>
+  <path d="M40 18 A15 15 0 0 1 40 48 L40 41 A8 8 0 0 0 40 25 Z" fill="#F7F8F3"/>
+</svg>

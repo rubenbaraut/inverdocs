@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+/* Geist, autoalojada. Licencia SIL Open Font License 1.1 — ver /fonts/geist/OFL.txt */
+@font-face {
+  font-family: "Geist";
+  src: url("/fonts/geist/geist-sans-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Geist";
+  src: url("/fonts/geist/geist-sans-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+/*
+ * Tokens semánticos — paleta mediterranean-green (DESIGN_SYSTEM.md).
+ * Ratios de contraste verificados (WCAG 2.2 AA: texto normal >=4.5:1,
+ * componentes de UI/bordes significativos >=3:1):
+ *   - color-text sobre warm/surface/soft: 10.7–13.1:1
+ *   - color-accent sobre warm/surface (texto, foco): 4.66–4.97:1
+ *   - color-text-muted sobre warm/surface: 6.1–6.5:1
+ *   - color-error sobre warm/surface: 5.4–5.7:1
+ *   - color-border-strong sobre warm/surface: 3.67–3.92:1 (no-texto)
+ *   - color-text-on-dark(-muted) sobre ink: 10.7–12.3:1
+ * color-accent sobre ink NO cumple AA (2.63:1): no usar texto/acento
+ * verde sobre fondo oscuro, solo warm/soft.
+ */
+@theme {
+  --font-display: "Geist", -apple-system, "Segoe UI", sans-serif;
+  --font-body: "Geist", -apple-system, "Segoe UI", sans-serif;
+
+  --color-ink: #12372a;
+  --color-accent: #287d68;
+  --color-accent-hover: #1f6454;
+  --color-soft: #dcece4;
+  --color-warm: #f7f8f3;
+  --color-surface: #ffffff;
+
+  --color-text: #12372a;
+  --color-text-muted: #4b6358;
+  --color-text-on-dark: #f7f8f3;
+  --color-text-on-dark-muted: #dcece4;
+
+  --color-border: #dcece4;
+  --color-border-strong: #5c8a77;
+
+  --color-focus: #287d68;
+
+  --color-error: #b33f2e;
+  --color-error-soft: #f6e3de;
+  --color-success: #287d68;
+
+  --color-disabled-bg: #dcece4;
+  --color-disabled-text: #8aa49a;
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+}
+
+html {
+  font-family: var(--font-body);
+  background: var(--color-warm);
+  color: var(--color-text);
+}
+
+body {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

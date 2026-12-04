@@ -45,6 +45,26 @@
   - **Primer intento vía GitHub Actions falló:** `pnpm run build` y `typecheck`/`lint` pasaron correctamente; `wrangler deploy` rechazado con "No access to the specified resource" al actuar sobre el script `inverdocs-web`. El token está acotado al Worker real `inverdocs`, pero `apps/web/wrangler.jsonc` declaraba `"name": "inverdocs-web"` (desajuste ya avisado por Wrangler en los logs de Workers Builds, pero que entonces se resolvía solo sobreescribiendo el nombre — con un token acotado por Worker, en cambio, provoca un fallo explícito de permisos). **Corregido:** `wrangler.jsonc` ahora declara `"name": "inverdocs"`. Ver ADR 0003 actualizado. `CLOUDFLARE_ACCOUNT_ID` no hizo falta como secret aparte — el token ya resolvió la cuenta correctamente (`0b77834a810a3056b340272005208c77` en el log de error).
   - **Verificado:** tras corregir el nombre del Worker, el push disparó el workflow completo en GitHub Actions (typecheck + lint + build + `wrangler deploy`) y el propietario confirmó el deploy en el dashboard de Cloudflare. Se comprobó además visitando `https://inverdocs.com/` directamente (con cache-busting): sirve el HTML correspondiente al commit más reciente, sin el marcador de prueba. **Pipeline CI/CD de `apps/web` funcionando de extremo a extremo**, sin intervención manual en el dashboard de Cloudflare.
 
+## 2026-12-04 — Fase 2: checkpoint de marca aprobado + Tailwind 4 + tokens
+
+### Hecho y comprobado
+
+- **Checkpoint de marca:** propuesta publicada como artifact de claude.ai (monograma "iD", favicon a tamaños reales, paleta mediterranean-green, tipografía Geist incrustada realmente, no una fuente de sistema parecida). **Aprobada por el propietario** ("Me gusta"), sin cambios solicitados.
+- **Geist autoalojada:** descargada (SIL OFL 1.1, sin Reserved Font Name) desde el paquete oficial `@fontsource/geist-sans@5.3.0`, pesos 400/600 en WOFF2, colocada en `apps/web/public/fonts/geist/` junto con el texto de la licencia (`OFL.txt`), tal como exige la propia licencia.
+- **`packages/brand/`** creado con los SVG fuente del monograma (caja oscura, contorno sobre fondo oscuro, monocromo, lockup horizontal) y un `README.md` con instrucciones de uso y el aviso explícito de que la disponibilidad legal de la marca no se ha comprobado — ver ADR 0004.
+- **Tailwind CSS 4** instalado en `apps/web` vía `@tailwindcss/vite` (plugin oficial recomendado por Astro/Tailwind para v4). Tokens semánticos (texto, fondo, borde subtle/strong, foco, error, éxito, disabled) definidos en `apps/web/src/styles/global.css` vía `@theme`, con los ratios de contraste **calculados realmente** (fórmula de luminancia relativa WCAG, no estimados) antes de fijarlos — documentados en el propio CSS y en ADR 0004. Hallazgo real: `accent` sobre `ink` no cumple AA (2.63:1) — queda documentado como restricción de uso.
+- **`apps/web/public/favicon.svg`** sustituido por el monograma real (antes era el placeholder genérico de `create-astro`).
+- **`index.astro`** actualizado para usar marca + tokens + Tailwind reales (sigue sin copy comercial — eso es de una fase posterior).
+- **Build verificado realmente** (`pnpm build:docker`): compila sin errores, el CSS generado contiene los tokens correctos (`#287d68`, `#12372a`, etc.), fuentes y favicon se copian a `dist/client/`.
+- **Typecheck verificado realmente** (`astro check` vía Docker): 0 errores/warnings/hints.
+- **Revisión visual real** (no solo build): servidor dev levantado en Docker, página cargada en un Chrome real vía automatización de navegador — captura de pantalla confirma que el monograma, la tipografía Geist y los colores se ven como en la propuesta aprobada. El layout es un único bloque centrado con `flex`/`max-width` (sin elementos de ancho fijo), por lo que el comportamiento responsive se apoya en primitivas estándar de Tailwind más que en una captura de móvil verificada (la herramienta de redimensionado de ventana no cambió el ancho de renderizado en esta sesión).
+
+### No hecho todavía (siguiente)
+
+- Favicon `.ico`/PNG multi-tamaño (solo SVG por ahora — ver `docs/known-issues.md`).
+- Componentes base reales (header, footer, hero) más allá de la página de verificación actual — se harán cuando entre contenido real (tras i18n, Fase 3 del plan).
+- Push de estos cambios a GitHub (pendiente, siguiendo el mismo patrón ya usado: push → CI → deploy).
+
 ### Próxima tarea
 
-Fase 2: propuesta de marca (paleta ya definida en `DESIGN_SYSTEM.md`, falta wordmark/monograma SVG) + instalación de Tailwind 4 + primeros componentes base, con checkpoint visual antes de extender a todas las páginas.
+Fase 3 (i18n/rutas, 7 idiomas) o seguir en Fase 2 con componentes base (header/footer) — a decidir con el propietario antes de avanzar, ya que ambos dependen de tener contenido real que todavía no existe.

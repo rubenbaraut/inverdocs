@@ -38,3 +38,11 @@ No se ha verificado en esta sesión la configuración real de `inverdocs.com` en
 
 - Compatibilidad real de `wrangler.jsonc` con bindings D1/KV/Turnstile una vez se implemente la fase 5 (backend) — la configuración actual es solo para el sitio estático.
 - `compatibility_date` en `wrangler.jsonc` está fijada a `2026-11-30` porque es la fecha más reciente soportada por el binario `workerd` instalado en el momento de este andamiaje; revisar y actualizar cuando se actualicen las dependencias.
+
+## Favicon/app-icon: solo SVG, sin `.ico`/PNG multi-tamaño todavía
+
+Se sustituyó `apps/web/public/favicon.svg` por el monograma real aprobado en el checkpoint de marca (Fase 2). El `favicon.ico` que generó `create-astro` (placeholder genérico) se dejó tal cual como fallback para navegadores sin soporte de favicon SVG. **Pendiente:** generar un `.ico` multi-tamaño y un `apple-touch-icon.png` a partir de `packages/brand/svg/icon.svg` (herramienta de rasterizado no disponible en esta sesión). No bloqueante — los navegadores modernos usan el SVG.
+
+## Marca "InverDocs": disponibilidad no verificada
+
+No se ha comprobado registro de marca (OEPM/EUIPO) ni colisión con marcas de terceros para el nombre "InverDocs" ni para el monograma. Esto es una decisión de negocio/legal del propietario, fuera del alcance del checkpoint de diseño de Fase 2 — no afirmar en ningún sitio que la marca está "libre" o "comprobada".
