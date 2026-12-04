@@ -190,6 +190,9 @@ importers:
       '@astrojs/cloudflare':
         specifier: ^14.4.10
         version: 14.4.10(astro@7.4.14(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(esbuild@0.28.2)(jiti@2.7.0)(workerd@1.20261201.1)(wrangler@4.171.0)(yaml@2.9.1)
+      '@inverdocs/i18n':
+        specifier: workspace:*
+        version: link:../../packages/i18n
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.1(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
@@ -209,6 +212,8 @@ importers:
       wrangler:
         specifier: ^4.171.0
         version: 4.171.0
+
+  packages/i18n: {}
 
 packages:
 

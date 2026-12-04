@@ -1,0 +1,129 @@
+---
+import '../../styles/global.css';
+import {
+  LOCALES,
+  DEFAULT_LOCALE,
+  LOCALE_NAMES,
+  dictionaries,
+  getAlternates,
+  getCanonical,
+  getXDefault,
+  localePath,
+  type Locale,
+} from '@inverdocs/i18n';
+
+// Fase 3: infraestructura i18n (registro de rutas + diccionarios tipados +
+// canonical/hreflang reales), todavía sin copy comercial completo — eso es
+// Fase 4. El lema/identidad ya vienen fijados en PRODUCT_SPEC.md.
+export function getStaticPaths() {
+  return LOCALES.map((locale) => ({ params: { locale }, props: { locale } }));
+}
+
+const { locale } = Astro.props as { locale: Locale };
+const dict = dictionaries[locale];
+const alternates = getAlternates('home');
+const canonical = getCanonical(locale, 'home');
+const xDefault = getXDefault('home');
+---
+
+<html lang={locale}>
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="generator" content={Astro.generator} />
+		<meta name="robots" content="noindex" />
+		<link rel="canonical" href={canonical} />
+		{alternates.map((a) => <link rel="alternate" hreflang={a.locale} href={a.href} />)}
+		<link rel="alternate" hreflang="x-default" href={xDefault} />
+		<title>inverdocs — {dict.tagline}</title>
+	</head>
+	<body class="bg-warm text-text">
+		<main class="min-h-screen flex flex-col items-center justify-center gap-6 px-6 py-16 text-center">
+			<svg viewBox="0 0 64 64" class="h-14 w-14" role="img" aria-label="InverDocs">
+				<rect x="1" y="1" width="62" height="62" rx="16" fill="#12372A" />
+				<rect x="18" y="26" width="7" height="22" rx="3.5" fill="#F7F8F3" />
+				<rect x="18" y="15" width="7" height="7" rx="2" fill="#287D68" />
+				<rect x="33" y="18" width="7" height="30" rx="2" fill="#F7F8F3" />
+				<path d="M40 18 A15 15 0 0 1 40 48 L40 41 A8 8 0 0 0 40 25 Z" fill="#F7F8F3" />
+			</svg>
+			<h1 class="font-display font-semibold text-2xl sm:text-3xl tracking-tight">inverdocs</h1>
+			<p class="max-w-md text-base sm:text-lg font-display font-semibold">{dict.tagline}</p>
+			<p class="max-w-md text-sm text-text-muted">{dict.identity}</p>
+			<p class="max-w-md text-xs sm:text-sm text-text-muted border-t border-border pt-6 mt-2">
+				{dict.prelaunchNotice}
+			</p>
+
+			<nav aria-label={dict.languageSwitchLabel} class="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 pt-4 text-sm">
+				<span class="text-text-muted">{dict.languageSwitchLabel}:</span>
+				{LOCALES.map((l) => (
+					<a
+						href={localePath(l, 'home')}
+						aria-current={l === locale ? 'true' : undefined}
+						class={
+							l === locale
+								? 'font-semibold text-text underline underline-offset-4'
+								: 'text-accent hover:text-accent-hover underline underline-offset-4'
+						}
+					>
+						{LOCALE_NAMES[l]}
+					</a>
+				))}
+			</nav>
+		</main>
+
+		<div
+			id="locale-suggestion"
+			hidden
+			class="fixed inset-x-0 bottom-0 z-10 flex justify-center px-4 pb-4"
+		>
+			<div class="flex max-w-md flex-wrap items-center gap-3 rounded-lg border border-border-strong bg-surface px-4 py-3 text-sm shadow-sm">
+				<p id="locale-suggestion-text" class="flex-1 text-text"></p>
+				<button id="locale-suggestion-accept" class="font-semibold text-accent hover:text-accent-hover">
+					{dict.suggestionAccept}
+				</button>
+				<button id="locale-suggestion-dismiss" class="text-text-muted hover:text-text">
+					{dict.suggestionDismiss}
+				</button>
+			</div>
+		</div>
+
+		<script
+			type="module"
+			define:vars={{
+				currentLocale: locale,
+				defaultLocale: DEFAULT_LOCALE,
+				localeNames: LOCALE_NAMES,
+				suggestionTemplate: dict.suggestionTemplate,
+				localePaths: Object.fromEntries(LOCALES.map((l) => [l, localePath(l, 'home')])),
+				supportedLocales: LOCALES,
+			}}
+		>
+			// Sugerencia discreta de idioma (PRODUCT_SPEC.md: "nunca redirección
+			// forzada posterior"). Solo lectura del navegador + localStorage, sin
+			// cookies ni analítica: no requiere el banner de consentimiento de Fase 7.
+			const DISMISS_KEY = 'inverdocs:locale-suggestion-dismissed';
+			function primaryTag(tag) {
+				return tag.toLowerCase().split('-')[0];
+			}
+			const browserLangs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
+			const match = browserLangs.map(primaryTag).find((tag) => supportedLocales.includes(tag));
+
+			if (match && match !== currentLocale && localStorage.getItem(DISMISS_KEY) !== match) {
+				const banner = document.getElementById('locale-suggestion');
+				const text = document.getElementById('locale-suggestion-text');
+				const accept = document.getElementById('locale-suggestion-accept');
+				const dismiss = document.getElementById('locale-suggestion-dismiss');
+				text.textContent = suggestionTemplate.replace(/\{lang\}/g, localeNames[match]);
+				accept.addEventListener('click', () => {
+					window.location.href = localePaths[match];
+				});
+				dismiss.addEventListener('click', () => {
+					localStorage.setItem(DISMISS_KEY, match);
+					banner.hidden = true;
+				});
+				banner.hidden = false;
+			}
+		</script>
+	</body>
+</html>

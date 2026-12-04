@@ -65,6 +65,24 @@
 - Componentes base reales (header, footer, hero) más allá de la página de verificación actual — se harán cuando entre contenido real (tras i18n, Fase 3 del plan).
 - Push de estos cambios a GitHub (pendiente, siguiendo el mismo patrón ya usado: push → CI → deploy).
 
+## 2026-12-04 — Fase 3: i18n y registro de rutas (7 idiomas)
+
+### Hecho y comprobado
+
+- **`packages/i18n`** creado: 7 locales (`ca` por defecto, `es`, `en`, `fr`, `de`, `it`, `pt`), registro tipado `RouteId → slug` (solo `home` declarado por ahora — ver ADR 0005, no se inventan slugs para páginas que todavía no existen), helpers de rutas (`localePath`/`localeUrl`/`getAlternates`/`getCanonical`/`getXDefault`), y un diccionario por idioma. **Paridad de claves garantizada por TypeScript** (`satisfies HomeDictionary` por idioma + `Record<Locale, HomeDictionary>` en el índice — falta o sobra de una clave es error de compilación, no revisión manual).
+- **`apps/web/src/pages/[locale]/index.astro`**: página estática por idioma (`getStaticPaths`), con `canonical` autorreferencial, hreflang recíproco de los 7 idiomas + `x-default` → `/ca/`, selector de idioma, y sugerencia discreta de idioma basada en `navigator.languages` + `localStorage` (nunca redirección forzada, sin cookies — no entra en el ámbito del banner de consentimiento de Fase 7).
+- **`/` ya no es una página**: se añadió `apps/web/public/_redirects` (`/  /ca/  301`) — confirmado que Cloudflare Workers con static assets soporta este archivo de forma nativa, y el build lo parsea (`✨ Parsed 1 valid redirect rule.`).
+- **Build verificado realmente** (`pnpm build:docker`): genera las 7 páginas (`/ca/ /es/ /en/ /fr/ /de/ /it/ /pt/`); inspección directa del HTML generado confirma canonical + hreflang correctos en cada una.
+- **Typecheck verificado realmente**: 0 errores/warnings/hints.
+- **Revisión visual real en Chrome** (no solo build): contenido en español y alemán cargado y capturado; el alemán (palabras largas) no rompe el layout; el banner de sugerencia de idioma apareció de forma orgánica (el navegador de la sesión prefiere catalán), el botón de cambio y el de descarte funcionan correctamente (descartar oculta el banner sin recargar).
+- Contenido de cada idioma: lema + identidad ya fijados en `PRODUCT_SPEC.md` (adaptados naturalmente a fr/de/it/pt, como el propio spec permite explícitamente) + un aviso de fase — deliberadamente mínimo, no es el copy comercial completo (eso es Fase 4). Ver ADR 0005 para el razonamiento de por qué esto no cuenta como "traducción incompleta".
+
+### No hecho todavía (siguiente)
+
+- Resto de páginas de `PRODUCT_SPEC.md` (sectores, funcionalidades, precios, recursos, legal...) con su copy real — Fase 4, requiere escribir contenido comercial real (no inventar cifras/clientes/certificaciones).
+- Sitemap/robots/JSON-LD — Fase 7 (SEO/GEO), aunque canonical/hreflang ya están resueltos desde ahora.
+- Push de estos cambios a GitHub (pendiente).
+
 ### Próxima tarea
 
-Fase 3 (i18n/rutas, 7 idiomas) o seguir en Fase 2 con componentes base (header/footer) — a decidir con el propietario antes de avanzar, ya que ambos dependen de tener contenido real que todavía no existe.
+Fase 4: web comercial y demo (copy sectorial real, precios provisionales, demo ficticia, CTA funcional) — es el primer paso que introduce contenido real y necesita más detalle/validación del propietario antes de escribir textos de venta.
