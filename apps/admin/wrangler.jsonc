@@ -26,7 +26,12 @@
   // workers.dev/previews alternativos") — ambas son acciones de DNS/cuenta
   // de Cloudflare que requieren autorización explícita del propietario, ver
   // docs/known-issues.md. Hasta entonces, el Worker solo es accesible por su
-  // URL *.workers.dev, y de todos modos sin Cloudflare Access configurado
-  // (pendiente también) todo endpoint rechaza la petición (fail closed).
-  "vars": {}
+  // URL *.workers.dev, y la app Access ya protege esa URL igualmente.
+  //
+  // Aplicación Access creada en Zero Trust (One-time PIN por email,
+  // allowlist con el email del propietario) — Fase 6, 2026-12-04.
+  "vars": {
+    "ACCESS_TEAM_DOMAIN": "icy-river-06e5.cloudflareaccess.com",
+    "ACCESS_AUDIENCE": "28d977b11a22233c789d3e7e653252dfcd47ae89c75a386a778766e10d2f2d86"
+  }
 }

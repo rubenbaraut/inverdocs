@@ -266,3 +266,23 @@ El propietario debe crear la aplicación Access en Zero Trust (política One-tim
 ### Próxima tarea
 
 Esperar los datos de Cloudflare Access del propietario para activar la autenticación real y desplegar `apps/admin`; mientras tanto, se puede seguir avanzando en funcionalidad del panel (p. ej. estadísticas de campaña) o pasar a otra fase si el propietario lo prefiere.
+
+## 2026-12-04 — Fase 6 completada en producción real + fix de CSRF
+
+El propietario creó la aplicación Access en Zero Trust (One-time PIN por email) y el custom domain `admin.inverdocs.com`; me pasó el team domain (`icy-river-06e5.cloudflareaccess.com`) y el AUD tag.
+
+### Hecho y comprobado
+
+- Valores fijados en `apps/admin/wrangler.jsonc`, migración `0001` aplicada en D1 remoto (autorización explícita) y `apps/admin` desplegado por primera vez en producción (autorización explícita).
+- **Login real confirmado por el propietario**: `admin.inverdocs.com` redirige al login de Cloudflare Access (One-time PIN), y tras el código llega al panel con su sesión. Confirmado con capturas y pruebas `curl`/`dig` reales durante el diagnóstico (hubo un falso aviso de "servidor no encontrado" que resultó ser solo caché DNS local del propietario, no un problema real).
+- **Hueco de seguridad encontrado y corregido**: faltaba protección CSRF en los endpoints mutadores (`PATCH`/`DELETE`), exigida explícitamente por el criterio de aceptación de esta fase en `IMPLEMENTATION_PLAN.md`. La cookie de sesión de Access viajaría igual en una petición cross-site maliciosa. Se añadió `apps/admin/src/lib/csrf.ts` y el middleware ahora exige `Origin` igual al host de la petición en todo método no `GET`/`HEAD` — fail closed.
+- **CSRF probado funcionalmente** (mismo patrón de bypass temporal del guard de identidad, revertido antes de commitear): sin `Origin` → 403, `Origin` ajeno → 403, `Origin` propio → 200.
+- Fix desplegado también a producción (autorización explícita).
+
+### Pendiente
+
+Desactivar la URL pública `*.workers.dev` del Worker (acción de cuenta; hoy sigue respondiendo pero bloqueada por el guard JWT fail-closed). Añadir `apps/admin` al pipeline de CI cuando el flujo manual lleve un tiempo estable.
+
+### Próxima tarea
+
+Fase 7: SEO/GEO, analítica y legal (sitemap/hreflang, llms.txt, CMP que bloquee etiquetas hasta consentimiento, borradores legales y gates) — o lo que el propietario prefiera priorizar.

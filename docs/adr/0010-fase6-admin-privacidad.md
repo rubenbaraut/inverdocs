@@ -19,6 +19,7 @@ Estado: Aceptado (implementación base; despliegue y Access pendientes de accion
 8. **Auditoría mínima**: cada cambio de estado, edición de notas, exportación (CSV o individual) y borrado se registra en `admin_audit` con el email del actor (de la identidad Access) y un detalle corto no-PII (p. ej. `"new -> qualified"`, nunca el contenido real de las notas ni el email del lead).
 9. **Estadísticas de campaña** (coste manual/CSV) y **retirada de consentimiento** del centro de privacidad quedan fuera de este alcance: no existe aún un sistema de consentimiento granular (eso es Fase 7, gestión legal/consentimiento), así que "retirar consentimiento" no tiene aún un dato sobre el que actuar. Documentado como pendiente, no como omisión silenciosa.
 10. **Docker**: nuevo servicio `admin` en `docker/docker-compose.dev.yml` (puerto 4322), mismo patrón que `web`.
+11. **CSRF**: el propio criterio de aceptación de esta fase en `IMPLEMENTATION_PLAN.md` lo exige explícitamente ("Admin no accesible sin JWT válido... CSRF, rutas alternativas..."). La sesión de Cloudflare Access vive en una cookie (`CF_Authorization`), que el navegador adjunta igual en una petición cross-site maliciosa. Se añadió `apps/admin/src/lib/csrf.ts` (`isSameOrigin`) y el middleware exige, para cualquier método no `GET`/`HEAD`, que la cabecera `Origin` coincida con el host de la petición — fail closed si falta o no coincide.
 
 ## Verificación realizada
 
@@ -26,14 +27,13 @@ Estado: Aceptado (implementación base; despliegue y Access pendientes de accion
 - `wrangler deploy --dry-run` en `apps/admin`: únicamente bindings `DB` y `ASSETS` (sin KV/Images sin aprovisionar).
 - Prueba funcional real con bypass temporal del middleware (revertido antes de cualquier commit) contra D1 local de `apps/admin`: listado, filtro, CSV (fila real con cabeceras correctas), página de detalle, `PATCH` (cambio de estado + notas), `DELETE` (cascada, 404 posterior confirmado), exportación JSON individual, y verificación de que las 4 acciones quedaron en `admin_audit` con el detalle esperado y sin PII.
 - Confirmado fail-closed: con el middleware real repuesto y sin `ACCESS_TEAM_DOMAIN`/`ACCESS_AUDIENCE`, toda petición devuelve 503.
+- **CSRF probado funcionalmente** (mismo patrón de bypass temporal solo del guard de identidad, revertido antes de commitear): `PATCH` sin cabecera `Origin` → 403; con `Origin` de otro dominio → 403; con `Origin` del propio host → 200 (`{"ok":true}`).
+- **En producción real**: aplicación Access creada (One-time PIN por email), D1 remoto migrado, Worker `inverdocs-admin` desplegado y enrutado a `admin.inverdocs.com` (custom domain), login con Access confirmado por el propietario desde su móvil. Deploy posterior con el fix CSRF también confirmado en producción.
 
 ## Pendiente
 
-- El propietario debe crear en Cloudflare Zero Trust la aplicación Access para `admin.inverdocs.com` (política: One-time PIN por email, allowlist con su email de cuenta) y pasar `team domain` + `AUD tag`, para configurarlos como variables del Worker y poder desplegar con autenticación real activa.
-- DNS/custom domain de `admin.inverdocs.com` y desactivación de la URL pública `*.workers.dev` del Worker `inverdocs-admin` (acción de cuenta/DNS).
-- Aplicar la migración `0001_young_nightmare.sql` en la base D1 remota (requiere autorización explícita, igual que las migraciones anteriores).
-- Primer `wrangler deploy` real de `apps/admin` (requiere autorización explícita; además revisar si, como en Fase 5, surge algún recurso a aprovisionar — se ha intentado prevenirlo desactivando sesiones e Images, pero no se ha probado un deploy real todavía).
-- Añadir `apps/admin` al pipeline de CI (`.github/workflows/ci.yml`) una vez que el deploy manual se haya verificado.
+- Desactivación de la URL pública `*.workers.dev` del Worker `inverdocs-admin` (acción de cuenta): sigue respondiendo (aunque bloqueada por el mismo guard JWT, ya que Access no protege esa URL, solo `admin.inverdocs.com`).
+- Añadir `apps/admin` al pipeline de CI (`.github/workflows/ci.yml`) una vez que el flujo manual lleve un tiempo estable.
 - Centro de privacidad: "retirar consentimiento" y su historial, dependientes del sistema de consentimiento de Fase 7.
 - Estadísticas de campaña con coste manual/CSV (no implementadas; solo estadísticas por sector/idioma/plan/estado).
 - Sin tests automatizados para el panel (mismo pendiente que Fase 5).
