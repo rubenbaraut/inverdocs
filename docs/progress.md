@@ -1,0 +1,32 @@
+# Progreso
+
+## 2026-12-04 — Fase 0 y Fase 1 (parcial)
+
+### Hecho y comprobado
+
+- **Fase 0 (inspección):** directorio de trabajo estaba vacío, sin git. Se recibieron 6 documentos de especificación (`CLAUDE.md`, `MASTER_PROMPT.md`, `PRODUCT_SPEC.md`, `TECHNICAL_SPEC.md`, `DESIGN_SYSTEM.md`, `IMPLEMENTATION_PLAN.md`) y se colocaron en la raíz del repo. `git init`, rama `main`. Remoto `origin` configurado hacia `https://github.com/rubenbaraut/inverdocs.git` (sin push — ver ADR 0002).
+- **Fase 1 (monorepo):**
+  - `pnpm-workspace.yaml` + `package.json` raíz con scripts (`dev`, `build`, `typecheck`, `lint`, `test`, `check`, y variantes `:docker`).
+  - `apps/web`: proyecto Astro (`^7.4.14`) con adaptador `@astrojs/cloudflare` (`^14.4.10`), TypeScript strict (`^6.0.3` — ver known-issues), salida estática, `wrangler.jsonc` mínimo.
+  - **Build verificado realmente:** `pnpm build:docker` ejecutado de extremo a extremo, genera `apps/web/dist/` correctamente (1 página, `/index.html`).
+  - **Dev server verificado realmente:** `pnpm dev:docker` levantado, `curl http://localhost:4321/` → `200`, HTML servido correctamente.
+  - **Typecheck verificado realmente:** `pnpm --filter @inverdocs/web typecheck` → 0 errores, 0 warnings, 0 hints (4 archivos).
+  - **Build/dev nativos en esta máquina (macOS 12.7.6): fallan** por incompatibilidad de `workerd` con el SO — ver `docs/known-issues.md` y ADR 0001. No se ocultó este fallo; se mitigó con un flujo Docker documentado y probado.
+  - CI inicial (`.github/workflows/ci.yml`): typecheck + lint + build en `ubuntu-latest`, con pnpm/Node vía Corepack y `.nvmrc`, acciones de terceros fijadas por SHA. **No ejecutado todavía en GitHub real** (no se ha hecho push) — solo validado el razonamiento de que un runner Linux reciente no debería sufrir el mismo bloqueo de `workerd`.
+  - Documentación de gobierno creada: `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`, `AGENTS.md`, `docs/known-issues.md`, `docs/adr/0001-*.md`, `docs/adr/0002-*.md`.
+
+### No hecho todavía (siguiente, Fase 2 — requiere checkpoint de marca)
+
+- Propuesta visual (paleta, tipografía Geist autoalojada, logo/monograma SVG) — `DESIGN_SYSTEM.md` exige mostrar la propuesta en un checkpoint antes de extenderla a componentes. **No implementado aún.**
+- Componentes base (header, footer, hero, etc.) — dependen del checkpoint anterior.
+- Tailwind 4 todavía no instalado en `apps/web` (se añadirá junto con la propuesta visual, no antes, para no fijar decisiones de diseño sin aprobación).
+
+### Decisiones pendientes de confirmación del propietario
+
+1. **Push a GitHub:** ¿autorizado ya, o se espera confirmación explícita cada vez? (ADR 0002.) Importante: si Cloudflare ya tiene integración de deploy automático sobre ese repo, un push a `main` podría disparar un despliegue real — hay que confirmar esto antes de cualquier push.
+2. **Checkpoint de marca (Fase 2):** antes de generar el logo/monograma SVG y la paleta definitiva, ¿se quiere ver una propuesta primero (bocetos/opciones) o continuar directo con la paleta ya fijada en `DESIGN_SYSTEM.md` (mediterranean-green) y solo el logo como propuesta?
+3. Sin credenciales reales de Resend/Turnstile/Cloudflare D1/Access todavía — se usarán mocks locales en fases posteriores según el plan; no se ha pedido nada de esto aún porque no hace falta en Fase 0/1.
+
+### Próxima tarea
+
+Fase 2: propuesta de marca (paleta ya definida en `DESIGN_SYSTEM.md`, falta wordmark/monograma SVG) + instalación de Tailwind 4 + primeros componentes base, con checkpoint visual antes de extender a todas las páginas.

@@ -1,0 +1,20 @@
+name: inverdocs
+
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: docker/dev.Dockerfile
+    working_dir: /work
+    command: >
+      bash -lc "pnpm install && pnpm --filter @inverdocs/web dev --host 0.0.0.0"
+    ports:
+      - "4321:4321"
+    volumes:
+      - ..:/work
+      - inverdocs_node_modules:/work/node_modules
+      - inverdocs_web_node_modules:/work/apps/web/node_modules
+
+volumes:
+  inverdocs_node_modules:
+  inverdocs_web_node_modules:

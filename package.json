@@ -1,0 +1,23 @@
+{
+  "name": "inverdocs",
+  "private": true,
+  "version": "0.0.0",
+  "description": "InverDocs — web comercial de validación (P0/P1). No es el SaaS documental.",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "packageManager": "pnpm@12.26.0",
+  "scripts": {
+    "setup": "pnpm install",
+    "dev": "pnpm --filter @inverdocs/web dev",
+    "dev:web": "pnpm --filter @inverdocs/web dev",
+    "dev:docker": "docker compose -f docker/docker-compose.dev.yml up --build",
+    "build": "pnpm --filter @inverdocs/web build",
+    "build:docker": "docker compose -f docker/docker-compose.dev.yml run --rm web bash -lc \"pnpm install && pnpm --filter @inverdocs/web build\"",
+    "lint": "pnpm -r --if-present run lint",
+    "format": "pnpm -r --if-present run format",
+    "typecheck": "pnpm -r --if-present run typecheck",
+    "test": "pnpm -r --if-present run test",
+    "check": "pnpm run typecheck && pnpm run lint && pnpm run test"
+  }
+}

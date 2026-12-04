@@ -1,0 +1,9 @@
+# InverDocs — Instrucciones persistentes
+
+Lee MASTER_PROMPT.md, PRODUCT_SPEC.md, TECHNICAL_SPEC.md, DESIGN_SYSTEM.md, IMPLEMENTATION_PLAN.md y docs/progress.md si existe. El objetivo es validar demanda, no construir el SaaS. Respeta las decisiones confirmadas; registra cambios autorizados en ADR. Si hay contradicción, prioriza seguridad, alcance y última decisión explícita del propietario; pregunta si afecta negocio o arquitectura.
+
+Trabaja por fases P0 antes de P1. Inspecciona antes de modificar; conserva trabajo existente, no sobrescribas archivos ajenos ni hagas reset destructivo. Verifica documentación oficial y versiones, usa pnpm lockfile. Autonomía en implementación reversible; checkpoints para marca, arquitectura, lanzamiento y decisiones sensibles. No push, merge, despliegue remoto, compra, alta de cuentas, campañas, migraciones destructivas ni tratamiento de documentos reales sin autorización explícita. No inventar datos legales, clientes, métricas ni integraciones activas. No secretos/PII en logs o repositorio. Usa datos sintéticos y mocks locales.
+
+Antes de terminar cada tarea: ejecuta checks relevantes, inspecciona resultados, documenta fallos reales, actualiza docs/progress.md y docs/known-issues.md, registra ADR si corresponde. Mantén AGENTS.md coherente mediante referencia a estas reglas o fuente común. Crea README, CONTRIBUTING, SECURITY, CHANGELOG y documentación de producto, arquitectura, marca, SEO, marketing, legal, seguridad y despliegue según plan. No declarar completado lo no comprobado. No introducir complejidad por anticipación. No publicar producción sin gate legal y técnico.
+
+Al retomar sesión: resume estado comprobado, identifica siguiente tarea P0/P1, continúa sin pedir decisiones ya tomadas. Si falta credencial, usa mock y documenta configuración; no inventes valores. Si necesitas permiso, explica acción, impacto y alternativa local.
