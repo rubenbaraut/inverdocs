@@ -12,6 +12,7 @@ import SecuritySection from '../../components/SecuritySection.astro';
 import AboutSection from '../../components/AboutSection.astro';
 import HowItWorksSection from '../../components/HowItWorksSection.astro';
 import IntegrationsSection from '../../components/IntegrationsSection.astro';
+import ContactSection from '../../components/ContactSection.astro';
 import {
   LOCALES,
   ROUTES,
@@ -49,6 +50,7 @@ const titles: Record<RouteId, string> = {
   integrations: `inverdocs — ${dict.integrationsPage.title}`,
   security: `inverdocs — ${dict.security.title}`,
   about: `inverdocs — ${dict.about.title}`,
+  contact: `inverdocs — ${dict.contact.title}`,
 };
 ---
 
@@ -75,6 +77,7 @@ const titles: Record<RouteId, string> = {
 			{routeId === 'integrations' && <IntegrationsSection dict={dict} />}
 			{routeId === 'security' && <SecuritySection dict={dict} />}
 			{routeId === 'about' && <AboutSection dict={dict} />}
+			{routeId === 'contact' && <ContactSection dict={dict} />}
 		</main>
 
 		<Footer locale={locale} dict={dict} routeId={routeId} />

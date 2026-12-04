@@ -132,3 +132,18 @@ Seguir Fase 4 (funcionalidades/cómo funciona/integraciones/seguridad/about/cont
 ### Próxima tarea
 
 Demo interactiva (Fase 4) — es el único elemento grande de Fase 4 que no depende de ningún dato que falte por confirmar, así que puede construirse ya.
+
+## 2026-12-04 — Fase 4 (continuación): página de Contacto
+
+### Hecho y comprobado
+
+- **Dirección de contacto confirmada por el propietario**: `hola@inverdocs.com` (vía Cloudflare Email Routing hacia su Gmail; la configuración en el dashboard de Cloudflare la hace el propietario, no este agente).
+- **Página de Contacto** × 7 idiomas (7 páginas nuevas): slug localizado por idioma (`contacte`/`contacto`/`contact`/`contact`/`kontakt`/`contatti`/`contacto`), con un único enlace `mailto:hola@inverdocs.com`, sin formulario redundante (ya existe el formulario de acceso anticipado) — tal como exige `PRODUCT_SPEC.md` ("canal real configurable, sin formulario redundante si no hace falta"). Incluye un aviso honesto de que todavía no hay un equipo de soporte amplio ni un tiempo de respuesta garantizado.
+- Enlace de Contacto añadido a la navegación secundaria del pie de página en los 7 idiomas.
+- **Build verificado realmente**: 98 páginas generadas sin errores.
+- **Typecheck verificado realmente**: 0 errores/warnings/hints (19 archivos).
+- **Revisión visual real en Chrome**: página de Contacto en español comprobada completa, con el enlace `mailto:` correcto.
+
+### Próxima tarea
+
+Demo interactiva (Fase 4) — único elemento grande de Fase 4 que queda pendiente.

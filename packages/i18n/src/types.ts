@@ -43,6 +43,7 @@ export interface Dictionary {
     integrations: string;
     security: string;
     about: string;
+    contact: string;
   };
 
   footer: {
@@ -138,5 +139,12 @@ export interface Dictionary {
   integrationsPage: {
     title: string;
     intro: string;
+  };
+
+  contact: {
+    title: string;
+    intro: string;
+    emailLabel: string;
+    note: string;
   };
 }

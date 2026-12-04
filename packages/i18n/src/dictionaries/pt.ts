@@ -18,6 +18,7 @@ export default {
     integrations: 'Integrações',
     security: 'Segurança',
     about: 'Sobre nós',
+    contact: 'Contacto',
   },
 
   footer: {
@@ -264,5 +265,12 @@ export default {
   integrationsPage: {
     title: 'Armazenamento e integrações',
     intro: 'Os documentos são guardados no seu próprio espaço, não no nosso.',
+  },
+
+  contact: {
+    title: 'Contacto',
+    intro: 'Escreva-nos diretamente; somos uma pequena empresa em fase de validação, por isso respondemos nós próprios.',
+    emailLabel: 'Email',
+    note: 'Ainda não temos uma equipa de suporte ampla nem um tempo de resposta garantido — responderemos assim que possível.',
   },
 } satisfies Dictionary;

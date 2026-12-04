@@ -1,0 +1,25 @@
+---
+import type { Dictionary } from '@inverdocs/i18n';
+
+interface Props {
+  dict: Dictionary;
+}
+
+const { dict } = Astro.props;
+const c = dict.contact;
+const email = 'hola@inverdocs.com';
+---
+
+<section class="mx-auto max-w-2xl px-6 py-16 text-center">
+	<h1 class="font-display text-3xl font-semibold tracking-tight">{c.title}</h1>
+	<p class="mx-auto mt-4 max-w-xl text-text-muted">{c.intro}</p>
+
+	<p class="mt-8">
+		<span class="block text-xs font-semibold uppercase tracking-wide text-text-muted">{c.emailLabel}</span>
+		<a href={`mailto:${email}`} class="mt-1 inline-block text-lg font-semibold text-accent hover:text-accent-hover">
+			{email}
+		</a>
+	</p>
+
+	<p class="mx-auto mt-8 max-w-md text-sm text-text-muted">{c.note}</p>
+</section>

@@ -18,6 +18,7 @@ export default {
     integrations: 'Integracions',
     security: 'Seguretat',
     about: 'Sobre nosaltres',
+    contact: 'Contacte',
   },
 
   footer: {
@@ -263,5 +264,12 @@ export default {
   integrationsPage: {
     title: 'Emmagatzematge i integracions',
     intro: 'Els documents es guarden al teu propi espai, no al nostre.',
+  },
+
+  contact: {
+    title: 'Contacte',
+    intro: 'Escriu-nos directament; som una empresa petita en fase de validació, així que responem nosaltres mateixos.',
+    emailLabel: 'Correu',
+    note: "Encara no tenim un equip de suport ampli ni un horari garantit de resposta — t'escriurem tan aviat com puguem.",
   },
 } satisfies Dictionary;
