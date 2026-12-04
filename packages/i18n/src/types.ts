@@ -111,7 +111,8 @@ export interface Dictionary {
     submitLabel: string;
     successTitle: string;
     successBody: string;
-    prototypeNote: string;
+    verificationNote: string;
+    errorGeneric: string;
   };
 
   features: {
@@ -174,5 +175,18 @@ export interface Dictionary {
     reviewPending: string;
     resetButton: string;
     disclaimer: string;
+  };
+
+  verify: {
+    title: string;
+    intro: string;
+    confirmButton: string;
+    successTitle: string;
+    successBody: string;
+    errorTitle: string;
+    errorBody: string;
+    resendLabel: string;
+    resendButton: string;
+    resendSent: string;
   };
 }

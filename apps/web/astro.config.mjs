@@ -5,7 +5,11 @@ import tailwindcss from '@tailwindcss/vite';
 
 // https://astro.build/config
 export default defineConfig({
-  output: 'static',
+  // Fase 5: se necesitan endpoints dinámicos (/api/v1/leads, verificación de
+  // email). Las páginas de marketing existentes se marcan `prerender = true`
+  // explícitamente para que sigan siendo estáticas (mismo rendimiento/SEO
+  // que antes, ver ADR 0009).
+  output: 'server',
   adapter: cloudflare({
     imageService: 'compile',
   }),

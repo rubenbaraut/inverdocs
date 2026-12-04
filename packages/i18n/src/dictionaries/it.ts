@@ -219,8 +219,8 @@ export default {
     submitLabel: 'Invia',
     successTitle: 'Grazie!',
     successBody: "Abbiamo registrato il tuo interesse. Ti contatteremo all'apertura dell'accesso anticipato.",
-    prototypeNote:
-      "Anteprima del modulo: l'invio reale sarà attivato quando collegheremo il backend (Fase 5). Al momento nessun dato viene salvato o inviato.",
+    verificationNote: 'Ti invieremo un\'email per confermare il tuo indirizzo. Non condivideremo la tua email con terzi.',
+    errorGeneric: 'Non siamo riusciti a inviare il modulo. Riprova tra qualche minuto.',
   },
 
   features: {
@@ -319,5 +319,18 @@ export default {
     resetButton: 'Reimposta la demo',
     disclaimer:
       'Questa demo è interamente locale: nessun file viene caricato, nessun dato viene salvato o inviato, e non rappresenta alcun cliente o pratica reale.',
+  },
+
+  verify: {
+    title: 'Conferma la tua email',
+    intro: "Per completare l'iscrizione all'accesso anticipato, conferma che questa email è tua.",
+    confirmButton: 'Conferma email',
+    successTitle: 'Email confermata',
+    successBody: 'Grazie, la tua email è ora verificata.',
+    errorTitle: 'Link non valido o scaduto',
+    errorBody: 'Questo link non è più valido. Puoi richiederne uno nuovo con la tua email.',
+    resendLabel: 'La tua email',
+    resendButton: 'Invia di nuovo il link di conferma',
+    resendSent: 'Se l\'email esiste nel nostro sistema, ti abbiamo inviato un nuovo link.',
   },
 } satisfies Dictionary;

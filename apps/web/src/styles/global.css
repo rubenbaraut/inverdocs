@@ -86,6 +86,7 @@ body {
   }
 }
 
+@layer components {
 /*
  * Lenguaje visual compartido, reutilizado en todas las páginas en vez de
  * repetir utilidades ad hoc por componente (DESIGN_SYSTEM.md: jerarquía
@@ -215,4 +216,5 @@ body {
 }
 .mock-doc-row:first-child {
   border-top: none;
+}
 }

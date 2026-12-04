@@ -219,8 +219,8 @@ export default {
     submitLabel: 'Enviar',
     successTitle: 'Obrigado!',
     successBody: 'Registámos o seu interesse. Entraremos em contacto quando abrirmos o acesso antecipado.',
-    prototypeNote:
-      'Pré-visualização do formulário: o envio real será ativado quando o backend for conectado (Fase 5). Neste momento, nenhum dado é guardado ou enviado.',
+    verificationNote: 'Vamos enviar-te um email para confirmar o teu endereço. Não partilhamos o teu email com terceiros.',
+    errorGeneric: 'Não foi possível enviar o formulário. Tenta novamente dentro de alguns minutos.',
   },
 
   features: {
@@ -319,5 +319,18 @@ export default {
     resetButton: 'Reiniciar a demonstração',
     disclaimer:
       'Esta demonstração é totalmente local: nenhum ficheiro é carregado, nenhum dado é guardado ou enviado, e não representa nenhum cliente ou processo real.',
+  },
+
+  verify: {
+    title: 'Confirma o teu email',
+    intro: 'Para terminares a inscrição no acesso antecipado, confirma que este email é teu.',
+    confirmButton: 'Confirmar email',
+    successTitle: 'Email confirmado',
+    successBody: 'Obrigado, o teu email já está verificado.',
+    errorTitle: 'Link inválido ou expirado',
+    errorBody: 'Este link já não é válido. Podes pedir um novo com o teu email.',
+    resendLabel: 'O teu email',
+    resendButton: 'Reenviar link de confirmação',
+    resendSent: 'Se o email existir no nosso sistema, enviámos-te um novo link.',
   },
 } satisfies Dictionary;

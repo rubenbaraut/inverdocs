@@ -218,8 +218,8 @@ export default {
     submitLabel: 'Submit',
     successTitle: 'Thank you!',
     successBody: "We've recorded your interest. We'll contact you when early access opens.",
-    prototypeNote:
-      'Form preview: real submission will be enabled once the backend is connected (Phase 5). Right now no data is saved or sent.',
+    verificationNote: "We'll send you an email to confirm your address. We won't share your email with third parties.",
+    errorGeneric: "We couldn't submit the form. Please try again in a few minutes.",
   },
 
   features: {
@@ -318,5 +318,18 @@ export default {
     resetButton: 'Reset the demo',
     disclaimer:
       'This demo is entirely local: no file is uploaded, no data is saved or sent, and it does not represent any real client or case.',
+  },
+
+  verify: {
+    title: 'Confirm your email',
+    intro: 'To finish signing up for early access, confirm that this email is yours.',
+    confirmButton: 'Confirm email',
+    successTitle: 'Email confirmed',
+    successBody: 'Thanks, your email is now verified.',
+    errorTitle: 'Invalid or expired link',
+    errorBody: 'This link is no longer valid. You can request a new one with your email.',
+    resendLabel: 'Your email',
+    resendButton: 'Resend confirmation link',
+    resendSent: "If the email exists in our system, we've sent you a new link.",
   },
 } satisfies Dictionary;

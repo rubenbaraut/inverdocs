@@ -18,11 +18,17 @@
     "@astrojs/cloudflare": "^14.4.10",
     "tailwindcss": "^4.3.5",
     "@tailwindcss/vite": "^4.3.5",
-    "@inverdocs/i18n": "workspace:*"
+    "@inverdocs/i18n": "workspace:*",
+    "@inverdocs/database": "workspace:*",
+    "@inverdocs/validation": "workspace:*",
+    "@inverdocs/email": "workspace:*",
+    "@inverdocs/security": "workspace:*",
+    "drizzle-orm": "^0.45.4"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "typescript": "^6.0.3",
-    "wrangler": "^4.171.0"
+    "wrangler": "^4.171.0",
+    "@cloudflare/workers-types": "^5.20261202.1"
   }
 }

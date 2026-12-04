@@ -6,6 +6,8 @@ import LocaleSuggestion from '../../components/LocaleSuggestion.astro';
 import DocMockup from '../../components/DocMockup.astro';
 import { LOCALES, LOCALE_NAMES, SECTOR_ROUTE_IDS, SECTOR_ROUTE_TO_ID, dictionaries, localePath, type Locale } from '@inverdocs/i18n';
 
+export const prerender = true;
+
 export function getStaticPaths() {
   return LOCALES.map((locale) => ({ params: { locale }, props: { locale } }));
 }

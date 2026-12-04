@@ -218,8 +218,8 @@ export default {
     submitLabel: 'Enviar',
     successTitle: 'Gràcies!',
     successBody: "Hem registrat el teu interès. Et contactarem quan obrim l'accés anticipat.",
-    prototypeNote:
-      "Vista prèvia del formulari: l'enviament real s'activarà quan connectem el backend (Fase 5). Ara mateix no es desa ni s'envia cap dada.",
+    verificationNote: "T'enviarem un correu per confirmar la teva adreça. No compartirem el teu correu amb tercers.",
+    errorGeneric: "No hem pogut enviar el formulari. Torna-ho a provar en uns minuts.",
   },
 
   features: {
@@ -318,5 +318,18 @@ export default {
     resetButton: 'Reinicia la demo',
     disclaimer:
       'Aquesta demo és totalment local: no es puja cap fitxer, no es desa ni s\'envia cap dada, i no representa un client ni un expedient real.',
+  },
+
+  verify: {
+    title: 'Confirma el teu correu',
+    intro: "Per acabar de registrar-te a l'accés anticipat, confirma que aquest correu és teu.",
+    confirmButton: 'Confirmar correu',
+    successTitle: 'Correu confirmat',
+    successBody: 'Gràcies, el teu correu ja està verificat.',
+    errorTitle: 'Enllaç no vàlid o caducat',
+    errorBody: "Aquest enllaç ja no és vàlid. Pots demanar-ne un de nou amb el teu correu.",
+    resendLabel: 'El teu correu',
+    resendButton: 'Reenviar enllaç de confirmació',
+    resendSent: "Si el correu existeix al nostre sistema, t'hem enviat un nou enllaç.",
   },
 } satisfies Dictionary;

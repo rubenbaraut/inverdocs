@@ -24,6 +24,8 @@ import {
   type RouteId,
 } from '@inverdocs/i18n';
 
+export const prerender = true;
+
 export function getStaticPaths() {
   const pageRouteIds = (Object.keys(ROUTES) as RouteId[]).filter((id) => id !== 'home');
   return LOCALES.flatMap((locale) =>

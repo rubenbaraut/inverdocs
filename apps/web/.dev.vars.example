@@ -1,0 +1,10 @@
+# Copia este archivo a .dev.vars (ignorado por git) para desarrollo local.
+# Nunca pongas secretos reales de producción aquí ni en wrangler.jsonc.
+
+# Clave de prueba "siempre aprueba" publicada por Cloudflare para Turnstile:
+# https://developers.cloudflare.com/turnstile/troubleshooting/testing/
+TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
+
+# Por defecto "mock" (no envía nada real) hasta que Resend tenga el dominio
+# verificado (ver docs/known-issues.md). No actives "resend" en local.
+EMAIL_PROVIDER=mock

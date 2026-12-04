@@ -223,8 +223,8 @@ export default {
     submitLabel: 'Envoyer',
     successTitle: 'Merci !',
     successBody: "Nous avons enregistré votre intérêt. Nous vous contacterons à l'ouverture de l'accès anticipé.",
-    prototypeNote:
-      "Aperçu du formulaire : l'envoi réel sera activé une fois le backend connecté (Phase 5). Aucune donnée n'est actuellement enregistrée ni envoyée.",
+    verificationNote: "Nous vous enverrons un e-mail pour confirmer votre adresse. Nous ne partagerons pas votre e-mail avec des tiers.",
+    errorGeneric: "Nous n'avons pas pu envoyer le formulaire. Réessayez dans quelques minutes.",
   },
 
   features: {
@@ -323,5 +323,18 @@ export default {
     resetButton: 'Réinitialiser la démo',
     disclaimer:
       "Cette démo est entièrement locale : aucun fichier n'est téléversé, aucune donnée n'est enregistrée ni envoyée, et elle ne représente aucun client ni dossier réel.",
+  },
+
+  verify: {
+    title: 'Confirmez votre e-mail',
+    intro: "Pour terminer votre inscription à l'accès anticipé, confirmez que cet e-mail est bien le vôtre.",
+    confirmButton: "Confirmer l'e-mail",
+    successTitle: 'E-mail confirmé',
+    successBody: 'Merci, votre e-mail est maintenant vérifié.',
+    errorTitle: 'Lien invalide ou expiré',
+    errorBody: "Ce lien n'est plus valide. Vous pouvez en demander un nouveau avec votre e-mail.",
+    resendLabel: 'Votre e-mail',
+    resendButton: 'Renvoyer le lien de confirmation',
+    resendSent: "Si l'e-mail existe dans notre système, nous vous avons envoyé un nouveau lien.",
   },
 } satisfies Dictionary;

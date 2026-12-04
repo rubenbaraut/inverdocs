@@ -6,10 +6,14 @@ interface Props {
   dict: Dictionary;
 }
 
-const { dict } = Astro.props;
+const { dict, locale } = Astro.props;
 const ea = dict.earlyAccess;
 const sectorEntries = Object.entries(ea.sectorOptions) as [string, string][];
 const planEntries = Object.entries(ea.planOptions) as [string, string][];
+// Sitekey pública de Turnstile (no es secreta, se incrusta en el HTML).
+// Por defecto, la de pruebas "siempre aprueba" publicada por Cloudflare,
+// hasta que el propietario cree un widget real (ver docs/known-issues.md).
+const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x00000000000000000000AA';
 ---
 
 <section class="px-6 py-16">
@@ -48,9 +52,12 @@ const planEntries = Object.entries(ea.planOptions) as [string, string][];
 				<span>{ea.consentText}</span>
 			</label>
 
+			<div class="cf-turnstile" data-sitekey={turnstileSiteKey}></div>
+
 			<button type="submit" class="btn btn-primary">{ea.submitLabel}</button>
 
-			<p class="text-center text-xs text-text-muted">{ea.prototypeNote}</p>
+			<p id="early-access-error" hidden class="text-center text-xs text-error"></p>
+			<p class="text-center text-xs text-text-muted">{ea.verificationNote}</p>
 		</form>
 
 		<div id="early-access-success" hidden class="mt-8 rounded-lg border border-border bg-surface p-6">
@@ -60,12 +67,13 @@ const planEntries = Object.entries(ea.planOptions) as [string, string][];
 	</div>
 </section>
 
-<script type="module">
-	// Prototipo visual del alta a lista de espera: precarga sector/plan desde la
-	// URL (?sector=, ?plan=) cuando el CTA de origen los indica, pero NUNCA
-	// preselecciona un plan por defecto si no viene en la URL (PRODUCT_SPEC.md:
-	// "no seleccionar por defecto una disposición a pagar"). No hay backend
-	// todavía (Fase 5): el envío no guarda ni transmite ningún dato real.
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+
+<script type="module" define:vars={{ locale, ea_errorGeneric: ea.errorGeneric }}>
+	// Precarga sector/plan desde la URL (?sector=, ?plan=) cuando el CTA de
+	// origen los indica, pero NUNCA preselecciona un plan por defecto si no
+	// viene en la URL (PRODUCT_SPEC.md: "no seleccionar por defecto una
+	// disposición a pagar").
 	const params = new URLSearchParams(window.location.search);
 	const sectorField = document.getElementById('ea-sector');
 	const planField = document.getElementById('ea-plan');
@@ -79,10 +87,55 @@ const planEntries = Object.entries(ea.planOptions) as [string, string][];
 	}
 
 	const form = document.getElementById('early-access-form');
-	form?.addEventListener('submit', (event) => {
+	const errorBox = document.getElementById('early-access-error');
+
+	form?.addEventListener('submit', async (event) => {
 		event.preventDefault();
 		if (!form.reportValidity()) return;
-		form.hidden = true;
-		document.getElementById('early-access-success').hidden = false;
+		errorBox.hidden = true;
+
+		const submitBtn = form.querySelector('button[type="submit"]');
+		submitBtn.disabled = true;
+
+		const turnstileToken = form.querySelector('input[name="cf-turnstile-response"]')?.value ?? '';
+		const planValue = planField?.value;
+
+		try {
+			const res = await fetch('/api/v1/leads', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({
+					email: document.getElementById('ea-email').value,
+					sector: sectorField.value,
+					locale,
+					interestedPlan: planValue && planValue !== 'unknown' ? planValue : undefined,
+					privacyAccepted: true,
+					turnstileToken,
+					attribution: {
+						utmSource: params.get('utm_source') ?? undefined,
+						utmMedium: params.get('utm_medium') ?? undefined,
+						utmCampaign: params.get('utm_campaign') ?? undefined,
+						utmContent: params.get('utm_content') ?? undefined,
+						utmTerm: params.get('utm_term') ?? undefined,
+						landing: window.location.pathname,
+						gclid: params.get('gclid') ?? undefined,
+					},
+				}),
+			});
+			const data = await res.json();
+			if (data.ok) {
+				form.hidden = true;
+				document.getElementById('early-access-success').hidden = false;
+			} else {
+				errorBox.textContent = ea_errorGeneric;
+				errorBox.hidden = false;
+				submitBtn.disabled = false;
+				if (window.turnstile) window.turnstile.reset();
+			}
+		} catch {
+			errorBox.textContent = ea_errorGeneric;
+			errorBox.hidden = false;
+			submitBtn.disabled = false;
+		}
 	});
 </script>

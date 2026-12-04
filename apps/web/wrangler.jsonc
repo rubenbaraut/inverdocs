@@ -10,5 +10,28 @@
   },
   "observability": {
     "enabled": true
-  }
+  },
+  // SITE_URL se usa en el Worker para construir enlaces absolutos de
+  // verificación de email. La sitekey pública de Turnstile (distinta del
+  // secreto) se configura aparte como PUBLIC_TURNSTILE_SITE_KEY en tiempo de
+  // build (ver apps/web/.env.example), porque el formulario vive en páginas
+  // prerenderizadas. TURNSTILE_SECRET_KEY, RESEND_API_KEY, etc. son
+  // secretos: nunca van aquí, solo en .dev.vars (local, ignorado por git) o
+  // `wrangler secret put` (remoto).
+  "vars": {
+    "SITE_URL": "https://inverdocs.com"
+  },
+  // Fase 5. database_id es un placeholder: la base D1 remota aún no se ha
+  // creado (requiere `wrangler d1 create`, una operación remota que necesita
+  // autorización explícita del propietario — ver docs/known-issues.md).
+  // Con --local, wrangler/el adaptador de Cloudflare crea un SQLite local
+  // ignorando si database_id es real, así que desarrollo local funciona ya.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "inverdocs",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "../../packages/database/migrations"
+    }
+  ]
 }

@@ -209,3 +209,29 @@ Pendiente de confirmación del propietario sobre el nuevo diseño antes de conti
 ### Próxima tarea
 
 Seguir pendiente de confirmación del propietario sobre el diseño visual antes de continuar con Fase 5 (backend real).
+
+## 2026-12-04 — Fase 5: backend real de leads y verificación de email (ver ADR 0009)
+
+El propietario confirmó avanzar la Fase 5 y usar Resend para el envío de correos, dejando la verificación del dominio en Resend como tarea suya pendiente (registrado en `docs/known-issues.md`).
+
+### Hecho y comprobado
+
+- Astro pasa de `output: 'static'` a `output: 'server'` (necesario para endpoints dinámicos); las páginas de marketing existentes se fijaron explícitamente como `prerender = true` para que sigan siendo estáticas.
+- Nuevos paquetes con lógica real: `@inverdocs/database` (esquema Drizzle + D1: `leads`, `lead_attributions`, `verification_tokens`, `email_deliveries`, `rate_limit_events`), `@inverdocs/validation` (Zod), `@inverdocs/email` (abstracción `EmailProvider`: mock por defecto siempre, Resend solo si se activa explícitamente), `@inverdocs/security` (Turnstile server-side, límite de tasa, tokens opacos CSPRNG).
+- Endpoints nuevos: `POST /api/v1/leads` (alta con Turnstile, límite de tasa, respuesta genérica ante duplicado, persiste el lead aunque el envío de email falle), `POST /api/v1/verify` (consume el token, idempotente en reintento), `POST /api/v1/verify/resend` (invalida tokens anteriores, respuesta genérica siempre). Página `/{locale}/verify/{token}` para el enlace del correo (GET no consume, confirmación explícita por botón).
+- Formulario de acceso anticipado (`EarlyAccessSection.astro`) conectado de verdad al backend, con widget real de Cloudflare Turnstile (clave de pruebas oficial en desarrollo).
+- **Build real verificado**: 112 páginas estáticas + endpoints dinámicos, sin errores.
+- **Typecheck real verificado**: 0 errores/avisos (`astro check`).
+- **Migraciones D1 aplicadas y comprobadas de verdad**: `wrangler d1 migrations apply --local` + consultas `wrangler d1 execute --local` confirmando filas reales insertadas.
+- **Flujo funcional comprobado con peticiones HTTP reales** (no simulado): alta de lead, respuesta idéntica ante duplicado, límite de tasa (corte exacto confirmado en la petición 4ª/5ª de 5/min), verificación con token real (consumo + idempotencia en reintento), token inválido, reenvío con respuesta genérica en los tres casos (verificado / no verificado / inexistente).
+- **Revisión visual real en Chrome**: formulario de acceso anticipado con el widget de Turnstile funcionando ("Success! For testing only" — aviso oficial de Cloudflare para claves de prueba), página de verificación en sus tres estados (inicial, éxito, error con formulario de reenvío).
+- **Bug preexistente corregido**: las clases compartidas del rediseño de Fase 4 (`.btn`, `.tag`, `.mock-window`...) no estaban en `@layer components`, por lo que ganaban por orden de aparición sobre la utilidad `.hidden` de Tailwind cuando coincidían en el mismo elemento — se corrigió envolviéndolas en `@layer components` en `global.css`.
+- Claves de prueba de Turnstile verificadas contra la documentación oficial de Cloudflare en esta sesión (hubo una discrepancia inicial en el número de ceros del secreto de prueba, corregida tras comprobar la fuente).
+
+### Pendiente antes de producción (ver docs/known-issues.md, sección "Fase 5")
+
+Dominio de Resend sin verificar, base D1 remota sin crear, secretos de producción sin crear, widget real de Turnstile sin crear, segundo paso del formulario (perfil ampliado) sin construir, cabeceras de seguridad sin añadir, suite de tests automatizados (Vitest/Playwright) sin construir, purga de `rate_limit_events` sin automatizar.
+
+### Próxima tarea
+
+Seguir con Fase 5 (completar lo pendiente de arriba cuando el propietario dé el visto bueno/credenciales) o avanzar a Fase 6 (admin básico) según prefiera el propietario.

@@ -221,8 +221,8 @@ export default {
     submitLabel: 'Absenden',
     successTitle: 'Danke!',
     successBody: 'Wir haben Ihr Interesse erfasst. Wir melden uns, sobald der frühe Zugang startet.',
-    prototypeNote:
-      'Formularvorschau: Das echte Absenden wird aktiviert, sobald das Backend angebunden ist (Phase 5). Derzeit werden keine Daten gespeichert oder gesendet.',
+    verificationNote: 'Wir senden dir eine E-Mail, um deine Adresse zu bestätigen. Wir geben deine E-Mail nicht an Dritte weiter.',
+    errorGeneric: 'Das Formular konnte nicht gesendet werden. Bitte versuche es in ein paar Minuten erneut.',
   },
 
   features: {
@@ -321,5 +321,18 @@ export default {
     resetButton: 'Demo zurücksetzen',
     disclaimer:
       'Diese Demo ist vollständig lokal: Es wird keine Datei hochgeladen, keine Daten werden gespeichert oder gesendet, und sie stellt keinen echten Kunden oder Fall dar.',
+  },
+
+  verify: {
+    title: 'Bestätige deine E-Mail',
+    intro: 'Um die Anmeldung zum frühen Zugang abzuschließen, bestätige, dass diese E-Mail dir gehört.',
+    confirmButton: 'E-Mail bestätigen',
+    successTitle: 'E-Mail bestätigt',
+    successBody: 'Danke, deine E-Mail ist jetzt verifiziert.',
+    errorTitle: 'Ungültiger oder abgelaufener Link',
+    errorBody: 'Dieser Link ist nicht mehr gültig. Du kannst mit deiner E-Mail einen neuen anfordern.',
+    resendLabel: 'Deine E-Mail',
+    resendButton: 'Bestätigungslink erneut senden',
+    resendSent: 'Falls die E-Mail in unserem System existiert, haben wir dir einen neuen Link geschickt.',
   },
 } satisfies Dictionary;

@@ -1,5 +1,29 @@
 # Known issues
 
+## Fase 5 (backend de leads): pendientes antes de producción real
+
+Además del dominio de Resend (sección propia más abajo), quedan estos pendientes, ninguno bloquea seguir con Fase 5/6 en desarrollo, pero sí bloquean el gate de producción (`IMPLEMENTATION_PLAN.md`):
+
+- **Base D1 remota sin crear.** `wrangler.jsonc` tiene un `database_id` placeholder. Crear la base real (`wrangler d1 create inverdocs`) es una operación remota sobre la cuenta de Cloudflare del propietario — requiere su autorización explícita antes de ejecutarla. Desarrollo local no depende de esto (D1 local funciona ya).
+- **Secretos de producción sin crear**: `TURNSTILE_SECRET_KEY` y `RESEND_API_KEY` solo existen como valores de prueba en `.dev.vars` (local, no en git). Crearlos con `wrangler secret put` es también una operación remota — pendiente de autorización.
+- **Widget real de Turnstile sin crear.** Se usa la sitekey de pruebas "siempre aprueba" publicada por Cloudflare (`1x00000000000000000000AA`) como `PUBLIC_TURNSTILE_SITE_KEY`. El propietario debe crear un widget real en el dashboard de Cloudflare y sustituir el valor en `apps/web/.env` (producción) antes de publicar.
+- **Segundo paso del formulario (perfil ampliado) sin construir.** El formulario solo pide email/sector/plan (primer paso). Los campos de perfil completo (nombre, empresa, volumen mensual, etc.) que `TECHNICAL_SPEC.md` describe como "segundo paso opcional" no tienen todavía ni UI ni endpoint — se construirán cuando se diseñe esa parte del formulario, con su propio token opaco de actualización (ver ADR 0009).
+- **Cabeceras de seguridad (CSP, HSTS, Referrer-Policy, etc.) sin añadir.** `TECHNICAL_SPEC.md` las pide explícitamente; no se han tocado en esta pasada, centrada en el flujo de datos. Pendiente para una pasada dedicada de endurecimiento, probablemente junto con la Fase 7 (legal/consentimiento, que también añade terceros como GTM que la CSP debe contemplar).
+- **Sin suite de tests automatizados (Vitest/Playwright).** Esta pasada se verificó funcionalmente con peticiones reales (`curl` contra D1 local) y con Chrome real (formulario, Turnstile, página de verificación en sus tres estados), pero no hay tests automatizados en el repositorio todavía para estos flujos. Pendiente antes del checkpoint de QA (Fase 8).
+- **Purga de `rate_limit_events` sin automatizar.** La tabla crece sin límite; la consulta de límite de tasa filtra por ventana de tiempo, así que funciona correctamente, pero no hay cron que borre filas antiguas — pendiente para el cron de retención de la Fase 7.
+
+## Resend: dominio no verificado todavía (Fase 5)
+
+El propietario ha confirmado que el envío real de correos (verificación de email de leads) se hará con Resend, pero la verificación del dominio `inverdocs.com` (SPF/DKIM/DMARC) en el panel de Resend queda pendiente de que la haga él mismo más adelante — no se crea ninguna cuenta ni se configura DNS desde esta sesión sin autorización explícita.
+
+**Mitigación aplicada:** el envío de email está detrás de una abstracción `EmailProvider` (`packages/email`). Por defecto, en todos los entornos, se usa el proveedor "mock" (registra el correo que se habría enviado, no contacta ningún servicio externo) hasta que exista la variable de entorno/secreto `RESEND_API_KEY` **y** se active explícitamente `EMAIL_PROVIDER=resend`. El código del proveedor real de Resend está implementado y lista para usarse, pero no se activa solo.
+
+**Pendiente (bloqueante solo para el envío real, no para el resto de Fase 5):**
+- El propietario verifica el dominio en Resend (SPF/DKIM/DMARC).
+- Crear el secreto `RESEND_API_KEY` vía `wrangler secret put` (producción/staging) — no se ejecuta sin autorización explícita, es un cambio de configuración remota.
+- Activar `EMAIL_PROVIDER=resend` en el entorno correspondiente.
+- Mientras tanto, los leads se registran correctamente en D1 pero `email_verified_at` quedará sin rellenar salvo que se reenvíe la verificación una vez el proveedor esté activo, o se marque manualmente desde el futuro panel de administración (Fase 6).
+
 ## Entorno de desarrollo local (macOS 12.7.6 / Monterey)
 
 **Problema:** el adaptador `@astrojs/cloudflare` usa el runtime `workerd` (vía `@cloudflare/vite-plugin` / miniflare) tanto en `astro dev` como en `astro build` (fase de prerender). `workerd` requiere macOS 13.5+ o Linux con glibc 2.35+. En esta máquina de desarrollo (macOS 12.7.6), el binario `workerd` falla al iniciar:
