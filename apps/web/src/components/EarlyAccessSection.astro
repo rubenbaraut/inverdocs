@@ -1,0 +1,91 @@
+---
+import type { Dictionary, Locale } from '@inverdocs/i18n';
+
+interface Props {
+  locale: Locale;
+  dict: Dictionary;
+}
+
+const { dict } = Astro.props;
+const ea = dict.earlyAccess;
+const sectorEntries = Object.entries(ea.sectorOptions) as [string, string][];
+const planEntries = Object.entries(ea.planOptions) as [string, string][];
+---
+
+<section class="mx-auto max-w-lg px-6 py-16">
+	<h1 class="text-center font-display text-3xl font-semibold tracking-tight">{ea.title}</h1>
+	<p class="mx-auto mt-4 max-w-md text-center text-text-muted">{ea.intro}</p>
+
+	<form id="early-access-form" class="mt-8 flex flex-col gap-5" novalidate>
+		<div class="flex flex-col gap-1.5">
+			<label for="ea-email" class="text-sm font-semibold">{ea.emailLabel}</label>
+			<input
+				id="ea-email"
+				name="email"
+				type="email"
+				required
+				class="rounded-md border border-border-strong bg-surface px-3 py-2 text-text focus-visible:outline-offset-2"
+			/>
+		</div>
+
+		<div class="flex flex-col gap-1.5">
+			<label for="ea-sector" class="text-sm font-semibold">{ea.sectorLabel}</label>
+			<select id="ea-sector" name="sector" class="rounded-md border border-border-strong bg-surface px-3 py-2 text-text">
+				{sectorEntries.map(([key, label]) => <option value={key}>{label}</option>)}
+			</select>
+		</div>
+
+		<div class="flex flex-col gap-1.5">
+			<label for="ea-plan" class="text-sm font-semibold">{ea.planLabel}</label>
+			<select id="ea-plan" name="plan" class="rounded-md border border-border-strong bg-surface px-3 py-2 text-text">
+				{planEntries.map(([key, label]) => <option value={key}>{label}</option>)}
+			</select>
+		</div>
+
+		<label class="flex items-start gap-2 text-sm text-text-muted">
+			<input id="ea-consent" type="checkbox" required class="mt-1" />
+			<span>{ea.consentText}</span>
+		</label>
+
+		<button
+			type="submit"
+			class="rounded-md bg-accent px-5 py-2.5 font-semibold text-text-on-dark hover:bg-accent-hover"
+		>
+			{ea.submitLabel}
+		</button>
+
+		<p class="text-center text-xs text-text-muted">{ea.prototypeNote}</p>
+	</form>
+
+	<div id="early-access-success" hidden class="mt-8 rounded-lg border border-border bg-surface p-6 text-center">
+		<h2 class="font-display font-semibold">{ea.successTitle}</h2>
+		<p class="mt-2 text-sm text-text-muted">{ea.successBody}</p>
+	</div>
+</section>
+
+<script type="module">
+	// Prototipo visual del alta a lista de espera: precarga sector/plan desde la
+	// URL (?sector=, ?plan=) cuando el CTA de origen los indica, pero NUNCA
+	// preselecciona un plan por defecto si no viene en la URL (PRODUCT_SPEC.md:
+	// "no seleccionar por defecto una disposición a pagar"). No hay backend
+	// todavía (Fase 5): el envío no guarda ni transmite ningún dato real.
+	const params = new URLSearchParams(window.location.search);
+	const sectorField = document.getElementById('ea-sector');
+	const planField = document.getElementById('ea-plan');
+	const sectorParam = params.get('sector');
+	const planParam = params.get('plan');
+	if (sectorParam && sectorField && [...sectorField.options].some((o) => o.value === sectorParam)) {
+		sectorField.value = sectorParam;
+	}
+	if (planParam && planField && [...planField.options].some((o) => o.value === planParam)) {
+		planField.value = planParam;
+	}
+
+	const form = document.getElementById('early-access-form');
+	form?.addEventListener('submit', (event) => {
+		event.preventDefault();
+		if (!form.reportValidity()) return;
+		form.hidden = true;
+		document.getElementById('early-access-success').hidden = false;
+	});
+</script>

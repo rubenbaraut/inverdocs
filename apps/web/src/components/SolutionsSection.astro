@@ -1,0 +1,32 @@
+---
+import { SECTOR_ROUTE_IDS, SECTOR_ROUTE_TO_ID, localePath, type Dictionary, type Locale } from '@inverdocs/i18n';
+
+interface Props {
+  locale: Locale;
+  dict: Dictionary;
+}
+
+const { locale, dict } = Astro.props;
+---
+
+<section class="mx-auto max-w-3xl px-6 py-16 text-center">
+	<h1 class="font-display text-3xl font-semibold tracking-tight">{dict.solutions.title}</h1>
+	<p class="mx-auto mt-4 max-w-xl text-text-muted">{dict.solutions.intro}</p>
+</section>
+
+<section class="border-t border-border px-6 py-12">
+	<div class="mx-auto grid max-w-4xl gap-6 sm:grid-cols-2">
+		{SECTOR_ROUTE_IDS.map((routeId) => {
+			const sector = dict.sectors[SECTOR_ROUTE_TO_ID[routeId]];
+			return (
+				<a
+					href={localePath(locale, routeId)}
+					class="flex flex-col gap-2 rounded-lg border border-border bg-surface p-6 hover:border-border-strong"
+				>
+					<h2 class="font-display font-semibold">{sector.name}</h2>
+					<p class="text-sm text-text-muted">{sector.tagline}</p>
+				</a>
+			);
+		})}
+	</div>
+</section>

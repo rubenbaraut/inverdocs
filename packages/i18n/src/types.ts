@@ -1,21 +1,103 @@
 // Forma única que deben cumplir los 7 diccionarios de idioma. Al tipar cada
-// uno con `satisfies HomeDictionary`, TypeScript falla en build si a algún
-// idioma le falta o le sobra una clave — eso es la "paridad de claves" que
-// pide PRODUCT_SPEC.md, aplicada en tiempo de compilación en vez de a mano.
-export interface HomeDictionary {
-  /** Lema de marca, ya fijado en PRODUCT_SPEC.md para ca/es/en; fr/de/it/pt
-   * son adaptación natural (expresamente permitida por el spec), no traducción
-   * literal palabra por palabra. */
+// uno con `satisfies Dictionary`, TypeScript falla en build si a algún idioma
+// le falta o le sobra una clave — esa es la "paridad de claves" que pide
+// PRODUCT_SPEC.md, aplicada en tiempo de compilación en vez de a mano.
+
+export type SectorId = 'realEstate' | 'mortgage' | 'property' | 'accounting';
+export type PlanId = 'starter' | 'professional' | 'business';
+
+export interface SectorContent {
+  name: string;
+  /** Lema ya fijado en PRODUCT_SPEC.md (texto dado literalmente en catalán,
+   * traducido/adaptado aquí por idioma). */
   tagline: string;
-  /** Línea de identidad discreta ("Fet a Catalunya..."), misma procedencia. */
-  identity: string;
-  /** Aviso de fase: sigue sin ser la web comercial final. */
-  prelaunchNotice: string;
-  /** Etiqueta del selector de idioma ("Idioma" / "Language" / ...). */
+  intro: string;
+  painPoints: string[];
+  cta: string;
+}
+
+export interface PricingPlan {
+  id: PlanId;
+  name: string;
+  price: string;
+  features: string[];
+  cta: string;
+  highlighted?: boolean;
+}
+
+export interface Dictionary {
   languageSwitchLabel: string;
-  /** Plantilla de la sugerencia discreta de idioma; recibe el nombre nativo
-   * del idioma detectado del navegador en el hueco "{lang}". */
   suggestionTemplate: string;
   suggestionAccept: string;
   suggestionDismiss: string;
+
+  nav: {
+    solutions: string;
+    pricing: string;
+    earlyAccess: string;
+  };
+
+  footer: {
+    identity: string;
+    prelaunchNotice: string;
+  };
+
+  home: {
+    heroEyebrow: string;
+    tagline: string;
+    heroSubtitle: string;
+    ctaPrimary: string;
+    ctaSecondary: string;
+    problemTitle: string;
+    problemBody: string;
+    stepsTitle: string;
+    steps: { title: string; body: string }[];
+    sectorsTitle: string;
+    sectorsBody: string;
+    sectorsCta: string;
+    benefitsTitle: string;
+    benefits: { title: string; body: string }[];
+    integrationsTitle: string;
+    integrationsBody: string;
+    integrationsNote: string;
+    languagesTitle: string;
+    languagesBody: string;
+    pricingTeaserTitle: string;
+    pricingTeaserBody: string;
+    pricingTeaserCta: string;
+    faqTitle: string;
+    faq: { q: string; a: string }[];
+    finalCtaTitle: string;
+    finalCtaBody: string;
+    finalCtaButton: string;
+  };
+
+  solutions: {
+    title: string;
+    intro: string;
+  };
+
+  sectors: Record<SectorId, SectorContent>;
+
+  pricing: {
+    title: string;
+    intro: string;
+    prelaunchNote: string;
+    plans: PricingPlan[];
+  };
+
+  earlyAccess: {
+    title: string;
+    intro: string;
+    emailLabel: string;
+    sectorLabel: string;
+    sectorOptions: Record<SectorId | 'other', string>;
+    planLabel: string;
+    planOptions: Record<'unknown' | PlanId, string>;
+    consentText: string;
+    submitLabel: string;
+    successTitle: string;
+    successBody: string;
+    prototypeNote: string;
+  };
 }

@@ -1,12 +1,199 @@
-import type { HomeDictionary } from '../types';
+import type { Dictionary } from '../types';
 
 export default {
-  tagline: 'Meno scartoffie. Più business.',
-  identity: 'Creato in Catalogna. Pensato per professionisti ovunque.',
-  prelaunchNotice:
-    'Pre-lancio. Marchio e design system già approvati; prodotto e contenuti arrivano nelle prossime fasi — questa pagina mostra solo l’infrastruttura multilingue.',
   languageSwitchLabel: 'Lingua',
   suggestionTemplate: 'Sembra che tu preferisca {lang}. Vuoi vedere questa pagina in {lang}?',
   suggestionAccept: 'Cambia',
   suggestionDismiss: 'No grazie',
-} satisfies HomeDictionary;
+
+  nav: {
+    solutions: 'Soluzioni',
+    pricing: 'Prezzi',
+    earlyAccess: 'Accesso anticipato',
+  },
+
+  footer: {
+    identity: 'Creato in Catalogna. Pensato per professionisti ovunque.',
+    prelaunchNotice: 'InverDocs è in fase di pre-lancio — non è ancora un prodotto disponibile.',
+  },
+
+  home: {
+    heroEyebrow: 'Pre-lancio',
+    tagline: 'Meno scartoffie. Più business.',
+    heroSubtitle:
+      'Un link revocabile per far caricare i documenti ai tuoi clienti — tu smetti di inseguirli via e-mail e WhatsApp.',
+    ctaPrimary: 'Accesso anticipato',
+    ctaSecondary: 'Come funziona',
+    problemTitle: 'Il problema non è il cliente. È come gli chiedi i documenti.',
+    problemBody:
+      "E-mail sparse, messaggi WhatsApp persi, cartelle che non tornano mai. Ogni pratica diventa una caccia ai documenti che non dovrebbe essere necessaria.",
+    stepsTitle: 'Come funziona',
+    steps: [
+      { title: 'Crea la pratica', body: 'Scegli il modello del tuo settore e i documenti necessari.' },
+      { title: 'Invia il link', body: 'Il tuo cliente riceve un link unico, senza bisogno di creare un account.' },
+      {
+        title: 'Monitora',
+        body: 'Vedi cosa manca, invia promemoria e ricevi un avviso quando la pratica è completa.',
+      },
+    ],
+    sectorsTitle: 'Pensato per il tuo settore',
+    sectorsBody:
+      'Ogni settore ha i propri documenti, scadenze e grattacapi. InverDocs si adatta al tuo, non il contrario.',
+    sectorsCta: 'Vedi tutti i settori',
+    benefitsTitle: 'Perché InverDocs',
+    benefits: [
+      {
+        title: 'Un link, non dieci e-mail',
+        body: "Un unico link revocabile sostituisce l'infinita catena di e-mail e messaggi.",
+      },
+      {
+        title: 'Monitoraggio automatico',
+        body: 'Vedi in ogni momento cosa manca e chi deve completarlo, senza doverlo chiedere tu.',
+      },
+      {
+        title: 'Il tuo archivio',
+        body: 'I documenti vengono salvati sul tuo Drive, OneDrive o Dropbox — non sui nostri server.',
+      },
+      {
+        title: "Si affianca a ciò che usi già",
+        body: "Non è un nuovo CRM né un nuovo ERP: funziona insieme a ciò che hai già.",
+      },
+    ],
+    integrationsTitle: 'Archiviazione e integrazioni previste',
+    integrationsBody: 'È prevista una connessione con Google Drive, OneDrive e Dropbox.',
+    integrationsNote: 'Pre-lancio — non ancora implementato.',
+    languagesTitle: 'Nella tua lingua',
+    languagesBody: 'Disponibile in catalano, spagnolo, inglese, francese, tedesco, italiano e portoghese.',
+    pricingTeaserTitle: 'Prezzi indicativi',
+    pricingTeaserBody: 'Prezzi provvisori in EUR al mese + IVA, mentre validiamo il prodotto con voi.',
+    pricingTeaserCta: 'Vedi i prezzi',
+    faqTitle: 'Domande frequenti',
+    faq: [
+      {
+        q: 'È già un prodotto disponibile?',
+        a: "No. Siamo in fase di validazione pre-lancio; l'accesso anticipato ti permette di essere tra i primi all'apertura.",
+      },
+      {
+        q: 'Dove vengono salvati i miei documenti?',
+        a: 'Previsto sul tuo Drive, OneDrive o Dropbox — non ancora implementato.',
+      },
+      { q: 'Iscrivermi comporta qualche impegno?', a: "No. L'accesso anticipato non ha costi né impegni." },
+    ],
+    finalCtaTitle: 'Vuoi essere tra i primi?',
+    finalCtaBody: 'Iscriviti all’accesso anticipato — senza costi né impegni.',
+    finalCtaButton: 'Accesso anticipato',
+  },
+
+  solutions: {
+    title: 'Soluzioni per settore',
+    intro: 'Ogni professione ha i propri documenti e scadenze. Scegli il tuo settore.',
+  },
+
+  sectors: {
+    realEstate: {
+      name: 'Agenzie immobiliari',
+      tagline: 'Dedica più tempo a chiudere trattative, non a inseguire documenti.',
+      intro:
+        'Affitti e compravendite comportano documentazione sparsa, e candidati e proprietari diversi ad ogni trattativa.',
+      painPoints: [
+        'Documentazione sparsa tra e-mail e WhatsApp',
+        'Candidati e proprietari con requisiti diversi',
+        'Monitoraggio manuale delle pratiche aperte',
+      ],
+      cta: 'Scopri come funziona per le agenzie immobiliari',
+    },
+    mortgage: {
+      name: 'Mediatori creditizi',
+      tagline: 'Meno documenti in sospeso. Più mutui erogati.',
+      intro:
+        'Le pratiche di mutuo dipendono da documentazione lavorativa, fiscale e bancaria che spesso arriva incompleta.',
+      painPoints: [
+        "Pratiche incomplete che bloccano l'erogazione",
+        'Documentazione lavorativa, fiscale e bancaria sparsa',
+        'Promemoria manuali al cliente',
+      ],
+      cta: 'Scopri come funziona per i mediatori creditizi',
+    },
+    property: {
+      name: 'Amministratori di condominio',
+      tagline: 'Gestisci i condomini, non le e-mail in sospeso.',
+      intro: 'Ogni condominio comporta titolarità, fornitori e assicurazioni da tenere aggiornati.',
+      painPoints: [
+        'Titolarità e fornitori sparsi',
+        'Assicurazioni e documenti da verificare',
+        'Comunicazione ripetitiva con ogni proprietario',
+      ],
+      cta: 'Scopri come funziona per gli amministratori di condominio',
+    },
+    accounting: {
+      name: 'Studi di consulenza',
+      tagline: 'I tuoi clienti, aggiornati. Anche i tuoi documenti.',
+      intro:
+        'Fatture, chiusure e documentazione lavorativa e fiscale arrivano da ogni cliente in momenti diversi.',
+      painPoints: [
+        'Fatture e documentazione sparse per cliente',
+        'Chiusure che dipendono da documenti in sospeso',
+        'Documentazione lavorativa e fiscale ricorrente',
+      ],
+      cta: 'Scopri come funziona per gli studi di consulenza',
+    },
+  },
+
+  pricing: {
+    title: 'Prezzi indicativi',
+    intro:
+      "Prezzi provvisori in EUR al mese + IVA, mentre validiamo il prodotto. Nessun addebito né impegno iscrivendosi all'accesso anticipato.",
+    prelaunchNote: 'Pre-lancio — prezzi soggetti a modifiche prima del lancio.',
+    plans: [
+      {
+        id: 'starter',
+        name: 'Starter',
+        price: '29€/mese',
+        features: ['1 utente', '10 pratiche attive', 'Modelli, link e monitoraggio'],
+        cta: 'Scegli Starter',
+      },
+      {
+        id: 'professional',
+        name: 'Professional',
+        price: '49€/mese',
+        features: ['3 utenti', '50 pratiche attive', 'Promemoria e personalizzazione'],
+        cta: 'Scegli Professional',
+        highlighted: true,
+      },
+      {
+        id: 'business',
+        name: 'Business',
+        price: '99€/mese',
+        features: ['10 utenti', '200 pratiche attive', 'Team e permessi avanzati'],
+        cta: 'Scegli Business',
+      },
+    ],
+  },
+
+  earlyAccess: {
+    title: 'Accesso anticipato',
+    intro: 'Iscriviti per essere tra i primi a provare InverDocs. Senza costi né impegni.',
+    emailLabel: 'E-mail professionale',
+    sectorLabel: 'Settore',
+    sectorOptions: {
+      realEstate: 'Agenzie immobiliari',
+      mortgage: 'Mediatori creditizi',
+      property: 'Amministratori di condominio',
+      accounting: 'Studi di consulenza',
+      other: 'Altro',
+    },
+    planLabel: 'Piano di interesse (facoltativo)',
+    planOptions: {
+      unknown: 'Non lo so ancora',
+      starter: 'Starter',
+      professional: 'Professional',
+      business: 'Business',
+    },
+    consentText: 'Inviando, accetti che ti contattiamo per InverDocs. Non condivideremo la tua e-mail con terzi.',
+    submitLabel: 'Invia',
+    successTitle: 'Grazie!',
+    successBody: "Abbiamo registrato il tuo interesse. Ti contatteremo all'apertura dell'accesso anticipato.",
+    prototypeNote:
+      "Anteprima del modulo: l'invio reale sarà attivato quando collegheremo il backend (Fase 5). Al momento nessun dato viene salvato o inviato.",
+  },
+} satisfies Dictionary;

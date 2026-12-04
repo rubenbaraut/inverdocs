@@ -1,0 +1,68 @@
+---
+import SeoHead from '../../components/SeoHead.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import LocaleSuggestion from '../../components/LocaleSuggestion.astro';
+import SolutionsSection from '../../components/SolutionsSection.astro';
+import SectorSection from '../../components/SectorSection.astro';
+import PricingSection from '../../components/PricingSection.astro';
+import EarlyAccessSection from '../../components/EarlyAccessSection.astro';
+import {
+  LOCALES,
+  ROUTES,
+  SECTOR_ROUTE_IDS,
+  SECTOR_ROUTE_TO_ID,
+  dictionaries,
+  type Locale,
+  type RouteId,
+} from '@inverdocs/i18n';
+
+export function getStaticPaths() {
+  const pageRouteIds = (Object.keys(ROUTES) as RouteId[]).filter((id) => id !== 'home');
+  return LOCALES.flatMap((locale) =>
+    pageRouteIds.map((routeId) => ({
+      params: { locale, slug: ROUTES[routeId][locale] },
+      props: { locale, routeId },
+    })),
+  );
+}
+
+const { locale, routeId } = Astro.props as { locale: Locale; routeId: RouteId };
+const dict = dictionaries[locale];
+
+const titles: Record<RouteId, string> = {
+  home: '',
+  solutions: `inverdocs — ${dict.solutions.title}`,
+  'sector-real-estate': `inverdocs — ${dict.sectors.realEstate.name}`,
+  'sector-mortgage': `inverdocs — ${dict.sectors.mortgage.name}`,
+  'sector-property': `inverdocs — ${dict.sectors.property.name}`,
+  'sector-accounting': `inverdocs — ${dict.sectors.accounting.name}`,
+  pricing: `inverdocs — ${dict.pricing.title}`,
+  'early-access': `inverdocs — ${dict.earlyAccess.title}`,
+};
+---
+
+<html lang={locale}>
+	<head>
+		<SeoHead locale={locale} routeId={routeId} title={titles[routeId]} />
+	</head>
+	<body class="bg-warm text-text">
+		<Header locale={locale} dict={dict} />
+
+		<main>
+			{routeId === 'solutions' && <SolutionsSection locale={locale} dict={dict} />}
+			{SECTOR_ROUTE_IDS.includes(routeId as (typeof SECTOR_ROUTE_IDS)[number]) && (
+				<SectorSection
+					locale={locale}
+					dict={dict}
+					sectorId={SECTOR_ROUTE_TO_ID[routeId as (typeof SECTOR_ROUTE_IDS)[number]]}
+				/>
+			)}
+			{routeId === 'pricing' && <PricingSection locale={locale} dict={dict} />}
+			{routeId === 'early-access' && <EarlyAccessSection locale={locale} dict={dict} />}
+		</main>
+
+		<Footer locale={locale} dict={dict} routeId={routeId} />
+		<LocaleSuggestion locale={locale} dict={dict} />
+	</body>
+</html>

@@ -1,0 +1,30 @@
+---
+import { LOCALES, LOCALE_NAMES, localePath, type Dictionary, type Locale, type RouteId } from '@inverdocs/i18n';
+
+interface Props {
+  locale: Locale;
+  dict: Dictionary;
+  routeId: RouteId;
+}
+
+const { locale, dict, routeId } = Astro.props;
+---
+
+<footer class="border-t border-border">
+	<div class="mx-auto flex max-w-5xl flex-col gap-4 px-6 py-10 text-sm text-text-muted">
+		<p>{dict.footer.identity}</p>
+		<p class="max-w-prose">{dict.footer.prelaunchNotice}</p>
+		<nav aria-label={dict.languageSwitchLabel} class="flex flex-wrap items-center gap-x-3 gap-y-2">
+			<span>{dict.languageSwitchLabel}:</span>
+			{LOCALES.map((l) => (
+				<a
+					href={localePath(l, routeId)}
+					aria-current={l === locale ? 'true' : undefined}
+					class={l === locale ? 'font-semibold text-text underline underline-offset-4' : 'text-accent hover:text-accent-hover underline underline-offset-4'}
+				>
+					{LOCALE_NAMES[l]}
+				</a>
+			))}
+		</nav>
+	</div>
+</footer>

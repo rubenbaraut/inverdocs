@@ -1,16 +1,101 @@
 import type { Locale } from './locales';
+import type { SectorId } from './types';
 
 // Registro tipado de IDs de ruta estables -> slug localizado por idioma
 // (PRODUCT_SPEC.md: "Registro tipado de IDs estables y slugs localizados,
-// un único canonical por página"). Slug vacío = raíz del prefijo de idioma
-// (la home, /{locale}/).
+// un único canonical por página"). Slug vacío = raíz del prefijo de idioma.
 //
-// Solo se declara aquí lo que ya existe como página real. El resto de rutas
-// de PRODUCT_SPEC.md (sectores, precios, recursos, legal...) se añaden una a
-// una cuando se construya cada página en Fase 4+, no de antemano — así no se
-// fijan slugs para páginas que todavía no existen.
-export type RouteId = 'home';
+// Solo se declara aquí lo que ya existe como página real; el resto de rutas
+// de PRODUCT_SPEC.md (funcionalidades, cómo funciona, integraciones,
+// seguridad, demo, sobre nosotros, contacto, recursos, legal...) se añade
+// cuando se construya cada página, no de antemano.
+export type RouteId =
+  | 'home'
+  | 'solutions'
+  | 'sector-real-estate'
+  | 'sector-mortgage'
+  | 'sector-property'
+  | 'sector-accounting'
+  | 'pricing'
+  | 'early-access';
 
 export const ROUTES: Record<RouteId, Record<Locale, string>> = {
   home: { ca: '', es: '', en: '', fr: '', de: '', it: '', pt: '' },
+  solutions: {
+    ca: 'solucions',
+    es: 'soluciones',
+    en: 'solutions',
+    fr: 'solutions',
+    de: 'loesungen',
+    it: 'soluzioni',
+    pt: 'solucoes',
+  },
+  'sector-real-estate': {
+    ca: 'immobiliaries',
+    es: 'inmobiliarias',
+    en: 'real-estate-agencies',
+    fr: 'agences-immobilieres',
+    de: 'immobilienmakler',
+    it: 'agenzie-immobiliari',
+    pt: 'imobiliarias',
+  },
+  'sector-mortgage': {
+    ca: 'intermediaris-hipotecaris',
+    es: 'intermediarios-hipotecarios',
+    en: 'mortgage-brokers',
+    fr: 'courtiers-hypothecaires',
+    de: 'hypothekenmakler',
+    it: 'mediatori-creditizi',
+    pt: 'intermediarios-de-credito',
+  },
+  'sector-property': {
+    ca: 'administradors-de-finques',
+    es: 'administradores-de-fincas',
+    en: 'property-managers',
+    fr: 'syndics-de-copropriete',
+    de: 'hausverwaltungen',
+    it: 'amministratori-di-condominio',
+    pt: 'administradores-de-condominios',
+  },
+  'sector-accounting': {
+    ca: 'gestories',
+    es: 'gestorias',
+    en: 'accounting-firms',
+    fr: 'cabinets-comptables',
+    de: 'steuerbueros',
+    it: 'studi-di-consulenza',
+    pt: 'contabilidades',
+  },
+  pricing: {
+    ca: 'preus',
+    es: 'precios',
+    en: 'pricing',
+    fr: 'tarifs',
+    de: 'preise',
+    it: 'prezzi',
+    pt: 'precos',
+  },
+  'early-access': {
+    ca: 'acces-anticipat',
+    es: 'acceso-anticipado',
+    en: 'early-access',
+    fr: 'acces-anticipe',
+    de: 'fruehzugang',
+    it: 'accesso-anticipato',
+    pt: 'acesso-antecipado',
+  },
+};
+
+export const SECTOR_ROUTE_IDS = [
+  'sector-real-estate',
+  'sector-mortgage',
+  'sector-property',
+  'sector-accounting',
+] as const satisfies readonly RouteId[];
+
+export const SECTOR_ROUTE_TO_ID: Record<(typeof SECTOR_ROUTE_IDS)[number], SectorId> = {
+  'sector-real-estate': 'realEstate',
+  'sector-mortgage': 'mortgage',
+  'sector-property': 'property',
+  'sector-accounting': 'accounting',
 };

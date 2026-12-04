@@ -1,0 +1,25 @@
+---
+import '../styles/global.css';
+import { getAlternates, getCanonical, getXDefault, type Locale, type RouteId } from '@inverdocs/i18n';
+
+interface Props {
+  locale: Locale;
+  routeId: RouteId;
+  title: string;
+}
+
+const { locale, routeId, title } = Astro.props;
+const alternates = getAlternates(routeId);
+const canonical = getCanonical(locale, routeId);
+const xDefault = getXDefault(routeId);
+---
+
+<meta charset="utf-8" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="generator" content={Astro.generator} />
+<meta name="robots" content="noindex" />
+<link rel="canonical" href={canonical} />
+{alternates.map((a) => <link rel="alternate" hreflang={a.locale} href={a.href} />)}
+<link rel="alternate" hreflang="x-default" href={xDefault} />
+<title>{title}</title>

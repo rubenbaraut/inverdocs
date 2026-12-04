@@ -1,12 +1,203 @@
-import type { HomeDictionary } from '../types';
+import type { Dictionary } from '../types';
 
 export default {
-  tagline: 'Moins de paperasse. Plus de business.',
-  identity: 'Conçu en Catalogne. Pensé pour les professionnels, où qu’ils soient.',
-  prelaunchNotice:
-    'Avant le lancement. La marque et le système de design sont déjà approuvés ; le produit et le contenu arrivent dans les prochaines phases — cette page ne fait que démontrer l’infrastructure multilingue.',
   languageSwitchLabel: 'Langue',
   suggestionTemplate: 'Il semble que vous préfériez {lang}. Voir cette page en {lang} ?',
   suggestionAccept: 'Changer',
   suggestionDismiss: 'Non merci',
-} satisfies HomeDictionary;
+
+  nav: {
+    solutions: 'Solutions',
+    pricing: 'Tarifs',
+    earlyAccess: 'Accès anticipé',
+  },
+
+  footer: {
+    identity: "Conçu en Catalogne. Pensé pour les professionnels, où qu'ils soient.",
+    prelaunchNotice: "InverDocs est en phase de pré-lancement — ce n'est pas encore un produit disponible.",
+  },
+
+  home: {
+    heroEyebrow: 'Avant le lancement',
+    tagline: 'Moins de paperasse. Plus de business.',
+    heroSubtitle:
+      "Un lien révocable pour que vos clients déposent leurs documents — vous arrêtez de les relancer par e-mail et WhatsApp.",
+    ctaPrimary: 'Accès anticipé',
+    ctaSecondary: 'Comment ça marche',
+    problemTitle: "Le problème, ce n'est pas le client. C'est la façon de lui demander les documents.",
+    problemBody:
+      "E-mails éparpillés, messages WhatsApp perdus, dossiers qui ne correspondent jamais. Chaque dossier devient une chasse aux documents qui ne devrait pas être nécessaire.",
+    stepsTitle: 'Comment ça marche',
+    steps: [
+      { title: 'Créez le dossier', body: 'Choisissez le modèle de votre secteur et les documents nécessaires.' },
+      {
+        title: 'Envoyez le lien',
+        body: "Votre client reçoit un lien unique, sans avoir besoin de créer de compte.",
+      },
+      {
+        title: "Suivez l'avancement",
+        body: "Voyez ce qu'il manque, envoyez des rappels et soyez averti dès que le dossier est complet.",
+      },
+    ],
+    sectorsTitle: 'Pensé pour votre secteur',
+    sectorsBody:
+      "Chaque secteur a ses propres documents, délais et casse-têtes. InverDocs s'adapte au vôtre, pas l'inverse.",
+    sectorsCta: 'Voir tous les secteurs',
+    benefitsTitle: 'Pourquoi InverDocs',
+    benefits: [
+      {
+        title: "Un lien, pas dix e-mails",
+        body: "Un seul lien révocable remplace la chaîne interminable d'e-mails et de messages.",
+      },
+      {
+        title: 'Suivi automatique',
+        body: "Voyez à tout moment ce qui manque et qui doit le compléter, sans avoir à le demander vous-même.",
+      },
+      {
+        title: 'Votre propre stockage',
+        body: 'Les documents sont enregistrés sur votre propre Drive, OneDrive ou Dropbox — pas sur nos serveurs.',
+      },
+      {
+        title: 'Complète ce que vous utilisez déjà',
+        body: "Ce n'est ni un nouveau CRM ni un nouvel ERP : ça fonctionne à côté de ce que vous avez déjà.",
+      },
+    ],
+    integrationsTitle: 'Stockage et intégrations prévus',
+    integrationsBody: 'Une connexion avec Google Drive, OneDrive et Dropbox est prévue.',
+    integrationsNote: 'Avant le lancement — pas encore implémenté.',
+    languagesTitle: 'Dans votre langue',
+    languagesBody: 'Disponible en catalan, espagnol, anglais, français, allemand, italien et portugais.',
+    pricingTeaserTitle: 'Tarifs indicatifs',
+    pricingTeaserBody: 'Tarifs provisoires en EUR par mois + TVA, pendant que nous validons le produit avec vous.',
+    pricingTeaserCta: 'Voir les tarifs',
+    faqTitle: 'Questions fréquentes',
+    faq: [
+      {
+        q: 'Est-ce déjà un produit disponible ?',
+        a: "Non. Nous sommes en phase de validation avant le lancement ; l'accès anticipé vous permet d'être parmi les premiers à l'ouverture.",
+      },
+      {
+        q: 'Où sont stockés mes documents ?',
+        a: 'Prévu sur votre propre Drive, OneDrive ou Dropbox — pas encore implémenté.',
+      },
+      { q: "S'inscrire implique-t-il un engagement ?", a: "Non. L'accès anticipé n'a aucun coût ni engagement." },
+    ],
+    finalCtaTitle: 'Envie d’être parmi les premiers ?',
+    finalCtaBody: 'Inscrivez-vous à l’accès anticipé — sans coût ni engagement.',
+    finalCtaButton: 'Accès anticipé',
+  },
+
+  solutions: {
+    title: 'Solutions par secteur',
+    intro: 'Chaque métier a ses propres documents et délais. Choisissez votre secteur.',
+  },
+
+  sectors: {
+    realEstate: {
+      name: 'Agences immobilières',
+      tagline: "Consacrez plus de temps à conclure des affaires, pas à courir après des documents.",
+      intro:
+        "La location et la vente impliquent une documentation éparpillée, et des candidats et propriétaires différents à chaque opération.",
+      painPoints: [
+        "Documentation éparpillée entre e-mail et WhatsApp",
+        'Candidats et propriétaires aux exigences différentes',
+        'Suivi manuel des dossiers ouverts',
+      ],
+      cta: 'Voir comment ça marche pour les agences immobilières',
+    },
+    mortgage: {
+      name: 'Courtiers hypothécaires',
+      tagline: 'Moins de documents en attente. Plus de prêts traités.',
+      intro:
+        'Les dossiers de prêt dépendent de documents professionnels, fiscaux et bancaires qui arrivent souvent incomplets.',
+      painPoints: [
+        'Dossiers incomplets qui bloquent le traitement',
+        'Documentation professionnelle, fiscale et bancaire éparpillée',
+        'Rappels manuels au client',
+      ],
+      cta: 'Voir comment ça marche pour les courtiers hypothécaires',
+    },
+    property: {
+      name: 'Syndics de copropriété',
+      tagline: "Gérez des copropriétés, pas des e-mails en attente.",
+      intro: 'Chaque copropriété implique des titres de propriété, des fournisseurs et des assurances à tenir à jour.',
+      painPoints: [
+        'Titres de propriété et fournisseurs dispersés',
+        'Assurances et documents à vérifier',
+        'Communication répétitive avec chaque propriétaire',
+      ],
+      cta: 'Voir comment ça marche pour les syndics',
+    },
+    accounting: {
+      name: 'Cabinets comptables',
+      tagline: 'Vos clients, à jour. Vos documents, aussi.',
+      intro:
+        'Factures, clôtures et documents professionnels et fiscaux arrivent de chaque client à des moments différents.',
+      painPoints: [
+        'Factures et documents éparpillés par client',
+        'Clôtures qui dépendent de documents en attente',
+        'Documentation professionnelle et fiscale récurrente',
+      ],
+      cta: 'Voir comment ça marche pour les cabinets comptables',
+    },
+  },
+
+  pricing: {
+    title: 'Tarifs indicatifs',
+    intro:
+      "Tarifs provisoires en EUR par mois + TVA, pendant que nous validons le produit. Aucun paiement ni engagement en vous inscrivant à l'accès anticipé.",
+    prelaunchNote: 'Avant le lancement — tarifs susceptibles de changer avant le lancement.',
+    plans: [
+      {
+        id: 'starter',
+        name: 'Starter',
+        price: '29€/mois',
+        features: ['1 utilisateur', '10 dossiers actifs', 'Modèles, liens et suivi'],
+        cta: 'Choisir Starter',
+      },
+      {
+        id: 'professional',
+        name: 'Professional',
+        price: '49€/mois',
+        features: ['3 utilisateurs', '50 dossiers actifs', 'Rappels et personnalisation'],
+        cta: 'Choisir Professional',
+        highlighted: true,
+      },
+      {
+        id: 'business',
+        name: 'Business',
+        price: '99€/mois',
+        features: ['10 utilisateurs', '200 dossiers actifs', 'Équipes et permissions avancées'],
+        cta: 'Choisir Business',
+      },
+    ],
+  },
+
+  earlyAccess: {
+    title: 'Accès anticipé',
+    intro: "Inscrivez-vous pour être parmi les premiers à essayer InverDocs. Sans coût ni engagement.",
+    emailLabel: 'E-mail professionnel',
+    sectorLabel: 'Secteur',
+    sectorOptions: {
+      realEstate: 'Agences immobilières',
+      mortgage: 'Courtiers hypothécaires',
+      property: 'Syndics de copropriété',
+      accounting: 'Cabinets comptables',
+      other: 'Autre',
+    },
+    planLabel: "Offre qui vous intéresse (facultatif)",
+    planOptions: {
+      unknown: 'Je ne sais pas encore',
+      starter: 'Starter',
+      professional: 'Professional',
+      business: 'Business',
+    },
+    consentText:
+      "En envoyant, vous acceptez que nous vous contactions au sujet d'InverDocs. Nous ne partagerons pas votre e-mail avec des tiers.",
+    submitLabel: 'Envoyer',
+    successTitle: 'Merci !',
+    successBody: "Nous avons enregistré votre intérêt. Nous vous contacterons à l'ouverture de l'accès anticipé.",
+    prototypeNote:
+      "Aperçu du formulaire : l'envoi réel sera activé une fois le backend connecté (Phase 5). Aucune donnée n'est actuellement enregistrée ni envoyée.",
+  },
+} satisfies Dictionary;

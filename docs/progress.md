@@ -83,6 +83,27 @@
 - Sitemap/robots/JSON-LD — Fase 7 (SEO/GEO), aunque canonical/hreflang ya están resueltos desde ahora.
 - Push de estos cambios a GitHub (pendiente).
 
+## 2026-12-04 — Fase 4 (parcial): home completa, sectores, precios y acceso anticipado
+
+### Hecho y comprobado
+
+- **Diccionario i18n ampliado**: de solo "home" a estructura completa (home de 9 secciones, hub de soluciones, los 4 sectores con lema/intro/dolores/CTA, precios con los 3 planes exactos de `PRODUCT_SPEC.md`, acceso anticipado) en los 7 idiomas — paridad de claves seguida garantizando por TypeScript (`satisfies` + `Record`).
+- **Registro de rutas ampliado**: `solutions`, 4 `sector-*`, `pricing`, `early-access`, con slugs localizados reales (no solo prefijo de idioma) — ver ADR 0006 para la lista completa.
+- **Página dinámica `[locale]/[slug].astro`** genera las 6 páginas de contenido × 7 idiomas (42) a partir del registro; home sigue en `[locale]/index.astro` (7 más) — **56 páginas en total**.
+- **Componentes compartidos nuevos**: `Header`, `Footer`, `LocaleSuggestion`, `SeoHead`, y una sección por tipo de página (`SolutionsSection`, `SectorSection`, `PricingSection`, `EarlyAccessSection`) — primeros componentes base reales del proyecto.
+- **Formulario de acceso anticipado**: email + sector + plan (opcional, **nunca preseleccionado por defecto** — solo se precarga si llega `?plan=` desde un CTA de precios concreto), validación nativa, confirmación solo visual. **Sin backend todavía** (Fase 5): no guarda ni envía ningún dato, y lo dice explícitamente en la propia página.
+- **Demo interactiva deliberadamente no enlazada desde ningún sitio** — evita publicar un enlace a un recurso que todavía no existe.
+- **Build verificado realmente** (`pnpm build:docker`): 56 páginas generadas sin errores.
+- **Typecheck verificado realmente**: 0 errores/warnings/hints (13 archivos).
+- **Revisión visual real en Chrome**: home, hub de soluciones y precios en catalán/castellano verificados visualmente; comprobado que "Elegir Starter" en precios navega a acceso anticipado con `?plan=starter` y preselecciona correctamente el desplegable de plan (confirma que sin ese parámetro no habría preselección, tal como exige el spec). No se pudo probar en vivo el envío del formulario por un fallo puntual de la herramienta de automatización del navegador en esta sesión (no del código); la lógica ya pasa el chequeo de tipos y es sencilla (validación nativa + alternar visibilidad).
+
+### No hecho todavía (siguiente)
+
+- Páginas de funcionalidades, cómo funciona, integraciones, seguridad, sobre nosotros, contacto, recursos y legal — resto de Fase 4/7.
+- Demo interactiva real (expediente ficticio, enlace simulado, progreso, recordatorio simulado, reinicio).
+- Conectar el formulario de acceso anticipado al backend real (Fase 5: D1, Turnstile, email).
+- Push de estos cambios a GitHub (pendiente).
+
 ### Próxima tarea
 
-Fase 4: web comercial y demo (copy sectorial real, precios provisionales, demo ficticia, CTA funcional) — es el primer paso que introduce contenido real y necesita más detalle/validación del propietario antes de escribir textos de venta.
+Seguir Fase 4 (funcionalidades/cómo funciona/integraciones/seguridad/about/contacto) o pasar a la demo interactiva — a decidir con el propietario; ambas requieren más detalle de producto del que da el spec para evitar inventar contenido.

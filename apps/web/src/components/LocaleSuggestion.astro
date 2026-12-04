@@ -1,0 +1,63 @@
+---
+import { DEFAULT_LOCALE, LOCALES, LOCALE_NAMES, localePath, type Dictionary, type Locale } from '@inverdocs/i18n';
+
+// Sugerencia discreta de idioma (PRODUCT_SPEC.md: "nunca redirección
+// forzada posterior"). Solo lectura del navegador + localStorage, sin
+// cookies ni analítica: no requiere el banner de consentimiento de Fase 7.
+interface Props {
+  locale: Locale;
+  dict: Dictionary;
+}
+
+const { locale, dict } = Astro.props;
+const localePaths = Object.fromEntries(LOCALES.map((l) => [l, localePath(l, 'home')]));
+---
+
+<div id="locale-suggestion" hidden class="fixed inset-x-0 bottom-0 z-10 flex justify-center px-4 pb-4">
+	<div class="flex max-w-md flex-wrap items-center gap-3 rounded-lg border border-border-strong bg-surface px-4 py-3 text-sm shadow-sm">
+		<p id="locale-suggestion-text" class="flex-1 text-text"></p>
+		<button id="locale-suggestion-accept" class="font-semibold text-accent hover:text-accent-hover">
+			{dict.suggestionAccept}
+		</button>
+		<button id="locale-suggestion-dismiss" class="text-text-muted hover:text-text">
+			{dict.suggestionDismiss}
+		</button>
+	</div>
+</div>
+
+<script
+	type="module"
+	define:vars={{
+		currentLocale: locale,
+		defaultLocale: DEFAULT_LOCALE,
+		localeNames: LOCALE_NAMES,
+		suggestionTemplate: dict.suggestionTemplate,
+		localePaths,
+		supportedLocales: LOCALES,
+	}}
+>
+	const DISMISS_KEY = 'inverdocs:locale-suggestion-dismissed';
+	function primaryTag(tag) {
+		return tag.toLowerCase().split('-')[0];
+	}
+	const browserLangs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
+	const match = browserLangs.map(primaryTag).find((tag) => supportedLocales.includes(tag));
+
+	if (match && match !== currentLocale && localStorage.getItem(DISMISS_KEY) !== match) {
+		const banner = document.getElementById('locale-suggestion');
+		const text = document.getElementById('locale-suggestion-text');
+		const accept = document.getElementById('locale-suggestion-accept');
+		const dismiss = document.getElementById('locale-suggestion-dismiss');
+		text.textContent = suggestionTemplate.replace(/\{lang\}/g, localeNames[match]);
+		accept.addEventListener('click', () => {
+			// La sugerencia solo enlaza a la home del idioma detectado: no conocemos
+			// todavía la ruta equivalente de la página actual en ese idioma aquí.
+			window.location.href = localePaths[match];
+		});
+		dismiss.addEventListener('click', () => {
+			localStorage.setItem(DISMISS_KEY, match);
+			banner.hidden = true;
+		});
+		banner.hidden = false;
+	}
+</script>
