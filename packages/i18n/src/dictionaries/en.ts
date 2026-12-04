@@ -149,6 +149,18 @@ export default {
       ],
       cta: 'See how it works for accounting firms',
     },
+    landlord: {
+      name: 'Private landlords',
+      tagline: 'One message for everyone. One link for each.',
+      intro:
+        'When you list a flat for rent, dozens of people apply the same day. Create one case and share an individual link with each applicant, instead of repeating the same conversation over and over.',
+      painPoints: [
+        'Dozens of repeated messages every time you post a listing',
+        "Each applicant's documents scattered across email and WhatsApp",
+        'Hard to compare who has complete documentation before deciding',
+      ],
+      cta: 'See how it works for private landlords',
+    },
   },
 
   pricing: {
@@ -192,6 +204,7 @@ export default {
       mortgage: 'Mortgage brokers',
       property: 'Property managers',
       accounting: 'Accounting firms',
+      landlord: 'Private landlord',
       other: 'Other',
     },
     planLabel: 'Plan of interest (optional)',

@@ -149,6 +149,18 @@ export default {
       ],
       cta: 'Ver cómo funciona para gestorías',
     },
+    landlord: {
+      name: 'Propietarios particulares',
+      tagline: 'Un mensaje para todos. Un enlace para cada uno.',
+      intro:
+        'Cuando publicas un piso en alquiler, decenas de personas aplican el mismo día. Crea un expediente y comparte un enlace individual con cada interesado, sin repetir la misma conversación una y otra vez.',
+      painPoints: [
+        'Decenas de mensajes repetidos cada vez que publicas un anuncio',
+        'Documentación de cada interesado mezclada entre correo y WhatsApp',
+        'Difícil comparar quién tiene toda la documentación antes de decidir',
+      ],
+      cta: 'Ver cómo funciona para propietarios particulares',
+    },
   },
 
   pricing: {
@@ -192,6 +204,7 @@ export default {
       mortgage: 'Intermediarios hipotecarios',
       property: 'Administradores de fincas',
       accounting: 'Gestorías y asesorías',
+      landlord: 'Propietario particular',
       other: 'Otro',
     },
     planLabel: 'Plan de interés (opcional)',

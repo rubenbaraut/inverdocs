@@ -149,6 +149,18 @@ export default {
       ],
       cta: 'Ver como funciona para contabilidades',
     },
+    landlord: {
+      name: 'Proprietários particulares',
+      tagline: 'Uma mensagem para todos. Um link para cada um.',
+      intro:
+        'Quando publica um anúncio de arrendamento, dezenas de pessoas candidatam-se no mesmo dia. Crie um processo e partilhe um link individual com cada candidato, em vez de repetir a mesma conversa vezes sem conta.',
+      painPoints: [
+        'Dezenas de mensagens repetidas sempre que publica um anúncio',
+        'Documentos de cada candidato dispersos entre email e WhatsApp',
+        'Difícil comparar quem tem a documentação completa antes de decidir',
+      ],
+      cta: 'Ver como funciona para proprietários particulares',
+    },
   },
 
   pricing: {
@@ -192,6 +204,7 @@ export default {
       mortgage: 'Intermediários de crédito',
       property: 'Administradores de condomínios',
       accounting: 'Contabilidades',
+      landlord: 'Proprietário particular',
       other: 'Outro',
     },
     planLabel: 'Plano de interesse (opcional)',

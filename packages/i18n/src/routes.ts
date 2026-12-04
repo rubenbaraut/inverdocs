@@ -15,6 +15,7 @@ export type RouteId =
   | 'sector-mortgage'
   | 'sector-property'
   | 'sector-accounting'
+  | 'sector-landlord'
   | 'pricing'
   | 'early-access'
   | 'features'
@@ -71,6 +72,15 @@ export const ROUTES: Record<RouteId, Record<Locale, string>> = {
     de: 'steuerbueros',
     it: 'studi-di-consulenza',
     pt: 'contabilidades',
+  },
+  'sector-landlord': {
+    ca: 'propietaris-particulars',
+    es: 'propietarios-particulares',
+    en: 'private-landlords',
+    fr: 'proprietaires-particuliers',
+    de: 'private-vermieter',
+    it: 'proprietari-privati',
+    pt: 'proprietarios-particulares',
   },
   pricing: {
     ca: 'preus',
@@ -160,6 +170,7 @@ export const SECTOR_ROUTE_IDS = [
   'sector-mortgage',
   'sector-property',
   'sector-accounting',
+  'sector-landlord',
 ] as const satisfies readonly RouteId[];
 
 export const SECTOR_ROUTE_TO_ID: Record<(typeof SECTOR_ROUTE_IDS)[number], SectorId> = {
@@ -167,4 +178,5 @@ export const SECTOR_ROUTE_TO_ID: Record<(typeof SECTOR_ROUTE_IDS)[number], Secto
   'sector-mortgage': 'mortgage',
   'sector-property': 'property',
   'sector-accounting': 'accounting',
+  'sector-landlord': 'landlord',
 };

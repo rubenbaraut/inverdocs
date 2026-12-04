@@ -3,7 +3,7 @@
 // le falta o le sobra una clave — esa es la "paridad de claves" que pide
 // PRODUCT_SPEC.md, aplicada en tiempo de compilación en vez de a mano.
 
-export type SectorId = 'realEstate' | 'mortgage' | 'property' | 'accounting';
+export type SectorId = 'realEstate' | 'mortgage' | 'property' | 'accounting' | 'landlord';
 export type PlanId = 'starter' | 'professional' | 'business';
 
 export interface SectorContent {

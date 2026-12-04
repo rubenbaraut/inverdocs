@@ -150,6 +150,18 @@ export default {
       ],
       cta: 'Scopri come funziona per gli studi di consulenza',
     },
+    landlord: {
+      name: 'Proprietari privati',
+      tagline: 'Un solo messaggio per tutti. Un link per ciascuno.',
+      intro:
+        'Quando pubblichi un annuncio di affitto, decine di persone si candidano lo stesso giorno. Crea una pratica e condividi un link individuale con ogni candidato, invece di ripetere la stessa conversazione ogni volta.',
+      painPoints: [
+        'Decine di messaggi ripetuti ogni volta che pubblichi un annuncio',
+        'Documenti di ogni candidato sparsi tra email e WhatsApp',
+        'Difficile confrontare chi ha la documentazione completa prima di decidere',
+      ],
+      cta: 'Scopri come funziona per i proprietari privati',
+    },
   },
 
   pricing: {
@@ -193,6 +205,7 @@ export default {
       mortgage: 'Mediatori creditizi',
       property: 'Amministratori di condominio',
       accounting: 'Studi di consulenza',
+      landlord: 'Proprietario privato',
       other: 'Altro',
     },
     planLabel: 'Piano di interesse (facoltativo)',

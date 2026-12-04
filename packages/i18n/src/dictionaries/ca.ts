@@ -149,6 +149,18 @@ export default {
       ],
       cta: 'Veure com funciona per a gestories',
     },
+    landlord: {
+      name: 'Propietaris particulars',
+      tagline: 'Un missatge per a tots. Un enllaç per a cadascú.',
+      intro:
+        'Quan publiques un pis de lloguer, desenes de persones hi apliquen el mateix dia. Crea un expedient i comparteix-ne un enllaç individual amb cada interessat, sense repetir la mateixa conversa una vegada i una altra.',
+      painPoints: [
+        'Desenes de missatges repetits cada vegada que publiques un anunci',
+        'Documentació de cada interessat barrejada entre correu i WhatsApp',
+        'Difícil comparar qui té tota la documentació abans de decidir',
+      ],
+      cta: 'Veure com funciona per a propietaris particulars',
+    },
   },
 
   pricing: {
@@ -192,6 +204,7 @@ export default {
       mortgage: 'Intermediaris hipotecaris',
       property: 'Administradors de finques',
       accounting: 'Gestories i assessories',
+      landlord: 'Propietari particular',
       other: 'Un altre',
     },
     planLabel: "Pla d'interès (opcional)",

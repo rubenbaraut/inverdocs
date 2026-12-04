@@ -151,6 +151,18 @@ export default {
       ],
       cta: "So funktioniert's für Steuerbüros",
     },
+    landlord: {
+      name: 'Private Vermieter',
+      tagline: 'Eine Nachricht für alle. Ein Link für jeden.',
+      intro:
+        'Wenn Sie eine Wohnung zur Miete inserieren, bewerben sich an einem Tag Dutzende Personen. Erstellen Sie einen Fall und teilen Sie mit jedem Interessenten einen individuellen Link, statt dasselbe Gespräch immer wieder zu wiederholen.',
+      painPoints: [
+        'Dutzende wiederholte Nachrichten bei jeder Anzeige',
+        'Dokumente jedes Interessenten verstreut zwischen E-Mail und WhatsApp',
+        'Schwer zu vergleichen, wer vollständige Unterlagen hat, bevor Sie entscheiden',
+      ],
+      cta: "So funktioniert's für private Vermieter",
+    },
   },
 
   pricing: {
@@ -194,6 +206,7 @@ export default {
       mortgage: 'Hypothekenmakler',
       property: 'Hausverwaltungen',
       accounting: 'Steuerbüros',
+      landlord: 'Privater Vermieter',
       other: 'Andere',
     },
     planLabel: 'Interessiertes Paket (optional)',

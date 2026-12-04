@@ -153,6 +153,18 @@ export default {
       ],
       cta: 'Voir comment ça marche pour les cabinets comptables',
     },
+    landlord: {
+      name: 'Propriétaires particuliers',
+      tagline: 'Un seul message pour tous. Un lien pour chacun.',
+      intro:
+        'Quand vous publiez une annonce de location, des dizaines de personnes postulent le même jour. Créez un seul dossier et partagez un lien individuel avec chaque candidat, au lieu de répéter la même conversation encore et encore.',
+      painPoints: [
+        'Des dizaines de messages répétés à chaque annonce publiée',
+        'Les documents de chaque candidat éparpillés entre e-mails et WhatsApp',
+        'Difficile de comparer qui a un dossier complet avant de décider',
+      ],
+      cta: 'Voir comment ça marche pour les propriétaires particuliers',
+    },
   },
 
   pricing: {
@@ -196,6 +208,7 @@ export default {
       mortgage: 'Courtiers hypothécaires',
       property: 'Syndics de copropriété',
       accounting: 'Cabinets comptables',
+      landlord: 'Propriétaire particulier',
       other: 'Autre',
     },
     planLabel: "Offre qui vous intéresse (facultatif)",

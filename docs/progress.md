@@ -195,3 +195,17 @@ El propietario revisó el resultado y lo consideró "cero atractivo... muy senci
 ### Próxima tarea
 
 Pendiente de confirmación del propietario sobre el nuevo diseño antes de continuar con Fase 5.
+
+## 2026-12-04 — Nuevo sector: propietarios particulares (ver ADR 0008)
+
+### Hecho y comprobado
+
+- Añadido un 5º sector/perfil, pedido explícitamente por el propietario: propietarios particulares que publican su piso en portales inmobiliarios, responden con un mensaje genérico y comparten un único expediente mediante un enlace individual distinto por cada inquilino interesado (mecanismo diferente a los otros 4 sectores, que usan un enlace único por expediente — registrado en `PRODUCT_SPEC.md` para no perderlo de cara al backend real).
+- Gracias a que `SECTOR_ROUTE_IDS` ya se recorre dinámicamente en la home, el hub de soluciones y el selector del formulario de acceso anticipado, añadir la entrada al registro de rutas/diccionarios lo propagó automáticamente a toda la web en los 7 idiomas, tal como pidió el propietario ("a tot arreu").
+- **Build verificado realmente**: 112 páginas (antes 105) sin errores.
+- **Typecheck verificado realmente**: 0 errores tras corregir el mapa de títulos de `[slug].astro` (fallaba al faltar la entrada del nuevo `RouteId`).
+- **Revisión visual real en Chrome**: página del nuevo sector, hub de soluciones (lista completa de 5), teaser de sectores en la home, y confirmación por consola de que la nueva opción "Propietari particular" aparece en el desplegable de sector del formulario de acceso anticipado.
+
+### Próxima tarea
+
+Seguir pendiente de confirmación del propietario sobre el diseño visual antes de continuar con Fase 5 (backend real).
