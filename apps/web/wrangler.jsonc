@@ -21,16 +21,15 @@
   "vars": {
     "SITE_URL": "https://inverdocs.com"
   },
-  // Fase 5. database_id es un placeholder: la base D1 remota aún no se ha
-  // creado (requiere `wrangler d1 create`, una operación remota que necesita
-  // autorización explícita del propietario — ver docs/known-issues.md).
-  // Con --local, wrangler/el adaptador de Cloudflare crea un SQLite local
-  // ignorando si database_id es real, así que desarrollo local funciona ya.
+  // Fase 5. Base D1 real creada en Cloudflare el 2026-12-04 (región EEUR,
+  // Europa, por la preferencia de jurisdicción europea de TECHNICAL_SPEC.md),
+  // con autorización explícita del propietario. Migraciones aplicadas con
+  // `wrangler d1 migrations apply inverdocs --remote`.
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "inverdocs",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "059ae3a7-3774-4e26-ad4a-6bd5d109e1d8",
       "migrations_dir": "../../packages/database/migrations"
     }
   ]
