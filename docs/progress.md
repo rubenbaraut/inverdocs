@@ -1,5 +1,13 @@
 # Progreso
 
+## 2026-12-09 — Fix: menú de cabecera ausente en mobile
+
+- **Bug reportado por el propietario:** en mobile no se veía ninguna opción del menú superior (Soluciones, Funcionalidades, Precios, Demo) — solo el logo, el selector de idioma y el botón "Acceso anticipado". Pidió las mismas opciones en mobile que en escritorio.
+- **Causa:** los 4 enlaces de navegación tenían clases `hidden sm:inline` / `hidden md:inline` sin ninguna alternativa para pantallas pequeñas — directamente desaparecían por debajo de esos anchos, sin menú hamburguesa ni ningún otro acceso.
+- **Fix (`Header.astro`):** se unifican los 4 enlaces a `hidden md:inline` (antes mezclaban `sm:` y `md:`, lo que además dejaba una franja de ancho de tablet sin "Soluciones"/"Funcionalidades"), y se añade un menú hamburguesa (`<details>`, icono nuevo `menu` en `Icon.astro`) visible solo por debajo de `md` con los mismos 4 enlaces. El selector de idioma y el CTA de acceso anticipado ya eran visibles en todos los tamaños y no se tocan.
+- **i18n:** nueva clave `nav.menuLabel` ("Abre el menú"/"Open menu"/...) traducida en los 7 idiomas, usada como `aria-label` del botón hamburguesa.
+- **Verificado:** `astro check` (0 errores), `pnpm run test`, `pnpm run lint`, `astro build` (Docker) — inspeccionado el HTML/CSS generado para confirmar que `md:hidden`/`md:inline` compilan correctamente. Verificación visual en Chrome no realizada (extensión de navegador no disponible en esta sesión).
+
 ## 2026-12-09 — Playground: vista previa de documentos y plantilla personalizada
 
 - **Petición del propietario:** al crear un expediente, poder ver qué documentos se pedirán al cliente antes de crear el expediente, y poder definir una lista personalizada de documentos con cantidad (ej. "3 últimas nóminas").

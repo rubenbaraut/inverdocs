@@ -12,6 +12,7 @@ export default {
     pricing: 'Pricing',
     demo: 'Demo',
     earlyAccess: 'Early access',
+    menuLabel: 'Open menu',
   },
 
   footerNav: {

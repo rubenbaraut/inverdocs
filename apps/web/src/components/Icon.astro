@@ -28,7 +28,8 @@ export type IconName =
   | 'x-circle'
   | 'copy'
   | 'external-link'
-  | 'paperclip';
+  | 'paperclip'
+  | 'menu';
 
 // Mapeos reutilizados por varias páginas (home, soluciones, sectores,
 // funcionalidades), para no repetir la misma asociación icono↔contenido en
@@ -80,6 +81,7 @@ const paths: Record<IconName, string> = {
   copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',
   'external-link': '<path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6"/>',
   paperclip: '<path d="M8 13.5 15 6.5a3 3 0 0 1 4.24 4.24L11 19a5 5 0 0 1-7-7l8-8"/>',
+  menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
 };
 ---
 

@@ -42,6 +42,7 @@ export interface Dictionary {
     pricing: string;
     demo: string;
     earlyAccess: string;
+    menuLabel: string;
   };
 
   footerNav: {

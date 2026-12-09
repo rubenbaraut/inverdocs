@@ -26,8 +26,22 @@ const { locale, dict, routeId } = Astro.props;
 		<nav class="flex items-center gap-6 text-sm">
 			<a href={localePath(locale, 'solutions')} class="hidden text-text/80 hover:text-text md:inline">{dict.nav.solutions}</a>
 			<a href={localePath(locale, 'features')} class="hidden text-text/80 hover:text-text md:inline">{dict.nav.features}</a>
-			<a href={localePath(locale, 'pricing')} class="hidden text-text/80 hover:text-text sm:inline">{dict.nav.pricing}</a>
-			<a href={localePath(locale, 'demo')} class="hidden text-text/80 hover:text-text sm:inline">{dict.nav.demo}</a>
+			<a href={localePath(locale, 'pricing')} class="hidden text-text/80 hover:text-text md:inline">{dict.nav.pricing}</a>
+			<a href={localePath(locale, 'demo')} class="hidden text-text/80 hover:text-text md:inline">{dict.nav.demo}</a>
+			<details class="group relative md:hidden">
+				<summary
+					aria-label={dict.nav.menuLabel}
+					class="flex list-none items-center rounded-md p-1.5 text-text/80 hover:bg-ink/5 hover:text-text [&::-webkit-details-marker]:hidden"
+				>
+					<Icon name="menu" class="h-5 w-5" />
+				</summary>
+				<nav aria-label={dict.nav.menuLabel} class="absolute right-0 z-30 mt-1 min-w-44 overflow-hidden rounded-lg border border-border bg-surface py-1 shadow-lg">
+					<a href={localePath(locale, 'solutions')} class="block px-3 py-2 text-sm text-text/80 hover:bg-ink/5 hover:text-text">{dict.nav.solutions}</a>
+					<a href={localePath(locale, 'features')} class="block px-3 py-2 text-sm text-text/80 hover:bg-ink/5 hover:text-text">{dict.nav.features}</a>
+					<a href={localePath(locale, 'pricing')} class="block px-3 py-2 text-sm text-text/80 hover:bg-ink/5 hover:text-text">{dict.nav.pricing}</a>
+					<a href={localePath(locale, 'demo')} class="block px-3 py-2 text-sm text-text/80 hover:bg-ink/5 hover:text-text">{dict.nav.demo}</a>
+				</nav>
+			</details>
 			<details class="group relative">
 				<summary
 					aria-label={dict.languageSwitchLabel}
