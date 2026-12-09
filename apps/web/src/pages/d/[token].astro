@@ -1,0 +1,169 @@
+---
+import '../../styles/global.css';
+import { dictionaries, isLocale, type Locale } from '@inverdocs/i18n';
+
+// Portal del cliente (playground funcional): ruta deliberadamente fuera del
+// prefijo de idioma (igual que el enlace de ejemplo que ya mostraba la demo
+// anterior, "inverdocs.com/d/..."), porque el token por sí solo es el acceso.
+// El idioma se elige con ?lang=, no por prefijo de ruta.
+export const prerender = false;
+
+const { token } = Astro.params as { token: string };
+const rawLang = Astro.url.searchParams.get('lang');
+const locale: Locale = rawLang && isLocale(rawLang) ? rawLang : 'ca';
+const dict = dictionaries[locale];
+const p = dict.playground;
+---
+
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>inverdocs — {p.client.title}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body class="flex min-h-screen flex-col items-center bg-warm px-6 py-10 text-text">
+    <div class="mb-8 flex items-center gap-2.5">
+      <svg viewBox="0 0 64 64" class="h-7 w-7" role="img" aria-label="InverDocs">
+        <rect x="1" y="1" width="62" height="62" rx="16" fill="#12372A" />
+        <rect x="18" y="26" width="7" height="22" rx="3.5" fill="#F7F8F3" />
+        <rect x="18" y="15" width="7" height="7" rx="2" fill="#F7F8F3" />
+        <path d="M30 26h8a10 10 0 0 1 0 22h-8z" fill="#F7F8F3" />
+      </svg>
+      <span class="text-lg font-semibold">inverdocs</span>
+    </div>
+
+    <div id="client-app" class="w-full max-w-xl" data-token={token}>
+      <div id="loading-state" class="rounded-xl border border-border bg-surface p-8 text-center text-sm text-text-muted">
+        …
+      </div>
+
+      <div id="error-state" hidden class="rounded-xl border border-border bg-surface p-8 text-center">
+        <p data-el="error-message" class="text-sm text-text-muted"></p>
+      </div>
+
+      <div id="case-state" hidden class="mock-window">
+        <div class="mock-window-bar">
+          <span class="mock-dot" aria-hidden="true"></span>
+          <span class="mock-dot" aria-hidden="true"></span>
+          <span class="mock-dot" aria-hidden="true"></span>
+          <span class="ml-2 rounded-sm bg-surface px-2 py-0.5 font-mono text-xs text-text-muted">
+            {p.fictitiousBadge}
+          </span>
+        </div>
+        <div class="p-6">
+          <p data-el="case-title" class="font-display text-lg font-semibold"></p>
+          <p class="mt-1 text-sm text-text-muted">{p.client.intro}</p>
+
+          <ul data-el="doc-list" class="mt-6 flex flex-col gap-3"></ul>
+        </div>
+      </div>
+    </div>
+
+    <template id="doc-row-template">
+      <li class="mock-doc-row flex flex-col gap-2 rounded-md border border-border p-3">
+        <div class="flex items-center justify-between gap-3">
+          <span data-el="label" class="text-sm font-medium"></span>
+          <span data-el="status-tag" class="tag"></span>
+        </div>
+        <button type="button" data-action="attach" class="btn btn-secondary btn-sm self-start"></button>
+        <p data-el="rejection-note" hidden class="text-xs text-error"></p>
+      </li>
+    </template>
+
+    <script define:vars={{ p }}>
+      const app = document.getElementById('client-app');
+      const token = app.dataset.token;
+      const loadingState = document.getElementById('loading-state');
+      const errorState = document.getElementById('error-state');
+      const caseState = document.getElementById('case-state');
+      const errorMessage = errorState.querySelector('[data-el="error-message"]');
+      const caseTitle = caseState.querySelector('[data-el="case-title"]');
+      const docList = caseState.querySelector('[data-el="doc-list"]');
+      const rowTemplate = document.getElementById('doc-row-template');
+
+      const statusLabels = {
+        pending: p.client.statusPending,
+        received: p.client.statusReceived,
+        approved: p.client.statusApproved,
+        rejected: p.client.statusRejected,
+      };
+      const statusClass = {
+        pending: 'tag-pending',
+        received: 'tag-received',
+        approved: 'tag-approved',
+        rejected: 'tag-rejected',
+      };
+
+      function showError(message) {
+        loadingState.setAttribute('hidden', '');
+        caseState.setAttribute('hidden', '');
+        errorState.removeAttribute('hidden');
+        errorMessage.textContent = message;
+      }
+
+      async function attachDocument(docId, btn) {
+        btn.disabled = true;
+        btn.textContent = p.client.attaching;
+        try {
+          await fetch(`/api/v1/playground/${token}/documents/${docId}/attach`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ sampleFileId: 'sample-1' }),
+          });
+        } finally {
+          load();
+        }
+      }
+
+      function renderDocuments(documents) {
+        docList.innerHTML = '';
+        for (const doc of documents) {
+          const node = rowTemplate.content.cloneNode(true);
+          node.querySelector('[data-el="label"]').textContent = doc.label;
+          const tag = node.querySelector('[data-el="status-tag"]');
+          tag.textContent = statusLabels[doc.status];
+          tag.classList.add(statusClass[doc.status]);
+          const attachBtn = node.querySelector('[data-action="attach"]');
+          if (doc.status === 'approved') {
+            attachBtn.remove();
+          } else {
+            attachBtn.textContent = p.client.attachButton;
+            attachBtn.addEventListener('click', () => attachDocument(doc.id, attachBtn));
+          }
+          if (doc.status === 'rejected' && doc.rejectionReason) {
+            const note = node.querySelector('[data-el="rejection-note"]');
+            note.textContent = `${p.client.rejectionReasonPrefix}${doc.rejectionReason}`;
+            note.removeAttribute('hidden');
+          }
+          docList.appendChild(node);
+        }
+      }
+
+      async function load() {
+        try {
+          const res = await fetch(`/api/v1/playground/${token}/state`);
+          const data = await res.json();
+          if (!data.ok) {
+            showError(data.error === 'expired' ? p.client.errorExpired : p.client.errorNotFound);
+            return;
+          }
+          if (data.role !== 'client') {
+            showError(p.client.errorNotFound);
+            return;
+          }
+          loadingState.setAttribute('hidden', '');
+          errorState.setAttribute('hidden', '');
+          caseState.removeAttribute('hidden');
+          caseTitle.textContent = data.case.title;
+          renderDocuments(data.documents);
+        } catch {
+          showError(p.client.errorNotFound);
+        }
+      }
+
+      load();
+    </script>
+  </body>
+</html>

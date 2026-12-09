@@ -1,194 +1,157 @@
 ---
 import Icon from './Icon.astro';
-import type { Dictionary } from '@inverdocs/i18n';
+import type { Dictionary, Locale } from '@inverdocs/i18n';
+import { PLAYGROUND_TEMPLATES } from '@inverdocs/validation';
 
 interface Props {
   dict: Dictionary;
+  locale: Locale;
 }
 
-const { dict } = Astro.props;
-const d = dict.demo;
+const { dict, locale } = Astro.props;
+const p = dict.playground;
 ---
 
 <section class="gradient-mesh px-6 pb-12 pt-16">
 	<div class="mx-auto max-w-2xl">
-		<h1 class="text-display">{d.title}</h1>
-		<p class="mt-4 max-w-xl text-text-muted">{d.intro}</p>
+		<h1 class="text-display">{p.create.title}</h1>
+		<p class="mt-4 max-w-xl text-text-muted">{p.create.intro}</p>
 	</div>
 </section>
 
 <section class="border-t border-border px-6 py-12">
-	<div id="demo-app" class="mock-window mx-auto max-w-xl" data-status-received={d.statusReceived}>
+	<div id="playground-app" class="mock-window mx-auto max-w-xl" data-locale={locale}>
 		<div class="mock-window-bar">
 			<span class="mock-dot" aria-hidden="true"></span>
 			<span class="mock-dot" aria-hidden="true"></span>
 			<span class="mock-dot" aria-hidden="true"></span>
-			<span class="ml-2 flex-1 truncate rounded-sm bg-surface px-2 py-0.5 font-mono text-xs text-text-muted">
-				{d.linkValue}
+			<span class="ml-2 rounded-sm bg-surface px-2 py-0.5 font-mono text-xs text-text-muted">
+				{p.fictitiousBadge}
 			</span>
 		</div>
 
 		<div class="p-6">
-			<p class="text-xs text-text-muted">{d.caseLabel}</p>
-			<p class="mt-0.5 font-display text-lg font-semibold">{d.caseName}</p>
-
-			<div data-step="intro" class="mt-6">
-				<button type="button" data-action="create-link" class="btn btn-primary">
-					{d.createLinkButton}
-				</button>
-			</div>
-
-			<div data-step="flow" hidden class="mt-6 flex flex-col gap-6">
+			<form id="create-form" data-step="create" class="flex flex-col gap-4">
 				<div>
-					<p class="text-xs text-text-muted">{d.linkLabel}</p>
-					<button type="button" data-action="send" class="btn btn-secondary btn-sm mt-2">
-						{d.sendButton}
-					</button>
-				</div>
-
-				<div>
-					<p class="font-semibold">{d.docsTitle}</p>
-					<p class="mt-1 text-xs text-text-muted">{d.markReceivedHint}</p>
-					<ul class="mt-3 flex flex-col gap-2">
-						{d.docs.map((doc) => (
-							<li>
-								<button
-									type="button"
-									data-action="toggle-doc"
-									data-received="false"
-									class="flex w-full items-center justify-between gap-3 rounded-md border border-border px-3 py-2.5 text-left text-sm hover:border-border-strong"
-								>
-									<span>{doc.label}</span>
-									<span data-el="tag" class="tag tag-pending">
-										<Icon name="clock" data-el="tag-icon-pending" class="h-3.5 w-3.5" />
-										<Icon name="check-circle" data-el="tag-icon-received" class="hidden h-3.5 w-3.5" />
-										<span data-el="tag-text">{d.statusPending}</span>
-									</span>
-								</button>
-							</li>
+					<label class="text-sm font-medium" for="template">{p.create.templateLabel}</label>
+					<select id="template" name="template" class="mt-1.5 w-full rounded-lg border border-border bg-warm px-3 py-2 text-sm">
+						{PLAYGROUND_TEMPLATES.map((id) => (
+							<option value={id}>{p.templates[id].label}</option>
 						))}
-					</ul>
+					</select>
 				</div>
-
 				<div>
-					<p class="font-semibold">{d.progressTitle}</p>
-					<div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-soft">
-						<div data-el="progress-bar" class="h-1.5 rounded-full bg-accent transition-all" style="width: 0%"></div>
+					<label class="text-sm font-medium" for="title">{p.create.titleLabel}</label>
+					<input
+						id="title"
+						name="title"
+						type="text"
+						maxlength="150"
+						placeholder={p.create.titlePlaceholder}
+						class="mt-1.5 w-full rounded-lg border border-border bg-warm px-3 py-2 text-sm"
+					/>
+				</div>
+				<button type="submit" class="btn btn-primary">{p.create.submitButton}</button>
+				<p data-el="create-error" hidden class="text-sm text-error">{p.create.errorGeneric}</p>
+				<p class="text-xs text-text-muted">{p.create.disclaimer}</p>
+			</form>
+
+			<div data-step="created" hidden class="flex flex-col gap-5">
+				<div>
+					<p class="font-semibold">{p.created.title}</p>
+					<p class="mt-1 text-sm text-text-muted">{p.created.intro}</p>
+				</div>
+				<div>
+					<p class="text-xs text-text-muted">{p.created.ownerLinkLabel}</p>
+					<div class="mt-1.5 flex items-center gap-2">
+						<span data-el="owner-link" class="flex-1 truncate rounded-md border border-border bg-warm px-3 py-2 font-mono text-xs"></span>
+						<button type="button" data-action="copy-owner" class="btn btn-secondary btn-sm shrink-0">
+							<Icon name="copy" class="h-3.5 w-3.5" /> {p.created.copyButton}
+						</button>
 					</div>
 				</div>
-
 				<div>
-					<button type="button" data-action="reminder" class="btn btn-secondary btn-sm">
-						{d.reminderButton}
-					</button>
-					<p data-el="reminder-note" hidden class="mt-2 text-xs text-accent">{d.reminderSent}</p>
+					<p class="text-xs text-text-muted">{p.created.clientLinkLabel}</p>
+					<div class="mt-1.5 flex items-center gap-2">
+						<span data-el="client-link" class="flex-1 truncate rounded-md border border-border bg-warm px-3 py-2 font-mono text-xs"></span>
+						<button type="button" data-action="copy-client" class="btn btn-secondary btn-sm shrink-0">
+							<Icon name="copy" class="h-3.5 w-3.5" /> {p.created.copyButton}
+						</button>
+					</div>
 				</div>
-
-				<div class="border-t border-border pt-5">
-					<p class="font-semibold">{d.reviewTitle}</p>
-					<p data-el="review-pending" class="mt-1 text-sm text-text-muted">{d.reviewPending}</p>
-					<p data-el="review-complete" hidden class="mt-1 text-sm text-text-muted">{d.reviewComplete}</p>
-				</div>
-			</div>
-
-			<div class="mt-6 border-t border-border pt-4">
-				<button type="button" data-action="reset" class="text-sm font-semibold text-text-muted hover:text-accent">
-					{d.resetButton}
-				</button>
+				<a data-el="open-owner" href="#" class="btn btn-primary">
+					<Icon name="external-link" class="h-4 w-4" /> {p.created.openOwnerButton}
+				</a>
 			</div>
 		</div>
 	</div>
-
-	<p class="mx-auto mt-6 max-w-xl text-center text-xs text-text-muted">{d.disclaimer}</p>
 </section>
 
-<script type="module">
-	const app = document.getElementById('demo-app');
+<script define:vars={{ copiedLabel: p.created.copiedLabel, copyButtonLabel: p.created.copyButton, submittingLabel: p.create.submitting, submitLabel: p.create.submitButton }}>
+	const app = document.getElementById('playground-app');
 	if (app) {
-		const introStep = app.querySelector('[data-step="intro"]');
-		const flowStep = app.querySelector('[data-step="flow"]');
-		const sendButton = app.querySelector('[data-action="send"]');
-		const sendButtonLabel = sendButton?.textContent ?? '';
-		const reminderNote = app.querySelector('[data-el="reminder-note"]');
-		const progressBar = app.querySelector('[data-el="progress-bar"]');
-		const reviewPending = app.querySelector('[data-el="review-pending"]');
-		const reviewComplete = app.querySelector('[data-el="review-complete"]');
-		const docButtons = Array.from(app.querySelectorAll('[data-action="toggle-doc"]'));
-		const statusReceived = app.dataset.statusReceived;
-		let reminderTimeout;
+		const locale = app.dataset.locale;
+		const createForm = document.getElementById('create-form');
+		const createStep = app.querySelector('[data-step="create"]');
+		const createdStep = app.querySelector('[data-step="created"]');
+		const createError = app.querySelector('[data-el="create-error"]');
+		const submitBtn = createForm?.querySelector('button[type="submit"]');
+		const ownerLinkEl = app.querySelector('[data-el="owner-link"]');
+		const clientLinkEl = app.querySelector('[data-el="client-link"]');
+		const openOwnerLink = app.querySelector('[data-el="open-owner"]');
 
-		function setTagState(tag, received, pendingLabel) {
-			const text = tag.querySelector('[data-el="tag-text"]');
-			const pendingIcon = tag.querySelector('[data-el="tag-icon-pending"]');
-			const receivedIcon = tag.querySelector('[data-el="tag-icon-received"]');
-			if (text) text.textContent = received ? statusReceived : pendingLabel;
-			pendingIcon?.classList.toggle('hidden', received);
-			receivedIcon?.classList.toggle('hidden', !received);
-			tag.classList.toggle('tag-received', received);
-			tag.classList.toggle('tag-pending', !received);
+		function makeCopyHandler(getText, btn) {
+			const original = btn.innerHTML;
+			btn.addEventListener('click', async () => {
+				try {
+					await navigator.clipboard.writeText(getText());
+					btn.textContent = copiedLabel;
+					window.setTimeout(() => (btn.innerHTML = original), 2000);
+				} catch {
+					// Si el portapapeles no está disponible, el enlace sigue visible para copiarlo a mano.
+				}
+			});
 		}
 
-		function updateProgress() {
-			const total = docButtons.length;
-			const received = docButtons.filter((btn) => btn.dataset.received === 'true').length;
-			const pct = total ? Math.round((received / total) * 100) : 0;
-			if (progressBar) progressBar.style.width = `${pct}%`;
-			const allReceived = total > 0 && received === total;
-			reviewPending?.toggleAttribute('hidden', allReceived);
-			reviewComplete?.toggleAttribute('hidden', !allReceived);
-		}
-
-		function reset() {
-			introStep?.removeAttribute('hidden');
-			flowStep?.setAttribute('hidden', '');
-			reminderNote?.setAttribute('hidden', '');
-			clearTimeout(reminderTimeout);
-			if (sendButton) {
-				sendButton.disabled = false;
-				sendButton.textContent = sendButtonLabel;
+		createForm?.addEventListener('submit', async (e) => {
+			e.preventDefault();
+			createError?.setAttribute('hidden', '');
+			if (submitBtn) {
+				submitBtn.disabled = true;
+				submitBtn.textContent = submittingLabel;
 			}
-			docButtons.forEach((btn) => {
-				btn.dataset.received = 'false';
-				const tag = btn.querySelector('[data-el="tag"]');
-				if (tag) setTagState(tag, false, tag.dataset.pendingLabel);
-			});
-			updateProgress();
-		}
+			try {
+				const template = createForm.querySelector('#template').value;
+				const title = createForm.querySelector('#title').value;
+				const res = await fetch('/api/v1/playground/cases', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ template, title, locale }),
+				});
+				const data = await res.json();
+				if (!data.ok) throw new Error(data.error ?? 'unknown');
 
-		docButtons.forEach((btn) => {
-			const tag = btn.querySelector('[data-el="tag"]');
-			const text = tag?.querySelector('[data-el="tag-text"]');
-			if (tag && text) tag.dataset.pendingLabel = text.textContent ?? '';
+				const origin = window.location.origin;
+				const ownerUrl = `${origin}/${locale}/playground/${data.ownerToken}`;
+				const clientUrl = `${origin}/d/${data.clientToken}`;
+				if (ownerLinkEl) ownerLinkEl.textContent = ownerUrl;
+				if (clientLinkEl) clientLinkEl.textContent = clientUrl;
+				if (openOwnerLink) openOwnerLink.setAttribute('href', ownerUrl);
+
+				createStep?.setAttribute('hidden', '');
+				createdStep?.removeAttribute('hidden');
+			} catch {
+				createError?.removeAttribute('hidden');
+				if (submitBtn) {
+					submitBtn.disabled = false;
+					submitBtn.textContent = submitLabel;
+				}
+			}
 		});
 
-		app.querySelector('[data-action="create-link"]')?.addEventListener('click', () => {
-			introStep?.setAttribute('hidden', '');
-			flowStep?.removeAttribute('hidden');
-		});
-
-		sendButton?.addEventListener('click', () => {
-			sendButton.disabled = true;
-			sendButton.textContent = `✓ ${sendButtonLabel}`;
-		});
-
-		app.querySelector('[data-action="reminder"]')?.addEventListener('click', () => {
-			reminderNote?.removeAttribute('hidden');
-			clearTimeout(reminderTimeout);
-			reminderTimeout = window.setTimeout(() => reminderNote?.setAttribute('hidden', ''), 4000);
-		});
-
-		docButtons.forEach((btn) => {
-			btn.addEventListener('click', () => {
-				const received = btn.dataset.received === 'true';
-				btn.dataset.received = received ? 'false' : 'true';
-				const tag = btn.querySelector('[data-el="tag"]');
-				if (tag) setTagState(tag, !received, tag.dataset.pendingLabel);
-				updateProgress();
-			});
-		});
-
-		app.querySelector('[data-action="reset"]')?.addEventListener('click', reset);
-
-		updateProgress();
+		const copyOwnerBtn = app.querySelector('[data-action="copy-owner"]');
+		const copyClientBtn = app.querySelector('[data-action="copy-client"]');
+		if (copyOwnerBtn) makeCopyHandler(() => ownerLinkEl?.textContent ?? '', copyOwnerBtn);
+		if (copyClientBtn) makeCopyHandler(() => clientLinkEl?.textContent ?? '', copyClientBtn);
 	}
 </script>

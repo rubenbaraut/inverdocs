@@ -184,6 +184,68 @@ export interface Dictionary {
     disclaimer: string;
   };
 
+  /** Playground funcional: expediente real (D1) de demostración, no el SaaS definitivo. */
+  playground: {
+    fictitiousBadge: string;
+    create: {
+      title: string;
+      intro: string;
+      templateLabel: string;
+      titleLabel: string;
+      titlePlaceholder: string;
+      submitButton: string;
+      submitting: string;
+      disclaimer: string;
+      errorGeneric: string;
+    };
+    templates: {
+      rental: { label: string; defaultTitle: string; documents: string[] };
+      sale: { label: string; defaultTitle: string; documents: string[] };
+      mortgage: { label: string; defaultTitle: string; documents: string[] };
+      management: { label: string; defaultTitle: string; documents: string[] };
+    };
+    created: {
+      title: string;
+      intro: string;
+      ownerLinkLabel: string;
+      clientLinkLabel: string;
+      copyButton: string;
+      copiedLabel: string;
+      openOwnerButton: string;
+    };
+    manage: {
+      title: string;
+      clientLinkLabel: string;
+      refreshButton: string;
+      deleteButton: string;
+      deleteConfirm: string;
+      statusPending: string;
+      statusReceived: string;
+      statusApproved: string;
+      statusRejected: string;
+      approveButton: string;
+      rejectButton: string;
+      rejectionReasonLabel: string;
+      rejectionReasonPlaceholder: string;
+      noDocumentsYet: string;
+      errorNotFound: string;
+      errorExpired: string;
+    };
+    client: {
+      title: string;
+      intro: string;
+      attachButton: string;
+      attaching: string;
+      statusPending: string;
+      statusReceived: string;
+      statusApproved: string;
+      statusRejected: string;
+      rejectionReasonPrefix: string;
+      errorNotFound: string;
+      errorExpired: string;
+    };
+  };
+
   /** Visible en las páginas legales mientras LEGAL_IDENTITY_COMPLETE sea false (packages/i18n/src/legal.ts). */
   legalDraftNotice: string;
 

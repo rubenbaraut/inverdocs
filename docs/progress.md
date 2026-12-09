@@ -375,3 +375,36 @@ Nada pendiente de este encargo. Sigue pendiente, sin cambios: identidad legal, c
 ### Próxima tarea
 
 Seguir esperando esos datos del propietario; mientras tanto, seguir disponible para ajustes de detalle sobre el nuevo diseño si al verlo en vivo algo no convence.
+
+## 2026-12-09 — Playground funcional (demo real de dos lados, ADR 0016)
+
+El propietario pidió explícitamente sustituir la demo simulada por un expediente real de dos lados (profesional/cliente) persistido en D1, dejando claro que no es el SaaS definitivo. Pidió un plan previo (archivos, cambios de BD, esfuerzo) antes de implementar; el plan se presentó y se aprobó con "si".
+
+### Hecho y comprobado
+
+- **Esquema nuevo**: `playground_cases` y `playground_documents` en `packages/database/src/schema.ts`, migración `0002_overconfident_kinsey_walden.sql` (generada con `drizzle-kit generate`, aplicada en D1 local).
+- **Validación**: `packages/validation/src/playground.ts` (Zod).
+- **i18n**: sección `playground` añadida al `Dictionary` (`packages/i18n/src/types.ts`) y completada en los 7 idiomas, incluyendo el catálogo de 4 plantillas (alquiler, compraventa, intermediación hipotecaria, gestoría) con su checklist de documentos.
+- **Helper compartido**: `apps/web/src/lib/playground.ts` (resolución de token/rol, caducidad 24h con borrado perezoso, catálogo de ficheros de muestra).
+- **5 endpoints** bajo `apps/web/src/pages/api/v1/playground/` (crear, estado, adjuntar, revisar, eliminar), mismo patrón que `verify.ts`.
+- **2 páginas nuevas**: panel de gestión (`[locale]/playground/[token].astro`) y portal del cliente (`d/[token].astro`, fuera del prefijo de idioma a propósito), mismo patrón que `verify/[token].astro`.
+- **`DemoSection.astro` reescrito** como formulario real de creación de expediente (antes era 100% simulado, sin ninguna llamada de red).
+- **3 PDFs ficticios** generados a mano (`apps/web/public/playground-samples/`), con marca de agua de texto.
+- **4 iconos nuevos** en `Icon.astro` (`x-circle`, `copy`, `external-link`, `paperclip`) y 2 clases nuevas en `global.css` (`.tag-approved`, `.tag-rejected`).
+- **`middleware.ts`/`robots.txt.ts`**: `no-store`/`noindex` para `/d/*` y `/*/playground/*`.
+- **Primeros tests automatizados del monorepo**: Vitest añadido en `packages/validation` y `apps/web` (lógica pura: esquemas Zod, caducidad), paso `Test` nuevo en `.github/workflows/ci.yml`.
+- **Build/typecheck/tests reales verificados** vía Docker (único camino en esta máquina, macOS 12.6): `astro check` 0 errores, `astro build` completo, `pnpm run test` 14/14 pasan.
+- **Verificación funcional real end-to-end con `curl`** contra `astro dev` + D1 local en Docker: creación de expediente, estado por ambos roles, adjuntar documento (cliente), aprobar/rechazar (propietario), rechazo cruzado de permisos, límite de tasa (5/10min/IP, bloquea al 6º intento), borrado de expediente, cabeceras `no-store`/`noindex` en `/d/:token`.
+- **No se pudo verificar visualmente con Chrome** (extensión desconectada en esta sesión) — queda pendiente para cuando esté disponible.
+
+### Simplificaciones acordadas en el plan (ver ADR 0016 y docs/known-issues.md)
+
+Sin polling automático (solo botón manual), sin Turnstile al crear expediente (compensado con rate limit más estricto), sin analítica (no existe infraestructura todavía), tests automatizados limitados a lógica pura.
+
+### Pendiente
+
+Ver la sección "Playground funcional" de `docs/known-issues.md`. No se ha hecho push ni desplegado a producción — pendiente de autorización explícita.
+
+### Próxima tarea
+
+Esperar confirmación del propietario para hacer commit/push (y por tanto desplegar) esta funcionalidad. Por instrucción explícita del encargo, no continuar con otras funcionalidades del SaaS después de esta tarea sin nueva indicación.

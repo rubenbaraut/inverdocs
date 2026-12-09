@@ -23,14 +23,24 @@ function body(): string {
   if (!SITE_INDEXABLE) {
     return `User-agent: *\nDisallow: /\n`;
   }
+  // /d/ y /*/playground/ son expedientes de prueba identificados solo por
+  // token: defensa en profundidad además del noindex/no-store por middleware.
   const lines: string[] = [];
   for (const bot of ALLOWED_CRAWLERS) {
-    lines.push(`User-agent: ${bot}`, 'Allow: /', 'Disallow: /api/', '');
+    lines.push(`User-agent: ${bot}`, 'Allow: /', 'Disallow: /api/', 'Disallow: /d/', 'Disallow: /*/playground/', '');
   }
   for (const bot of TRAINING_CRAWLERS) {
     lines.push(`User-agent: ${bot}`, 'Disallow: /', '');
   }
-  lines.push('User-agent: *', 'Allow: /', 'Disallow: /api/', '', `Sitemap: ${SITE_URL}/sitemap-index.xml`);
+  lines.push(
+    'User-agent: *',
+    'Allow: /',
+    'Disallow: /api/',
+    'Disallow: /d/',
+    'Disallow: /*/playground/',
+    '',
+    `Sitemap: ${SITE_URL}/sitemap-index.xml`,
+  );
   return lines.join('\n') + '\n';
 }
 

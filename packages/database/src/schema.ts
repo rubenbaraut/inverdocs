@@ -144,3 +144,56 @@ export const adminAudit = sqliteTable(
   },
   (table) => [index('admin_audit_lead_id_idx').on(table.leadId)],
 );
+
+// Playground funcional (demo de validación de demanda, no el SaaS real): un
+// expediente ficticio con dos tokens de capacidad (propietario/profesional y
+// cliente) como único mecanismo de acceso, sin cuentas ni sesiones. Expira y
+// se limpia de forma perezosa (sin cron nuevo), igual que rate_limit_events.
+export const PLAYGROUND_TEMPLATES = ['rental', 'sale', 'mortgage', 'management'] as const;
+export type PlaygroundTemplate = (typeof PLAYGROUND_TEMPLATES)[number];
+
+export const PLAYGROUND_DOCUMENT_STATUSES = ['pending', 'received', 'approved', 'rejected'] as const;
+export type PlaygroundDocumentStatus = (typeof PLAYGROUND_DOCUMENT_STATUSES)[number];
+
+export const playgroundCases = sqliteTable(
+  'playground_cases',
+  {
+    id: text('id').primaryKey(),
+    ownerTokenHash: text('owner_token_hash').notNull(),
+    clientTokenHash: text('client_token_hash').notNull(),
+    template: text('template').notNull(), // ver PLAYGROUND_TEMPLATES
+    title: text('title').notNull(),
+    locale: text('locale').notNull(),
+    createdAt: integer('created_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+    updatedAt: integer('updated_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+    expiresAt: integer('expires_at', { mode: 'timestamp_ms' }).notNull(),
+  },
+  (table) => [
+    uniqueIndex('playground_cases_owner_token_hash_unique').on(table.ownerTokenHash),
+    uniqueIndex('playground_cases_client_token_hash_unique').on(table.clientTokenHash),
+  ],
+);
+
+export const playgroundDocuments = sqliteTable(
+  'playground_documents',
+  {
+    id: text('id').primaryKey(),
+    caseId: text('case_id')
+      .notNull()
+      .references(() => playgroundCases.id, { onDelete: 'cascade' }),
+    label: text('label').notNull(),
+    required: integer('required', { mode: 'boolean' }).notNull().default(true),
+    position: integer('position').notNull().default(0),
+    sampleFileId: text('sample_file_id'), // referencia a apps/web/public/playground-samples/*.pdf
+    status: text('status').notNull().default('pending'), // ver PLAYGROUND_DOCUMENT_STATUSES
+    rejectionReason: text('rejection_reason'),
+    updatedAt: integer('updated_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+  },
+  (table) => [index('playground_documents_case_id_idx').on(table.caseId)],
+);

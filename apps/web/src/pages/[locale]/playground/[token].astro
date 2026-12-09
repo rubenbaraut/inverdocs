@@ -1,0 +1,195 @@
+---
+import '../../../styles/global.css';
+import { localePath, dictionaries, isLocale, type Locale } from '@inverdocs/i18n';
+
+// Panel de gestión del profesional (playground funcional, demo de validación
+// de demanda): token de capacidad como único acceso, no indexable y no
+// prerenderizado — igual que verify/[token].astro.
+export const prerender = false;
+
+const { locale: rawLocale, token } = Astro.params as { locale: string; token: string };
+const locale: Locale = isLocale(rawLocale) ? rawLocale : 'ca';
+const dict = dictionaries[locale];
+const p = dict.playground;
+---
+
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>inverdocs — {p.manage.title}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body class="flex min-h-screen flex-col items-center bg-warm px-6 py-10 text-text">
+    <a href={localePath(locale, 'home')} class="mb-8 flex items-center gap-2.5">
+      <svg viewBox="0 0 64 64" class="h-7 w-7" role="img" aria-label="InverDocs">
+        <rect x="1" y="1" width="62" height="62" rx="16" fill="#12372A" />
+        <rect x="18" y="26" width="7" height="22" rx="3.5" fill="#F7F8F3" />
+        <rect x="18" y="15" width="7" height="7" rx="2" fill="#F7F8F3" />
+        <path d="M30 26h8a10 10 0 0 1 0 22h-8z" fill="#F7F8F3" />
+      </svg>
+      <span class="text-lg font-semibold">inverdocs</span>
+    </a>
+
+    <div id="manage-app" class="w-full max-w-xl" data-token={token}>
+      <div id="loading-state" class="rounded-xl border border-border bg-surface p-8 text-center text-sm text-text-muted">
+        …
+      </div>
+
+      <div id="error-state" hidden class="rounded-xl border border-border bg-surface p-8 text-center">
+        <p data-el="error-message" class="text-sm text-text-muted"></p>
+      </div>
+
+      <div id="case-state" hidden class="mock-window">
+        <div class="mock-window-bar">
+          <span class="mock-dot" aria-hidden="true"></span>
+          <span class="mock-dot" aria-hidden="true"></span>
+          <span class="mock-dot" aria-hidden="true"></span>
+          <span class="ml-2 rounded-sm bg-surface px-2 py-0.5 font-mono text-xs text-text-muted">
+            {p.fictitiousBadge}
+          </span>
+        </div>
+        <div class="p-6">
+          <p data-el="case-title" class="font-display text-lg font-semibold"></p>
+
+          <ul data-el="doc-list" class="mt-6 flex flex-col gap-3"></ul>
+          <p data-el="no-docs" hidden class="mt-6 text-sm text-text-muted">{p.manage.noDocumentsYet}</p>
+
+          <div class="mt-6 flex items-center justify-between border-t border-border pt-4">
+            <button type="button" data-action="refresh" class="text-sm font-semibold text-text-muted hover:text-accent">
+              {p.manage.refreshButton}
+            </button>
+            <button type="button" data-action="delete" class="text-sm font-semibold text-error hover:underline">
+              {p.manage.deleteButton}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <template id="doc-row-template">
+      <li class="mock-doc-row flex flex-col gap-2 rounded-md border border-border p-3">
+        <div class="flex items-center justify-between gap-3">
+          <span data-el="label" class="text-sm font-medium"></span>
+          <span data-el="status-tag" class="tag"></span>
+        </div>
+        <div data-el="actions" class="flex items-center gap-2"></div>
+        <p data-el="rejection-note" hidden class="text-xs text-error"></p>
+      </li>
+    </template>
+
+    <script define:vars={{ p }}>
+      const app = document.getElementById('manage-app');
+      const token = app.dataset.token;
+      const loadingState = document.getElementById('loading-state');
+      const errorState = document.getElementById('error-state');
+      const caseState = document.getElementById('case-state');
+      const errorMessage = errorState.querySelector('[data-el="error-message"]');
+      const caseTitle = caseState.querySelector('[data-el="case-title"]');
+      const docList = caseState.querySelector('[data-el="doc-list"]');
+      const noDocs = caseState.querySelector('[data-el="no-docs"]');
+      const rowTemplate = document.getElementById('doc-row-template');
+
+      const statusLabels = {
+        pending: p.manage.statusPending,
+        received: p.manage.statusReceived,
+        approved: p.manage.statusApproved,
+        rejected: p.manage.statusRejected,
+      };
+      const statusClass = {
+        pending: 'tag-pending',
+        received: 'tag-received',
+        approved: 'tag-approved',
+        rejected: 'tag-rejected',
+      };
+
+      function showError(message) {
+        loadingState.setAttribute('hidden', '');
+        caseState.setAttribute('hidden', '');
+        errorState.removeAttribute('hidden');
+        errorMessage.textContent = message;
+      }
+
+      async function reviewDocument(docId, status) {
+        let rejectionReason;
+        if (status === 'rejected') {
+          rejectionReason = window.prompt(p.manage.rejectionReasonLabel, '') ?? undefined;
+        }
+        await fetch(`/api/v1/playground/${token}/documents/${docId}/review`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status, rejectionReason }),
+        });
+        load();
+      }
+
+      function renderDocuments(documents) {
+        docList.innerHTML = '';
+        if (documents.length === 0) {
+          noDocs.removeAttribute('hidden');
+          return;
+        }
+        noDocs.setAttribute('hidden', '');
+        for (const doc of documents) {
+          const node = rowTemplate.content.cloneNode(true);
+          node.querySelector('[data-el="label"]').textContent = doc.label;
+          const tag = node.querySelector('[data-el="status-tag"]');
+          tag.textContent = statusLabels[doc.status];
+          tag.classList.add(statusClass[doc.status]);
+          const actions = node.querySelector('[data-el="actions"]');
+          if (doc.status === 'received') {
+            const approveBtn = document.createElement('button');
+            approveBtn.type = 'button';
+            approveBtn.className = 'btn btn-secondary btn-sm';
+            approveBtn.textContent = p.manage.approveButton;
+            approveBtn.addEventListener('click', () => reviewDocument(doc.id, 'approved'));
+            const rejectBtn = document.createElement('button');
+            rejectBtn.type = 'button';
+            rejectBtn.className = 'btn btn-secondary btn-sm';
+            rejectBtn.textContent = p.manage.rejectButton;
+            rejectBtn.addEventListener('click', () => reviewDocument(doc.id, 'rejected'));
+            actions.append(approveBtn, rejectBtn);
+          }
+          if (doc.status === 'rejected' && doc.rejectionReason) {
+            const note = node.querySelector('[data-el="rejection-note"]');
+            note.textContent = `${p.manage.rejectionReasonLabel}: ${doc.rejectionReason}`;
+            note.removeAttribute('hidden');
+          }
+          docList.appendChild(node);
+        }
+      }
+
+      async function load() {
+        try {
+          const res = await fetch(`/api/v1/playground/${token}/state`);
+          const data = await res.json();
+          if (!data.ok) {
+            showError(data.error === 'expired' ? p.manage.errorExpired : p.manage.errorNotFound);
+            return;
+          }
+          if (data.role !== 'owner') {
+            showError(p.manage.errorNotFound);
+            return;
+          }
+          loadingState.setAttribute('hidden', '');
+          errorState.setAttribute('hidden', '');
+          caseState.removeAttribute('hidden');
+          caseTitle.textContent = data.case.title;
+          renderDocuments(data.documents);
+        } catch {
+          showError(p.manage.errorNotFound);
+        }
+      }
+
+      document.getElementById('case-state').querySelector('[data-action="refresh"]').addEventListener('click', load);
+      document.getElementById('case-state').querySelector('[data-action="delete"]').addEventListener('click', async () => {
+        if (!window.confirm(p.manage.deleteConfirm)) return;
+        await fetch(`/api/v1/playground/${token}/delete`, { method: 'POST' });
+        window.location.reload();
+      });
+
+      load();
+    </script>
+  </body>
+</html>

@@ -169,7 +169,7 @@ const forceNoindex = LEGAL_ROUTE_IDS.includes(routeId) && !LEGAL_IDENTITY_COMPLE
 			{routeId === 'security' && <SecuritySection dict={dict} />}
 			{routeId === 'about' && <AboutSection dict={dict} />}
 			{routeId === 'contact' && <ContactSection dict={dict} />}
-			{routeId === 'demo' && <DemoSection dict={dict} />}
+			{routeId === 'demo' && <DemoSection dict={dict} locale={locale} />}
 			{routeId === 'legal-notice' && (
 				<LegalPageSection
 					title={dict.legalNotice.title}

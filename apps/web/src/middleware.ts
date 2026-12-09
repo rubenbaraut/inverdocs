@@ -21,6 +21,11 @@ const CSP = [
   "frame-ancestors 'none'",
 ].join('; ');
 
+// Rutas del playground funcional: expedientes de prueba identificados solo
+// por un token en la URL — igual trato que verify/[token] (no-store, noindex)
+// pero además cubre /d/:token, que vive fuera del prefijo de idioma.
+const PLAYGROUND_PATH = /^\/[a-z]{2}\/playground\/|^\/d\//;
+
 export const onRequest = defineMiddleware(async (context, next) => {
   const response = await next();
   response.headers.set('Content-Security-Policy', CSP);
@@ -28,5 +33,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   response.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   response.headers.set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
+  if (PLAYGROUND_PATH.test(context.url.pathname)) {
+    response.headers.set('Cache-Control', 'no-store');
+    response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  }
   return response;
 });

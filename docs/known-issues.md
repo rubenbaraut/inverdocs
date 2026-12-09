@@ -15,6 +15,19 @@ Además del dominio de Resend (sección propia más abajo), quedan estos pendien
 - **Sin suite de tests automatizados (Vitest/Playwright).** Esta pasada se verificó funcionalmente con peticiones reales (`curl` contra D1 local) y con Chrome real (formulario, Turnstile, página de verificación en sus tres estados), pero no hay tests automatizados en el repositorio todavía para estos flujos. Pendiente antes del checkpoint de QA (Fase 8).
 - **Purga de `rate_limit_events` sin automatizar.** La tabla crece sin límite; la consulta de límite de tasa filtra por ventana de tiempo, así que funciona correctamente, pero no hay cron que borre filas antiguas — pendiente para el cron de retención de la Fase 7.
 
+## Playground funcional (demo de validación, no el SaaS real)
+
+Implementado el 2026-12-09 (ver ADR correspondiente). Pendientes conocidos, consecuencia directa de los recortes acordados con el propietario para completarlo en una sesión:
+
+- **Sin polling automático en el panel ni en el portal**: solo hay un botón "Actualizar"/"Refresh". Si se quiere ver el estado en tiempo real hay que recargar manualmente. Pospuesto a propósito (el propio encargo lo condicionaba a "si resulta sencillo").
+- **Sin Turnstile al crear un expediente**: se compensa con un límite de tasa más estricto (5 expedientes/10min/IP) en `/api/v1/playground/cases`. Pospuesto a propósito (el encargo lo condicionaba a "si resulta necesario"; añadir el widget chocaba con "sin registro ni autenticación" en el primer paso del flujo).
+- **Expedientes de prueba caducan a las 24h y se borran de forma perezosa** (al siguiente acceso a cualquier token, igual que `rate_limit_events`) — no hay cron de purga nuevo.
+- **El enlace del cliente no se puede volver a mostrar**: solo se almacena el hash de cada token (igual que `verification_tokens`), nunca el valor en claro, así que si el profesional pierde el enlace del cliente no hay forma de recuperarlo salvo borrar el expediente y crear uno nuevo. Es intencional, pero vale la pena que el propietario lo sepa si recibe esa pregunta de un usuario real.
+- **Documentos ficticios**: solo 3 PDFs de muestra genéricos (`apps/web/public/playground-samples/`) reutilizados para cualquier plantilla/documento, con marca de agua de texto, no una biblioteca realista por tipo de documento.
+- **Sin analítica**: no existe infraestructura de analítica en el repositorio (solo mencionada como hipótesis en `MASTER_PROMPT.md`/`TECHNICAL_SPEC.md`); no se ha añadido nada para este encargo.
+- **Sin tests automatizados de los dos flujos completos** (crear expediente → gestión → portal de cliente): se verificó manualmente con `curl` y, cuando fue posible, con Chrome. Sí hay tests unitarios de la lógica pura (resolución de token/rol, expiración, transiciones de estado) en `packages/validation` y `apps/web/src/lib`.
+- **`manage.clientLinkLabel` queda sin usar** en el diccionario (`packages/i18n`): se escribió pensando en mostrar el enlace del cliente en el panel de gestión, pero no es posible por el punto anterior (solo se guarda el hash). Se deja la clave por si se decide reutilizarla para otra cosa; no afecta a nada en producción.
+
 ## Resend: dominio no verificado todavía (Fase 5)
 
 El propietario ha confirmado que el envío real de correos (verificación de email de leads) se hará con Resend, pero la verificación del dominio `inverdocs.com` (SPF/DKIM/DMARC) en el panel de Resend queda pendiente de que la haga él mismo más adelante — no se crea ninguna cuenta ni se configura DNS desde esta sesión sin autorización explícita.
