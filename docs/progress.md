@@ -1,5 +1,14 @@
 # Progreso
 
+## 2026-12-09 — Fix: 404 en navegación real a rutas dinámicas (Cloudflare assets)
+
+- **Bug reportado por el propietario (más grave que el anterior):** incluso con el enlace corregido, al abrir `https://inverdocs.com/d/{token}` o `.../playground/{token}` en Chrome (normal e incógnito) la página daba 404 — pero por `curl` la misma URL exacta devolvía 200 con el contenido correcto.
+- **Diagnóstico:** se comparó `curl` liso vs. `curl` añadiendo cabeceras reales de navegador una por una. La cabecera `Sec-Fetch-Mode: navigate` (que todo navegador real envía al navegar a una URL, pero que `curl`, `fetch()` y llamadas a la API nunca envían) hacía saltar la respuesta de 200 a 404, con `cf-cache-status: HIT` y `cache-control: public, max-age=0, must-revalidate` — es decir, Cloudflare servía su 404 estático cacheado en el borde, sin invocar nunca el Worker (Astro SSR).
+- **Causa raíz:** `apps/web/wrangler.jsonc` tenía `assets.not_found_handling: "404-page"` sin `run_worker_first`. Sin ese flag, Cloudflare Workers trata las peticiones de navegación (detectadas por `Sec-Fetch-Mode: navigate`) de forma especial: si la ruta no coincide con un asset estático prerenderizado, sirve directamente el 404 estático del borde **antes** de invocar el Worker — nunca llega a ejecutarse el SSR de Astro. Por eso las llamadas `fetch()` internas de la propia página (al endpoint `/api/v1/playground/.../state`) sí funcionaban (no llevan esa cabecera), pero la navegación directa del navegador a la página nunca llegaba al código.
+- **Alcance real del bug:** no es exclusivo del playground — afecta a **cualquier** ruta SSR dinámica no prerenderizada (`[locale]/verify/[token].astro` tenía el mismo problema latente desde antes de esta sesión). Solo se hizo visible ahora porque el playground es la primera función pensada para que un usuario real abra directamente un enlace de este tipo.
+- **Fix:** se añadió `"run_worker_first": true` a `assets` en `wrangler.jsonc`, de modo que toda petición pase primero por el Worker (Astro decide servir el asset estático o ejecutar SSR). Verificado en local con `wrangler dev --local` dentro de Docker: la ruta dinámica responde 200 incluso con `Sec-Fetch-Mode: navigate`, una ruta inexistente sigue devolviendo 404 genuino, y las páginas estáticas de marketing siguen sirviendo con 200.
+- **Pendiente:** tras desplegar, el 404 cacheado para los tokens concretos que el propietario probó seguirá en el borde de Cloudflare hasta que expire o se purgue; probarlo con un expediente nuevo, no con los enlaces ya vistos.
+
 ## 2026-12-09 — Fix: enlaces del playground no eran clicables
 
 - **Bug reportado por el propietario:** tras crear un expediente de prueba en producción (`https://inverdocs.com/es/demo/`), ninguno de los dos enlaces (propietario/cliente) funcionaba.
