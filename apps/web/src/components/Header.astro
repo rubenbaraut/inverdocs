@@ -1,12 +1,14 @@
 ---
-import { localePath, type Dictionary, type Locale } from '@inverdocs/i18n';
+import Icon from './Icon.astro';
+import { LOCALES, LOCALE_NAMES, localePath, type Dictionary, type Locale, type RouteId } from '@inverdocs/i18n';
 
 interface Props {
   locale: Locale;
   dict: Dictionary;
+  routeId: RouteId;
 }
 
-const { locale, dict } = Astro.props;
+const { locale, dict, routeId } = Astro.props;
 ---
 
 <header class="sticky top-0 z-20 border-b border-border bg-warm/90 backdrop-blur">
@@ -26,6 +28,26 @@ const { locale, dict } = Astro.props;
 			<a href={localePath(locale, 'features')} class="hidden text-text/80 hover:text-text md:inline">{dict.nav.features}</a>
 			<a href={localePath(locale, 'pricing')} class="hidden text-text/80 hover:text-text sm:inline">{dict.nav.pricing}</a>
 			<a href={localePath(locale, 'demo')} class="hidden text-text/80 hover:text-text sm:inline">{dict.nav.demo}</a>
+			<details class="group relative">
+				<summary
+					aria-label={dict.languageSwitchLabel}
+					class="flex list-none items-center gap-1 rounded-md px-2 py-1.5 text-text/80 hover:bg-ink/5 hover:text-text [&::-webkit-details-marker]:hidden"
+				>
+					<span class="font-medium uppercase">{locale}</span>
+					<Icon name="chevron-down" class="h-3.5 w-3.5 transition-transform group-open:rotate-180" />
+				</summary>
+				<nav aria-label={dict.languageSwitchLabel} class="absolute right-0 z-30 mt-1 min-w-32 overflow-hidden rounded-lg border border-border bg-surface py-1 shadow-lg">
+					{LOCALES.map((l) => (
+						<a
+							href={localePath(l, routeId)}
+							aria-current={l === locale ? 'true' : undefined}
+							class={`block px-3 py-1.5 text-sm ${l === locale ? 'font-semibold text-text' : 'text-text/80 hover:bg-ink/5 hover:text-text'}`}
+						>
+							{LOCALE_NAMES[l]}
+						</a>
+					))}
+				</nav>
+			</details>
 			<a
 				href={localePath(locale, 'early-access')}
 				class="btn btn-primary"

@@ -150,7 +150,7 @@ const forceNoindex = LEGAL_ROUTE_IDS.includes(routeId) && !LEGAL_IDENTITY_COMPLE
 		/>
 	</head>
 	<body class="bg-warm text-text">
-		<Header locale={locale} dict={dict} />
+		<Header locale={locale} dict={dict} routeId={routeId} />
 
 		<main>
 			{routeId === 'solutions' && <SolutionsSection locale={locale} dict={dict} />}
