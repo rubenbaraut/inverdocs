@@ -336,6 +336,14 @@ export default {
       submitting: 'Creant...',
       disclaimer: 'No es demana cap dada real ni cap document real. No fa falta registre.',
       errorGeneric: 'No s\'ha pogut crear l\'expedient. Torna-ho a provar.',
+      previewLabel: 'Documents que se sol·licitaran al client:',
+      customizeButton: 'Personalitza els documents',
+      useTemplateButton: 'Torna a la plantilla',
+      customDocLabelPlaceholder: 'Ex. Última nòmina',
+      customQuantityLabel: 'Quantitat',
+      addDocumentButton: 'Afegeix un document',
+      removeDocumentLabel: 'Elimina',
+      customEmptyError: 'Afegeix almenys un document.',
     },
     templates: {
       rental: {

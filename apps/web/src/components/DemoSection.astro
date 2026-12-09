@@ -10,6 +10,10 @@ interface Props {
 
 const { dict, locale } = Astro.props;
 const p = dict.playground;
+
+const templateDocuments = Object.fromEntries(
+	PLAYGROUND_TEMPLATES.map((id) => [id, p.templates[id].documents]),
+);
 ---
 
 <section class="gradient-mesh px-6 pb-12 pt-16">
@@ -40,6 +44,27 @@ const p = dict.playground;
 						))}
 					</select>
 				</div>
+
+				<div data-el="preview-block">
+					<p class="text-xs font-medium text-text-muted">{p.create.previewLabel}</p>
+					<ul data-el="preview-list" class="mt-1.5 flex flex-col gap-1 text-sm"></ul>
+					<button type="button" data-action="customize" class="mt-2 text-xs font-semibold text-accent hover:underline">
+						{p.create.customizeButton}
+					</button>
+				</div>
+
+				<div data-el="custom-block" hidden>
+					<p class="text-xs font-medium text-text-muted">{p.create.previewLabel}</p>
+					<ul data-el="custom-list" class="mt-1.5 flex flex-col gap-2"></ul>
+					<button type="button" data-action="add-document" class="btn btn-secondary btn-sm mt-2">
+						{p.create.addDocumentButton}
+					</button>
+					<p data-el="custom-error" hidden class="mt-2 text-xs text-error">{p.create.customEmptyError}</p>
+					<button type="button" data-action="use-template" class="mt-2 block text-xs font-semibold text-text-muted hover:underline">
+						{p.create.useTemplateButton}
+					</button>
+				</div>
+
 				<div>
 					<label class="text-sm font-medium" for="title">{p.create.titleLabel}</label>
 					<input
@@ -87,7 +112,40 @@ const p = dict.playground;
 	</div>
 </section>
 
-<script define:vars={{ copiedLabel: p.created.copiedLabel, copyButtonLabel: p.created.copyButton, submittingLabel: p.create.submitting, submitLabel: p.create.submitButton }}>
+<template id="custom-doc-row-template">
+	<li class="flex items-center gap-2">
+		<input
+			type="text"
+			data-el="label"
+			maxlength="150"
+			class="flex-1 rounded-md border border-border bg-warm px-2 py-1.5 text-sm"
+		/>
+		<input
+			type="number"
+			data-el="quantity"
+			min="1"
+			max="10"
+			value="1"
+			class="w-16 rounded-md border border-border bg-warm px-2 py-1.5 text-sm"
+		/>
+		<button type="button" data-action="remove-document" class="shrink-0 text-text-muted hover:text-error">
+			<Icon name="x-circle" class="h-4 w-4" />
+		</button>
+	</li>
+</template>
+
+<script
+	define:vars={{
+		copiedLabel: p.created.copiedLabel,
+		copyButtonLabel: p.created.copyButton,
+		submittingLabel: p.create.submitting,
+		submitLabel: p.create.submitButton,
+		removeDocumentLabel: p.create.removeDocumentLabel,
+		customDocLabelPlaceholder: p.create.customDocLabelPlaceholder,
+		customQuantityLabel: p.create.customQuantityLabel,
+		templateDocuments,
+	}}
+>
 	const app = document.getElementById('playground-app');
 	if (app) {
 		const locale = app.dataset.locale;
@@ -99,6 +157,59 @@ const p = dict.playground;
 		const ownerLinkEl = app.querySelector('[data-el="owner-link"]');
 		const clientLinkEl = app.querySelector('[data-el="client-link"]');
 		const openOwnerLink = app.querySelector('[data-el="open-owner"]');
+
+		const templateSelect = document.getElementById('template');
+		const previewBlock = app.querySelector('[data-el="preview-block"]');
+		const previewList = app.querySelector('[data-el="preview-list"]');
+		const customBlock = app.querySelector('[data-el="custom-block"]');
+		const customList = app.querySelector('[data-el="custom-list"]');
+		const customError = app.querySelector('[data-el="custom-error"]');
+		const customRowTemplate = document.getElementById('custom-doc-row-template');
+
+		function renderPreview() {
+			if (!previewList || !templateSelect) return;
+			previewList.innerHTML = '';
+			const docs = templateDocuments[templateSelect.value] ?? [];
+			for (const label of docs) {
+				const li = document.createElement('li');
+				li.textContent = `· ${label}`;
+				previewList.appendChild(li);
+			}
+		}
+
+		function addCustomRow(label = '') {
+			if (!customRowTemplate || !customList) return;
+			const node = customRowTemplate.content.cloneNode(true);
+			const li = node.querySelector('li');
+			const labelInput = node.querySelector('[data-el="label"]');
+			labelInput.value = label;
+			labelInput.placeholder = customDocLabelPlaceholder;
+			node.querySelector('[data-el="quantity"]').setAttribute('aria-label', customQuantityLabel);
+			const removeBtn = node.querySelector('[data-action="remove-document"]');
+			removeBtn.setAttribute('aria-label', removeDocumentLabel);
+			removeBtn.addEventListener('click', () => li.remove());
+			customList.appendChild(node);
+			if (!label) labelInput.focus();
+		}
+
+		templateSelect?.addEventListener('change', renderPreview);
+		renderPreview();
+
+		app.querySelector('[data-action="customize"]')?.addEventListener('click', () => {
+			previewBlock?.setAttribute('hidden', '');
+			customBlock?.removeAttribute('hidden');
+			if (customList && customList.children.length === 0) {
+				for (const label of templateDocuments[templateSelect?.value ?? ''] ?? []) addCustomRow(label);
+			}
+		});
+
+		app.querySelector('[data-action="use-template"]')?.addEventListener('click', () => {
+			customBlock?.setAttribute('hidden', '');
+			previewBlock?.removeAttribute('hidden');
+			customError?.setAttribute('hidden', '');
+		});
+
+		app.querySelector('[data-action="add-document"]')?.addEventListener('click', () => addCustomRow());
 
 		function makeCopyHandler(getText, btn) {
 			const original = btn.innerHTML;
@@ -123,10 +234,30 @@ const p = dict.playground;
 			try {
 				const template = createForm.querySelector('#template').value;
 				const title = createForm.querySelector('#title').value;
+
+				let customDocuments;
+				if (customBlock && !customBlock.hasAttribute('hidden')) {
+					customDocuments = [...customList.querySelectorAll('li')]
+						.map((li) => ({
+							label: li.querySelector('[data-el="label"]').value.trim(),
+							quantity: Number(li.querySelector('[data-el="quantity"]').value) || 1,
+						}))
+						.filter((doc) => doc.label.length > 0);
+					if (customDocuments.length === 0) {
+						customError?.removeAttribute('hidden');
+						if (submitBtn) {
+							submitBtn.disabled = false;
+							submitBtn.textContent = submitLabel;
+						}
+						return;
+					}
+					customError?.setAttribute('hidden', '');
+				}
+
 				const res = await fetch('/api/v1/playground/cases', {
 					method: 'POST',
 					headers: { 'Content-Type': 'application/json' },
-					body: JSON.stringify({ template, title, locale }),
+					body: JSON.stringify({ template, title, locale, customDocuments }),
 				});
 				const data = await res.json();
 				if (!data.ok) throw new Error(data.error ?? 'unknown');

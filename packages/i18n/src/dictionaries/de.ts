@@ -339,6 +339,14 @@ export default {
       submitting: 'Wird erstellt...',
       disclaimer: 'Es werden keine echten Daten oder echten Dokumente abgefragt. Keine Registrierung nötig.',
       errorGeneric: 'Der Fall konnte nicht erstellt werden. Bitte versuchen Sie es erneut.',
+      previewLabel: 'Dokumente, die vom Kunden angefordert werden:',
+      customizeButton: 'Dokumente anpassen',
+      useTemplateButton: 'Zurück zur Vorlage',
+      customDocLabelPlaceholder: 'z. B. Letzte Gehaltsabrechnung',
+      customQuantityLabel: 'Anzahl',
+      addDocumentButton: 'Dokument hinzufügen',
+      removeDocumentLabel: 'Entfernen',
+      customEmptyError: 'Füge mindestens ein Dokument hinzu.',
     },
     templates: {
       rental: {

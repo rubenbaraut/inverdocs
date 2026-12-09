@@ -341,6 +341,14 @@ export default {
       submitting: 'Création...',
       disclaimer: "Aucune donnée réelle ni document réel n'est demandé. Aucune inscription n'est nécessaire.",
       errorGeneric: "Le dossier n'a pas pu être créé. Réessayez.",
+      previewLabel: 'Documents qui seront demandés au client :',
+      customizeButton: 'Personnaliser les documents',
+      useTemplateButton: 'Revenir au modèle',
+      customDocLabelPlaceholder: 'Ex. Dernier bulletin de salaire',
+      customQuantityLabel: 'Quantité',
+      addDocumentButton: 'Ajouter un document',
+      removeDocumentLabel: 'Supprimer',
+      customEmptyError: 'Ajoutez au moins un document.',
     },
     templates: {
       rental: {

@@ -30,6 +30,56 @@ describe('createPlaygroundCaseSchema', () => {
     const result = createPlaygroundCaseSchema.safeParse({ template: 'rental', title: 'a'.repeat(151), locale: 'ca' });
     expect(result.success).toBe(false);
   });
+
+  it('accepts valid customDocuments', () => {
+    const result = createPlaygroundCaseSchema.safeParse({
+      template: 'rental',
+      title: 'x',
+      locale: 'ca',
+      customDocuments: [{ label: 'Última nómina', quantity: 3 }],
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it('rejects an empty customDocuments array', () => {
+    const result = createPlaygroundCaseSchema.safeParse({
+      template: 'rental',
+      title: 'x',
+      locale: 'ca',
+      customDocuments: [],
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it('rejects a customDocuments item with quantity 0', () => {
+    const result = createPlaygroundCaseSchema.safeParse({
+      template: 'rental',
+      title: 'x',
+      locale: 'ca',
+      customDocuments: [{ label: 'x', quantity: 0 }],
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it('rejects a customDocuments item with quantity over 10', () => {
+    const result = createPlaygroundCaseSchema.safeParse({
+      template: 'rental',
+      title: 'x',
+      locale: 'ca',
+      customDocuments: [{ label: 'x', quantity: 11 }],
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it('rejects a customDocuments item with an empty label', () => {
+    const result = createPlaygroundCaseSchema.safeParse({
+      template: 'rental',
+      title: 'x',
+      locale: 'ca',
+      customDocuments: [{ label: '', quantity: 1 }],
+    });
+    expect(result.success).toBe(false);
+  });
 });
 
 describe('reviewPlaygroundDocumentSchema', () => {

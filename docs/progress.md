@@ -1,5 +1,14 @@
 # Progreso
 
+## 2026-12-09 — Playground: vista previa de documentos y plantilla personalizada
+
+- **Petición del propietario:** al crear un expediente, poder ver qué documentos se pedirán al cliente antes de crear el expediente, y poder definir una lista personalizada de documentos con cantidad (ej. "3 últimas nóminas").
+- **Validación (`packages/validation/src/playground.ts`):** `createPlaygroundCaseSchema` acepta ahora un campo opcional `customDocuments: { label: string; quantity: number (1-10) }[]` (1-20 ítems). Si no se manda, se usa la plantilla por defecto como hasta ahora (compatible con lo existente). 10 tests nuevos de Vitest.
+- **API (`api/v1/playground/cases.ts`):** si llega `customDocuments`, cada ítem con `quantity > 1` se desdobla en varias filas numeradas (`"Última nómina (1/3)"`, `(2/3)`, `(3/3)`); con `quantity === 1` queda como una sola fila sin sufijo. No hizo falta tocar el esquema de base de datos — reutiliza el modelo de documentos existente (una fila por documento).
+- **UI (`DemoSection.astro`):** debajo del selector de tipo de trámite se muestra ahora la lista de documentos de esa plantilla (se actualiza al cambiar el tipo). Un botón "Personaliza los documentos" cambia a una lista editable (añadir/quitar filas, cada una con nombre + cantidad), sembrada inicialmente con los documentos de la plantilla actual. Un botón "Volver a la plantilla" deshace el cambio sin perder lo editado.
+- **i18n:** 8 claves nuevas (`previewLabel`, `customizeButton`, `useTemplateButton`, `customDocLabelPlaceholder`, `customQuantityLabel`, `addDocumentButton`, `removeDocumentLabel`, `customEmptyError`) añadidas y traducidas en los 7 idiomas.
+- **Verificado:** `astro check` (0 errores), `pnpm run test` (15+4 tests), `pnpm run lint`, `astro build` (Docker), y end-to-end con `wrangler dev --local`: creación con documentos personalizados expande correctamente las cantidades, rechaza lista vacía y cantidad 0, y el flujo sin personalizar (plantilla por defecto) sigue funcionando igual que antes.
+
 ## 2026-12-09 — Fix: 404 en navegación real a rutas dinámicas (Cloudflare assets)
 
 - **Bug reportado por el propietario (más grave que el anterior):** incluso con el enlace corregido, al abrir `https://inverdocs.com/d/{token}` o `.../playground/{token}` en Chrome (normal e incógnito) la página daba 404 — pero por `curl` la misma URL exacta devolvía 200 con el contenido correcto.

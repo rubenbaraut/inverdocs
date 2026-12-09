@@ -336,6 +336,14 @@ export default {
       submitting: 'Creating...',
       disclaimer: 'No real data or real document is requested. No sign-up needed.',
       errorGeneric: 'The case could not be created. Please try again.',
+      previewLabel: 'Documents that will be requested from the client:',
+      customizeButton: 'Customize the documents',
+      useTemplateButton: 'Back to the template',
+      customDocLabelPlaceholder: 'E.g. Last payslip',
+      customQuantityLabel: 'Quantity',
+      addDocumentButton: 'Add a document',
+      removeDocumentLabel: 'Remove',
+      customEmptyError: 'Add at least one document.',
     },
     templates: {
       rental: {

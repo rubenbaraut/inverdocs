@@ -337,6 +337,14 @@ export default {
       submitting: 'A criar...',
       disclaimer: 'Não é pedido nenhum dado real nem documento real. Não é preciso registo.',
       errorGeneric: 'Não foi possível criar o processo. Tente novamente.',
+      previewLabel: 'Documentos que serão pedidos ao cliente:',
+      customizeButton: 'Personalizar os documentos',
+      useTemplateButton: 'Voltar ao modelo',
+      customDocLabelPlaceholder: 'Ex. Último recibo de vencimento',
+      customQuantityLabel: 'Quantidade',
+      addDocumentButton: 'Adicionar um documento',
+      removeDocumentLabel: 'Remover',
+      customEmptyError: 'Adicione pelo menos um documento.',
     },
     templates: {
       rental: {

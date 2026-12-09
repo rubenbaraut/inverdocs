@@ -197,6 +197,14 @@ export interface Dictionary {
       submitting: string;
       disclaimer: string;
       errorGeneric: string;
+      previewLabel: string;
+      customizeButton: string;
+      useTemplateButton: string;
+      customDocLabelPlaceholder: string;
+      customQuantityLabel: string;
+      addDocumentButton: string;
+      removeDocumentLabel: string;
+      customEmptyError: string;
     };
     templates: {
       rental: { label: string; defaultTitle: string; documents: string[] };

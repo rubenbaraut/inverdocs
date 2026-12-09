@@ -336,6 +336,14 @@ export default {
       submitting: 'Creando...',
       disclaimer: 'No se pide ningún dato real ni ningún documento real. No hace falta registro.',
       errorGeneric: 'No se ha podido crear el expediente. Inténtalo de nuevo.',
+      previewLabel: 'Documentos que se pedirán al cliente:',
+      customizeButton: 'Personaliza los documentos',
+      useTemplateButton: 'Volver a la plantilla',
+      customDocLabelPlaceholder: 'Ej. Última nómina',
+      customQuantityLabel: 'Cantidad',
+      addDocumentButton: 'Añade un documento',
+      removeDocumentLabel: 'Elimina',
+      customEmptyError: 'Añade al menos un documento.',
     },
     templates: {
       rental: {

@@ -337,6 +337,14 @@ export default {
       submitting: 'Creazione...',
       disclaimer: 'Non viene richiesto alcun dato reale né alcun documento reale. Non è necessaria la registrazione.',
       errorGeneric: 'Non è stato possibile creare la pratica. Riprova.',
+      previewLabel: 'Documenti che verranno richiesti al cliente:',
+      customizeButton: 'Personalizza i documenti',
+      useTemplateButton: 'Torna al modello',
+      customDocLabelPlaceholder: 'Es. Ultima busta paga',
+      customQuantityLabel: 'Quantità',
+      addDocumentButton: 'Aggiungi un documento',
+      removeDocumentLabel: 'Rimuovi',
+      customEmptyError: 'Aggiungi almeno un documento.',
     },
     templates: {
       rental: {

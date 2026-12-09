@@ -42,6 +42,12 @@ export const POST: APIRoute = async ({ request }) => {
   const templateDict = dictionaries[locale].playground.templates[parsed.data.template];
   const title = parsed.data.title.trim() || templateDict.defaultTitle;
 
+  const documentLabels = parsed.data.customDocuments
+    ? parsed.data.customDocuments.flatMap(({ label, quantity }) =>
+        quantity === 1 ? [label] : Array.from({ length: quantity }, (_, i) => `${label} (${i + 1}/${quantity})`),
+      )
+    : templateDict.documents;
+
   const ownerToken = generateOpaqueToken();
   const clientToken = generateOpaqueToken();
 
@@ -51,7 +57,7 @@ export const POST: APIRoute = async ({ request }) => {
     template: parsed.data.template,
     title,
     locale,
-    documentLabels: templateDict.documents,
+    documentLabels,
   });
 
   return jsonResponse({ ok: true, ownerToken, clientToken }, 201);

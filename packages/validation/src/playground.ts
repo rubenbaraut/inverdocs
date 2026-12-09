@@ -8,10 +8,19 @@ export type PlaygroundTemplateId = (typeof PLAYGROUND_TEMPLATES)[number];
 
 export const PLAYGROUND_DOCUMENT_REVIEW_STATUSES = ['approved', 'rejected'] as const;
 
+export const CUSTOM_DOCUMENTS_MAX = 20;
+export const CUSTOM_DOCUMENT_QUANTITY_MAX = 10;
+
+export const customPlaygroundDocumentSchema = z.object({
+  label: z.string().trim().min(1).max(SHORT_TEXT_MAX),
+  quantity: z.number().int().min(1).max(CUSTOM_DOCUMENT_QUANTITY_MAX),
+});
+
 export const createPlaygroundCaseSchema = z.object({
   template: z.enum(PLAYGROUND_TEMPLATES),
   title: z.string().trim().min(1).max(SHORT_TEXT_MAX),
   locale: z.enum(LOCALES),
+  customDocuments: z.array(customPlaygroundDocumentSchema).min(1).max(CUSTOM_DOCUMENTS_MAX).optional(),
 });
 
 export type CreatePlaygroundCaseInput = z.infer<typeof createPlaygroundCaseSchema>;
