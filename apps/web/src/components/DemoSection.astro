@@ -64,7 +64,7 @@ const p = dict.playground;
 				<div>
 					<p class="text-xs text-text-muted">{p.created.ownerLinkLabel}</p>
 					<div class="mt-1.5 flex items-center gap-2">
-						<span data-el="owner-link" class="flex-1 truncate rounded-md border border-border bg-warm px-3 py-2 font-mono text-xs"></span>
+						<a data-el="owner-link" href="#" target="_blank" rel="noopener" class="flex-1 truncate rounded-md border border-border bg-warm px-3 py-2 font-mono text-xs underline"></a>
 						<button type="button" data-action="copy-owner" class="btn btn-secondary btn-sm shrink-0">
 							<Icon name="copy" class="h-3.5 w-3.5" /> {p.created.copyButton}
 						</button>
@@ -73,7 +73,7 @@ const p = dict.playground;
 				<div>
 					<p class="text-xs text-text-muted">{p.created.clientLinkLabel}</p>
 					<div class="mt-1.5 flex items-center gap-2">
-						<span data-el="client-link" class="flex-1 truncate rounded-md border border-border bg-warm px-3 py-2 font-mono text-xs"></span>
+						<a data-el="client-link" href="#" target="_blank" rel="noopener" class="flex-1 truncate rounded-md border border-border bg-warm px-3 py-2 font-mono text-xs underline"></a>
 						<button type="button" data-action="copy-client" class="btn btn-secondary btn-sm shrink-0">
 							<Icon name="copy" class="h-3.5 w-3.5" /> {p.created.copyButton}
 						</button>
@@ -134,8 +134,14 @@ const p = dict.playground;
 				const origin = window.location.origin;
 				const ownerUrl = `${origin}/${locale}/playground/${data.ownerToken}`;
 				const clientUrl = `${origin}/d/${data.clientToken}`;
-				if (ownerLinkEl) ownerLinkEl.textContent = ownerUrl;
-				if (clientLinkEl) clientLinkEl.textContent = clientUrl;
+				if (ownerLinkEl) {
+					ownerLinkEl.textContent = ownerUrl;
+					ownerLinkEl.setAttribute('href', ownerUrl);
+				}
+				if (clientLinkEl) {
+					clientLinkEl.textContent = clientUrl;
+					clientLinkEl.setAttribute('href', clientUrl);
+				}
 				if (openOwnerLink) openOwnerLink.setAttribute('href', ownerUrl);
 
 				createStep?.setAttribute('hidden', '');

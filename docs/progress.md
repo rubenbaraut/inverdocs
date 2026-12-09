@@ -1,5 +1,13 @@
 # Progreso
 
+## 2026-12-09 — Fix: enlaces del playground no eran clicables
+
+- **Bug reportado por el propietario:** tras crear un expediente de prueba en producción (`https://inverdocs.com/es/demo/`), ninguno de los dos enlaces (propietario/cliente) funcionaba.
+- **Causa:** en `DemoSection.astro`, los elementos que muestran el enlace de propietario y el de cliente eran `<span>` de solo texto, no `<a>`. El único control clicable era el botón "Abre el panel" (propietario); el enlace del cliente no tenía ningún control para abrirlo, solo para copiarlo.
+- **Verificación del lado servidor:** antes de tocar el código se creó un expediente real vía `curl` contra `https://inverdocs.com/api/v1/playground/cases` y se comprobó que ambos tokens resuelven correctamente (`/es/playground/{ownerToken}` y `/d/{clientToken}` devuelven 200 con el estado esperado) — confirmando que el fallo era puramente de UI, no de backend ni de la migración D1 remota recién aplicada.
+- **Fix:** ambos elementos (`data-el="owner-link"` y `data-el="client-link"`) pasaron a ser `<a target="_blank" rel="noopener">`, con `href` fijado por el script al mismo tiempo que el texto. Verificado con `astro check` (0 errores) y `astro build` (Docker).
+- **Limpieza:** el expediente de prueba creado para la verificación se eliminó vía el endpoint de borrado antes de terminar.
+
 ## 2026-12-04 — Fase 0 y Fase 1 (parcial)
 
 ### Hecho y comprobado
