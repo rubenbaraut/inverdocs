@@ -253,6 +253,62 @@ export default {
         'Comunicació repetitiva amb cada propietari',
       ],
       cta: 'Veure com funciona per a administradors de finques',
+      valueProp: "InverDocs no és un arxiu de comunitats: és qui t'estalvia perseguir cada propietari per correu per aconseguir el que falta.",
+      useCases: [
+        'Nova comunitat: demana escriptura, IBI i dades de contacte a cada propietari amb un sol enllaç.',
+        'Renovació d\'assegurança: reclama pòlisses i rebuts actualitzats sense trucar comunitat per comunitat.',
+        'Canvi de proveïdor: demana pressupostos i documentació del nou proveïdor en un sol expedient.',
+      ],
+      docExamples: [
+        'Escriptura de la propietat',
+        "Últim rebut de l'IBI",
+        "Certificat d'empadronament",
+        "Pòlissa d'assegurança de la comunitat",
+      ],
+      howItWorks: [
+        { title: 'Tria la plantilla de gestoria', body: 'La llista de documents necessaris es genera automàticament.' },
+        { title: 'Envia l\'enllaç a cada propietari', body: 'Cada propietari puja els seus documents sense compte ni contrasenya.' },
+        { title: 'Segueix totes les comunitats', body: "Veus d'un cop d'ull quins propietaris encara no han enviat res." },
+      ],
+      comparisonTraditional: [
+        'Trucar o escriure comunitat per comunitat per demanar documents',
+        'Papers i correus repartits entre diverses persones',
+        "No saber qui ha enviat l'assegurança renovada",
+        'Repetir la mateixa petició cada any',
+      ],
+      comparisonInverdocs: [
+        'Un enllaç per propietari, sense trucades',
+        'Documentació de cada comunitat centralitzada',
+        'Estat de cada propietari a la vista',
+        'Mateixa plantilla reutilitzable any rere any',
+      ],
+      benefits: [
+        'Menys trucades per demanar papers',
+        'Propietaris que saben exactament què han d\'enviar',
+        'Documentació de cada comunitat sempre localitzable',
+        'Menys temps perdut entre comunitats diferents',
+      ],
+      pricingNote:
+        "Encara estem en accés anticipat: els preus definitius es confirmaran abans del llançament. Apunta't per assegurar-te les condicions inicials.",
+      faqs: [
+        {
+          q: 'Puc gestionar diverses comunitats alhora?',
+          a: 'Sí, cada comunitat és un expedient independent amb el seu propi enllaç per propietari.',
+        },
+        {
+          q: 'Els propietaris necessiten crear un compte?',
+          a: 'No. Reben un enllaç i pugen els documents directament, sense registre.',
+        },
+        {
+          q: 'Puc reutilitzar la mateixa llista de documents?',
+          a: 'Sí, pots personalitzar-la una vegada i fer-la servir com a plantilla per a properes comunitats.',
+        },
+        {
+          q: 'Quan estarà disponible per a tothom?',
+          a: "Ara pots provar-ho amb dades fictícies des d'aquesta pàgina; l'accés anticipat et dona prioritat quan obrim el producte complet.",
+        },
+      ],
+      finalCta: 'Prova-ho ara amb un expedient de comunitat fictici',
     },
     accounting: {
       name: 'Gestories i assessories',
@@ -264,6 +320,62 @@ export default {
         'Documentació laboral i fiscal recurrent',
       ],
       cta: 'Veure com funciona per a gestories',
+      valueProp: "InverDocs no és un gestor documental: és qui t'estalvia perseguir factures i documentació laboral client per client.",
+      useCases: [
+        'Tancament trimestral: demana factures i documentació fiscal a cada client amb un sol enllaç.',
+        'Nòmines del mes: reclama els justificants que falten sense trucar un per un.',
+        "Alta d'un client nou: recull tota la documentació inicial en un sol expedient.",
+      ],
+      docExamples: [
+        'DNI o NIE',
+        'Últimes factures emeses i rebudes',
+        "Últim rebut de l'IBI",
+        "Certificat d'empadronament",
+      ],
+      howItWorks: [
+        { title: 'Tria la plantilla de gestoria', body: 'La llista de documents necessaris es genera automàticament.' },
+        { title: "Envia l'enllaç al client", body: 'Cada client puja els seus documents sense compte ni contrasenya.' },
+        { title: 'Segueix tots els clients', body: "Veus d'un cop d'ull qui encara no ha enviat res abans del tancament." },
+      ],
+      comparisonTraditional: [
+        'Perseguir factures per correu client a client',
+        'Tancaments endarrerits per documents pendents',
+        'No saber qui ha enviat la documentació del mes',
+        'Repetir la mateixa petició cada tancament',
+      ],
+      comparisonInverdocs: [
+        'Un enllaç per client, sense perseguir-lo',
+        'Documentació de cada client centralitzada',
+        'Estat de cada client a la vista abans del tancament',
+        'Mateixa plantilla reutilitzable cada mes',
+      ],
+      benefits: [
+        'Menys temps perseguint documents cada tancament',
+        'Clients que saben exactament què han d\'enviar',
+        'Documentació de cada client sempre localitzable',
+        'Tancaments més puntuals',
+      ],
+      pricingNote:
+        "Encara estem en accés anticipat: els preus definitius es confirmaran abans del llançament. Apunta't per assegurar-te les condicions inicials.",
+      faqs: [
+        {
+          q: 'Puc gestionar molts clients alhora?',
+          a: 'Sí, cada client té el seu propi expedient i enllaç independent.',
+        },
+        {
+          q: 'Els meus clients necessiten crear un compte?',
+          a: 'No. Reben un enllaç i pugen els documents directament, sense registre.',
+        },
+        {
+          q: 'Puc fer servir la mateixa llista cada tancament?',
+          a: 'Sí, pots personalitzar-la una vegada i reutilitzar-la com a plantilla.',
+        },
+        {
+          q: 'Quan estarà disponible per a tothom?',
+          a: "Ara pots provar-ho amb dades fictícies des d'aquesta pàgina; l'accés anticipat et dona prioritat quan obrim el producte complet.",
+        },
+      ],
+      finalCta: 'Prova-ho ara amb un expedient de gestoria fictici',
     },
     landlord: {
       name: 'Propietaris particulars',
@@ -276,6 +388,57 @@ export default {
         'Difícil comparar qui té tota la documentació abans de decidir',
       ],
       cta: 'Veure com funciona per a propietaris particulars',
+      valueProp: "InverDocs no és un lloc on guardar documents: és qui t'estalvia repetir la mateixa conversa amb cada interessat.",
+      useCases: [
+        'Publiques un anunci: envia el mateix enllaç a tots els interessats que escriuen el primer dia.',
+        "Compares candidats: veus d'un cop d'ull qui ja ha enviat tota la documentació i qui no.",
+        "Tries l'inquilí: comparteixes l'expedient només amb la persona escollida.",
+      ],
+      docExamples: ['DNI o NIE del candidat', "Justificant d'ingressos", 'Vida laboral', 'Aval bancari o fiador'],
+      howItWorks: [
+        { title: 'Tria la plantilla de lloguer', body: 'La llista de documents necessaris es genera automàticament.' },
+        { title: 'Comparteix el mateix enllaç', body: "Cada interessat l'obre i puja els seus documents per separat." },
+        { title: 'Compara qui té l\'expedient complet', body: 'Veus a l\'instant qui ha enviat tot i qui encara no.' },
+      ],
+      comparisonTraditional: [
+        'Repetir la mateixa explicació a cada persona que escriu',
+        'Documents de diferents candidats barrejats al mateix xat',
+        'No saber qui ha enviat tot i qui no',
+        'Decidir sense tenir tota la informació a mà',
+      ],
+      comparisonInverdocs: [
+        'Un sol enllaç per a tots els interessats',
+        'Documents de cada candidat separats automàticament',
+        'Estat de cada candidat a la vista',
+        'Decisió més fàcil amb tota la informació junta',
+      ],
+      benefits: [
+        'Menys missatges repetits per cada anunci',
+        'Candidats que saben exactament què han d\'enviar',
+        'Comparació més senzilla entre candidats',
+        'Menys temps per tancar el lloguer',
+      ],
+      pricingNote:
+        "Encara estem en accés anticipat: els preus definitius es confirmaran abans del llançament. Apunta't per assegurar-te les condicions inicials.",
+      faqs: [
+        {
+          q: 'Puc compartir el mateix enllaç amb diversos interessats?',
+          a: 'Sí, cada persona que l\'obre puja els seus propis documents per separat.',
+        },
+        {
+          q: 'Els interessats necessiten crear un compte?',
+          a: 'No. Obren l\'enllaç i pugen els documents directament, sense registre.',
+        },
+        {
+          q: 'Què passa si rebo molts candidats?',
+          a: "Pots veure l'estat de cadascun des del mateix expedient, sense obrir converses per separat.",
+        },
+        {
+          q: 'Quan estarà disponible per a tothom?',
+          a: "Ara pots provar-ho amb dades fictícies des d'aquesta pàgina; l'accés anticipat et dona prioritat quan obrim el producte complet.",
+        },
+      ],
+      finalCta: 'Prova-ho ara amb un expedient de lloguer fictici',
     },
   },
 

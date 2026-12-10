@@ -256,6 +256,63 @@ export default {
         'Communication répétitive avec chaque propriétaire',
       ],
       cta: 'Voir comment ça marche pour les syndics',
+      valueProp:
+        "InverDocs n'est pas une archive de copropriétés : c'est ce qui vous évite de relancer chaque propriétaire par e-mail pour obtenir ce qui manque.",
+      useCases: [
+        "Nouvelle copropriété : demandez l'acte, la taxe foncière et les coordonnées de chaque propriétaire avec un seul lien.",
+        "Renouvellement d'assurance : réclamez polices et attestations à jour sans appeler copropriété par copropriété.",
+        'Changement de fournisseur : recueillez devis et documents du nouveau fournisseur dans un seul dossier.',
+      ],
+      docExamples: [
+        'Acte de propriété',
+        'Dernière taxe foncière',
+        'Attestation de domicile',
+        "Police d'assurance de la copropriété",
+      ],
+      howItWorks: [
+        { title: 'Choisissez le modèle comptable', body: 'La liste des documents nécessaires se génère automatiquement.' },
+        { title: 'Envoyez le lien à chaque propriétaire', body: 'Chaque propriétaire dépose ses documents sans compte ni mot de passe.' },
+        { title: 'Suivez toutes les copropriétés', body: "Vous voyez d'un coup d'œil quels propriétaires n'ont encore rien envoyé." },
+      ],
+      comparisonTraditional: [
+        'Appeler ou écrire copropriété par copropriété pour demander des documents',
+        'Papiers et e-mails répartis entre plusieurs personnes',
+        "Ne pas savoir qui a envoyé l'assurance renouvelée",
+        'Répéter la même demande chaque année',
+      ],
+      comparisonInverdocs: [
+        'Un lien par propriétaire, sans appels',
+        'Documents de chaque copropriété centralisés',
+        "Statut de chaque propriétaire visible d'un coup d'œil",
+        'Même modèle réutilisable année après année',
+      ],
+      benefits: [
+        'Moins d\'appels pour demander des papiers',
+        'Propriétaires qui savent exactement quoi envoyer',
+        'Documents de chaque copropriété toujours localisables',
+        'Moins de temps perdu entre les différentes copropriétés',
+      ],
+      pricingNote:
+        "Nous sommes encore en accès anticipé : les tarifs définitifs seront confirmés avant le lancement. Inscrivez-vous pour garantir les conditions initiales.",
+      faqs: [
+        {
+          q: 'Puis-je gérer plusieurs copropriétés à la fois ?',
+          a: 'Oui, chaque copropriété est un dossier indépendant avec son propre lien par propriétaire.',
+        },
+        {
+          q: 'Les propriétaires doivent-ils créer un compte ?',
+          a: 'Non. Ils reçoivent un lien et déposent les documents directement, sans inscription.',
+        },
+        {
+          q: 'Puis-je réutiliser la même liste de documents ?',
+          a: "Oui, vous pouvez la personnaliser une fois et l'utiliser comme modèle pour les prochaines copropriétés.",
+        },
+        {
+          q: 'Quand sera-ce disponible pour tout le monde ?',
+          a: "Vous pouvez déjà l'essayer avec des données fictives depuis cette page ; l'accès anticipé vous donne la priorité à l'ouverture du produit complet.",
+        },
+      ],
+      finalCta: 'Essayez-le maintenant avec un dossier de copropriété fictif',
     },
     accounting: {
       name: 'Cabinets comptables',
@@ -268,6 +325,57 @@ export default {
         'Documentation professionnelle et fiscale récurrente',
       ],
       cta: 'Voir comment ça marche pour les cabinets comptables',
+      valueProp:
+        "InverDocs n'est pas un gestionnaire de documents : c'est ce qui vous évite de courir après factures et documents professionnels client par client.",
+      useCases: [
+        'Clôture trimestrielle : demandez factures et documents fiscaux à chaque client avec un seul lien.',
+        'Paie du mois : réclamez les justificatifs manquants sans appeler un par un.',
+        'Nouveau client : rassemblez tous les documents initiaux dans un seul dossier.',
+      ],
+      docExamples: [
+        "Pièce d'identité",
+        'Dernières factures émises et reçues',
+        'Dernière taxe foncière',
+        'Attestation de domicile',
+      ],
+      howItWorks: [
+        { title: 'Choisissez le modèle comptable', body: 'La liste des documents nécessaires se génère automatiquement.' },
+        { title: 'Envoyez le lien au client', body: 'Chaque client dépose ses documents sans compte ni mot de passe.' },
+        { title: 'Suivez tous les clients', body: "Vous voyez d'un coup d'œil qui n'a encore rien envoyé avant la clôture." },
+      ],
+      comparisonTraditional: [
+        'Courir après les factures par e-mail client par client',
+        'Clôtures retardées par des documents en attente',
+        'Ne pas savoir qui a envoyé les documents du mois',
+        'Répéter la même demande à chaque clôture',
+      ],
+      comparisonInverdocs: [
+        'Un lien par client, sans relance',
+        'Documents de chaque client centralisés',
+        'Statut de chaque client visible avant la clôture',
+        'Même modèle réutilisable chaque mois',
+      ],
+      benefits: [
+        'Moins de temps à courir après les documents à chaque clôture',
+        'Clients qui savent exactement quoi envoyer',
+        'Documents de chaque client toujours localisables',
+        'Clôtures plus ponctuelles',
+      ],
+      pricingNote:
+        "Nous sommes encore en accès anticipé : les tarifs définitifs seront confirmés avant le lancement. Inscrivez-vous pour garantir les conditions initiales.",
+      faqs: [
+        { q: 'Puis-je gérer beaucoup de clients à la fois ?', a: 'Oui, chaque client a son propre dossier et son propre lien.' },
+        {
+          q: 'Mes clients doivent-ils créer un compte ?',
+          a: 'Non. Ils reçoivent un lien et déposent les documents directement, sans inscription.',
+        },
+        { q: 'Puis-je utiliser la même liste à chaque clôture ?', a: 'Oui, vous pouvez la personnaliser une fois et la réutiliser comme modèle.' },
+        {
+          q: 'Quand sera-ce disponible pour tout le monde ?',
+          a: "Vous pouvez déjà l'essayer avec des données fictives depuis cette page ; l'accès anticipé vous donne la priorité à l'ouverture du produit complet.",
+        },
+      ],
+      finalCta: 'Essayez-le maintenant avec un dossier comptable fictif',
     },
     landlord: {
       name: 'Propriétaires particuliers',
@@ -280,6 +388,58 @@ export default {
         'Difficile de comparer qui a un dossier complet avant de décider',
       ],
       cta: 'Voir comment ça marche pour les propriétaires particuliers',
+      valueProp:
+        "InverDocs n'est pas un endroit où stocker des documents : c'est ce qui vous évite de répéter la même conversation avec chaque candidat.",
+      useCases: [
+        'Vous publiez une annonce : envoyez le même lien à tous ceux qui postulent le premier jour.',
+        "Vous comparez les candidats : voyez d'un coup d'œil qui a déjà envoyé tous ses documents.",
+        'Vous choisissez le locataire : partagez le dossier uniquement avec la personne retenue.',
+      ],
+      docExamples: ['Pièce d\'identité du candidat', 'Justificatif de revenus', "Attestation d'emploi", 'Caution bancaire ou garant'],
+      howItWorks: [
+        { title: 'Choisissez le modèle de location', body: 'La liste des documents nécessaires se génère automatiquement.' },
+        { title: 'Partagez le même lien', body: 'Chaque candidat l\'ouvre et dépose ses propres documents séparément.' },
+        { title: 'Comparez qui a un dossier complet', body: 'Vous voyez instantanément qui a tout envoyé et qui non.' },
+      ],
+      comparisonTraditional: [
+        'Répéter la même explication à chaque personne qui écrit',
+        'Documents de différents candidats mélangés dans la même conversation',
+        'Ne pas savoir qui a tout envoyé et qui non',
+        'Décider sans avoir toutes les informations sous la main',
+      ],
+      comparisonInverdocs: [
+        'Un seul lien pour tous les candidats',
+        'Documents de chaque candidat séparés automatiquement',
+        "Statut de chaque candidat visible d'un coup d'œil",
+        'Décision plus facile avec toutes les informations réunies',
+      ],
+      benefits: [
+        'Moins de messages répétés à chaque annonce',
+        'Candidats qui savent exactement quoi envoyer',
+        'Comparaison plus simple entre candidats',
+        'Moins de temps pour conclure la location',
+      ],
+      pricingNote:
+        "Nous sommes encore en accès anticipé : les tarifs définitifs seront confirmés avant le lancement. Inscrivez-vous pour garantir les conditions initiales.",
+      faqs: [
+        {
+          q: 'Puis-je partager le même lien avec plusieurs candidats ?',
+          a: "Oui, chaque personne qui l'ouvre dépose ses propres documents séparément.",
+        },
+        {
+          q: 'Les candidats doivent-ils créer un compte ?',
+          a: 'Non. Ils ouvrent le lien et déposent les documents directement, sans inscription.',
+        },
+        {
+          q: 'Que se passe-t-il si je reçois beaucoup de candidats ?',
+          a: 'Vous pouvez voir le statut de chacun depuis le même dossier, sans ouvrir de conversations séparées.',
+        },
+        {
+          q: 'Quand sera-ce disponible pour tout le monde ?',
+          a: "Vous pouvez déjà l'essayer avec des données fictives depuis cette page ; l'accès anticipé vous donne la priorité à l'ouverture du produit complet.",
+        },
+      ],
+      finalCta: 'Essayez-le maintenant avec un dossier de location fictif',
     },
   },
 

@@ -249,6 +249,59 @@ export default {
         'Comunicazione ripetitiva con ogni proprietario',
       ],
       cta: 'Scopri come funziona per gli amministratori di condominio',
+      valueProp: "InverDocs non è un archivio di condomini: è ciò che ti evita di rincorrere ogni proprietario via e-mail per ottenere ciò che manca.",
+      useCases: [
+        "Nuovo condominio: chiedi atto, IMU e dati di contatto a ogni proprietario con un solo link.",
+        'Rinnovo assicurazione: richiedi polizze e ricevute aggiornate senza telefonare condominio per condominio.',
+        'Cambio fornitore: raccogli preventivi e documenti del nuovo fornitore in una sola pratica.',
+      ],
+      docExamples: [
+        'Atto di proprietà',
+        'Ultima ricevuta IMU',
+        'Certificato di residenza',
+        'Polizza assicurativa del condominio',
+      ],
+      howItWorks: [
+        { title: 'Scegli il modello di gestione', body: 'La lista dei documenti necessari si genera automaticamente.' },
+        { title: 'Invia il link a ogni proprietario', body: 'Ogni proprietario carica i propri documenti senza account né password.' },
+        { title: "Segui tutti i condomini", body: "Vedi a colpo d'occhio quali proprietari non hanno ancora inviato nulla." },
+      ],
+      comparisonTraditional: [
+        'Telefonare o scrivere condominio per condominio per chiedere documenti',
+        'Carte ed e-mail distribuite tra diverse persone',
+        "Non sapere chi ha inviato l'assicurazione rinnovata",
+        'Ripetere la stessa richiesta ogni anno',
+      ],
+      comparisonInverdocs: [
+        'Un link per proprietario, senza telefonate',
+        'Documentazione di ogni condominio centralizzata',
+        "Stato di ogni proprietario a colpo d'occhio",
+        'Stesso modello riutilizzabile anno dopo anno',
+      ],
+      benefits: [
+        'Meno telefonate per chiedere carte',
+        'Proprietari che sanno esattamente cosa inviare',
+        'Documentazione di ogni condominio sempre reperibile',
+        'Meno tempo perso tra condomini diversi',
+      ],
+      pricingNote:
+        'Siamo ancora in accesso anticipato: i prezzi definitivi saranno confermati prima del lancio. Iscriviti per assicurarti le condizioni iniziali.',
+      faqs: [
+        {
+          q: 'Posso gestire più condomini contemporaneamente?',
+          a: 'Sì, ogni condominio è una pratica indipendente con il proprio link per proprietario.',
+        },
+        { q: 'I proprietari devono creare un account?', a: 'No. Ricevono un link e caricano i documenti direttamente, senza registrazione.' },
+        {
+          q: 'Posso riutilizzare la stessa lista di documenti?',
+          a: 'Sì, puoi personalizzarla una volta e usarla come modello per i prossimi condomini.',
+        },
+        {
+          q: 'Quando sarà disponibile per tutti?',
+          a: "Puoi già provarlo con dati fittizi da questa pagina; l'accesso anticipato ti dà priorità quando apriremo il prodotto completo.",
+        },
+      ],
+      finalCta: 'Provalo ora con una pratica di condominio fittizia',
     },
     accounting: {
       name: 'Studi di consulenza',
@@ -261,6 +314,53 @@ export default {
         'Documentazione lavorativa e fiscale ricorrente',
       ],
       cta: 'Scopri come funziona per gli studi di consulenza',
+      valueProp: "InverDocs non è una gestione documentale: è ciò che ti evita di rincorrere fatture e documenti lavorativi cliente per cliente.",
+      useCases: [
+        'Chiusura trimestrale: chiedi fatture e documentazione fiscale a ogni cliente con un solo link.',
+        'Buste paga del mese: richiedi i documenti mancanti senza telefonare uno per uno.',
+        'Nuovo cliente: raccogli tutta la documentazione iniziale in una sola pratica.',
+      ],
+      docExamples: [
+        "Documento d'identità",
+        'Ultime fatture emesse e ricevute',
+        'Ultima ricevuta IMU',
+        'Certificato di residenza',
+      ],
+      howItWorks: [
+        { title: 'Scegli il modello di gestione', body: 'La lista dei documenti necessari si genera automaticamente.' },
+        { title: 'Invia il link al cliente', body: 'Ogni cliente carica i propri documenti senza account né password.' },
+        { title: 'Segui tutti i clienti', body: "Vedi a colpo d'occhio chi non ha ancora inviato nulla prima della chiusura." },
+      ],
+      comparisonTraditional: [
+        'Rincorrere le fatture via e-mail cliente per cliente',
+        'Chiusure in ritardo per documenti in sospeso',
+        'Non sapere chi ha inviato la documentazione del mese',
+        'Ripetere la stessa richiesta a ogni chiusura',
+      ],
+      comparisonInverdocs: [
+        'Un link per cliente, senza rincorrerlo',
+        'Documentazione di ogni cliente centralizzata',
+        "Stato di ogni cliente a colpo d'occhio prima della chiusura",
+        'Stesso modello riutilizzabile ogni mese',
+      ],
+      benefits: [
+        'Meno tempo a rincorrere documenti a ogni chiusura',
+        'Clienti che sanno esattamente cosa inviare',
+        'Documentazione di ogni cliente sempre reperibile',
+        'Chiusure più puntuali',
+      ],
+      pricingNote:
+        'Siamo ancora in accesso anticipato: i prezzi definitivi saranno confermati prima del lancio. Iscriviti per assicurarti le condizioni iniziali.',
+      faqs: [
+        { q: 'Posso gestire molti clienti contemporaneamente?', a: 'Sì, ogni cliente ha la propria pratica e il proprio link indipendenti.' },
+        { q: 'I miei clienti devono creare un account?', a: 'No. Ricevono un link e caricano i documenti direttamente, senza registrazione.' },
+        { q: 'Posso usare la stessa lista a ogni chiusura?', a: 'Sì, puoi personalizzarla una volta e riutilizzarla come modello.' },
+        {
+          q: 'Quando sarà disponibile per tutti?',
+          a: "Puoi già provarlo con dati fittizi da questa pagina; l'accesso anticipato ti dà priorità quando apriremo il prodotto completo.",
+        },
+      ],
+      finalCta: 'Provalo ora con una pratica di gestione fittizia',
     },
     landlord: {
       name: 'Proprietari privati',
@@ -273,6 +373,56 @@ export default {
         'Difficile confrontare chi ha la documentazione completa prima di decidere',
       ],
       cta: 'Scopri come funziona per i proprietari privati',
+      valueProp: "InverDocs non è un posto dove archiviare documenti: è ciò che ti evita di ripetere la stessa conversazione con ogni candidato.",
+      useCases: [
+        'Pubblichi un annuncio: invia lo stesso link a tutti quelli che si candidano il primo giorno.',
+        "Confronti i candidati: vedi a colpo d'occhio chi ha già inviato tutta la documentazione.",
+        "Scegli l'inquilino: condividi la pratica solo con la persona scelta.",
+      ],
+      docExamples: [
+        "Documento d'identità del candidato",
+        'Giustificativo di reddito',
+        'Attestato di servizio',
+        'Garanzia bancaria o garante',
+      ],
+      howItWorks: [
+        { title: "Scegli il modello di affitto", body: 'La lista dei documenti necessari si genera automaticamente.' },
+        { title: 'Condividi lo stesso link', body: 'Ogni candidato lo apre e carica i propri documenti separatamente.' },
+        { title: 'Confronta chi ha una pratica completa', body: "Vedi all'istante chi ha inviato tutto e chi no." },
+      ],
+      comparisonTraditional: [
+        'Ripetere la stessa spiegazione a ogni persona che scrive',
+        'Documenti di diversi candidati mischiati nella stessa chat',
+        'Non sapere chi ha inviato tutto e chi no',
+        'Decidere senza avere tutte le informazioni a disposizione',
+      ],
+      comparisonInverdocs: [
+        'Un solo link per tutti i candidati',
+        'Documenti di ogni candidato separati automaticamente',
+        "Stato di ogni candidato a colpo d'occhio",
+        'Decisione più facile con tutte le informazioni insieme',
+      ],
+      benefits: [
+        'Meno messaggi ripetuti per ogni annuncio',
+        'Candidati che sanno esattamente cosa inviare',
+        'Confronto più semplice tra candidati',
+        "Meno tempo per chiudere l'affitto",
+      ],
+      pricingNote:
+        'Siamo ancora in accesso anticipato: i prezzi definitivi saranno confermati prima del lancio. Iscriviti per assicurarti le condizioni iniziali.',
+      faqs: [
+        { q: 'Posso condividere lo stesso link con più candidati?', a: 'Sì, ogni persona che lo apre carica i propri documenti separatamente.' },
+        { q: 'I candidati devono creare un account?', a: 'No. Aprono il link e caricano i documenti direttamente, senza registrazione.' },
+        {
+          q: 'Cosa succede se ricevo molti candidati?',
+          a: 'Puoi vedere lo stato di ciascuno dalla stessa pratica, senza aprire conversazioni separate.',
+        },
+        {
+          q: 'Quando sarà disponibile per tutti?',
+          a: "Puoi già provarlo con dati fittizi da questa pagina; l'accesso anticipato ti dà priorità quando apriremo il prodotto completo.",
+        },
+      ],
+      finalCta: "Provalo ora con una pratica di affitto fittizia",
     },
   },
 

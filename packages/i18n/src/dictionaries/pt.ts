@@ -249,6 +249,59 @@ export default {
         'Comunicação repetitiva com cada proprietário',
       ],
       cta: 'Ver como funciona para administradores de condomínios',
+      valueProp: 'A InverDocs não é um arquivo de condomínios: é o que lhe poupa de perseguir cada proprietário por e-mail para obter o que falta.',
+      useCases: [
+        'Novo condomínio: peça escritura, IMI e dados de contacto a cada proprietário com um único link.',
+        'Renovação de seguro: solicite apólices e recibos atualizados sem telefonar condomínio a condomínio.',
+        'Mudança de fornecedor: recolha orçamentos e documentação do novo fornecedor num único processo.',
+      ],
+      docExamples: [
+        'Escritura da propriedade',
+        'Último recibo do IMI',
+        'Certidão de residência',
+        'Apólice de seguro do condomínio',
+      ],
+      howItWorks: [
+        { title: 'Escolha o modelo de gestão', body: 'A lista de documentos necessários é gerada automaticamente.' },
+        { title: 'Envie o link a cada proprietário', body: 'Cada proprietário carrega os seus documentos sem conta nem palavra-passe.' },
+        { title: 'Acompanhe todos os condomínios', body: 'Vê de imediato que proprietários ainda não enviaram nada.' },
+      ],
+      comparisonTraditional: [
+        'Telefonar ou escrever condomínio a condomínio para pedir documentos',
+        'Papéis e e-mails repartidos entre várias pessoas',
+        'Não saber quem enviou o seguro renovado',
+        'Repetir o mesmo pedido todos os anos',
+      ],
+      comparisonInverdocs: [
+        'Um link por proprietário, sem telefonemas',
+        'Documentação de cada condomínio centralizada',
+        'Estado de cada proprietário visível de imediato',
+        'O mesmo modelo reutilizável ano após ano',
+      ],
+      benefits: [
+        'Menos chamadas para pedir papéis',
+        'Proprietários que sabem exatamente o que enviar',
+        'Documentação de cada condomínio sempre localizável',
+        'Menos tempo perdido entre condomínios diferentes',
+      ],
+      pricingNote:
+        'Ainda estamos em acesso antecipado: os preços definitivos serão confirmados antes do lançamento. Inscreva-se para garantir as condições iniciais.',
+      faqs: [
+        {
+          q: 'Posso gerir vários condomínios ao mesmo tempo?',
+          a: 'Sim, cada condomínio é um processo independente com o seu próprio link por proprietário.',
+        },
+        { q: 'Os proprietários precisam de criar uma conta?', a: 'Não. Recebem um link e carregam os documentos diretamente, sem registo.' },
+        {
+          q: 'Posso reutilizar a mesma lista de documentos?',
+          a: 'Sim, pode personalizá-la uma vez e usá-la como modelo para os próximos condomínios.',
+        },
+        {
+          q: 'Quando estará disponível para todos?',
+          a: 'Já pode experimentá-lo com dados fictícios nesta página; o acesso antecipado dá-lhe prioridade quando abrirmos o produto completo.',
+        },
+      ],
+      finalCta: 'Experimente agora com um processo de condomínio fictício',
     },
     accounting: {
       name: 'Contabilidades',
@@ -260,6 +313,48 @@ export default {
         'Documentação laboral e fiscal recorrente',
       ],
       cta: 'Ver como funciona para contabilidades',
+      valueProp: 'A InverDocs não é uma gestão documental: é o que lhe poupa de perseguir faturas e documentação laboral cliente a cliente.',
+      useCases: [
+        'Fecho trimestral: peça faturas e documentação fiscal a cada cliente com um único link.',
+        'Folhas de vencimento do mês: solicite os documentos que faltam sem telefonar um a um.',
+        'Novo cliente: recolha toda a documentação inicial num único processo.',
+      ],
+      docExamples: ['Documento de identificação', 'Últimas faturas emitidas e recebidas', 'Último recibo do IMI', 'Certidão de residência'],
+      howItWorks: [
+        { title: 'Escolha o modelo de gestão', body: 'A lista de documentos necessários é gerada automaticamente.' },
+        { title: 'Envie o link ao cliente', body: 'Cada cliente carrega os seus documentos sem conta nem palavra-passe.' },
+        { title: 'Acompanhe todos os clientes', body: 'Vê de imediato quem ainda não enviou nada antes do fecho.' },
+      ],
+      comparisonTraditional: [
+        'Perseguir faturas por e-mail cliente a cliente',
+        'Fechos atrasados por documentos pendentes',
+        'Não saber quem já enviou a documentação do mês',
+        'Repetir o mesmo pedido a cada fecho',
+      ],
+      comparisonInverdocs: [
+        'Um link por cliente, sem perseguir',
+        'Documentação de cada cliente centralizada',
+        'Estado de cada cliente visível antes do fecho',
+        'O mesmo modelo reutilizável todos os meses',
+      ],
+      benefits: [
+        'Menos tempo a perseguir documentos a cada fecho',
+        'Clientes que sabem exatamente o que enviar',
+        'Documentação de cada cliente sempre localizável',
+        'Fechos mais pontuais',
+      ],
+      pricingNote:
+        'Ainda estamos em acesso antecipado: os preços definitivos serão confirmados antes do lançamento. Inscreva-se para garantir as condições iniciais.',
+      faqs: [
+        { q: 'Posso gerir muitos clientes ao mesmo tempo?', a: 'Sim, cada cliente tem o seu próprio processo e link independentes.' },
+        { q: 'Os meus clientes precisam de criar uma conta?', a: 'Não. Recebem um link e carregam os documentos diretamente, sem registo.' },
+        { q: 'Posso usar a mesma lista em todos os fechos?', a: 'Sim, pode personalizá-la uma vez e reutilizá-la como modelo.' },
+        {
+          q: 'Quando estará disponível para todos?',
+          a: 'Já pode experimentá-lo com dados fictícios nesta página; o acesso antecipado dá-lhe prioridade quando abrirmos o produto completo.',
+        },
+      ],
+      finalCta: 'Experimente agora com um processo de contabilidade fictício',
     },
     landlord: {
       name: 'Proprietários particulares',
@@ -272,6 +367,56 @@ export default {
         'Difícil comparar quem tem a documentação completa antes de decidir',
       ],
       cta: 'Ver como funciona para proprietários particulares',
+      valueProp: 'A InverDocs não é um sítio para guardar documentos: é o que lhe poupa de repetir a mesma conversa com cada candidato.',
+      useCases: [
+        'Publica um anúncio: envie o mesmo link a todos os candidatos que escrevem no primeiro dia.',
+        'Compara candidatos: vê de imediato quem já enviou toda a documentação e quem não.',
+        'Escolhe o inquilino: partilha o processo apenas com a pessoa escolhida.',
+      ],
+      docExamples: [
+        'Documento de identificação do candidato',
+        'Comprovativo de rendimentos',
+        'Declaração de situação profissional',
+        'Fiança bancária ou fiador',
+      ],
+      howItWorks: [
+        { title: 'Escolha o modelo de arrendamento', body: 'A lista de documentos necessários é gerada automaticamente.' },
+        { title: 'Partilhe o mesmo link', body: 'Cada candidato abre-o e carrega os seus próprios documentos separadamente.' },
+        { title: 'Compare quem tem o processo completo', body: 'Vê instantaneamente quem enviou tudo e quem não.' },
+      ],
+      comparisonTraditional: [
+        'Repetir a mesma explicação a cada pessoa que escreve',
+        'Documentos de diferentes candidatos misturados na mesma conversa',
+        'Não saber quem enviou tudo e quem não',
+        'Decidir sem ter toda a informação à mão',
+      ],
+      comparisonInverdocs: [
+        'Um único link para todos os candidatos',
+        'Documentos de cada candidato separados automaticamente',
+        'Estado de cada candidato visível de imediato',
+        'Decisão mais fácil com toda a informação reunida',
+      ],
+      benefits: [
+        'Menos mensagens repetidas por cada anúncio',
+        'Candidatos que sabem exatamente o que enviar',
+        'Comparação mais simples entre candidatos',
+        'Menos tempo para fechar o arrendamento',
+      ],
+      pricingNote:
+        'Ainda estamos em acesso antecipado: os preços definitivos serão confirmados antes do lançamento. Inscreva-se para garantir as condições iniciais.',
+      faqs: [
+        { q: 'Posso partilhar o mesmo link com vários candidatos?', a: 'Sim, cada pessoa que o abre carrega os seus próprios documentos separadamente.' },
+        { q: 'Os candidatos precisam de criar uma conta?', a: 'Não. Abrem o link e carregam os documentos diretamente, sem registo.' },
+        {
+          q: 'O que acontece se receber muitos candidatos?',
+          a: 'Pode ver o estado de cada um a partir do mesmo processo, sem abrir conversas separadas.',
+        },
+        {
+          q: 'Quando estará disponível para todos?',
+          a: 'Já pode experimentá-lo com dados fictícios nesta página; o acesso antecipado dá-lhe prioridade quando abrirmos o produto completo.',
+        },
+      ],
+      finalCta: 'Experimente agora com um processo de arrendamento fictício',
     },
   },
 

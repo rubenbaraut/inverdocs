@@ -250,6 +250,60 @@ export default {
         'Comunicación repetitiva con cada propietario',
       ],
       cta: 'Ver cómo funciona para administradores de fincas',
+      valueProp:
+        'InverDocs no es un archivo de comunidades: es quien te ahorra perseguir a cada propietario por correo para conseguir lo que falta.',
+      useCases: [
+        'Nueva comunidad: pide escritura, IBI y datos de contacto a cada propietario con un solo enlace.',
+        'Renovación de seguro: reclama pólizas y recibos actualizados sin llamar comunidad por comunidad.',
+        'Cambio de proveedor: pide presupuestos y documentación del nuevo proveedor en un solo expediente.',
+      ],
+      docExamples: [
+        'Escritura de la propiedad',
+        'Último recibo del IBI',
+        'Certificado de empadronamiento',
+        'Póliza de seguro de la comunidad',
+      ],
+      howItWorks: [
+        { title: 'Elige la plantilla de gestoría', body: 'La lista de documentos necesarios se genera automáticamente.' },
+        { title: 'Envía el enlace a cada propietario', body: 'Cada propietario sube sus documentos sin cuenta ni contraseña.' },
+        { title: 'Sigue todas las comunidades', body: 'Ves de un vistazo qué propietarios todavía no han enviado nada.' },
+      ],
+      comparisonTraditional: [
+        'Llamar o escribir comunidad por comunidad para pedir documentos',
+        'Papeles y correos repartidos entre varias personas',
+        'No saber quién ha enviado el seguro renovado',
+        'Repetir la misma petición cada año',
+      ],
+      comparisonInverdocs: [
+        'Un enlace por propietario, sin llamadas',
+        'Documentación de cada comunidad centralizada',
+        'Estado de cada propietario a la vista',
+        'Misma plantilla reutilizable año tras año',
+      ],
+      benefits: [
+        'Menos llamadas para pedir papeles',
+        'Propietarios que saben exactamente qué deben enviar',
+        'Documentación de cada comunidad siempre localizable',
+        'Menos tiempo perdido entre comunidades distintas',
+      ],
+      pricingNote:
+        'Todavía estamos en acceso anticipado: los precios definitivos se confirmarán antes del lanzamiento. Apúntate para asegurarte las condiciones iniciales.',
+      faqs: [
+        {
+          q: '¿Puedo gestionar varias comunidades a la vez?',
+          a: 'Sí, cada comunidad es un expediente independiente con su propio enlace por propietario.',
+        },
+        { q: '¿Los propietarios necesitan crear una cuenta?', a: 'No. Reciben un enlace y suben los documentos directamente, sin registro.' },
+        {
+          q: '¿Puedo reutilizar la misma lista de documentos?',
+          a: 'Sí, puedes personalizarla una vez y usarla como plantilla para próximas comunidades.',
+        },
+        {
+          q: '¿Cuándo estará disponible para todos?',
+          a: 'Ahora puedes probarlo con datos ficticios desde esta página; el acceso anticipado te da prioridad cuando abramos el producto completo.',
+        },
+      ],
+      finalCta: 'Pruébalo ahora con un expediente de comunidad ficticio',
     },
     accounting: {
       name: 'Gestorías y asesorías',
@@ -261,6 +315,48 @@ export default {
         'Documentación laboral y fiscal recurrente',
       ],
       cta: 'Ver cómo funciona para gestorías',
+      valueProp: 'InverDocs no es un gestor documental: es quien te ahorra perseguir facturas y documentación laboral cliente por cliente.',
+      useCases: [
+        'Cierre trimestral: pide facturas y documentación fiscal a cada cliente con un solo enlace.',
+        'Nóminas del mes: reclama los justificantes que faltan sin llamar uno por uno.',
+        'Alta de un cliente nuevo: recoge toda la documentación inicial en un solo expediente.',
+      ],
+      docExamples: ['DNI o NIE', 'Últimas facturas emitidas y recibidas', 'Último recibo del IBI', 'Certificado de empadronamiento'],
+      howItWorks: [
+        { title: 'Elige la plantilla de gestoría', body: 'La lista de documentos necesarios se genera automáticamente.' },
+        { title: 'Envía el enlace al cliente', body: 'Cada cliente sube sus documentos sin cuenta ni contraseña.' },
+        { title: 'Sigue a todos los clientes', body: 'Ves de un vistazo quién todavía no ha enviado nada antes del cierre.' },
+      ],
+      comparisonTraditional: [
+        'Perseguir facturas por correo cliente a cliente',
+        'Cierres retrasados por documentos pendientes',
+        'No saber quién ha enviado la documentación del mes',
+        'Repetir la misma petición cada cierre',
+      ],
+      comparisonInverdocs: [
+        'Un enlace por cliente, sin perseguirlo',
+        'Documentación de cada cliente centralizada',
+        'Estado de cada cliente a la vista antes del cierre',
+        'Misma plantilla reutilizable cada mes',
+      ],
+      benefits: [
+        'Menos tiempo persiguiendo documentos cada cierre',
+        'Clientes que saben exactamente qué deben enviar',
+        'Documentación de cada cliente siempre localizable',
+        'Cierres más puntuales',
+      ],
+      pricingNote:
+        'Todavía estamos en acceso anticipado: los precios definitivos se confirmarán antes del lanzamiento. Apúntate para asegurarte las condiciones iniciales.',
+      faqs: [
+        { q: '¿Puedo gestionar muchos clientes a la vez?', a: 'Sí, cada cliente tiene su propio expediente y enlace independiente.' },
+        { q: '¿Mis clientes necesitan crear una cuenta?', a: 'No. Reciben un enlace y suben los documentos directamente, sin registro.' },
+        { q: '¿Puedo usar la misma lista cada cierre?', a: 'Sí, puedes personalizarla una vez y reutilizarla como plantilla.' },
+        {
+          q: '¿Cuándo estará disponible para todos?',
+          a: 'Ahora puedes probarlo con datos ficticios desde esta página; el acceso anticipado te da prioridad cuando abramos el producto completo.',
+        },
+      ],
+      finalCta: 'Pruébalo ahora con un expediente de gestoría ficticio',
     },
     landlord: {
       name: 'Propietarios particulares',
@@ -273,6 +369,51 @@ export default {
         'Difícil comparar quién tiene toda la documentación antes de decidir',
       ],
       cta: 'Ver cómo funciona para propietarios particulares',
+      valueProp: 'InverDocs no es un sitio donde guardar documentos: es quien te ahorra repetir la misma conversación con cada interesado.',
+      useCases: [
+        'Publicas un anuncio: envía el mismo enlace a todos los interesados que escriben el primer día.',
+        'Comparas candidatos: ves de un vistazo quién ya ha enviado toda la documentación y quién no.',
+        'Eliges al inquilino: compartes el expediente solo con la persona elegida.',
+      ],
+      docExamples: ['DNI o NIE del candidato', 'Justificante de ingresos', 'Vida laboral', 'Aval bancario o fiador'],
+      howItWorks: [
+        { title: 'Elige la plantilla de alquiler', body: 'La lista de documentos necesarios se genera automáticamente.' },
+        { title: 'Comparte el mismo enlace', body: 'Cada interesado lo abre y sube sus documentos por separado.' },
+        { title: 'Compara quién tiene el expediente completo', body: 'Ves al instante quién lo ha enviado todo y quién no.' },
+      ],
+      comparisonTraditional: [
+        'Repetir la misma explicación a cada persona que escribe',
+        'Documentos de distintos candidatos mezclados en el mismo chat',
+        'No saber quién ha enviado todo y quién no',
+        'Decidir sin tener toda la información a mano',
+      ],
+      comparisonInverdocs: [
+        'Un solo enlace para todos los interesados',
+        'Documentos de cada candidato separados automáticamente',
+        'Estado de cada candidato a la vista',
+        'Decisión más fácil con toda la información junta',
+      ],
+      benefits: [
+        'Menos mensajes repetidos por cada anuncio',
+        'Candidatos que saben exactamente qué deben enviar',
+        'Comparación más sencilla entre candidatos',
+        'Menos tiempo para cerrar el alquiler',
+      ],
+      pricingNote:
+        'Todavía estamos en acceso anticipado: los precios definitivos se confirmarán antes del lanzamiento. Apúntate para asegurarte las condiciones iniciales.',
+      faqs: [
+        { q: '¿Puedo compartir el mismo enlace con varios interesados?', a: 'Sí, cada persona que lo abre sube sus propios documentos por separado.' },
+        { q: '¿Los interesados necesitan crear una cuenta?', a: 'No. Abren el enlace y suben los documentos directamente, sin registro.' },
+        {
+          q: '¿Qué pasa si recibo muchos candidatos?',
+          a: 'Puedes ver el estado de cada uno desde el mismo expediente, sin abrir conversaciones por separado.',
+        },
+        {
+          q: '¿Cuándo estará disponible para todos?',
+          a: 'Ahora puedes probarlo con datos ficticios desde esta página; el acceso anticipado te da prioridad cuando abramos el producto completo.',
+        },
+      ],
+      finalCta: 'Pruébalo ahora con un expediente de alquiler ficticio',
     },
   },
 

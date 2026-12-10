@@ -254,6 +254,55 @@ export default {
         'Wiederkehrende Kommunikation mit jedem Eigentümer',
       ],
       cta: "So funktioniert's für Hausverwaltungen",
+      valueProp:
+        'InverDocs ist kein Archiv für Eigentümergemeinschaften: Es erspart Ihnen, jedem Eigentümer per E-Mail nachzulaufen, um Fehlendes zu bekommen.',
+      useCases: [
+        'Neue Gemeinschaft: Fordern Sie Grundbuchauszug, Grundsteuerbescheid und Kontaktdaten von jedem Eigentümer mit einem einzigen Link an.',
+        'Versicherungserneuerung: Fordern Sie aktualisierte Policen und Belege an, ohne Gemeinschaft für Gemeinschaft anzurufen.',
+        'Lieferantenwechsel: Sammeln Sie Angebote und Unterlagen des neuen Lieferanten in einem einzigen Fall.',
+      ],
+      docExamples: ['Grundbuchauszug', 'Letzter Grundsteuerbescheid', 'Meldebescheinigung', 'Versicherungspolice der Gemeinschaft'],
+      howItWorks: [
+        { title: 'Verwaltungs-Vorlage wählen', body: 'Die Liste der erforderlichen Dokumente wird automatisch erstellt.' },
+        { title: 'Link an jeden Eigentümer senden', body: 'Jeder Eigentümer lädt seine Dokumente hoch, ohne Konto oder Passwort.' },
+        { title: 'Alle Gemeinschaften verfolgen', body: 'Sie sehen auf einen Blick, welche Eigentümer noch nichts geschickt haben.' },
+      ],
+      comparisonTraditional: [
+        'Gemeinschaft für Gemeinschaft anrufen oder schreiben, um Dokumente anzufordern',
+        'Papiere und E-Mails auf mehrere Personen verteilt',
+        'Nicht wissen, wer die erneuerte Versicherung geschickt hat',
+        'Dieselbe Anfrage jedes Jahr wiederholen',
+      ],
+      comparisonInverdocs: [
+        'Ein Link pro Eigentümer, ohne Anrufe',
+        'Unterlagen jeder Gemeinschaft zentralisiert',
+        'Status jedes Eigentümers auf einen Blick',
+        'Gleiche Vorlage Jahr für Jahr wiederverwendbar',
+      ],
+      benefits: [
+        'Weniger Anrufe, um Papiere anzufordern',
+        'Eigentümer, die genau wissen, was sie schicken müssen',
+        'Unterlagen jeder Gemeinschaft immer auffindbar',
+        'Weniger verlorene Zeit zwischen verschiedenen Gemeinschaften',
+      ],
+      pricingNote:
+        'Wir befinden uns noch im Early Access: Die endgültigen Preise werden vor dem Launch bestätigt. Melden Sie sich an, um sich die Einstiegskonditionen zu sichern.',
+      faqs: [
+        {
+          q: 'Kann ich mehrere Gemeinschaften gleichzeitig verwalten?',
+          a: 'Ja, jede Gemeinschaft ist ein eigenständiger Fall mit ihrem eigenen Link pro Eigentümer.',
+        },
+        { q: 'Müssen Eigentümer ein Konto erstellen?', a: 'Nein. Sie erhalten einen Link und laden die Dokumente direkt hoch, ohne Registrierung.' },
+        {
+          q: 'Kann ich dieselbe Dokumentenliste wiederverwenden?',
+          a: 'Ja, Sie können sie einmal anpassen und als Vorlage für künftige Gemeinschaften nutzen.',
+        },
+        {
+          q: 'Wann wird es für alle verfügbar sein?',
+          a: 'Sie können es schon jetzt mit fiktiven Daten auf dieser Seite ausprobieren; der Early Access gibt Ihnen Priorität, wenn wir das vollständige Produkt öffnen.',
+        },
+      ],
+      finalCta: 'Jetzt mit einem fiktiven Gemeinschaftsfall testen',
     },
     accounting: {
       name: 'Steuerbüros',
@@ -266,6 +315,51 @@ export default {
         'Wiederkehrende Beschäftigungs- und Steuerunterlagen',
       ],
       cta: "So funktioniert's für Steuerbüros",
+      valueProp: 'InverDocs ist keine Dokumentenverwaltung: Es erspart Ihnen, Rechnungen und Beschäftigungsunterlagen Mandant für Mandant einzutreiben.',
+      useCases: [
+        'Quartalsabschluss: Fordern Sie Rechnungen und Steuerunterlagen von jedem Mandanten mit einem einzigen Link an.',
+        'Monatliche Gehaltsabrechnung: Fordern Sie fehlende Belege an, ohne einzeln anzurufen.',
+        'Neuer Mandant: Sammeln Sie alle Erstunterlagen in einem einzigen Fall.',
+      ],
+      docExamples: ['Ausweis', 'Letzte ausgestellte und erhaltene Rechnungen', 'Letzter Grundsteuerbescheid', 'Meldebescheinigung'],
+      howItWorks: [
+        { title: 'Verwaltungs-Vorlage wählen', body: 'Die Liste der erforderlichen Dokumente wird automatisch erstellt.' },
+        { title: 'Link an den Mandanten senden', body: 'Jeder Mandant lädt seine Dokumente hoch, ohne Konto oder Passwort.' },
+        { title: 'Alle Mandanten verfolgen', body: 'Sie sehen auf einen Blick, wer vor dem Abschluss noch nichts geschickt hat.' },
+      ],
+      comparisonTraditional: [
+        'Rechnungen per E-Mail Mandant für Mandant eintreiben',
+        'Abschlüsse durch ausstehende Dokumente verzögert',
+        'Nicht wissen, wer die Unterlagen des Monats geschickt hat',
+        'Dieselbe Anfrage bei jedem Abschluss wiederholen',
+      ],
+      comparisonInverdocs: [
+        'Ein Link pro Mandant, ohne Nachlaufen',
+        'Unterlagen jedes Mandanten zentralisiert',
+        'Status jedes Mandanten vor dem Abschluss sichtbar',
+        'Gleiche Vorlage jeden Monat wiederverwendbar',
+      ],
+      benefits: [
+        'Weniger Zeit mit dem Eintreiben von Dokumenten bei jedem Abschluss',
+        'Mandanten, die genau wissen, was sie schicken müssen',
+        'Unterlagen jedes Mandanten immer auffindbar',
+        'Pünktlichere Abschlüsse',
+      ],
+      pricingNote:
+        'Wir befinden uns noch im Early Access: Die endgültigen Preise werden vor dem Launch bestätigt. Melden Sie sich an, um sich die Einstiegskonditionen zu sichern.',
+      faqs: [
+        { q: 'Kann ich viele Mandanten gleichzeitig verwalten?', a: 'Ja, jeder Mandant hat seinen eigenen Fall und Link.' },
+        {
+          q: 'Müssen meine Mandanten ein Konto erstellen?',
+          a: 'Nein. Sie erhalten einen Link und laden die Dokumente direkt hoch, ohne Registrierung.',
+        },
+        { q: 'Kann ich dieselbe Liste bei jedem Abschluss verwenden?', a: 'Ja, Sie können sie einmal anpassen und als Vorlage wiederverwenden.' },
+        {
+          q: 'Wann wird es für alle verfügbar sein?',
+          a: 'Sie können es schon jetzt mit fiktiven Daten auf dieser Seite ausprobieren; der Early Access gibt Ihnen Priorität, wenn wir das vollständige Produkt öffnen.',
+        },
+      ],
+      finalCta: 'Jetzt mit einem fiktiven Steuerbüro-Fall testen',
     },
     landlord: {
       name: 'Private Vermieter',
@@ -278,6 +372,54 @@ export default {
         'Schwer zu vergleichen, wer vollständige Unterlagen hat, bevor Sie entscheiden',
       ],
       cta: "So funktioniert's für private Vermieter",
+      valueProp: 'InverDocs ist kein Ort zum Speichern von Dokumenten: Es erspart Ihnen, mit jedem Interessenten dasselbe Gespräch zu wiederholen.',
+      useCases: [
+        'Sie schalten eine Anzeige: Senden Sie denselben Link an alle, die sich am ersten Tag bewerben.',
+        'Sie vergleichen Interessenten: Sehen Sie auf einen Blick, wer bereits alle Dokumente geschickt hat.',
+        'Sie wählen den Mieter: Teilen Sie den Fall nur mit der ausgewählten Person.',
+      ],
+      docExamples: ['Ausweis des Interessenten', 'Einkommensnachweis', 'Beschäftigungsnachweis', 'Bankbürgschaft oder Bürge'],
+      howItWorks: [
+        { title: 'Vermietungs-Vorlage wählen', body: 'Die Liste der erforderlichen Dokumente wird automatisch erstellt.' },
+        { title: 'Denselben Link teilen', body: 'Jeder Interessent öffnet ihn und lädt seine eigenen Dokumente separat hoch.' },
+        { title: 'Vergleichen, wer einen vollständigen Fall hat', body: 'Sie sehen sofort, wer alles geschickt hat und wer nicht.' },
+      ],
+      comparisonTraditional: [
+        'Jedem, der schreibt, dieselbe Erklärung wiederholen',
+        'Dokumente verschiedener Interessenten im selben Chat vermischt',
+        'Nicht wissen, wer alles geschickt hat und wer nicht',
+        'Entscheiden, ohne alle Informationen zur Hand zu haben',
+      ],
+      comparisonInverdocs: [
+        'Ein Link für alle Interessenten',
+        'Dokumente jedes Interessenten automatisch getrennt',
+        'Status jedes Interessenten auf einen Blick',
+        'Einfachere Entscheidungen mit allen Informationen zusammen',
+      ],
+      benefits: [
+        'Weniger wiederholte Nachrichten pro Anzeige',
+        'Interessenten, die genau wissen, was sie schicken müssen',
+        'Einfacherer Vergleich zwischen Interessenten',
+        'Weniger Zeit, um die Vermietung abzuschließen',
+      ],
+      pricingNote:
+        'Wir befinden uns noch im Early Access: Die endgültigen Preise werden vor dem Launch bestätigt. Melden Sie sich an, um sich die Einstiegskonditionen zu sichern.',
+      faqs: [
+        {
+          q: 'Kann ich denselben Link mit mehreren Interessenten teilen?',
+          a: 'Ja, jede Person, die ihn öffnet, lädt ihre eigenen Dokumente separat hoch.',
+        },
+        { q: 'Müssen Interessenten ein Konto erstellen?', a: 'Nein. Sie öffnen den Link und laden die Dokumente direkt hoch, ohne Registrierung.' },
+        {
+          q: 'Was passiert, wenn ich viele Interessenten bekomme?',
+          a: 'Sie können den Status jedes Einzelnen im selben Fall sehen, ohne separate Gespräche zu öffnen.',
+        },
+        {
+          q: 'Wann wird es für alle verfügbar sein?',
+          a: 'Sie können es schon jetzt mit fiktiven Daten auf dieser Seite ausprobieren; der Early Access gibt Ihnen Priorität, wenn wir das vollständige Produkt öffnen.',
+        },
+      ],
+      finalCta: 'Jetzt mit einem fiktiven Mietfall testen',
     },
   },
 

@@ -238,6 +238,51 @@ export default {
         'Repetitive communication with each owner',
       ],
       cta: 'See how it works for property managers',
+      valueProp:
+        "InverDocs isn't an archive for communities: it's what saves you from chasing every owner by email for what's missing.",
+      useCases: [
+        'New community: ask each owner for the deed, property tax receipt and contact details with a single link.',
+        'Insurance renewal: request updated policies and receipts without calling community by community.',
+        'Supplier change: collect quotes and documentation from the new supplier in a single case.',
+      ],
+      docExamples: ['Property deed', 'Latest property tax receipt', 'Proof of residence', 'Community insurance policy'],
+      howItWorks: [
+        { title: 'Pick the accounting template', body: 'The list of required documents is generated automatically.' },
+        { title: 'Send the link to each owner', body: 'Each owner uploads their documents, no account or password needed.' },
+        { title: 'Track every community', body: "See at a glance which owners haven't sent anything yet." },
+      ],
+      comparisonTraditional: [
+        'Calling or writing community by community to request documents',
+        'Papers and e-mails split across several people',
+        'Not knowing who has sent the renewed insurance',
+        'Repeating the same request every year',
+      ],
+      comparisonInverdocs: [
+        'One link per owner, no phone calls',
+        "Each community's documentation centralized",
+        'Status of each owner visible at a glance',
+        'Same template reusable year after year',
+      ],
+      benefits: [
+        'Fewer calls to request paperwork',
+        'Owners who know exactly what to send',
+        "Each community's documentation always locatable",
+        'Less time lost between different communities',
+      ],
+      pricingNote: "We're still in early access: final pricing will be confirmed before launch. Sign up to lock in the early terms.",
+      faqs: [
+        { q: 'Can I manage several communities at once?', a: 'Yes, each community is an independent case with its own link per owner.' },
+        { q: 'Do owners need to create an account?', a: 'No. They receive a link and upload documents directly, with no sign-up.' },
+        {
+          q: 'Can I reuse the same document list?',
+          a: 'Yes, you can customize it once and use it as a template for future communities.',
+        },
+        {
+          q: 'When will it be available for everyone?',
+          a: 'Right now you can try it with fictitious data from this page; early access gives you priority when we open the full product.',
+        },
+      ],
+      finalCta: 'Try it now with a fictitious community case',
     },
     accounting: {
       name: 'Accounting firms',
@@ -249,6 +294,47 @@ export default {
         'Recurring employment and tax documentation',
       ],
       cta: 'See how it works for accounting firms',
+      valueProp: "InverDocs isn't document management: it's what saves you from chasing invoices and employment paperwork client by client.",
+      useCases: [
+        'Quarterly closing: request invoices and tax documentation from each client with a single link.',
+        'Monthly payroll: request missing payslips without calling one by one.',
+        'Onboarding a new client: collect all the initial documentation in a single case.',
+      ],
+      docExamples: ['ID or passport', 'Latest invoices issued and received', 'Latest property tax receipt', 'Proof of residence'],
+      howItWorks: [
+        { title: 'Pick the accounting template', body: 'The list of required documents is generated automatically.' },
+        { title: 'Send the link to the client', body: 'Each client uploads their documents, no account or password needed.' },
+        { title: 'Track every client', body: "See at a glance who hasn't sent anything yet before closing." },
+      ],
+      comparisonTraditional: [
+        'Chasing invoices by email client by client',
+        'Closings delayed by pending documents',
+        "Not knowing who has sent this month's documentation",
+        'Repeating the same request every closing',
+      ],
+      comparisonInverdocs: [
+        'One link per client, no chasing',
+        "Each client's documentation centralized",
+        'Status of each client visible before closing',
+        'Same template reusable every month',
+      ],
+      benefits: [
+        'Less time chasing documents every closing',
+        'Clients who know exactly what to send',
+        "Each client's documentation always locatable",
+        'More punctual closings',
+      ],
+      pricingNote: "We're still in early access: final pricing will be confirmed before launch. Sign up to lock in the early terms.",
+      faqs: [
+        { q: 'Can I manage many clients at once?', a: 'Yes, each client has their own independent case and link.' },
+        { q: 'Do my clients need to create an account?', a: 'No. They receive a link and upload documents directly, with no sign-up.' },
+        { q: 'Can I use the same list every closing?', a: 'Yes, you can customize it once and reuse it as a template.' },
+        {
+          q: 'When will it be available for everyone?',
+          a: 'Right now you can try it with fictitious data from this page; early access gives you priority when we open the full product.',
+        },
+      ],
+      finalCta: 'Try it now with a fictitious accounting case',
     },
     landlord: {
       name: 'Private landlords',
@@ -261,6 +347,50 @@ export default {
         'Hard to compare who has complete documentation before deciding',
       ],
       cta: 'See how it works for private landlords',
+      valueProp: "InverDocs isn't a place to store documents: it's what saves you from repeating the same conversation with every applicant.",
+      useCases: [
+        'You post a listing: send the same link to everyone who applies on the first day.',
+        "You compare applicants: see at a glance who has already sent all their documents and who hasn't.",
+        'You choose the tenant: share the case with just the person you picked.',
+      ],
+      docExamples: ["Applicant's ID or passport", 'Proof of income', 'Employment history', 'Bank guarantee or guarantor'],
+      howItWorks: [
+        { title: 'Pick the rental template', body: 'The list of required documents is generated automatically.' },
+        { title: 'Share the same link', body: 'Each applicant opens it and uploads their own documents separately.' },
+        { title: 'Compare who has a complete case', body: "See instantly who has sent everything and who hasn't." },
+      ],
+      comparisonTraditional: [
+        'Repeating the same explanation to everyone who writes',
+        "Different applicants' documents mixed in the same chat",
+        "Not knowing who has sent everything and who hasn't",
+        'Deciding without having all the information at hand',
+      ],
+      comparisonInverdocs: [
+        'One link for every applicant',
+        "Each applicant's documents separated automatically",
+        'Status of each applicant visible at a glance',
+        'Easier decisions with all the information together',
+      ],
+      benefits: [
+        'Fewer repeated messages per listing',
+        'Applicants who know exactly what to send',
+        'Easier comparison between applicants',
+        'Less time to close the rental',
+      ],
+      pricingNote: "We're still in early access: final pricing will be confirmed before launch. Sign up to lock in the early terms.",
+      faqs: [
+        { q: 'Can I share the same link with several applicants?', a: 'Yes, each person who opens it uploads their own documents separately.' },
+        { q: 'Do applicants need to create an account?', a: 'No. They open the link and upload documents directly, with no sign-up.' },
+        {
+          q: 'What happens if I get a lot of applicants?',
+          a: 'You can see each one\'s status from the same case, with no separate conversations to open.',
+        },
+        {
+          q: 'When will it be available for everyone?',
+          a: 'Right now you can try it with fictitious data from this page; early access gives you priority when we open the full product.',
+        },
+      ],
+      finalCta: 'Try it now with a fictitious rental case',
     },
   },
 
