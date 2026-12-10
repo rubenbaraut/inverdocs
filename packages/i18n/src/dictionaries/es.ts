@@ -117,6 +117,59 @@ export default {
         'Seguimiento manual de expedientes abiertos',
       ],
       cta: 'Ver cómo funciona para inmobiliarias',
+      valueProp: 'InverDocs no es un sitio donde guardar documentos: es quien te ahorra perseguirlos por correo y WhatsApp.',
+      useCases: [
+        'Alquiler: pide DNI, nóminas y contrato de trabajo al candidato con un solo enlace.',
+        'Compraventa: reclama escritura, cédula de habitabilidad y certificado energético sin perseguir al propietario por correo.',
+        'Renovación de contrato: vuelve a pedir solo los documentos caducados, sin rehacer todo el expediente.',
+      ],
+      docExamples: [
+        'DNI o NIE del candidato',
+        'Últimas 3 nóminas',
+        'Contrato de trabajo vigente',
+        'Justificante de domiciliación bancaria',
+      ],
+      howItWorks: [
+        { title: 'Elige la plantilla', body: 'Selecciona alquiler o compraventa y la lista de documentos se genera sola.' },
+        { title: 'Envía el enlace', body: 'El cliente sube los documentos con un enlace único, sin cuenta ni contraseña.' },
+        { title: 'Sigue el expediente', body: 'Ves al instante qué ha llegado y qué falta todavía.' },
+      ],
+      comparisonTraditional: [
+        'Pedir documentos uno a uno por correo o WhatsApp',
+        'Perder el hilo de quién ha enviado qué',
+        'Llamar para recordar los documentos pendientes',
+        'Rehacer todo el expediente si se pierde algún archivo',
+      ],
+      comparisonInverdocs: [
+        'Un solo enlace con toda la lista de documentos',
+        'Estado de cada documento a la vista, en tiempo real',
+        'Recordatorios sin tener que llamar',
+        'Expediente siempre accesible, sin rehacerlo',
+      ],
+      benefits: [
+        'Menos tiempo administrativo por operación',
+        'Candidatos y propietarios que saben exactamente qué les falta',
+        'Historial del expediente siempre a mano',
+        'Menos documentos perdidos entre conversaciones',
+      ],
+      pricingNote:
+        'Todavía estamos en acceso anticipado: los precios definitivos se confirmarán antes del lanzamiento. Apúntate para asegurarte las condiciones iniciales.',
+      faqs: [
+        { q: '¿Mis clientes necesitan crear una cuenta?', a: 'No. Reciben un enlace y suben los documentos directamente, sin registro.' },
+        {
+          q: '¿Puedo usar mi propia lista de documentos?',
+          a: 'Sí, puedes personalizar la lista para cada expediente, con la cantidad que necesites de cada documento.',
+        },
+        {
+          q: '¿Qué pasa con los documentos una vez recibidos?',
+          a: 'Se pueden ver desde el expediente; esta demo todavía no incluye almacenamiento a largo plazo ni integraciones con tu CRM.',
+        },
+        {
+          q: '¿Cuándo estará disponible para todos?',
+          a: 'Ahora puedes probarlo con datos ficticios desde esta página; el acceso anticipado te da prioridad cuando abramos el producto completo.',
+        },
+      ],
+      finalCta: 'Pruébalo ahora con un expediente de alquiler ficticio',
     },
     mortgage: {
       name: 'Intermediarios hipotecarios',
@@ -129,6 +182,63 @@ export default {
         'Recordatorios manuales al cliente',
       ],
       cta: 'Ver cómo funciona para intermediarios hipotecarios',
+      valueProp:
+        'InverDocs no es un gestor documental: es quien te ahorra perseguir nóminas, extractos e impuestos para cerrar el expediente.',
+      useCases: [
+        'Hipoteca para asalariado: pide nóminas, contrato y vida laboral en un solo envío.',
+        'Hipoteca para autónomo: reclama declaraciones trimestrales y renta sin ir cliente por cliente.',
+        'Doble titular: cada titular recibe su propio enlace y sube solo sus documentos.',
+      ],
+      docExamples: [
+        'Últimas 3 nóminas',
+        'Declaración de la renta',
+        'Vida laboral',
+        'Extractos bancarios de los últimos 3 meses',
+      ],
+      howItWorks: [
+        { title: 'Elige la plantilla de hipoteca', body: 'La lista de documentos necesarios se genera automáticamente.' },
+        { title: 'Envía el enlace al cliente', body: 'Cada titular sube sus documentos sin cuenta ni contraseña.' },
+        { title: 'Haz seguimiento del expediente', body: 'Sabes al instante qué documentos faltan para cerrar el dosier.' },
+      ],
+      comparisonTraditional: [
+        'Perseguir nóminas y extractos por correo o teléfono',
+        'Repetir la petición cuando un documento caduca',
+        'No saber si el cliente ya lo ha enviado todo',
+        'Dosieres incompletos que retrasan al banco',
+      ],
+      comparisonInverdocs: [
+        'Lista de documentos clara desde el primer día',
+        'Estado de cada documento, titular por titular',
+        'Avisos sin tener que llamar',
+        'Dosier completo antes de enviarlo al banco',
+      ],
+      benefits: [
+        'Menos tiempo buscando documentos antes de enviar el dosier',
+        'Clientes que saben exactamente qué les falta',
+        'Menos idas y venidas por correo',
+        'Expedientes más rápidos de cerrar',
+      ],
+      pricingNote:
+        'Precios todavía pendientes de confirmación durante el acceso anticipado. Apúntate para asegurar las condiciones iniciales.',
+      faqs: [
+        {
+          q: '¿Puedo gestionar varios titulares en el mismo expediente?',
+          a: 'Sí, cada titular puede recibir su propio enlace para subir solo los documentos que le corresponden.',
+        },
+        {
+          q: '¿Los documentos se validan automáticamente?',
+          a: 'Esta demo muestra el estado de recibido o pendiente; la validación de contenido no forma parte de la demo actual.',
+        },
+        {
+          q: '¿Se conecta con el banco o la entidad?',
+          a: 'No, ahora mismo no hay ninguna integración bancaria activa; es una demostración del flujo de recogida de documentos.',
+        },
+        {
+          q: '¿Cuándo podré usarlo con clientes reales?',
+          a: 'Todavía estamos validando el producto. Pruébalo con datos ficticios y apúntate al acceso anticipado para ser de los primeros.',
+        },
+      ],
+      finalCta: 'Pruébalo ahora con un expediente de hipoteca ficticio',
     },
     property: {
       name: 'Administradores de fincas',

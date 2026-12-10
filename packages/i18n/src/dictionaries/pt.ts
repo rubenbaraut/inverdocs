@@ -117,6 +117,59 @@ export default {
         'Acompanhamento manual dos processos abertos',
       ],
       cta: 'Ver como funciona para imobiliárias',
+      valueProp: 'A InverDocs não é um sítio para guardar documentos: é o que lhe poupa de os perseguir por e-mail e WhatsApp.',
+      useCases: [
+        'Arrendamento: peça documento de identificação, recibos de vencimento e contrato de trabalho ao candidato com um único link.',
+        'Compra e venda: solicite a escritura, a certidão de habitabilidade e o certificado energético sem perseguir o proprietário por e-mail.',
+        'Renovação de contrato: peça novamente apenas os documentos expirados, sem refazer todo o processo.',
+      ],
+      docExamples: [
+        'Documento de identificação do candidato',
+        'Últimos 3 recibos de vencimento',
+        'Contrato de trabalho em vigor',
+        'Comprovativo de domiciliação bancária',
+      ],
+      howItWorks: [
+        { title: 'Escolha o modelo', body: 'Selecione arrendamento ou compra e venda e a lista de documentos é gerada automaticamente.' },
+        { title: 'Envie o link', body: 'O cliente carrega os documentos através de um único link, sem conta nem palavra-passe.' },
+        { title: 'Acompanhe o processo', body: 'Vê instantaneamente o que já chegou e o que ainda falta.' },
+      ],
+      comparisonTraditional: [
+        'Pedir documentos um a um por e-mail ou WhatsApp',
+        'Perder o rasto de quem enviou o quê',
+        'Telefonar para recordar os documentos pendentes',
+        'Refazer todo o processo se um ficheiro se perder',
+      ],
+      comparisonInverdocs: [
+        'Um único link com toda a lista de documentos',
+        'Estado de cada documento visível em tempo real',
+        'Lembretes sem ter de telefonar',
+        'Processo sempre acessível, sem o refazer',
+      ],
+      benefits: [
+        'Menos tempo administrativo por operação',
+        'Candidatos e proprietários que sabem exatamente o que falta',
+        'Histórico do processo sempre à mão',
+        'Menos documentos perdidos entre conversas',
+      ],
+      pricingNote:
+        'Ainda estamos em acesso antecipado: os preços definitivos serão confirmados antes do lançamento. Inscreva-se para garantir as condições iniciais.',
+      faqs: [
+        { q: 'Os meus clientes precisam de criar uma conta?', a: 'Não. Recebem um link e carregam os documentos diretamente, sem registo.' },
+        {
+          q: 'Posso usar a minha própria lista de documentos?',
+          a: 'Sim, pode personalizar a lista para cada processo, com a quantidade que precisar de cada documento.',
+        },
+        {
+          q: 'O que acontece aos documentos depois de recebidos?',
+          a: 'Podem ser vistos a partir do processo; esta demonstração ainda não inclui armazenamento a longo prazo nem integrações com o seu CRM.',
+        },
+        {
+          q: 'Quando estará disponível para todos?',
+          a: 'Já pode experimentá-lo com dados fictícios nesta página; o acesso antecipado dá-lhe prioridade quando abrirmos o produto completo.',
+        },
+      ],
+      finalCta: 'Experimente agora com um processo de arrendamento fictício',
     },
     mortgage: {
       name: 'Intermediários de crédito',
@@ -129,6 +182,62 @@ export default {
         'Lembretes manuais ao cliente',
       ],
       cta: 'Ver como funciona para intermediários de crédito',
+      valueProp:
+        'A InverDocs não é uma gestão documental: é o que lhe poupa de perseguir recibos de vencimento, extratos e impostos para fechar o processo.',
+      useCases: [
+        'Crédito para trabalhador por conta de outrem: peça recibos de vencimento, contrato e declaração de situação profissional num único envio.',
+        'Crédito para trabalhador independente: solicite declarações trimestrais e anuais sem avançar cliente a cliente.',
+        'Dois titulares: cada titular recebe o seu próprio link e carrega apenas os seus documentos.',
+      ],
+      docExamples: [
+        'Últimos 3 recibos de vencimento',
+        'Declaração de IRS',
+        'Declaração de situação profissional',
+        'Extratos bancários dos últimos 3 meses',
+      ],
+      howItWorks: [
+        { title: 'Escolha o modelo de crédito', body: 'A lista de documentos necessários é gerada automaticamente.' },
+        { title: 'Envie o link ao cliente', body: 'Cada titular carrega os seus documentos sem conta nem palavra-passe.' },
+        { title: 'Acompanhe o processo', body: 'Sabe instantaneamente que documentos faltam para fechar o dossiê.' },
+      ],
+      comparisonTraditional: [
+        'Perseguir recibos de vencimento e extratos por e-mail ou telefone',
+        'Repetir o pedido quando um documento expira',
+        'Não saber se o cliente já enviou tudo',
+        'Dossiês incompletos que atrasam o banco',
+      ],
+      comparisonInverdocs: [
+        'Lista de documentos clara desde o primeiro dia',
+        'Estado de cada documento, titular a titular',
+        'Avisos automáticos sem ter de telefonar',
+        'Dossiê completo antes de o enviar ao banco',
+      ],
+      benefits: [
+        'Menos tempo à procura de documentos antes de enviar o dossiê',
+        'Clientes que sabem exatamente o que falta',
+        'Menos trocas de e-mails',
+        'Processos mais rápidos de fechar',
+      ],
+      pricingNote: 'Os preços ainda estão por confirmar durante o acesso antecipado. Inscreva-se para garantir as condições iniciais.',
+      faqs: [
+        {
+          q: 'Posso gerir vários titulares no mesmo processo?',
+          a: 'Sim, cada titular pode receber o seu próprio link para carregar apenas os documentos que lhe correspondem.',
+        },
+        {
+          q: 'Os documentos são validados automaticamente?',
+          a: 'Esta demonstração mostra o estado de recebido ou pendente de cada documento; a validação de conteúdo não faz parte da demonstração atual.',
+        },
+        {
+          q: 'Liga-se ao banco ou à instituição?',
+          a: 'Não, atualmente não há nenhuma integração bancária ativa; é uma demonstração do fluxo de recolha de documentos.',
+        },
+        {
+          q: 'Quando poderei usá-lo com clientes reais?',
+          a: 'Ainda estamos a validar o produto. Experimente-o com dados fictícios e inscreva-se no acesso antecipado para ser dos primeiros.',
+        },
+      ],
+      finalCta: 'Experimente agora com um processo de crédito fictício',
     },
     property: {
       name: 'Administradores de condomínios',

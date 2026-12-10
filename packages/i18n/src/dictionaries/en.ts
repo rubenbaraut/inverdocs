@@ -117,6 +117,53 @@ export default {
         'Manually tracking open cases',
       ],
       cta: 'See how it works for real estate agencies',
+      valueProp: "InverDocs isn't a place to store documents: it's what saves you from chasing them over email and WhatsApp.",
+      useCases: [
+        'Renting: ask the applicant for ID, payslips and employment contract with a single link.',
+        'Selling: request the deed, habitability certificate and energy certificate without chasing the owner by email.',
+        "Lease renewal: ask again only for the documents that expired, without rebuilding the whole case.",
+      ],
+      docExamples: ["Applicant's ID or passport", 'Last 3 payslips', 'Current employment contract', 'Proof of bank direct debit'],
+      howItWorks: [
+        { title: 'Pick a template', body: 'Select renting or selling and the document list is generated for you.' },
+        { title: 'Send the link', body: 'The client uploads the documents through a single link, no account or password needed.' },
+        { title: 'Track the case', body: "See instantly what has arrived and what's still missing." },
+      ],
+      comparisonTraditional: [
+        'Asking for documents one by one over email or WhatsApp',
+        'Losing track of who sent what',
+        'Calling to remind people about pending documents',
+        'Rebuilding the whole case if a file goes missing',
+      ],
+      comparisonInverdocs: [
+        'One link with the whole document list',
+        'Status of each document, visible in real time',
+        'Reminders without having to call',
+        'Case always accessible, never rebuilt from scratch',
+      ],
+      benefits: [
+        'Less admin time per deal',
+        "Applicants and owners who know exactly what's missing",
+        'Case history always at hand',
+        'Fewer documents lost between conversations',
+      ],
+      pricingNote: "We're still in early access: final pricing will be confirmed before launch. Sign up to lock in the early terms.",
+      faqs: [
+        { q: 'Do my clients need to create an account?', a: 'No. They receive a link and upload documents directly, with no sign-up.' },
+        {
+          q: 'Can I use my own document list?',
+          a: 'Yes, you can customize the list for each case, with the quantity you need of each document.',
+        },
+        {
+          q: 'What happens to the documents once received?',
+          a: "They can be viewed from the case; this demo doesn't yet include long-term storage or CRM integrations.",
+        },
+        {
+          q: 'When will it be available for everyone?',
+          a: 'Right now you can try it with fictitious data from this page; early access gives you priority when we open the full product.',
+        },
+      ],
+      finalCta: 'Try it now with a fictitious rental case',
     },
     mortgage: {
       name: 'Mortgage brokers',
@@ -129,6 +176,57 @@ export default {
         'Manual reminders to clients',
       ],
       cta: 'See how it works for mortgage brokers',
+      valueProp:
+        "InverDocs isn't document management: it's what saves you from chasing payslips, statements and tax returns to close the case.",
+      useCases: [
+        'Mortgage for employees: request payslips, contract and employment history in a single send.',
+        'Mortgage for self-employed: request quarterly and annual tax returns without going client by client.',
+        'Joint applicants: each applicant gets their own link and uploads only their own documents.',
+      ],
+      docExamples: ['Last 3 payslips', 'Income tax return', 'Employment history', 'Bank statements from the last 3 months'],
+      howItWorks: [
+        { title: 'Pick the mortgage template', body: 'The list of required documents is generated automatically.' },
+        { title: 'Send the link to the client', body: 'Each applicant uploads their documents, no account or password needed.' },
+        { title: 'Track the case', body: 'See instantly which documents are still missing to close the file.' },
+      ],
+      comparisonTraditional: [
+        'Chasing payslips and statements by email or phone',
+        'Repeating the request when a document expires',
+        "Not knowing whether the client has sent everything",
+        'Incomplete files that delay the bank',
+      ],
+      comparisonInverdocs: [
+        'A clear document list from day one',
+        'Status of each document, applicant by applicant',
+        'Automatic reminders without calling',
+        'Complete file before sending it to the bank',
+      ],
+      benefits: [
+        'Less time hunting for documents before sending the file',
+        "Clients who know exactly what's missing",
+        'Fewer back-and-forth emails',
+        'Faster cases to close',
+      ],
+      pricingNote: 'Pricing is still pending confirmation during early access. Sign up to lock in the early terms.',
+      faqs: [
+        {
+          q: 'Can I manage several applicants on the same case?',
+          a: 'Yes, each applicant can receive their own link to upload only the documents that are theirs.',
+        },
+        {
+          q: 'Are documents validated automatically?',
+          a: "This demo shows each document's status as received or pending; content validation isn't part of the current demo.",
+        },
+        {
+          q: 'Does it connect to the bank or lender?',
+          a: "No, there's no active banking integration right now; it's a demonstration of the document-collection flow.",
+        },
+        {
+          q: 'When can I use it with real clients?',
+          a: "We're still validating the product. Try it with fictitious data and sign up for early access to be among the first.",
+        },
+      ],
+      finalCta: 'Try it now with a fictitious mortgage case',
     },
     property: {
       name: 'Property managers',

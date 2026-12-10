@@ -193,6 +193,11 @@ const templateDocuments = Object.fromEntries(
 		}
 
 		templateSelect?.addEventListener('change', renderPreview);
+
+		const requestedTemplate = new URLSearchParams(window.location.search).get('template');
+		if (templateSelect && requestedTemplate && requestedTemplate in templateDocuments) {
+			templateSelect.value = requestedTemplate;
+		}
 		renderPreview();
 
 		app.querySelector('[data-action="customize"]')?.addEventListener('click', () => {

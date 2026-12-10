@@ -14,6 +14,19 @@ export interface SectorContent {
   intro: string;
   painPoints: string[];
   cta: string;
+  /** Campos extendidos (landing comercial completa) — opcionales: solo se
+   * rellenan para los sectores prioritarios (inmobiliarias, hipotecario);
+   * el resto sigue mostrando la versión mínima (hero + pain points). */
+  valueProp?: string;
+  useCases?: string[];
+  docExamples?: string[];
+  howItWorks?: { title: string; body: string }[];
+  comparisonTraditional?: string[];
+  comparisonInverdocs?: string[];
+  benefits?: string[];
+  pricingNote?: string;
+  faqs?: { q: string; a: string }[];
+  finalCta?: string;
 }
 
 export interface PricingPlan {

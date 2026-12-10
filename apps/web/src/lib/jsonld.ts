@@ -55,3 +55,17 @@ export function breadcrumbJsonLd(locale: Locale, items: BreadcrumbItem[]) {
     })),
   };
 }
+
+// Reutiliza las mismas FAQ que ya se muestran en la página (nunca preguntas
+// inventadas solo para SEO) — PRODUCT_SPEC.md pide FAQPage sin datos ficticios.
+export function faqJsonLd(faqs: { q: string; a: string }[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((faq) => ({
+      '@type': 'Question',
+      name: faq.q,
+      acceptedAnswer: { '@type': 'Answer', text: faq.a },
+    })),
+  };
+}

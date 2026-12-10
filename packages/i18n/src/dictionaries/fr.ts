@@ -120,6 +120,63 @@ export default {
         'Suivi manuel des dossiers ouverts',
       ],
       cta: 'Voir comment ça marche pour les agences immobilières',
+      valueProp:
+        "InverDocs n'est pas un endroit où stocker des documents : c'est ce qui vous évite de les réclamer par e-mail et WhatsApp.",
+      useCases: [
+        "Location : demandez pièce d'identité, bulletins de salaire et contrat de travail au candidat avec un seul lien.",
+        "Vente : réclamez l'acte, le certificat d'habitabilité et le diagnostic énergétique sans relancer le propriétaire par e-mail.",
+        'Renouvellement de bail : redemandez uniquement les documents expirés, sans refaire tout le dossier.',
+      ],
+      docExamples: [
+        "Pièce d'identité du candidat",
+        '3 derniers bulletins de salaire',
+        'Contrat de travail en cours',
+        'Justificatif de domiciliation bancaire',
+      ],
+      howItWorks: [
+        { title: 'Choisissez le modèle', body: 'Sélectionnez location ou vente et la liste de documents se génère toute seule.' },
+        { title: 'Envoyez le lien', body: 'Le client dépose les documents via un lien unique, sans compte ni mot de passe.' },
+        { title: 'Suivez le dossier', body: 'Vous voyez instantanément ce qui est arrivé et ce qui manque encore.' },
+      ],
+      comparisonTraditional: [
+        'Demander les documents un par un par e-mail ou WhatsApp',
+        'Perdre le fil de qui a envoyé quoi',
+        'Appeler pour rappeler les documents en attente',
+        'Refaire tout le dossier si un fichier se perd',
+      ],
+      comparisonInverdocs: [
+        'Un seul lien avec toute la liste de documents',
+        'Statut de chaque document visible en temps réel',
+        'Rappels sans avoir à téléphoner',
+        'Dossier toujours accessible, jamais à refaire',
+      ],
+      benefits: [
+        'Moins de temps administratif par opération',
+        'Candidats et propriétaires qui savent exactement ce qui manque',
+        'Historique du dossier toujours à portée de main',
+        'Moins de documents perdus entre les échanges',
+      ],
+      pricingNote:
+        "Nous sommes encore en accès anticipé : les tarifs définitifs seront confirmés avant le lancement. Inscrivez-vous pour garantir les conditions initiales.",
+      faqs: [
+        {
+          q: 'Mes clients doivent-ils créer un compte ?',
+          a: 'Non. Ils reçoivent un lien et déposent les documents directement, sans inscription.',
+        },
+        {
+          q: 'Puis-je utiliser ma propre liste de documents ?',
+          a: 'Oui, vous pouvez personnaliser la liste pour chaque dossier, avec la quantité nécessaire pour chaque document.',
+        },
+        {
+          q: 'Que deviennent les documents une fois reçus ?',
+          a: "Ils sont consultables depuis le dossier ; cette démo n'inclut pas encore de stockage à long terme ni d'intégrations avec votre CRM.",
+        },
+        {
+          q: 'Quand sera-ce disponible pour tout le monde ?',
+          a: "Vous pouvez déjà l'essayer avec des données fictives depuis cette page ; l'accès anticipé vous donne la priorité à l'ouverture du produit complet.",
+        },
+      ],
+      finalCta: 'Essayez-le maintenant avec un dossier de location fictif',
     },
     mortgage: {
       name: 'Courtiers hypothécaires',
@@ -132,6 +189,62 @@ export default {
         'Rappels manuels au client',
       ],
       cta: 'Voir comment ça marche pour les courtiers hypothécaires',
+      valueProp:
+        "InverDocs n'est pas un gestionnaire de documents : c'est ce qui vous évite de courir après bulletins de salaire, relevés et impôts pour boucler le dossier.",
+      useCases: [
+        'Prêt pour salarié : demandez bulletins de salaire, contrat et attestation d\'emploi en un seul envoi.',
+        'Prêt pour indépendant : réclamez les déclarations fiscales trimestrielles et annuelles sans passer client par client.',
+        'Co-emprunteurs : chaque emprunteur reçoit son propre lien et dépose uniquement ses documents.',
+      ],
+      docExamples: [
+        '3 derniers bulletins de salaire',
+        'Déclaration de revenus',
+        "Attestation d'emploi",
+        'Relevés bancaires des 3 derniers mois',
+      ],
+      howItWorks: [
+        { title: 'Choisissez le modèle de prêt', body: 'La liste des documents nécessaires se génère automatiquement.' },
+        { title: 'Envoyez le lien au client', body: 'Chaque emprunteur dépose ses documents sans compte ni mot de passe.' },
+        { title: 'Suivez le dossier', body: 'Vous savez instantanément quels documents manquent pour boucler le dossier.' },
+      ],
+      comparisonTraditional: [
+        'Courir après bulletins de salaire et relevés par e-mail ou téléphone',
+        'Répéter la demande quand un document expire',
+        "Ne pas savoir si le client a tout envoyé",
+        'Dossiers incomplets qui retardent la banque',
+      ],
+      comparisonInverdocs: [
+        'Liste de documents claire dès le premier jour',
+        'Statut de chaque document, emprunteur par emprunteur',
+        'Rappels automatiques sans téléphoner',
+        "Dossier complet avant de l'envoyer à la banque",
+      ],
+      benefits: [
+        "Moins de temps à chercher des documents avant d'envoyer le dossier",
+        'Clients qui savent exactement ce qui manque',
+        "Moins d'allers-retours par e-mail",
+        'Dossiers bouclés plus vite',
+      ],
+      pricingNote: "Les tarifs restent à confirmer pendant l'accès anticipé. Inscrivez-vous pour garantir les conditions initiales.",
+      faqs: [
+        {
+          q: 'Puis-je gérer plusieurs emprunteurs sur le même dossier ?',
+          a: 'Oui, chaque emprunteur peut recevoir son propre lien pour déposer uniquement les documents qui le concernent.',
+        },
+        {
+          q: 'Les documents sont-ils validés automatiquement ?',
+          a: "Cette démo affiche le statut reçu ou en attente de chaque document ; la validation du contenu ne fait pas partie de la démo actuelle.",
+        },
+        {
+          q: "Est-ce connecté à la banque ou à l'organisme ?",
+          a: "Non, il n'y a actuellement aucune intégration bancaire active ; c'est une démonstration du flux de collecte de documents.",
+        },
+        {
+          q: 'Quand pourrai-je l\'utiliser avec de vrais clients ?',
+          a: "Nous sommes encore en phase de validation du produit. Essayez-le avec des données fictives et inscrivez-vous à l'accès anticipé pour être parmi les premiers.",
+        },
+      ],
+      finalCta: 'Essayez-le maintenant avec un dossier de prêt fictif',
     },
     property: {
       name: 'Syndics de copropriété',

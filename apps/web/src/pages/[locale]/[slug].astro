@@ -15,7 +15,7 @@ import IntegrationsSection from '../../components/IntegrationsSection.astro';
 import ContactSection from '../../components/ContactSection.astro';
 import DemoSection from '../../components/DemoSection.astro';
 import LegalPageSection from '../../components/LegalPageSection.astro';
-import { breadcrumbJsonLd, webPageJsonLd, type BreadcrumbItem } from '../../lib/jsonld';
+import { breadcrumbJsonLd, faqJsonLd, webPageJsonLd, type BreadcrumbItem } from '../../lib/jsonld';
 import {
   LOCALES,
   ROUTES,
@@ -133,6 +133,13 @@ const breadcrumbs: Record<RouteId, BreadcrumbItem[]> = {
 // SITE_INDEXABLE (ver packages/i18n/src/legal.ts).
 const LEGAL_ROUTE_IDS: RouteId[] = ['legal-notice', 'privacy'];
 const forceNoindex = LEGAL_ROUTE_IDS.includes(routeId) && !LEGAL_IDENTITY_COMPLETE;
+
+// FAQPage solo cuando el sector tiene FAQ reales en el contenido (sectores
+// prioritarios); el resto de páginas no añade este schema.
+const sectorFaqs =
+  SECTOR_ROUTE_IDS.includes(routeId as (typeof SECTOR_ROUTE_IDS)[number])
+    ? dict.sectors[SECTOR_ROUTE_TO_ID[routeId as (typeof SECTOR_ROUTE_IDS)[number]]].faqs
+    : undefined;
 ---
 
 <html lang={locale}>
@@ -146,6 +153,7 @@ const forceNoindex = LEGAL_ROUTE_IDS.includes(routeId) && !LEGAL_IDENTITY_COMPLE
 			jsonLd={[
 				webPageJsonLd(locale, routeId, titles[routeId], descriptions[routeId]),
 				breadcrumbJsonLd(locale, breadcrumbs[routeId]),
+				...(sectorFaqs ? [faqJsonLd(sectorFaqs)] : []),
 			]}
 		/>
 	</head>

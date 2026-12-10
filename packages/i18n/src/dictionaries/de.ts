@@ -117,6 +117,62 @@ export default {
         'Manuelle Verfolgung offener Fälle',
       ],
       cta: "So funktioniert's für Immobilienmakler",
+      valueProp: 'InverDocs ist kein Ort zum Speichern von Dokumenten: Es erspart Ihnen, sie per E-Mail und WhatsApp einzutreiben.',
+      useCases: [
+        'Vermietung: Fordern Sie Ausweis, Gehaltsabrechnungen und Arbeitsvertrag mit einem einzigen Link vom Interessenten an.',
+        'Verkauf: Fordern Sie Grundbuchauszug, Bewohnbarkeitsbescheinigung und Energieausweis an, ohne dem Eigentümer per E-Mail nachzulaufen.',
+        'Vertragsverlängerung: Fordern Sie nur die abgelaufenen Dokumente erneut an, ohne den ganzen Fall neu aufzubauen.',
+      ],
+      docExamples: [
+        'Ausweis oder Aufenthaltstitel des Interessenten',
+        'Letzte 3 Gehaltsabrechnungen',
+        'Aktueller Arbeitsvertrag',
+        'Nachweis der Bankeinzugsermächtigung',
+      ],
+      howItWorks: [
+        { title: 'Vorlage wählen', body: 'Wählen Sie Vermietung oder Verkauf, die Dokumentenliste wird automatisch erstellt.' },
+        { title: 'Link senden', body: 'Der Kunde lädt die Dokumente über einen einzigen Link hoch, ohne Konto oder Passwort.' },
+        { title: 'Fall verfolgen', body: 'Sie sehen sofort, was eingegangen ist und was noch fehlt.' },
+      ],
+      comparisonTraditional: [
+        'Dokumente einzeln per E-Mail oder WhatsApp anfordern',
+        'Den Überblick verlieren, wer was geschickt hat',
+        'Anrufen, um an ausstehende Dokumente zu erinnern',
+        'Den ganzen Fall neu aufbauen, wenn eine Datei verloren geht',
+      ],
+      comparisonInverdocs: [
+        'Ein einziger Link mit der kompletten Dokumentenliste',
+        'Status jedes Dokuments in Echtzeit sichtbar',
+        'Erinnerungen, ohne anrufen zu müssen',
+        'Fall immer zugänglich, nie neu aufzubauen',
+      ],
+      benefits: [
+        'Weniger Verwaltungsaufwand pro Abschluss',
+        'Interessenten und Eigentümer wissen genau, was fehlt',
+        'Fallverlauf immer griffbereit',
+        'Weniger Dokumente, die in Konversationen verloren gehen',
+      ],
+      pricingNote:
+        'Wir befinden uns noch im Early Access: Die endgültigen Preise werden vor dem Launch bestätigt. Melden Sie sich an, um sich die Einstiegskonditionen zu sichern.',
+      faqs: [
+        {
+          q: 'Müssen meine Kunden ein Konto erstellen?',
+          a: 'Nein. Sie erhalten einen Link und laden die Dokumente direkt hoch, ohne Registrierung.',
+        },
+        {
+          q: 'Kann ich meine eigene Dokumentenliste verwenden?',
+          a: 'Ja, Sie können die Liste für jeden Fall anpassen, mit der benötigten Menge je Dokument.',
+        },
+        {
+          q: 'Was passiert mit den Dokumenten nach Eingang?',
+          a: 'Sie können im Fall eingesehen werden; diese Demo umfasst noch keine Langzeitspeicherung oder CRM-Integrationen.',
+        },
+        {
+          q: 'Wann wird es für alle verfügbar sein?',
+          a: 'Sie können es schon jetzt mit fiktiven Daten auf dieser Seite ausprobieren; der Early Access gibt Ihnen Priorität, wenn wir das vollständige Produkt öffnen.',
+        },
+      ],
+      finalCta: 'Jetzt mit einem fiktiven Mietfall testen',
     },
     mortgage: {
       name: 'Hypothekenmakler',
@@ -129,6 +185,63 @@ export default {
         'Manuelle Erinnerungen an Kunden',
       ],
       cta: "So funktioniert's für Hypothekenmakler",
+      valueProp:
+        'InverDocs ist keine Dokumentenverwaltung: Es erspart Ihnen, Gehaltsabrechnungen, Kontoauszüge und Steuerunterlagen einzutreiben, um den Fall abzuschließen.',
+      useCases: [
+        'Finanzierung für Angestellte: Fordern Sie Gehaltsabrechnungen, Vertrag und Beschäftigungsnachweis in einer einzigen Anfrage an.',
+        'Finanzierung für Selbstständige: Fordern Sie Quartals- und Jahressteuererklärungen an, ohne Kunde für Kunde vorzugehen.',
+        'Mehrere Darlehensnehmer: Jeder Darlehensnehmer erhält seinen eigenen Link und lädt nur seine eigenen Dokumente hoch.',
+      ],
+      docExamples: [
+        'Letzte 3 Gehaltsabrechnungen',
+        'Steuererklärung',
+        'Beschäftigungsnachweis',
+        'Kontoauszüge der letzten 3 Monate',
+      ],
+      howItWorks: [
+        { title: 'Finanzierungs-Vorlage wählen', body: 'Die Liste der erforderlichen Dokumente wird automatisch erstellt.' },
+        { title: 'Link an den Kunden senden', body: 'Jeder Darlehensnehmer lädt seine Dokumente hoch, ohne Konto oder Passwort.' },
+        { title: 'Fall verfolgen', body: 'Sie sehen sofort, welche Dokumente noch fehlen, um die Akte abzuschließen.' },
+      ],
+      comparisonTraditional: [
+        'Gehaltsabrechnungen und Kontoauszüge per E-Mail oder Telefon eintreiben',
+        'Die Anfrage wiederholen, wenn ein Dokument abläuft',
+        'Nicht wissen, ob der Kunde schon alles geschickt hat',
+        'Unvollständige Akten, die die Bank verzögern',
+      ],
+      comparisonInverdocs: [
+        'Klare Dokumentenliste von Tag eins an',
+        'Status jedes Dokuments, pro Darlehensnehmer',
+        'Automatische Erinnerungen ohne Anrufe',
+        'Vollständige Akte, bevor sie an die Bank geht',
+      ],
+      benefits: [
+        'Weniger Zeit mit der Suche nach Dokumenten, bevor die Akte verschickt wird',
+        'Kunden wissen genau, was fehlt',
+        'Weniger Hin und Her per E-Mail',
+        'Schnellere Fallabschlüsse',
+      ],
+      pricingNote:
+        'Die Preise stehen während des Early Access noch nicht endgültig fest. Melden Sie sich an, um sich die Einstiegskonditionen zu sichern.',
+      faqs: [
+        {
+          q: 'Kann ich mehrere Darlehensnehmer im selben Fall verwalten?',
+          a: 'Ja, jeder Darlehensnehmer kann seinen eigenen Link erhalten, um nur die ihn betreffenden Dokumente hochzuladen.',
+        },
+        {
+          q: 'Werden Dokumente automatisch validiert?',
+          a: 'Diese Demo zeigt den Status jedes Dokuments als eingegangen oder ausstehend; die Inhaltsprüfung ist nicht Teil der aktuellen Demo.',
+        },
+        {
+          q: 'Ist es mit der Bank oder dem Institut verbunden?',
+          a: 'Nein, aktuell gibt es keine aktive Bankintegration; es ist eine Demonstration des Dokumentensammel-Ablaufs.',
+        },
+        {
+          q: 'Wann kann ich es mit echten Kunden nutzen?',
+          a: 'Wir validieren das Produkt noch. Testen Sie es mit fiktiven Daten und melden Sie sich für den Early Access an, um einer der ersten zu sein.',
+        },
+      ],
+      finalCta: 'Jetzt mit einem fiktiven Finanzierungsfall testen',
     },
     property: {
       name: 'Hausverwaltungen',

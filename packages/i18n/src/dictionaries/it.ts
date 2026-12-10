@@ -117,6 +117,59 @@ export default {
         'Monitoraggio manuale delle pratiche aperte',
       ],
       cta: 'Scopri come funziona per le agenzie immobiliari',
+      valueProp: "InverDocs non è un posto dove archiviare documenti: è ciò che ti evita di rincorrerli via e-mail e WhatsApp.",
+      useCases: [
+        "Affitto: chiedi documento d'identità, buste paga e contratto di lavoro al candidato con un solo link.",
+        'Compravendita: richiedi atto, certificato di abitabilità e attestato di prestazione energetica senza rincorrere il proprietario via e-mail.',
+        'Rinnovo del contratto: richiedi di nuovo solo i documenti scaduti, senza ricostruire tutta la pratica.',
+      ],
+      docExamples: [
+        "Documento d'identità del candidato",
+        'Ultime 3 buste paga',
+        'Contratto di lavoro in corso',
+        'Attestazione di domiciliazione bancaria',
+      ],
+      howItWorks: [
+        { title: 'Scegli il modello', body: 'Seleziona affitto o compravendita e la lista dei documenti si genera da sola.' },
+        { title: 'Invia il link', body: 'Il cliente carica i documenti tramite un link unico, senza account né password.' },
+        { title: 'Segui la pratica', body: "Vedi all'istante cosa è arrivato e cosa manca ancora." },
+      ],
+      comparisonTraditional: [
+        'Chiedere i documenti uno a uno via e-mail o WhatsApp',
+        'Perdere il filo di chi ha inviato cosa',
+        'Telefonare per ricordare i documenti mancanti',
+        'Ricostruire tutta la pratica se si perde un file',
+      ],
+      comparisonInverdocs: [
+        'Un solo link con tutta la lista dei documenti',
+        'Stato di ogni documento visibile in tempo reale',
+        'Promemoria senza bisogno di telefonare',
+        'Pratica sempre accessibile, senza doverla ricostruire',
+      ],
+      benefits: [
+        'Meno tempo amministrativo per ogni trattativa',
+        'Candidati e proprietari che sanno esattamente cosa manca',
+        'Storico della pratica sempre a portata di mano',
+        'Meno documenti persi tra le conversazioni',
+      ],
+      pricingNote:
+        'Siamo ancora in accesso anticipato: i prezzi definitivi saranno confermati prima del lancio. Iscriviti per assicurarti le condizioni iniziali.',
+      faqs: [
+        { q: 'I miei clienti devono creare un account?', a: 'No. Ricevono un link e caricano i documenti direttamente, senza registrazione.' },
+        {
+          q: 'Posso usare una mia lista personalizzata di documenti?',
+          a: 'Sì, puoi personalizzare la lista per ogni pratica, con la quantità che ti serve per ogni documento.',
+        },
+        {
+          q: 'Cosa succede ai documenti una volta ricevuti?',
+          a: "Si possono vedere dalla pratica; questa demo non include ancora l'archiviazione a lungo termine né integrazioni con il tuo CRM.",
+        },
+        {
+          q: 'Quando sarà disponibile per tutti?',
+          a: "Puoi già provarlo con dati fittizi da questa pagina; l'accesso anticipato ti dà priorità quando apriremo il prodotto completo.",
+        },
+      ],
+      finalCta: 'Provalo ora con una pratica di affitto fittizia',
     },
     mortgage: {
       name: 'Mediatori creditizi',
@@ -129,6 +182,62 @@ export default {
         'Promemoria manuali al cliente',
       ],
       cta: 'Scopri come funziona per i mediatori creditizi',
+      valueProp:
+        "InverDocs non è una gestione documentale: è ciò che ti evita di rincorrere buste paga, estratti conto e documenti fiscali per chiudere la pratica.",
+      useCases: [
+        'Mutuo per lavoratore dipendente: chiedi buste paga, contratto e attestato di servizio in un solo invio.',
+        'Mutuo per lavoratore autonomo: richiedi dichiarazioni trimestrali e annuali senza procedere cliente per cliente.',
+        'Doppio richiedente: ogni richiedente riceve il proprio link e carica solo i propri documenti.',
+      ],
+      docExamples: [
+        'Ultime 3 buste paga',
+        'Dichiarazione dei redditi',
+        'Attestato di servizio',
+        'Estratti conto degli ultimi 3 mesi',
+      ],
+      howItWorks: [
+        { title: 'Scegli il modello di mutuo', body: 'La lista dei documenti necessari si genera automaticamente.' },
+        { title: 'Invia il link al cliente', body: 'Ogni richiedente carica i propri documenti senza account né password.' },
+        { title: 'Segui la pratica', body: "Sai all'istante quali documenti mancano per chiudere il dossier." },
+      ],
+      comparisonTraditional: [
+        'Rincorrere buste paga ed estratti conto via e-mail o telefono',
+        'Ripetere la richiesta quando un documento scade',
+        'Non sapere se il cliente ha già inviato tutto',
+        'Dossier incompleti che ritardano la banca',
+      ],
+      comparisonInverdocs: [
+        'Lista dei documenti chiara dal primo giorno',
+        'Stato di ogni documento, richiedente per richiedente',
+        'Promemoria automatici senza telefonare',
+        'Dossier completo prima di inviarlo alla banca',
+      ],
+      benefits: [
+        'Meno tempo a cercare documenti prima di inviare il dossier',
+        'Clienti che sanno esattamente cosa manca',
+        'Meno scambi di e-mail avanti e indietro',
+        'Pratiche più veloci da chiudere',
+      ],
+      pricingNote: "I prezzi sono ancora da confermare durante l'accesso anticipato. Iscriviti per assicurarti le condizioni iniziali.",
+      faqs: [
+        {
+          q: 'Posso gestire più richiedenti nella stessa pratica?',
+          a: 'Sì, ogni richiedente può ricevere il proprio link per caricare solo i documenti che gli competono.',
+        },
+        {
+          q: 'I documenti vengono validati automaticamente?',
+          a: 'Questa demo mostra lo stato di ricevuto o in attesa di ogni documento; la validazione del contenuto non fa parte della demo attuale.',
+        },
+        {
+          q: "Si collega alla banca o all'istituto?",
+          a: "No, al momento non c'è nessuna integrazione bancaria attiva; è una dimostrazione del flusso di raccolta documenti.",
+        },
+        {
+          q: 'Quando potrò usarlo con clienti reali?',
+          a: "Stiamo ancora validando il prodotto. Provalo con dati fittizi e iscriviti all'accesso anticipato per essere tra i primi.",
+        },
+      ],
+      finalCta: 'Provalo ora con una pratica di mutuo fittizia',
     },
     property: {
       name: 'Amministratori di condominio',

@@ -117,6 +117,62 @@ export default {
         "Seguiment manual d'expedients oberts",
       ],
       cta: 'Veure com funciona per a immobiliàries',
+      valueProp: "InverDocs no és un lloc on guardar documents: és qui t'estalvia perseguir-los per correu i WhatsApp.",
+      useCases: [
+        'Lloguer: demana DNI, nòmines i contracte de feina al candidat amb un sol enllaç.',
+        "Compravenda: reclama escriptura, cèdula d'habitabilitat i certificat energètic sense perseguir el propietari per correu.",
+        "Renovació de contracte: torna a demanar només els documents caducats, sense refer tot l'expedient.",
+      ],
+      docExamples: [
+        'DNI o NIE del candidat',
+        'Últimes 3 nòmines',
+        'Contracte de feina vigent',
+        'Justificant de domiciliació bancària',
+      ],
+      howItWorks: [
+        { title: 'Tria la plantilla', body: 'Selecciona lloguer o compravenda i la llista de documents es genera sola.' },
+        { title: "Envia l'enllaç", body: 'El client puja els documents amb un enllaç únic, sense compte ni contrasenya.' },
+        { title: "Segueix l'expedient", body: "Veus a l'instant què ha arribat i què falta encara." },
+      ],
+      comparisonTraditional: [
+        'Demanar documents un per un per correu o WhatsApp',
+        'Perdre el fil de qui ha enviat què',
+        'Trucar per recordar els documents pendents',
+        "Refer tot l'expedient si es perd algun fitxer",
+      ],
+      comparisonInverdocs: [
+        'Un sol enllaç amb tota la llista de documents',
+        'Estat de cada document a la vista, en temps real',
+        'Recordatoris sense haver de trucar',
+        'Expedient sempre accessible, sense refer-lo',
+      ],
+      benefits: [
+        'Menys temps administratiu per operació',
+        'Candidats i propietaris que saben exactament què els falta',
+        "Historial de l'expedient sempre a mà",
+        'Menys documents perduts entre converses',
+      ],
+      pricingNote:
+        "Encara estem en accés anticipat: els preus definitius es confirmaran abans del llançament. Apunta't per assegurar-te les condicions inicials.",
+      faqs: [
+        {
+          q: 'Els meus clients necessiten crear un compte?',
+          a: 'No. Reben un enllaç i pugen els documents directament, sense registre.',
+        },
+        {
+          q: 'Puc fer servir la meva pròpia llista de documents?',
+          a: 'Sí, pots personalitzar la llista per cada expedient, amb la quantitat que necessitis de cada document.',
+        },
+        {
+          q: 'Què passa amb els documents un cop rebuts?',
+          a: "Es poden veure des de l'expedient; aquesta demo encara no inclou emmagatzematge a llarg termini ni integracions amb el teu CRM.",
+        },
+        {
+          q: 'Quan estarà disponible per a tothom?',
+          a: "Ara pots provar-ho amb dades fictícies des d'aquesta pàgina; l'accés anticipat et dona prioritat quan obrim el producte complet.",
+        },
+      ],
+      finalCta: 'Prova-ho ara amb un expedient de lloguer fictici',
     },
     mortgage: {
       name: 'Intermediaris hipotecaris',
@@ -129,6 +185,63 @@ export default {
         'Recordatoris manuals al client',
       ],
       cta: 'Veure com funciona per a intermediaris hipotecaris',
+      valueProp:
+        "InverDocs no és un gestor documental: és qui t'estalvia perseguir nòmines, extractes i impostos per tancar l'expedient.",
+      useCases: [
+        'Hipoteca per a assalariat: demana nòmines, contracte i vida laboral en un sol enviament.',
+        'Hipoteca per a autònom: reclama declaracions trimestrals i renda sense anar client per client.',
+        'Doble titular: cada titular rep el seu propi enllaç i puja només els seus documents.',
+      ],
+      docExamples: [
+        'Últimes 3 nòmines',
+        'Declaració de la renda',
+        'Vida laboral',
+        'Extractes bancaris dels últims 3 mesos',
+      ],
+      howItWorks: [
+        { title: "Tria la plantilla d'hipoteca", body: 'La llista de documents necessaris es genera automàticament.' },
+        { title: "Envia l'enllaç al client", body: 'Cada titular puja els seus documents sense compte ni contrasenya.' },
+        { title: "Fes seguiment de l'expedient", body: 'Saps a l\'instant quins documents falten per tancar el dossier.' },
+      ],
+      comparisonTraditional: [
+        'Perseguir nòmines i extractes per correu o telèfon',
+        'Repetir la petició quan un document caduca',
+        'No saber si el client ja ho ha enviat tot',
+        'Dossiers incomplets que endarrereixen el banc',
+      ],
+      comparisonInverdocs: [
+        'Llista de documents clara des del primer dia',
+        'Estat de cada document, titular per titular',
+        'Avisos sense haver de trucar',
+        "Dossier complet abans d'enviar-lo al banc",
+      ],
+      benefits: [
+        "Menys temps buscant documents abans d'enviar el dossier",
+        'Clients que saben exactament què els falta',
+        'Menys anades i vingudes per correu',
+        'Expedients més ràpids de tancar',
+      ],
+      pricingNote:
+        "Preus encara pendents de confirmació durant l'accés anticipat. Apunta't per assegurar les condicions inicials.",
+      faqs: [
+        {
+          q: 'Puc gestionar diversos titulars en el mateix expedient?',
+          a: 'Sí, cada titular pot rebre el seu propi enllaç per pujar només els documents que li corresponen.',
+        },
+        {
+          q: 'Els documents es validen automàticament?',
+          a: "Aquesta demo mostra l'estat de rebut o pendent; la validació de contingut no forma part de la demo actual.",
+        },
+        {
+          q: "Es connecta amb el banc o l'entitat?",
+          a: 'No, ara mateix no hi ha cap integració bancària activa; és una demostració del flux de recollida de documents.',
+        },
+        {
+          q: 'Quan podré fer-ho servir amb clients reals?',
+          a: "Encara estem validant el producte. Prova-ho amb dades fictícies i apunta't a l'accés anticipat per ser dels primers.",
+        },
+      ],
+      finalCta: "Prova-ho ara amb un expedient d'hipoteca fictici",
     },
     property: {
       name: 'Administradors de finques',

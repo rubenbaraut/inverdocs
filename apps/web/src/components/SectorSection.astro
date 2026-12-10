@@ -1,6 +1,7 @@
 ---
-import Icon, { SECTOR_ICONS } from './Icon.astro';
+import Icon, { SECTOR_ICONS, STEP_ICONS } from './Icon.astro';
 import { localePath, type Dictionary, type Locale, type SectorId } from '@inverdocs/i18n';
+import type { PlaygroundTemplateId } from '@inverdocs/validation';
 
 interface Props {
   locale: Locale;
@@ -10,6 +11,24 @@ interface Props {
 
 const { locale, dict, sectorId } = Astro.props;
 const sector = dict.sectors[sectorId];
+
+// Plantilla del playground que mejor encaja con cada sector, para que el CTA
+// abra la demo con el mínimo número de clics (petición explícita del
+// propietario). Solo se define donde hay una correspondencia clara; el resto
+// sigue llevando al alta de acceso anticipado, como hasta ahora.
+const SECTOR_PLAYGROUND_TEMPLATE: Partial<Record<SectorId, PlaygroundTemplateId>> = {
+  realEstate: 'rental',
+  mortgage: 'mortgage',
+  property: 'management',
+  landlord: 'rental',
+};
+const playgroundTemplate = SECTOR_PLAYGROUND_TEMPLATE[sectorId];
+const demoHref = playgroundTemplate
+  ? `${localePath(locale, 'demo')}?template=${playgroundTemplate}`
+  : localePath(locale, 'early-access');
+const earlyAccessHref = localePath(locale, 'early-access');
+const pricingHref = localePath(locale, 'pricing');
+const nav = dict.nav;
 ---
 
 <section class="gradient-mesh px-6 pb-16 pt-16">
@@ -20,8 +39,11 @@ const sector = dict.sectors[sectorId];
 			</span>
 			<h1 class="text-display mt-5">{sector.name}</h1>
 			<p class="mt-3 max-w-md text-lg font-semibold text-accent">{sector.tagline}</p>
-			<p class="mt-5 max-w-md text-text-muted">{sector.intro}</p>
-			<a href={localePath(locale, 'early-access')} class="btn btn-primary mt-8">{sector.cta}</a>
+			<p class="mt-5 max-w-md text-text-muted">{sector.valueProp ?? sector.intro}</p>
+			<div class="mt-8 flex flex-wrap items-center gap-4">
+				<a href={demoHref} class="btn btn-primary">{sector.cta}</a>
+				{sector.valueProp && <a href={earlyAccessHref} class="text-sm font-semibold text-text-muted hover:underline">{dict.home.ctaPrimary}</a>}
+			</div>
 		</div>
 		<div class="rounded-lg border border-border bg-surface p-6">
 			<ul class="flex flex-col gap-5">
@@ -35,3 +57,159 @@ const sector = dict.sectors[sectorId];
 		</div>
 	</div>
 </section>
+
+{sector.docExamples && (
+	<section class="border-t border-border px-6 py-12">
+		<div class="mx-auto grid max-w-5xl items-center gap-10 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
+			<div>
+				<h2 class="font-display text-2xl font-semibold">{dict.playground.create.previewLabel}</h2>
+				<p class="mt-3 max-w-md text-sm text-text-muted">{sector.intro}</p>
+			</div>
+			<div class="mock-window w-full">
+				<div class="mock-window-bar">
+					<span class="mock-dot" aria-hidden="true"></span>
+					<span class="mock-dot" aria-hidden="true"></span>
+					<span class="mock-dot" aria-hidden="true"></span>
+					<span class="ml-2 rounded-sm bg-surface px-2 py-0.5 font-mono text-xs text-text-muted">{dict.playground.fictitiousBadge}</span>
+				</div>
+				<div class="p-5">
+					<p class="text-xs text-text-muted">{sector.name}</p>
+					<div class="mt-4">
+						{sector.docExamples.map((doc, i) => (
+							<div class="mock-doc-row">
+								<span class="text-sm">{doc}</span>
+								<span class:list={['tag', i < 2 ? 'tag-received' : 'tag-pending']}>
+									<Icon name={i < 2 ? 'check-circle' : 'clock'} class="h-3.5 w-3.5" />
+									{i < 2 ? dict.demo.statusReceived : dict.demo.statusPending}
+								</span>
+							</div>
+						))}
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+)}
+
+{sector.useCases && (
+	<section class="border-t border-border px-6 py-12">
+		<div class="mx-auto max-w-5xl">
+			<h2 class="font-display text-2xl font-semibold">{dict.solutions.title}</h2>
+			<div class="mt-8 grid gap-6 sm:grid-cols-3">
+				{sector.useCases.map((useCase) => (
+					<div class="rounded-lg border border-border bg-surface p-6">
+						<p class="text-sm text-text-muted">{useCase}</p>
+					</div>
+				))}
+			</div>
+		</div>
+	</section>
+)}
+
+{sector.howItWorks && (
+	<section class="border-t border-border px-6 py-12">
+		<div class="mx-auto max-w-5xl">
+			<h2 class="font-display text-2xl font-semibold">{dict.howItWorks.title}</h2>
+			<ol class="mt-8 grid gap-6 sm:grid-cols-3">
+				{sector.howItWorks.map((step, i) => (
+					<li class="relative rounded-lg border border-border bg-surface p-6">
+						<span class="absolute right-5 top-5 font-display text-sm font-semibold text-border-strong">0{i + 1}</span>
+						<span class="icon-badge h-11 w-11">
+							<Icon name={STEP_ICONS[i] ?? STEP_ICONS[0]} class="h-5 w-5" />
+						</span>
+						<h3 class="mt-4 font-semibold">{step.title}</h3>
+						<p class="mt-1.5 text-sm text-text-muted">{step.body}</p>
+					</li>
+				))}
+			</ol>
+		</div>
+	</section>
+)}
+
+{sector.comparisonTraditional && sector.comparisonInverdocs && (
+	<section class="border-t border-border px-6 py-12">
+		<div class="mx-auto max-w-5xl">
+			<h2 class="font-display text-2xl font-semibold">{dict.about.title}</h2>
+			<div class="mt-8 grid gap-6 lg:grid-cols-2">
+				<div class="rounded-lg border border-border bg-surface p-6">
+					<p class="text-xs font-semibold text-text-muted">{nav.solutions}</p>
+					<ul class="mt-4 flex flex-col gap-3">
+						{sector.comparisonTraditional.map((item) => (
+							<li class="flex items-start gap-3 text-sm text-text-muted">
+								<Icon name="x-circle" class="mt-0.5 h-4 w-4 shrink-0 text-border-strong" />
+								<span>{item}</span>
+							</li>
+						))}
+					</ul>
+				</div>
+				<div class="gradient-dark rounded-lg p-6 text-text-on-dark">
+					<p class="text-xs font-semibold text-text-on-dark-muted">inverdocs</p>
+					<ul class="mt-4 flex flex-col gap-3">
+						{sector.comparisonInverdocs.map((item) => (
+							<li class="flex items-start gap-3 text-sm text-text-on-dark-muted">
+								<Icon name="check-circle" class="mt-0.5 h-4 w-4 shrink-0 text-text-on-dark" />
+								<span>{item}</span>
+							</li>
+						))}
+					</ul>
+				</div>
+			</div>
+		</div>
+	</section>
+)}
+
+{sector.benefits && (
+	<section class="border-t border-border px-6 py-12">
+		<div class="mx-auto max-w-5xl">
+			<h2 class="font-display text-2xl font-semibold">{dict.features.title}</h2>
+			<ul class="mt-8 grid gap-5 sm:grid-cols-2">
+				{sector.benefits.map((benefit) => (
+					<li class="flex items-start gap-3 rounded-lg border border-border bg-surface p-5">
+						<Icon name="check-circle" class="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+						<span class="text-sm text-text-muted">{benefit}</span>
+					</li>
+				))}
+			</ul>
+		</div>
+	</section>
+)}
+
+{sector.pricingNote && (
+	<section class="border-t border-border px-6 py-12">
+		<div class="mx-auto max-w-2xl">
+			<h2 class="font-display text-2xl font-semibold">{dict.pricing.title}</h2>
+			<p class="mt-3 text-sm text-text-muted">{sector.pricingNote}</p>
+			<div class="mt-6 flex flex-wrap gap-4">
+				<a href={pricingHref} class="btn btn-secondary">{dict.pricing.title}</a>
+				<a href={earlyAccessHref} class="btn btn-primary">{dict.home.ctaPrimary}</a>
+			</div>
+		</div>
+	</section>
+)}
+
+{sector.faqs && (
+	<section class="border-t border-border px-6 py-12">
+		<div class="mx-auto max-w-2xl">
+			<h2 class="font-display text-2xl font-semibold">{dict.contact.title}</h2>
+			<div class="mt-6 flex flex-col divide-y divide-border">
+				{sector.faqs.map((faq) => (
+					<details class="group py-4">
+						<summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-medium [&::-webkit-details-marker]:hidden">
+							{faq.q}
+							<Icon name="chevron-down" class="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" />
+						</summary>
+						<p class="mt-2 text-sm text-text-muted">{faq.a}</p>
+					</details>
+				))}
+			</div>
+		</div>
+	</section>
+)}
+
+{sector.finalCta && (
+	<section class="border-t border-border px-6 py-12">
+		<div class="mx-auto max-w-2xl text-center">
+			<a href={demoHref} class="btn btn-primary">{sector.finalCta}</a>
+		</div>
+	</section>
+)}
