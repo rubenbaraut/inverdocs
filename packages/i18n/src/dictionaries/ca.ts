@@ -7,17 +7,18 @@ export default {
   suggestionDismiss: 'No, gràcies',
 
   nav: {
-    solutions: 'Solucions',
-    features: 'Funcionalitats',
-    pricing: 'Preus',
+    patrimonio: 'Patrimoni',
+    calendario: 'Calendari',
+    inmobiliario: 'Immobiliari',
     demo: 'Demo',
-    earlyAccess: 'Accés anticipat',
+    earlyAccess: 'Accés privat',
     menuLabel: 'Obre el menú',
   },
 
   footerNav: {
-    howItWorks: 'Com funciona',
-    integrations: 'Integracions',
+    libertadFinanciera: 'Llibertat financera',
+    documentos: 'Documents',
+    automatizacion: 'Automatització',
     security: 'Seguretat',
     about: 'Sobre nosaltres',
     contact: 'Contacte',
@@ -30,502 +31,352 @@ export default {
 
   home: {
     heroEyebrow: 'Prellançament',
-    tagline: 'Menys paperassa. Més negoci.',
+    tagline: 'El teu patrimoni, no cent pestanyes.',
     heroSubtitle:
-      'Un enllaç revocable perquè els teus clients pugin documents — tu deixes de perseguir-los per correu i WhatsApp.',
-    ctaPrimary: 'Accés anticipat',
+      'Pisos, comptes, inversions i terminis en un sol lloc — amb un calendari que t\'avisa abans que se\'t passi res, no només un número que es queda quiet.',
+    ctaPrimary: 'Accés privat',
     ctaSecondary: 'Com funciona',
-    problemTitle: 'El problema no és el client. És com li demanes els documents.',
+    problemTitle: 'El teu patrimoni viu repartit en deu llocs. I els terminis, en cap.',
     problemBody:
-      'Correus solts, WhatsApps perduts, carpetes que no quadren. Cada expedient acaba sent una cacera de documents que no hauria de fer falta.',
+      "El pis, el compte del banc, les inversions, l'assegurança que toca renovar: cadascú al seu propi racó, sense que ningú els miri junts. El resultat no és només desordre — és no saber, amb certesa, com estàs ni què se t'acosta.",
     stepsTitle: 'Com funciona',
     steps: [
-      { title: "Crea l'expedient", body: 'Tries la plantilla del teu sector i els documents que necessites.' },
-      { title: "Envia l'enllaç", body: 'El teu client rep un enllaç únic, sense necessitat de crear cap compte.' },
+      { title: 'Afegeix el que tens', body: 'Comptes, immobles, inversions i deutes — manual o important des d\'on ja ho portes.' },
+      { title: 'Veu el conjunt', body: "El teu patrimoni net, actualitzat, amb la seva evolució al llarg del temps." },
       {
-        title: 'Fes seguiment',
-        body: "Veus què falta, envies recordatoris i reps avís quan l'expedient està complet.",
+        title: 'No se t\'escapa res',
+        body: 'El calendari t\'avisa de venciments, renovacions i terminis abans que arribin.',
       },
     ],
     demoTitle: 'Demo interactiva',
-    demoBody: 'Prova el flux complet amb un expedient fictici, sense pujar cap fitxer real.',
+    demoBody: "Mira com es veu amb dades fictícies, sense registrar-te ni introduir res real.",
     demoCta: 'Prova la demo',
-    sectorsTitle: 'Pensat per al teu sector',
-    sectorsBody:
-      "Cada sector té els seus propis documents, terminis i maldecaps. InverDocs s'adapta al teu, no al revés.",
-    sectorsCta: 'Veure tots els sectors',
-    sectorsOtherTitle: 'Tens un cas diferent?',
-    sectorsOtherBody: "Escriu-nos directament — t'expliquem si encaixa.",
+    topicsTitle: 'El que trobaràs',
+    topicsBody:
+      "Patrimoni, calendari, immobiliari i documents: cada peça per separat, i totes juntes quan les necessites.",
+    topicsOtherTitle: 'Tens un cas diferent?',
+    topicsOtherBody: "Escriu-nos directament — t'expliquem si encaixa.",
     benefitsTitle: 'Per què InverDocs',
     benefits: [
       {
-        title: 'Un enllaç, no deu correus',
-        body: 'Un sol enllaç revocable substitueix la cadena interminable de correus i missatges.',
+        title: 'Un sol lloc, no deu',
+        body: "El teu patrimoni complet en una vista, en lloc d'anar saltant d'app en app.",
       },
       {
-        title: 'Seguiment automàtic',
-        body: "Veus en tot moment què falta i qui l'ha de completar, sense preguntar-ho tu mateix.",
+        title: 'Calendari, no només un número',
+        body: "El que et distingeix d'una simple calculadora: avisos de terminis, no només una xifra estàtica.",
       },
       {
-        title: 'El teu emmagatzematge',
-        body: 'Els documents es guarden al teu propi Drive, OneDrive o Dropbox — no als nostres servidors.',
+        title: 'Les teves dades, al teu control',
+        body: "Tu decideixes què hi entra i qui ho veu — sense compartir-ho amb ningú més.",
       },
       {
-        title: 'Complementa el que ja fas servir',
-        body: "No és un CRM ni un ERP nou: funciona al costat del que ja tens.",
+        title: 'Gratuït per a ús personal',
+        body: "Pensat per a tu, no per vendre't un pla superior.",
       },
     ],
-    integrationsTitle: 'Emmagatzematge i integracions previstes',
-    integrationsBody: 'Es preveu connectar amb Google Drive, OneDrive i Dropbox.',
-    integrationsNote: 'Prellançament — encara no implementat.',
+    automationTitle: 'Automatització prevista',
+    automationBody: "Importació des dels teus bancs i corredores, i recordatoris automàtics de terminis — encara no implementat.",
+    automationCta: 'Veure què està previst',
     languagesTitle: 'En el teu idioma',
     languagesBody: 'Disponible en català, castellà, anglès, francès, alemany, italià i portuguès.',
-    pricingTeaserTitle: 'Preus orientatius',
-    pricingTeaserBody: 'Preus provisionals en EUR al mes + IVA, mentre validem el producte amb vosaltres.',
-    pricingTeaserCta: 'Veure preus',
     faqTitle: 'Preguntes freqüents',
     faq: [
       {
         q: 'Ja és un producte disponible?',
-        a: "No. Som en fase de validació prellançament; l'accés anticipat et permet ser dels primers quan obrim.",
+        a: "No. Som en fase de validació prellançament; l'accés privat et permet ser dels primers quan obrim.",
       },
       {
-        q: 'On es guarden els meus documents?',
-        a: 'Previst al teu propi Drive, OneDrive o Dropbox — encara no implementat.',
+        q: 'Costa algun diner?',
+        a: 'És gratuït per a ús personal. No hi ha pla de pagament previst per a aquest producte.',
       },
-      { q: 'Apuntar-me suposa cap compromís?', a: "No. L'accés anticipat no té cap cost ni compromís." },
+      { q: "Apuntar-me suposa cap compromís?", a: "No. L'accés privat no té cap cost ni compromís." },
     ],
     finalCtaTitle: 'Vols ser dels primers?',
-    finalCtaBody: "Apunta't a l'accés anticipat — sense cost ni compromís.",
-    finalCtaButton: 'Accés anticipat',
+    finalCtaBody: "Apunta't a l'accés privat — sense cost ni compromís.",
+    finalCtaButton: 'Accés privat',
   },
 
-  solutions: {
-    title: 'Solucions per sector',
-    intro: 'Cada professió té els seus propis documents i terminis. Tria el teu sector.',
-  },
-
-  sectors: {
-    realEstate: {
-      name: 'Immobiliàries',
-      tagline: 'Dedica més temps a tancar operacions, no a perseguir documents.',
+  topics: {
+    patrimonio: {
+      name: 'Patrimoni',
+      tagline: 'Tot el que tens, en una sola xifra de veritat.',
       intro:
-        'Lloguer i compravenda impliquen documentació dispersa, i candidats i propietaris diferents a cada operació.',
+        "El patrimoni net és la suma del que tens menys el que deus — comptes, immobles, inversions i deutes junts, no cadascun pel seu compte.",
       painPoints: [
-        'Documentació dispersa entre correu i WhatsApp',
-        'Candidats i propietaris amb requisits diferents',
-        "Seguiment manual d'expedients oberts",
+        "Tens el pis en una llibreta, les inversions en una altra app i el compte del banc al cap",
+        'No saps si vas millor o pitjor que fa sis mesos, només ho notes',
+        "Calcular-ho a mà cada vegada et fa no fer-ho mai",
       ],
-      cta: 'Veure com funciona per a immobiliàries',
-      valueProp: "InverDocs no és un lloc on guardar documents: és qui t'estalvia perseguir-los per correu i WhatsApp.",
       useCases: [
-        'Lloguer: demana DNI, nòmines i contracte de feina al candidat amb un sol enllaç.',
-        "Compravenda: reclama escriptura, cèdula d'habitabilitat i certificat energètic sense perseguir el propietari per correu.",
-        "Renovació de contracte: torna a demanar només els documents caducats, sense refer tot l'expedient.",
-      ],
-      docExamples: [
-        'DNI o NIE del candidat',
-        'Últimes 3 nòmines',
-        'Contracte de feina vigent',
-        'Justificant de domiciliació bancària',
+        "Afegeixes el pis, els comptes i les inversions: veus el teu patrimoni net a l'instant.",
+        "Tornes al cap d'un mes: veus si ha pujat o baixat, i per què.",
+        "Compares actius i deutes per separat per saber on t'estàs movent.",
       ],
       howItWorks: [
-        { title: 'Tria la plantilla', body: 'Selecciona lloguer o compravenda i la llista de documents es genera sola.' },
-        { title: "Envia l'enllaç", body: 'El client puja els documents amb un enllaç únic, sense compte ni contrasenya.' },
-        { title: "Segueix l'expedient", body: "Veus a l'instant què ha arribat i què falta encara." },
-      ],
-      comparisonTraditional: [
-        'Demanar documents un per un per correu o WhatsApp',
-        'Perdre el fil de qui ha enviat què',
-        'Trucar per recordar els documents pendents',
-        "Refer tot l'expedient si es perd algun fitxer",
-      ],
-      comparisonInverdocs: [
-        'Un sol enllaç amb tota la llista de documents',
-        'Estat de cada document a la vista, en temps real',
-        'Recordatoris sense haver de trucar',
-        'Expedient sempre accessible, sense refer-lo',
+        { title: 'Afegeix els teus actius', body: 'Comptes, immobles, inversions i altres béns, un a un.' },
+        { title: 'Afegeix els teus deutes', body: 'Hipoteca, préstecs i altres deutes pendents.' },
+        { title: "Veu l'evolució", body: 'El patrimoni net es calcula sol i es guarda la seva història.' },
       ],
       benefits: [
-        'Menys temps administratiu per operació',
-        'Candidats i propietaris que saben exactament què els falta',
-        "Historial de l'expedient sempre a mà",
-        'Menys documents perduts entre converses',
+        'Una sola xifra que resumeix com estàs, de veritat',
+        "Evolució al llarg del temps, no només una foto fixa",
+        'Actius i deutes separats, per entendre d\'on ve el número',
+        "Tu decideixes què hi entra — sense connectar comptes si no vols",
       ],
-      pricingNote:
-        "Encara estem en accés anticipat: els preus definitius es confirmaran abans del llançament. Apunta't per assegurar-te les condicions inicials.",
       faqs: [
         {
-          q: 'Els meus clients necessiten crear un compte?',
-          a: 'No. Reben un enllaç i pugen els documents directament, sense registre.',
+          q: 'He de connectar els meus bancs per fer-ho servir?',
+          a: "No. Pots introduir els valors manualment; la importació automàtica és un pla futur, no un requisit.",
         },
         {
-          q: 'Puc fer servir la meva pròpia llista de documents?',
-          a: 'Sí, pots personalitzar la llista per cada expedient, amb la quantitat que necessitis de cada document.',
+          q: 'Qui pot veure el meu patrimoni?',
+          a: 'Només tu, llevat que convidis explícitament algú altre a veure\'l.',
         },
         {
-          q: 'Què passa amb els documents un cop rebuts?',
-          a: "Es poden veure des de l'expedient; aquesta demo encara no inclou emmagatzematge a llarg termini ni integracions amb el teu CRM.",
-        },
-        {
-          q: 'Quan estarà disponible per a tothom?',
-          a: "Ara pots provar-ho amb dades fictícies des d'aquesta pàgina; l'accés anticipat et dona prioritat quan obrim el producte complet.",
+          q: 'Serveix per a parelles o només per a una persona?',
+          a: "Avui està pensat per a una persona; compartir-ho amb algú altre és un pla futur.",
         },
       ],
-      finalCta: 'Prova-ho ara amb un expedient de lloguer fictici',
+      cta: 'Veure com funciona el patrimoni',
+      finalCta: "Prova-ho ara amb dades fictícies",
     },
-    mortgage: {
-      name: 'Intermediaris hipotecaris',
-      tagline: 'Menys documents pendents. Més hipoteques tramitades.',
+    calendario: {
+      name: 'Calendari',
+      tagline: 'El que et distingeix d\'una simple calculadora.',
       intro:
-        'Els expedients hipotecaris depenen de documentació laboral, fiscal i bancària que sovint arriba incompleta.',
+        "No n'hi ha prou amb saber quant tens: cal saber què toca i quan. El calendari financer t'avisa de venciments i terminis abans que arribin.",
       painPoints: [
-        'Expedients incomplets que bloquegen la tramitació',
-        'Documentació laboral, fiscal i bancària dispersa',
-        'Recordatoris manuals al client',
+        "T'assabentes que una assegurança s'ha renovat quan ja t'han cobrat",
+        'Cada termini financer viu en un racó diferent — el mòbil, el correu, el cap',
+        "Descobreixes un venciment quan ja ha passat, no abans",
       ],
-      cta: 'Veure com funciona per a intermediaris hipotecaris',
-      valueProp:
-        "InverDocs no és un gestor documental: és qui t'estalvia perseguir nòmines, extractes i impostos per tancar l'expedient.",
       useCases: [
-        'Hipoteca per a assalariat: demana nòmines, contracte i vida laboral en un sol enviament.',
-        'Hipoteca per a autònom: reclama declaracions trimestrals i renda sense anar client per client.',
-        'Doble titular: cada titular rep el seu propi enllaç i puja només els seus documents.',
-      ],
-      docExamples: [
-        'Últimes 3 nòmines',
-        'Declaració de la renda',
-        'Vida laboral',
-        'Extractes bancaris dels últims 3 mesos',
+        'Apuntes quan venç una hipoteca a tipus fix i reps avís amb temps de marge.',
+        'Hi afegeixes la renovació de les assegurances de la llar i del cotxe.',
+        "Veus d'un cop d'ull tots els terminis financers del mes que ve.",
       ],
       howItWorks: [
-        { title: "Tria la plantilla d'hipoteca", body: 'La llista de documents necessaris es genera automàticament.' },
-        { title: "Envia l'enllaç al client", body: 'Cada titular puja els seus documents sense compte ni contrasenya.' },
-        { title: "Fes seguiment de l'expedient", body: 'Saps a l\'instant quins documents falten per tancar el dossier.' },
-      ],
-      comparisonTraditional: [
-        'Perseguir nòmines i extractes per correu o telèfon',
-        'Repetir la petició quan un document caduca',
-        'No saber si el client ja ho ha enviat tot',
-        'Dossiers incomplets que endarrereixen el banc',
-      ],
-      comparisonInverdocs: [
-        'Llista de documents clara des del primer dia',
-        'Estat de cada document, titular per titular',
-        'Avisos sense haver de trucar',
-        "Dossier complet abans d'enviar-lo al banc",
+        { title: 'Afegeix un esdeveniment', body: 'Venciment, renovació o qualsevol data financera que t\'importi.' },
+        { title: 'Tria quan vols l\'avís', body: "Amb prou marge per decidir, no el mateix dia." },
+        { title: 'Rep el recordatori', body: "Et notifiquem abans que arribi la data." },
       ],
       benefits: [
-        "Menys temps buscant documents abans d'enviar el dossier",
-        'Clients que saben exactament què els falta',
-        'Menys anades i vingudes per correu',
-        'Expedients més ràpids de tancar',
+        "Cap venciment et pren per sorpresa",
+        'Tots els terminis financers en un sol calendari',
+        "Avisos amb el marge que tu decideixis",
+        'La diferència real amb una calculadora de patrimoni a seques',
       ],
-      pricingNote:
-        "Preus encara pendents de confirmació durant l'accés anticipat. Apunta't per assegurar les condicions inicials.",
       faqs: [
         {
-          q: 'Puc gestionar diversos titulars en el mateix expedient?',
-          a: 'Sí, cada titular pot rebre el seu propi enllaç per pujar només els documents que li corresponen.',
+          q: 'Quin tipus de recordatoris puc afegir?',
+          a: "Qualsevol data financera: venciments, renovacions, pagaments puntuals o revisions que vulguis no oblidar.",
         },
         {
-          q: 'Els documents es validen automàticament?',
-          a: "Aquesta demo mostra l'estat de rebut o pendent; la validació de contingut no forma part de la demo actual.",
+          q: 'Rebré els avisos per correu?',
+          a: "Previst, encara no implementat en aquesta fase de validació.",
         },
         {
-          q: "Es connecta amb el banc o l'entitat?",
-          a: 'No, ara mateix no hi ha cap integració bancària activa; és una demostració del flux de recollida de documents.',
-        },
-        {
-          q: 'Quan podré fer-ho servir amb clients reals?',
-          a: "Encara estem validant el producte. Prova-ho amb dades fictícies i apunta't a l'accés anticipat per ser dels primers.",
+          q: "És això el que fa diferent InverDocs d'una calculadora de patrimoni?",
+          a: 'Sí — unir patrimoni i calendari en un sol lloc és precisament el que volem provar que val la pena.',
         },
       ],
-      finalCta: "Prova-ho ara amb un expedient d'hipoteca fictici",
+      cta: 'Veure com funciona el calendari',
+      finalCta: "Prova-ho ara amb dades fictícies",
     },
-    property: {
-      name: 'Administradors de finques',
-      tagline: 'Gestiona comunitats, no correus pendents.',
-      intro: 'Cada comunitat implica titularitats, proveïdors i assegurances que cal mantenir al dia.',
-      painPoints: [
-        'Titularitats i proveïdors dispersos',
-        'Assegurances i documentació que cal revisar',
-        'Comunicació repetitiva amb cada propietari',
-      ],
-      cta: 'Veure com funciona per a administradors de finques',
-      valueProp: "InverDocs no és un arxiu de comunitats: és qui t'estalvia perseguir cada propietari per correu per aconseguir el que falta.",
-      useCases: [
-        'Nova comunitat: demana escriptura, IBI i dades de contacte a cada propietari amb un sol enllaç.',
-        'Renovació d\'assegurança: reclama pòlisses i rebuts actualitzats sense trucar comunitat per comunitat.',
-        'Canvi de proveïdor: demana pressupostos i documentació del nou proveïdor en un sol expedient.',
-      ],
-      docExamples: [
-        'Escriptura de la propietat',
-        "Últim rebut de l'IBI",
-        "Certificat d'empadronament",
-        "Pòlissa d'assegurança de la comunitat",
-      ],
-      howItWorks: [
-        { title: 'Tria la plantilla de gestoria', body: 'La llista de documents necessaris es genera automàticament.' },
-        { title: 'Envia l\'enllaç a cada propietari', body: 'Cada propietari puja els seus documents sense compte ni contrasenya.' },
-        { title: 'Segueix totes les comunitats', body: "Veus d'un cop d'ull quins propietaris encara no han enviat res." },
-      ],
-      comparisonTraditional: [
-        'Trucar o escriure comunitat per comunitat per demanar documents',
-        'Papers i correus repartits entre diverses persones',
-        "No saber qui ha enviat l'assegurança renovada",
-        'Repetir la mateixa petició cada any',
-      ],
-      comparisonInverdocs: [
-        'Un enllaç per propietari, sense trucades',
-        'Documentació de cada comunitat centralitzada',
-        'Estat de cada propietari a la vista',
-        'Mateixa plantilla reutilitzable any rere any',
-      ],
-      benefits: [
-        'Menys trucades per demanar papers',
-        'Propietaris que saben exactament què han d\'enviar',
-        'Documentació de cada comunitat sempre localitzable',
-        'Menys temps perdut entre comunitats diferents',
-      ],
-      pricingNote:
-        "Encara estem en accés anticipat: els preus definitius es confirmaran abans del llançament. Apunta't per assegurar-te les condicions inicials.",
-      faqs: [
-        {
-          q: 'Puc gestionar diverses comunitats alhora?',
-          a: 'Sí, cada comunitat és un expedient independent amb el seu propi enllaç per propietari.',
-        },
-        {
-          q: 'Els propietaris necessiten crear un compte?',
-          a: 'No. Reben un enllaç i pugen els documents directament, sense registre.',
-        },
-        {
-          q: 'Puc reutilitzar la mateixa llista de documents?',
-          a: 'Sí, pots personalitzar-la una vegada i fer-la servir com a plantilla per a properes comunitats.',
-        },
-        {
-          q: 'Quan estarà disponible per a tothom?',
-          a: "Ara pots provar-ho amb dades fictícies des d'aquesta pàgina; l'accés anticipat et dona prioritat quan obrim el producte complet.",
-        },
-      ],
-      finalCta: 'Prova-ho ara amb un expedient de comunitat fictici',
-    },
-    accounting: {
-      name: 'Gestories i assessories',
-      tagline: 'Els teus clients, al dia. Els teus documents, també.',
-      intro: 'Factures, tancaments i documentació laboral i fiscal arriben de cada client en moments diferents.',
-      painPoints: [
-        'Factures i documentació dispersa per client',
-        'Tancaments que depenen de documents pendents',
-        'Documentació laboral i fiscal recurrent',
-      ],
-      cta: 'Veure com funciona per a gestories',
-      valueProp: "InverDocs no és un gestor documental: és qui t'estalvia perseguir factures i documentació laboral client per client.",
-      useCases: [
-        'Tancament trimestral: demana factures i documentació fiscal a cada client amb un sol enllaç.',
-        'Nòmines del mes: reclama els justificants que falten sense trucar un per un.',
-        "Alta d'un client nou: recull tota la documentació inicial en un sol expedient.",
-      ],
-      docExamples: [
-        'DNI o NIE',
-        'Últimes factures emeses i rebudes',
-        "Últim rebut de l'IBI",
-        "Certificat d'empadronament",
-      ],
-      howItWorks: [
-        { title: 'Tria la plantilla de gestoria', body: 'La llista de documents necessaris es genera automàticament.' },
-        { title: "Envia l'enllaç al client", body: 'Cada client puja els seus documents sense compte ni contrasenya.' },
-        { title: 'Segueix tots els clients', body: "Veus d'un cop d'ull qui encara no ha enviat res abans del tancament." },
-      ],
-      comparisonTraditional: [
-        'Perseguir factures per correu client a client',
-        'Tancaments endarrerits per documents pendents',
-        'No saber qui ha enviat la documentació del mes',
-        'Repetir la mateixa petició cada tancament',
-      ],
-      comparisonInverdocs: [
-        'Un enllaç per client, sense perseguir-lo',
-        'Documentació de cada client centralitzada',
-        'Estat de cada client a la vista abans del tancament',
-        'Mateixa plantilla reutilitzable cada mes',
-      ],
-      benefits: [
-        'Menys temps perseguint documents cada tancament',
-        'Clients que saben exactament què han d\'enviar',
-        'Documentació de cada client sempre localitzable',
-        'Tancaments més puntuals',
-      ],
-      pricingNote:
-        "Encara estem en accés anticipat: els preus definitius es confirmaran abans del llançament. Apunta't per assegurar-te les condicions inicials.",
-      faqs: [
-        {
-          q: 'Puc gestionar molts clients alhora?',
-          a: 'Sí, cada client té el seu propi expedient i enllaç independent.',
-        },
-        {
-          q: 'Els meus clients necessiten crear un compte?',
-          a: 'No. Reben un enllaç i pugen els documents directament, sense registre.',
-        },
-        {
-          q: 'Puc fer servir la mateixa llista cada tancament?',
-          a: 'Sí, pots personalitzar-la una vegada i reutilitzar-la com a plantilla.',
-        },
-        {
-          q: 'Quan estarà disponible per a tothom?',
-          a: "Ara pots provar-ho amb dades fictícies des d'aquesta pàgina; l'accés anticipat et dona prioritat quan obrim el producte complet.",
-        },
-      ],
-      finalCta: 'Prova-ho ara amb un expedient de gestoria fictici',
-    },
-    landlord: {
-      name: 'Propietaris particulars',
-      tagline: 'Un missatge per a tots. Un enllaç per a cadascú.',
+    inmobiliario: {
+      name: 'Immobiliari',
+      tagline: "El teu pis també és patrimoni, no només un lloc on viure.",
       intro:
-        'Quan publiques un pis de lloguer, desenes de persones hi apliquen el mateix dia. Crea un expedient i comparteix-ne un enllaç individual amb cada interessat, sense repetir la mateixa conversa una vegada i una altra.',
+        "Si tens un pis en propietat o de lloguer, forma part del teu patrimoni com qualsevol altre actiu — amb el seu propi valor i les seves pròpies dates.",
       painPoints: [
-        'Desenes de missatges repetits cada vegada que publiques un anunci',
-        'Documentació de cada interessat barrejada entre correu i WhatsApp',
-        'Difícil comparar qui té tota la documentació abans de decidir',
+        "No saps quant val realment el teu pis avui, només quan el vas comprar",
+        "La hipoteca viu separada de la resta del teu patrimoni",
+        'Si lloguers un pis, portes el seguiment en un full a part',
       ],
-      cta: 'Veure com funciona per a propietaris particulars',
-      valueProp: "InverDocs no és un lloc on guardar documents: és qui t'estalvia repetir la mateixa conversa amb cada interessat.",
       useCases: [
-        'Publiques un anunci: envia el mateix enllaç a tots els interessats que escriuen el primer dia.',
-        "Compares candidats: veus d'un cop d'ull qui ja ha enviat tota la documentació i qui no.",
-        "Tries l'inquilí: comparteixes l'expedient només amb la persona escollida.",
+        'Afegeixes el teu pis en propietat amb el seu valor estimat actual.',
+        "Hi vincules la hipoteca pendent com a deute associat.",
+        "Si el llogues, en segueixes els ingressos dins del mateix patrimoni.",
       ],
-      docExamples: ['DNI o NIE del candidat', "Justificant d'ingressos", 'Vida laboral', 'Aval bancari o fiador'],
       howItWorks: [
-        { title: 'Tria la plantilla de lloguer', body: 'La llista de documents necessaris es genera automàticament.' },
-        { title: 'Comparteix el mateix enllaç', body: "Cada interessat l'obre i puja els seus documents per separat." },
-        { title: 'Compara qui té l\'expedient complet', body: 'Veus a l\'instant qui ha enviat tot i qui encara no.' },
-      ],
-      comparisonTraditional: [
-        'Repetir la mateixa explicació a cada persona que escriu',
-        'Documents de diferents candidats barrejats al mateix xat',
-        'No saber qui ha enviat tot i qui no',
-        'Decidir sense tenir tota la informació a mà',
-      ],
-      comparisonInverdocs: [
-        'Un sol enllaç per a tots els interessats',
-        'Documents de cada candidat separats automàticament',
-        'Estat de cada candidat a la vista',
-        'Decisió més fàcil amb tota la informació junta',
+        { title: 'Afegeix l\'immoble', body: 'Valor estimat, i si és propietat o lloguer.' },
+        { title: 'Vincula\'l amb el deute', body: "La hipoteca pendent es resta automàticament del valor." },
+        { title: 'Segueix-ne l\'evolució', body: "Veus com canvia el seu pes dins del teu patrimoni total." },
       ],
       benefits: [
-        'Menys missatges repetits per cada anunci',
-        'Candidats que saben exactament què han d\'enviar',
-        'Comparació més senzilla entre candidats',
-        'Menys temps per tancar el lloguer',
+        "El teu pis, integrat amb la resta del patrimoni, no apart",
+        'Hipoteca i valor de l\'immoble junts, no en dos llocs',
+        "Una sola vista si tens més d'un immoble",
+        "Base per decidir si et convé vendre, llogar o mantenir",
       ],
-      pricingNote:
-        "Encara estem en accés anticipat: els preus definitius es confirmaran abans del llançament. Apunta't per assegurar-te les condicions inicials.",
       faqs: [
         {
-          q: 'Puc compartir el mateix enllaç amb diversos interessats?',
-          a: 'Sí, cada persona que l\'obre puja els seus propis documents per separat.',
+          q: "Com s'actualitza el valor de l'immoble?",
+          a: "Avui, manualment. Una actualització automàtica basada en dades de mercat és un pla futur, no implementat encara.",
         },
         {
-          q: 'Els interessats necessiten crear un compte?',
-          a: 'No. Obren l\'enllaç i pugen els documents directament, sense registre.',
+          q: "Puc afegir més d'un immoble?",
+          a: 'Sí, cada immoble s\'afegeix per separat amb el seu propi valor i deute.',
         },
         {
-          q: 'Què passa si rebo molts candidats?',
-          a: "Pots veure l'estat de cadascun des del mateix expedient, sense obrir converses per separat.",
-        },
-        {
-          q: 'Quan estarà disponible per a tothom?',
-          a: "Ara pots provar-ho amb dades fictícies des d'aquesta pàgina; l'accés anticipat et dona prioritat quan obrim el producte complet.",
+          q: 'Serveix si estic de lloguer, no de propietari?',
+          a: "Sí, pots portar el seguiment dels ingressos per lloguer encara que no tinguis cap immoble en propietat.",
         },
       ],
-      finalCta: 'Prova-ho ara amb un expedient de lloguer fictici',
+      cta: "Veure com funciona l'immobiliari",
+      finalCta: "Prova-ho ara amb dades fictícies",
+    },
+    libertadFinanciera: {
+      name: 'Llibertat financera',
+      tagline: "Saber cap a on vas, no només on ets ara.",
+      intro:
+        "Un objectiu financer sense una data i un número concrets es queda en bona intenció. Fixa'l i segueix-ne el progrés real.",
+      painPoints: [
+        "Tens una idea vaga d'estalviar més, sense cap xifra ni data",
+        'No saps si el teu ritme actual t\'hi porta o no',
+        "Cada \"objectiu\" es queda en un propòsit d'any nou que s'oblida al febrer",
+      ],
+      useCases: [
+        "Fixes un objectiu de patrimoni net per a una data concreta.",
+        "Veus el progrés real cap a aquest objectiu, actualitzat amb el teu patrimoni.",
+        "Ajustes l'objectiu si la teva situació canvia.",
+      ],
+      howItWorks: [
+        { title: "Defineix l'objectiu", body: 'Una xifra de patrimoni net i una data per assolir-la.' },
+        { title: 'Segueix el progrés', body: "Es compara automàticament amb el teu patrimoni actual." },
+        { title: 'Ajusta el rumb', body: "Si et desvies, ho veus a temps per corregir-ho." },
+      ],
+      benefits: [
+        "Un objectiu amb xifra i data, no una bona intenció",
+        'Progrés visible, no una sensació difusa',
+        "Basat en el teu patrimoni real, no en una estimació a part",
+        'Et deixa veure si el teu ritme actual és suficient',
+      ],
+      faqs: [
+        {
+          q: 'Puc tenir més d\'un objectiu alhora?',
+          a: 'Previst, encara no implementat en aquesta fase de validació.',
+        },
+        {
+          q: "Això és una calculadora d'inversions?",
+          a: "No. No fem projeccions ni recomanacions d'inversió — només seguim el progrés cap a la xifra que tu fixis.",
+        },
+        {
+          q: "Què necessito per començar?",
+          a: 'Tenir el teu patrimoni net introduït; a partir d\'aquí, només cal fixar la xifra i la data.',
+        },
+      ],
+      cta: 'Veure com funciona la llibertat financera',
+      finalCta: "Prova-ho ara amb dades fictícies",
+    },
+    documentos: {
+      name: 'Documents',
+      tagline: "Els papers importants, no perduts entre correus.",
+      intro:
+        "DNI, escriptures, assegurances, nòmines: els documents que acompanyen el teu patrimoni, guardats al teu propi espai, no al nostre servidor.",
+      painPoints: [
+        "L'escriptura del pis la tens en un correu de fa tres anys, si la trobes",
+        'Cada document important viu en un lloc diferent',
+        "No saps si tens tots els papers que et podrien demanar",
+      ],
+      docExamples: ['DNI o NIE', 'Escriptura de propietat', 'Pòlissa d\'assegurança de la llar', 'Nòmina o justificant d\'ingressos'],
+      useCases: [
+        "Vincules l'escriptura del pis amb el propi immoble al teu patrimoni.",
+        'Guardes la pòlissa de l\'assegurança amb la data de renovació al calendari.',
+        "Tens el DNI i altres documents bàsics a mà quan et calen.",
+      ],
+      howItWorks: [
+        { title: 'Puja el document', body: "Es desa al teu propi espai d'emmagatzematge, no al nostre servidor." },
+        { title: "Vincula'l", body: "L'associes a l'actiu o deute al qual correspon." },
+        { title: 'Troba\'l quan calgui', body: "Un sol lloc, no deu correus ni carpetes diferents." },
+      ],
+      benefits: [
+        "Els documents guardats al teu propi Drive, OneDrive o Dropbox",
+        'Vinculats al patrimoni, no solts',
+        "Un sol lloc per trobar-los, no una cerca al correu",
+        'Mai es guarden als nostres servidors',
+      ],
+      faqs: [
+        {
+          q: 'On es guarden els meus documents?',
+          a: "Previst al teu propi Drive, OneDrive o Dropbox — encara no implementat en aquesta fase de validació.",
+        },
+        {
+          q: 'Pot algú altre veure els meus documents?',
+          a: 'No, llevat que ho decideixis tu explícitament.',
+        },
+        {
+          q: 'Quins tipus de documents puc guardar?',
+          a: "Qualsevol document relacionat amb el teu patrimoni: identitat, propietat, assegurances o ingressos, entre altres.",
+        },
+      ],
+      cta: 'Veure com funcionen els documents',
+      finalCta: "Prova-ho ara amb dades fictícies",
+    },
+    automatizacion: {
+      name: 'Automatització',
+      tagline: "Que el sistema recordi per tu, no al revés.",
+      intro:
+        "Importar dades dels teus bancs i rebre recordatoris automàtics de terminis — perquè mantenir el patrimoni al dia no sigui una altra tasca pendent.",
+      painPoints: [
+        "Actualitzar el patrimoni a mà cada mes és una tasca que sempre s'ajorna",
+        'Els avisos de terminis depenen de si te\'n recordes tu mateix',
+        "Cada banc o corredora té el seu propi format, difícil de combinar",
+      ],
+      useCases: [
+        "Importes el saldo dels teus comptes en lloc d'introduir-lo a mà cada vegada.",
+        "Reps un recordatori automàtic abans que venci una renovació.",
+        "El patrimoni es manté actualitzat sense haver-hi de pensar cada setmana.",
+      ],
+      howItWorks: [
+        { title: 'Connecta o importa', body: "Des dels teus bancs i corredores, quan estigui disponible." },
+        { title: 'Defineix els avisos', body: 'Quins terminis vols que et recordin i amb quant marge.' },
+        { title: 'Deixa que funcioni sol', body: "El patrimoni i el calendari es mantenen al dia per tu." },
+      ],
+      benefits: [
+        "Menys introducció manual de dades",
+        'Recordatoris que no depenen de la teva memòria',
+        "Patrimoni actualitzat sense feina setmanal",
+        'Pensat per créixer amb més bancs i corredores',
+      ],
+      faqs: [
+        {
+          q: 'Ja es poden importar dades automàticament?',
+          a: "No encara. És un dels plans previstos per al futur producte, no disponible en aquesta fase de validació.",
+        },
+        {
+          q: 'Amb quins bancs funcionarà?',
+          a: 'Encara no ho hem decidit — depèn de l\'interès real que validem amb l\'accés privat.',
+        },
+        {
+          q: 'I si prefereixo introduir-ho tot a mà?',
+          a: "Perfecte, la introducció manual seguirà sent sempre una opció.",
+        },
+      ],
+      cta: "Veure com funciona l'automatització",
+      finalCta: "Prova-ho ara amb dades fictícies",
     },
   },
 
-  pricing: {
-    title: 'Preus orientatius',
-    intro:
-      "Preus provisionals en EUR al mes + IVA, mentre validem el producte. Sense cobrament ni compromís en apuntar-te a l'accés anticipat.",
-    prelaunchNote: 'Prellançament — preus subjectes a canvis abans del llançament.',
-    plans: [
-      {
-        id: 'starter',
-        name: 'Starter',
-        price: '29€/mes',
-        features: ['1 usuari', '10 expedients actius', 'Plantilles, enllaços i seguiment'],
-        cta: 'Tria Starter',
-      },
-      {
-        id: 'professional',
-        name: 'Professional',
-        price: '49€/mes',
-        features: ['3 usuaris', '50 expedients actius', 'Recordatoris i personalització'],
-        cta: 'Tria Professional',
-        highlighted: true,
-      },
-      {
-        id: 'business',
-        name: 'Business',
-        price: '99€/mes',
-        features: ['10 usuaris', '200 expedients actius', 'Equips i permisos avançats'],
-        cta: 'Tria Business',
-      },
-    ],
+  topicLabels: {
+    useCases: "Casos d'ús",
+    howItWorks: 'Com funciona',
+    benefits: 'Beneficis',
+    faq: 'Preguntes freqüents',
+    documentsPreview: 'Exemple de documents',
   },
 
   earlyAccess: {
-    title: 'Accés anticipat',
+    title: 'Accés privat',
     intro: "Apunta't per ser dels primers a provar InverDocs. Sense cost ni compromís.",
-    emailLabel: 'Correu professional',
-    sectorLabel: 'Sector',
-    sectorOptions: {
-      realEstate: 'Immobiliàries',
-      mortgage: 'Intermediaris hipotecaris',
-      property: 'Administradors de finques',
-      accounting: 'Gestories i assessories',
-      landlord: 'Propietari particular',
-      other: 'Un altre',
-    },
-    planLabel: "Pla d'interès (opcional)",
-    planOptions: {
-      unknown: 'Encara no ho sé',
-      starter: 'Starter',
-      professional: 'Professional',
-      business: 'Business',
-    },
+    emailLabel: 'Correu electrònic',
     consentText: 'En enviar, acceptes que et contactem sobre InverDocs. No compartirem el teu correu amb tercers.',
     submitLabel: 'Enviar',
     successTitle: 'Gràcies!',
-    successBody: "Hem registrat el teu interès. Et contactarem quan obrim l'accés anticipat.",
+    successBody: "Hem registrat el teu interès. Et contactarem quan obrim l'accés privat.",
     verificationNote: "T'enviarem un correu per confirmar la teva adreça. No compartirem el teu correu amb tercers.",
     errorGeneric: "No hem pogut enviar el formulari. Torna-ho a provar en uns minuts.",
-  },
-
-  features: {
-    title: 'Funcionalitats',
-    intro: 'El que fa InverDocs útil des del primer expedient.',
-    items: [
-      {
-        title: 'Plantilles per sector',
-        body: 'Tria la plantilla del teu sector i comença amb els documents que ja saps que necessitaràs.',
-      },
-      {
-        title: 'Enllaç únic revocable',
-        body: 'Un enllaç per expedient, sense compte per al client, que pots revocar quan calgui.',
-      },
-      {
-        title: 'Seguiment en temps real',
-        body: "Veus l'estat de cada expedient i què falta, sense haver de preguntar.",
-      },
-      {
-        title: 'Recordatoris automàtics',
-        body: "Disponible als plans Professional i Business: recordatoris perquè el client no s'oblidi.",
-      },
-      {
-        title: 'Equips i permisos',
-        body: 'Disponible al pla Business: diversos usuaris amb permisos diferenciats.',
-      },
-    ],
   },
 
   security: {
@@ -534,7 +385,7 @@ export default {
     currentTitle: 'En aquesta web, avui',
     currentItems: [
       'Connexió xifrada (HTTPS) servida per Cloudflare.',
-      "El formulari d'accés anticipat ja desa les teves dades i t'envia un correu de verificació real, amb enllaços d'un sol ús que caduquen a les 24 hores.",
+      "El formulari d'accés privat ja desa les teves dades i t'envia un correu de verificació real, amb enllaços d'un sol ús que caduquen a les 24 hores.",
       'Capçaleres de seguretat bàsiques (política de contingut, HSTS) a tot el lloc.',
       "El panell d'administració intern ja està protegit amb autenticació forta (Cloudflare Access) i tokens verificats a cada petició.",
       "No hi ha comptes d'usuari públics ni contrasenyes en aquesta fase.",
@@ -550,18 +401,9 @@ export default {
 
   about: {
     title: 'Sobre InverDocs',
-    body: "InverDocs neix a Catalunya per resoldre un problema molt concret: la recopilació de documents amb clients consumeix massa temps a professionals de sectors com l'immobiliari, les hipoteques, l'administració de finques i les gestories. Som en fase de validació: abans de construir el producte complet, volem confirmar amb vosaltres que val la pena fer-ho. Encara no som un equip ampli ni tenim un historial — això és, deliberadament, el principi.",
+    body: "InverDocs neix a Catalunya per resoldre un problema molt concret: el teu patrimoni viu repartit en deu llocs diferents, i els terminis que l'acompanyen (venciments, renovacions) en cap. Volem unir-ho en un sol lloc, gratuït per a ús personal. Som en fase de validació: abans de construir el producte complet, volem confirmar amb vosaltres que val la pena fer-ho. Encara no som un equip ampli ni tenim un historial — això és, deliberadament, el principi.",
   },
 
-  howItWorks: {
-    title: 'Com funciona',
-    intro: 'Tres passos, sense que el teu client necessiti cap compte.',
-  },
-
-  integrationsPage: {
-    title: 'Emmagatzematge i integracions',
-    intro: 'Els documents es guarden al teu propi espai, no al nostre.',
-  },
 
   contact: {
     title: 'Contacte',
@@ -570,34 +412,22 @@ export default {
     note: "Encara no tenim un equip de suport ampli ni un horari garantit de resposta — t'escriurem tan aviat com puguem.",
   },
 
+
   demo: {
     title: 'Demo interactiva',
-    intro: 'Prova el flux sencer amb un expedient fictici. No es puja cap fitxer real ni es demana cap dada real.',
-    caseLabel: 'Expedient fictici',
-    caseName: 'Lloguer — Pis a l\'Eixample, 3r 2a',
-    createLinkButton: "Crea l'enllaç fictici",
-    linkLabel: 'Enllaç fictici per al llogater',
-    linkValue: 'inverdocs.com/d/demo-7f3a2b',
-    docsTitle: 'Documents sol·licitats (ficticis)',
-    docs: [
-      { id: 'id', label: 'DNI o NIE' },
-      { id: 'payslips', label: 'Últimes 3 nòmines' },
-      { id: 'contract', label: 'Contracte de treball' },
-      { id: 'guarantee', label: 'Aval bancari o fiador' },
+    intro: 'Mira com es veuria el teu patrimoni i el teu calendari financer, amb dades fictícies.',
+    fictitiousBadge: 'Dades fictícies',
+    netWorthLabel: 'Patrimoni net (fictici)',
+    netWorthValue: '184.300 €',
+    netWorthCaption: "Suma d'actius (pis, comptes, inversions) menys deutes (hipoteca pendent).",
+    calendarTitle: 'Pròxims terminis (ficticis)',
+    events: [
+      { label: 'Renovació assegurança de la llar', when: 'En 12 dies' },
+      { label: 'Revisió del tipus d\'interès de la hipoteca', when: 'En 1 mes' },
+      { label: 'Venciment d\'un dipòsit a termini', when: 'En 2 mesos' },
     ],
-    statusPending: 'Pendent',
-    statusReceived: 'Rebut',
-    sendButton: "Envia l'enllaç (simulat)",
-    progressTitle: "Progrés de l'expedient",
-    markReceivedHint: "Clica un document per simular que s'ha rebut.",
-    reminderButton: 'Envia un recordatori (simulat)',
-    reminderSent: "Recordatori simulat enviat — no s'ha enviat cap correu real.",
-    reviewTitle: 'Revisió',
-    reviewComplete: "Tots els documents ficticis estan marcats com a rebuts. Pots marcar l'expedient com a revisat.",
-    reviewPending: 'Encara falten documents per rebre.',
-    resetButton: 'Reinicia la demo',
     disclaimer:
-      'Aquesta demo és totalment local: no es puja cap fitxer, no es desa ni s\'envia cap dada, i no representa un client ni un expedient real.',
+      'Aquesta demo és totalment estàtica: no es registra cap dada real ni representa el patrimoni d\'una persona de veritat.',
   },
 
   playground: {
@@ -699,11 +529,11 @@ export default {
       },
       {
         heading: 'Objecte',
-        body: 'Aquest lloc web (inverdocs.com) presenta InverDocs, un projecte en fase de validació comercial. No ofereix encara el producte complet descrit: és una pàgina de presentació i un formulari d\'accés anticipat per recollir interès real de professionals dels sectors immobiliari, hipotecari, d\'administració de finques, de gestoria i de lloguer particular.',
+        body: 'Aquest lloc web (inverdocs.com) presenta InverDocs, un projecte en fase de validació: una plataforma personal i gratuïta de gestió de patrimoni i calendari financer. No ofereix encara el producte complet descrit: és una pàgina de presentació i un formulari d\'accés privat per recollir interès real de persones interessades.',
       },
       {
         heading: 'Condicions d\'ús',
-        body: 'L\'ús d\'aquest lloc web n\'implica l\'acceptació d\'aquestes condicions. Et comprometes a fer-ne un ús lícit, sense perjudicar els drets de tercers ni el funcionament del lloc. No es permet introduir dades de tercers sense el seu consentiment, ni utilitzar el formulari d\'accés anticipat amb finalitats diferents de les previstes.',
+        body: 'L\'ús d\'aquest lloc web n\'implica l\'acceptació d\'aquestes condicions. Et comprometes a fer-ne un ús lícit, sense perjudicar els drets de tercers ni el funcionament del lloc. No es permet introduir dades de tercers sense el seu consentiment, ni utilitzar el formulari d\'accés privat amb finalitats diferents de les previstes.',
       },
       {
         heading: 'Propietat intel·lectual',
@@ -730,15 +560,15 @@ export default {
       },
       {
         heading: 'Quines dades tractem',
-        body: 'Quan t\'apuntes a l\'accés anticipat, tractem: el teu correu electrònic, el sector professional que indiques, l\'idioma, i opcionalment el pla pel qual mostres interès. També registrem dades tècniques d\'atribució (font, campanya, pàgina d\'entrada) si arribes des d\'un enllaç amb paràmetres de seguiment, i la teva adreça IP de manera temporal per prevenir abús del formulari (límit de peticions i verificació anti-robots).',
+        body: 'Quan t\'apuntes a l\'accés privat, tractem: el teu correu electrònic i l\'idioma. També registrem dades tècniques d\'atribució (font, campanya, pàgina d\'entrada) si arribes des d\'un enllaç amb paràmetres de seguiment, i la teva adreça IP de manera temporal per prevenir abús del formulari (límit de peticions i verificació anti-robots).',
       },
       {
         heading: 'Finalitat i base jurídica',
-        body: 'Tractem aquestes dades per gestionar la llista d\'accés anticipat, contactar-te sobre el projecte i, si ho indiques expressament, per valorar-te com a candidat a una entrevista o pilot. La base jurídica és el teu consentiment explícit en marcar la casella corresponent del formulari.',
+        body: 'Tractem aquestes dades per gestionar la llista d\'accés privat, contactar-te sobre el projecte i, si ho indiques expressament, per valorar-te com a candidat a una entrevista o pilot. La base jurídica és el teu consentiment explícit en marcar la casella corresponent del formulari.',
       },
       {
         heading: 'Conservació',
-        body: 'Conservem les teves dades mentre puguin ser útils per contactar-te sobre l\'accés anticipat, o fins que sol·licitis la seva supressió. Pots demanar en qualsevol moment que eliminem les teves dades escrivint a hola@inverdocs.com; la sol·licitud es gestiona manualment des del nostre panell intern.',
+        body: 'Conservem les teves dades mentre puguin ser útils per contactar-te sobre l\'accés privat, o fins que sol·licitis la seva supressió. Pots demanar en qualsevol moment que eliminem les teves dades escrivint a hola@inverdocs.com; la sol·licitud es gestiona manualment des del nostre panell intern.',
       },
       {
         heading: 'A qui cedim les dades',
@@ -775,7 +605,7 @@ export default {
 
   verify: {
     title: 'Confirma el teu correu',
-    intro: "Per acabar de registrar-te a l'accés anticipat, confirma que aquest correu és teu.",
+    intro: "Per acabar de registrar-te a l'accés privat, confirma que aquest correu és teu.",
     confirmButton: 'Confirmar correu',
     successTitle: 'Correu confirmat',
     successBody: 'Gràcies, el teu correu ja està verificat.',

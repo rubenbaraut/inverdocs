@@ -63,9 +63,10 @@ export const POST: APIRoute = async ({ request }) => {
     .values({
       id: leadId,
       email: input.email,
-      sector: input.sector,
+      // Ya no hay sectores B2B (pivote 2026-12-11): valor fijo para no
+      // forzar una migración de la columna NOT NULL `sector`.
+      sector: 'personal',
       locale: input.locale,
-      interestedPlan: input.interestedPlan,
       status: 'new',
       createdAt: now,
       updatedAt: now,
@@ -138,9 +139,8 @@ export const POST: APIRoute = async ({ request }) => {
       const adminUrl = 'https://admin.inverdocs.com/';
       const notifyContent = renderAdminNotificationEmail({
         email: input.email,
-        sector: input.sector,
+        sector: 'personal',
         locale: input.locale,
-        interestedPlan: input.interestedPlan,
         adminUrl,
       });
       try {

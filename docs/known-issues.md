@@ -100,6 +100,10 @@ Se sustituyó `apps/web/public/favicon.svg` por el monograma real aprobado en el
 
 Aviso legal y Política de privacidad (`/legal-notice`, `/privacy`) están escritas y publicadas en las 7 traducciones, pero `LEGAL_CONFIG.controllerName`/`taxId`/`registeredAddress` en `packages/i18n/src/legal.ts` siguen en `null` — el propietario aún no ha decidido la forma jurídica de InverDocs. Mientras tanto, `LEGAL_IDENTITY_COMPLETE` es `false` y ambas páginas fuerzan `noindex,nofollow` con independencia del interruptor global `SITE_INDEXABLE`. **Acción pendiente del propietario:** confirmar nombre/razón social, NIF y domicilio; rellenar esos tres campos es el único cambio necesario para destrabarlo. No se han implementado páginas de cookies ni condiciones de acceso anticipado (pospuestas explícitamente, ver ADR 0012).
 
+## Pivote 2026-12-11: código del antiguo SaaS B2B aún presente pero desenlazado
+
+Tras sustituir la IA de sectores/precios por la de patrimonio/calendario (fase 1 del plan maestro, ver `docs/plan-inverdocs/PROGRESO.md`), el playground interactivo de recogida de documentos (`apps/web/src/components/DemoSection.astro`, rutas `[locale]/playground/[token].astro`, `[locale]/d/[token].astro`, `apps/web/src/pages/api/v1/playground/*` y sus tablas D1) sigue en el repositorio y funcionando, pero ya no tiene ningún enlace público desde la navegación ni las páginas de tema. No afecta a usuarios porque nadie puede llegar a él desde la web pública, pero es código muerto hasta que se decida su destino (reutilizar parte de su UI para la fase 6 de "documentos", o eliminarlo junto con sus rutas y tablas). El panel de administración (`apps/admin`) sigue leyendo la columna `leads.sector` como texto libre (ahora siempre `'personal'` para altas nuevas) sin necesitar ningún cambio de esquema.
+
 ## Marca "InverDocs": disponibilidad no verificada
 
 No se ha comprobado registro de marca (OEPM/EUIPO) ni colisión con marcas de terceros para el nombre "InverDocs" ni para el monograma. Esto es una decisión de negocio/legal del propietario, fuera del alcance del checkpoint de diseño de Fase 2 — no afirmar en ningún sitio que la marca está "libre" o "comprobada".

@@ -7,17 +7,18 @@ export default {
   suggestionDismiss: 'Não, obrigado',
 
   nav: {
-    solutions: 'Soluções',
-    features: 'Funcionalidades',
-    pricing: 'Preços',
+    patrimonio: 'Patrimônio',
+    calendario: 'Calendário',
+    inmobiliario: 'Imobiliário',
     demo: 'Demonstração',
-    earlyAccess: 'Acesso antecipado',
+    earlyAccess: 'Acesso privado',
     menuLabel: 'Abrir o menu',
   },
 
   footerNav: {
-    howItWorks: 'Como funciona',
-    integrations: 'Integrações',
+    libertadFinanciera: 'Liberdade financeira',
+    documentos: 'Documentos',
+    automatizacion: 'Automação',
     security: 'Segurança',
     about: 'Sobre nós',
     contact: 'Contacto',
@@ -30,481 +31,353 @@ export default {
 
   home: {
     heroEyebrow: 'Pré-lançamento',
-    tagline: 'Menos papelada. Mais negócio.',
+    tagline: 'O seu patrimônio, não cem abas.',
     heroSubtitle:
-      'Um link revogável para os seus clientes enviarem documentos — você deixa de persegui-los por e-mail e WhatsApp.',
-    ctaPrimary: 'Acesso antecipado',
+      'Imóveis, contas, investimentos e prazos num só lugar — com um calendário que avisa antes que algo passe, não apenas um número parado.',
+    ctaPrimary: 'Acesso privado',
     ctaSecondary: 'Como funciona',
-    problemTitle: 'O problema não é o cliente. É como você pede os documentos.',
+    problemTitle: 'O seu patrimônio vive espalhado em dez lugares. E os prazos, em nenhum.',
     problemBody:
-      'E-mails dispersos, mensagens de WhatsApp perdidas, pastas que nunca batem. Cada processo vira uma caça aos documentos que não deveria ser necessária.',
+      'O imóvel, a conta do banco, os investimentos, o seguro para renovar: cada um no seu canto, sem que ninguém os olhe juntos. O resultado não é só desordem — é não saber, com certeza, como você está nem o que se aproxima.',
     stepsTitle: 'Como funciona',
     steps: [
-      { title: 'Crie o processo', body: 'Escolha o modelo do seu setor e os documentos necessários.' },
-      { title: 'Envie o link', body: 'O seu cliente recebe um link único, sem precisar criar conta.' },
+      { title: 'Adicione o que você tem', body: 'Contas, imóveis, investimentos e dívidas — manualmente ou importados de onde já os acompanha.' },
+      { title: 'Veja o conjunto', body: 'O seu patrimônio líquido, atualizado, com a sua evolução ao longo do tempo.' },
       {
-        title: 'Acompanhe',
-        body: 'Veja o que falta, envie lembretes e receba um aviso quando o processo estiver completo.',
+        title: 'Nada escapa',
+        body: 'O calendário avisa sobre vencimentos, renovações e prazos antes que cheguem.',
       },
     ],
     demoTitle: 'Demonstração interativa',
-    demoBody: 'Experimente o fluxo completo com um processo fictício, sem carregar nenhum ficheiro real.',
+    demoBody: 'Veja como fica com dados fictícios, sem se registar nem inserir nada real.',
     demoCta: 'Experimentar a demonstração',
-    sectorsTitle: 'Pensado para o seu setor',
-    sectorsBody:
-      'Cada setor tem os seus próprios documentos, prazos e dores de cabeça. O InverDocs se adapta ao seu, não o contrário.',
-    sectorsCta: 'Ver todos os setores',
-    sectorsOtherTitle: 'Tens um caso diferente?',
-    sectorsOtherBody: 'Escreve-nos diretamente — dizemos-te se encaixa.',
+    topicsTitle: 'O que você vai encontrar',
+    topicsBody:
+      'Patrimônio, calendário, imobiliário e documentos: cada peça por si, e todas juntas quando precisar.',
+    topicsOtherTitle: 'Tens um caso diferente?',
+    topicsOtherBody: 'Escreve-nos diretamente — dizemos-te se encaixa.',
     benefitsTitle: 'Por que o InverDocs',
     benefits: [
       {
-        title: 'Um link, não dez e-mails',
-        body: 'Um único link revogável substitui a cadeia interminável de e-mails e mensagens.',
+        title: 'Um só lugar, não dez',
+        body: 'Todo o seu patrimônio numa só vista, em vez de saltar de app em app.',
       },
       {
-        title: 'Acompanhamento automático',
-        body: 'Veja a qualquer momento o que falta e quem precisa completar, sem precisar perguntar você mesmo.',
+        title: 'Um calendário, não só um número',
+        body: 'O que o distingue de uma simples calculadora de patrimônio: avisos de prazos, não só uma cifra estática.',
       },
       {
-        title: 'O seu próprio armazenamento',
-        body: 'Os documentos são guardados no seu próprio Drive, OneDrive ou Dropbox — não nos nossos servidores.',
+        title: 'Os seus dados, sob o seu controlo',
+        body: 'Você decide o que entra e quem vê — sem partilhar com mais ninguém.',
       },
       {
-        title: 'Complementa o que você já usa',
-        body: 'Não é um novo CRM nem um novo ERP: funciona junto com o que você já tem.',
+        title: 'Gratuito para uso pessoal',
+        body: 'Pensado para você, não para lhe vender um plano superior.',
       },
     ],
-    integrationsTitle: 'Armazenamento e integrações previstas',
-    integrationsBody: 'Está prevista a conexão com Google Drive, OneDrive e Dropbox.',
-    integrationsNote: 'Pré-lançamento — ainda não implementado.',
+    automationTitle: 'Automação prevista',
+    automationBody: 'Importação dos seus bancos e corretoras, e lembretes automáticos de prazos — ainda não implementado.',
+    automationCta: 'Ver o que está previsto',
     languagesTitle: 'No seu idioma',
     languagesBody: 'Disponível em catalão, espanhol, inglês, francês, alemão, italiano e português.',
-    pricingTeaserTitle: 'Preços indicativos',
-    pricingTeaserBody: 'Preços provisórios em EUR por mês + IVA, enquanto validamos o produto com vocês.',
-    pricingTeaserCta: 'Ver preços',
     faqTitle: 'Perguntas frequentes',
     faq: [
       {
         q: 'Já é um produto disponível?',
-        a: 'Não. Estamos em fase de validação pré-lançamento; o acesso antecipado permite que você seja um dos primeiros quando abrirmos.',
+        a: 'Não. Estamos em fase de validação pré-lançamento; o acesso privado permite que você seja um dos primeiros quando abrirmos.',
       },
       {
-        q: 'Onde ficam guardados os meus documentos?',
-        a: 'Previsto: no seu próprio Drive, OneDrive ou Dropbox — ainda não implementado.',
+        q: 'Custa alguma coisa?',
+        a: 'É gratuito para uso pessoal. Não há plano pago previsto para este produto.',
       },
-      { q: 'Inscrever-me implica algum compromisso?', a: 'Não. O acesso antecipado não tem custo nem compromisso.' },
+      { q: 'Inscrever-me implica algum compromisso?', a: 'Não. O acesso privado não tem custo nem compromisso.' },
     ],
     finalCtaTitle: 'Quer ser um dos primeiros?',
-    finalCtaBody: 'Inscreva-se no acesso antecipado — sem custo nem compromisso.',
-    finalCtaButton: 'Acesso antecipado',
+    finalCtaBody: 'Inscreva-se no acesso privado — sem custo nem compromisso.',
+    finalCtaButton: 'Acesso privado',
   },
 
-  solutions: {
-    title: 'Soluções por setor',
-    intro: 'Cada profissão tem os seus próprios documentos e prazos. Escolha o seu setor.',
-  },
-
-  sectors: {
-    realEstate: {
-      name: 'Imobiliárias',
-      tagline: 'Dedique mais tempo a fechar negócios, não a perseguir documentos.',
+  topics: {
+    patrimonio: {
+      name: 'Patrimônio',
+      tagline: 'Tudo o que você tem, num único número verdadeiro.',
       intro:
-        'O arrendamento e a compra e venda envolvem documentação dispersa, e candidatos e proprietários diferentes em cada negócio.',
+        'O patrimônio líquido é a soma do que você tem menos o que deve — contas, imóveis, investimentos e dívidas juntos, não cada um por si.',
       painPoints: [
-        'Documentação dispersa entre e-mail e WhatsApp',
-        'Candidatos e proprietários com requisitos diferentes',
-        'Acompanhamento manual dos processos abertos',
+        'O seu imóvel está num caderno, os investimentos noutra app e o saldo da conta na cabeça',
+        'Você não sabe se está melhor ou pior do que há seis meses, apenas sente',
+        'Calcular à mão todas as vezes faz com que nunca o faça',
       ],
-      cta: 'Ver como funciona para imobiliárias',
-      valueProp: 'A InverDocs não é um sítio para guardar documentos: é o que lhe poupa de os perseguir por e-mail e WhatsApp.',
       useCases: [
-        'Arrendamento: peça documento de identificação, recibos de vencimento e contrato de trabalho ao candidato com um único link.',
-        'Compra e venda: solicite a escritura, a certidão de habitabilidade e o certificado energético sem perseguir o proprietário por e-mail.',
-        'Renovação de contrato: peça novamente apenas os documentos expirados, sem refazer todo o processo.',
-      ],
-      docExamples: [
-        'Documento de identificação do candidato',
-        'Últimos 3 recibos de vencimento',
-        'Contrato de trabalho em vigor',
-        'Comprovativo de domiciliação bancária',
+        'Você adiciona o imóvel, as contas e os investimentos: vê o seu patrimônio líquido na hora.',
+        'Volta um mês depois: vê se subiu ou desceu, e porquê.',
+        'Compara ativos e dívidas separadamente para saber para onde vai.',
       ],
       howItWorks: [
-        { title: 'Escolha o modelo', body: 'Selecione arrendamento ou compra e venda e a lista de documentos é gerada automaticamente.' },
-        { title: 'Envie o link', body: 'O cliente carrega os documentos através de um único link, sem conta nem palavra-passe.' },
-        { title: 'Acompanhe o processo', body: 'Vê instantaneamente o que já chegou e o que ainda falta.' },
-      ],
-      comparisonTraditional: [
-        'Pedir documentos um a um por e-mail ou WhatsApp',
-        'Perder o rasto de quem enviou o quê',
-        'Telefonar para recordar os documentos pendentes',
-        'Refazer todo o processo se um ficheiro se perder',
-      ],
-      comparisonInverdocs: [
-        'Um único link com toda a lista de documentos',
-        'Estado de cada documento visível em tempo real',
-        'Lembretes sem ter de telefonar',
-        'Processo sempre acessível, sem o refazer',
+        { title: 'Adicione os seus ativos', body: 'Contas, imóveis, investimentos e outros bens, um a um.' },
+        { title: 'Adicione as suas dívidas', body: 'Hipoteca, empréstimos e outras dívidas pendentes.' },
+        { title: 'Veja a evolução', body: 'O patrimônio líquido calcula-se sozinho, com o histórico guardado.' },
       ],
       benefits: [
-        'Menos tempo administrativo por operação',
-        'Candidatos e proprietários que sabem exatamente o que falta',
-        'Histórico do processo sempre à mão',
-        'Menos documentos perdidos entre conversas',
+        'Um único número que realmente resume como você está',
+        'Evolução ao longo do tempo, não só uma fotografia fixa',
+        'Ativos e dívidas separados, para entender de onde vem o número',
+        'Você decide o que entra — sem ligar contas se não quiser',
       ],
-      pricingNote:
-        'Ainda estamos em acesso antecipado: os preços definitivos serão confirmados antes do lançamento. Inscreva-se para garantir as condições iniciais.',
       faqs: [
-        { q: 'Os meus clientes precisam de criar uma conta?', a: 'Não. Recebem um link e carregam os documentos diretamente, sem registo.' },
         {
-          q: 'Posso usar a minha própria lista de documentos?',
-          a: 'Sim, pode personalizar a lista para cada processo, com a quantidade que precisar de cada documento.',
+          q: 'Tenho de ligar os meus bancos para usar isto?',
+          a: 'Não. Pode inserir os valores manualmente; a importação automática é um plano futuro, não um requisito.',
         },
         {
-          q: 'O que acontece aos documentos depois de recebidos?',
-          a: 'Podem ser vistos a partir do processo; esta demonstração ainda não inclui armazenamento a longo prazo nem integrações com o seu CRM.',
+          q: 'Quem pode ver o meu patrimônio?',
+          a: 'Só você, a menos que convide explicitamente outra pessoa para o ver.',
         },
         {
-          q: 'Quando estará disponível para todos?',
-          a: 'Já pode experimentá-lo com dados fictícios nesta página; o acesso antecipado dá-lhe prioridade quando abrirmos o produto completo.',
+          q: 'Serve para casais ou só para uma pessoa?',
+          a: 'Hoje está pensado para uma pessoa; partilhá-lo com outra pessoa é um plano futuro.',
         },
       ],
-      finalCta: 'Experimente agora com um processo de arrendamento fictício',
+      cta: 'Ver como funciona o patrimônio',
+      finalCta: 'Experimente agora com dados fictícios',
     },
-    mortgage: {
-      name: 'Intermediários de crédito',
-      tagline: 'Menos documentos pendentes. Mais hipotecas concluídas.',
+    calendario: {
+      name: 'Calendário',
+      tagline: 'O que o distingue de uma simples calculadora.',
       intro:
-        'Os processos de crédito dependem de documentação laboral, fiscal e bancária que muitas vezes chega incompleta.',
+        'Saber quanto você tem não basta: é preciso saber o que vence e quando. O calendário financeiro avisa sobre prazos antes que cheguem.',
       painPoints: [
-        'Processos incompletos que bloqueiam a tramitação',
-        'Documentação laboral, fiscal e bancária dispersa',
-        'Lembretes manuais ao cliente',
+        'Você descobre que um seguro foi renovado quando já lhe cobraram',
+        'Cada prazo financeiro vive num canto diferente — o telefone, o e-mail, a cabeça',
+        'Você descobre um vencimento depois de já ter passado, não antes',
       ],
-      cta: 'Ver como funciona para intermediários de crédito',
-      valueProp:
-        'A InverDocs não é uma gestão documental: é o que lhe poupa de perseguir recibos de vencimento, extratos e impostos para fechar o processo.',
       useCases: [
-        'Crédito para trabalhador por conta de outrem: peça recibos de vencimento, contrato e declaração de situação profissional num único envio.',
-        'Crédito para trabalhador independente: solicite declarações trimestrais e anuais sem avançar cliente a cliente.',
-        'Dois titulares: cada titular recebe o seu próprio link e carrega apenas os seus documentos.',
-      ],
-      docExamples: [
-        'Últimos 3 recibos de vencimento',
-        'Declaração de IRS',
-        'Declaração de situação profissional',
-        'Extratos bancários dos últimos 3 meses',
+        'Você anota quando termina um período de taxa fixa e recebe um aviso com margem.',
+        'Adiciona a renovação dos seguros de casa e carro.',
+        'Vê de uma vez todos os prazos financeiros do próximo mês.',
       ],
       howItWorks: [
-        { title: 'Escolha o modelo de crédito', body: 'A lista de documentos necessários é gerada automaticamente.' },
-        { title: 'Envie o link ao cliente', body: 'Cada titular carrega os seus documentos sem conta nem palavra-passe.' },
-        { title: 'Acompanhe o processo', body: 'Sabe instantaneamente que documentos faltam para fechar o dossiê.' },
-      ],
-      comparisonTraditional: [
-        'Perseguir recibos de vencimento e extratos por e-mail ou telefone',
-        'Repetir o pedido quando um documento expira',
-        'Não saber se o cliente já enviou tudo',
-        'Dossiês incompletos que atrasam o banco',
-      ],
-      comparisonInverdocs: [
-        'Lista de documentos clara desde o primeiro dia',
-        'Estado de cada documento, titular a titular',
-        'Avisos automáticos sem ter de telefonar',
-        'Dossiê completo antes de o enviar ao banco',
+        { title: 'Adicione um evento', body: 'Vencimento, renovação ou qualquer data financeira que lhe importe.' },
+        { title: 'Escolha quando quer o aviso', body: 'Com margem suficiente para decidir, não no próprio dia.' },
+        { title: 'Receba o lembrete', body: 'Avisamos antes de chegar a data.' },
       ],
       benefits: [
-        'Menos tempo à procura de documentos antes de enviar o dossiê',
-        'Clientes que sabem exatamente o que falta',
-        'Menos trocas de e-mails',
-        'Processos mais rápidos de fechar',
+        'Nenhum vencimento o surpreende',
+        'Todos os prazos financeiros num só calendário',
+        'Avisos com a margem que você escolher',
+        'A verdadeira diferença em relação a uma simples calculadora de patrimônio',
       ],
-      pricingNote: 'Os preços ainda estão por confirmar durante o acesso antecipado. Inscreva-se para garantir as condições iniciais.',
       faqs: [
         {
-          q: 'Posso gerir vários titulares no mesmo processo?',
-          a: 'Sim, cada titular pode receber o seu próprio link para carregar apenas os documentos que lhe correspondem.',
+          q: 'Que tipo de lembretes posso adicionar?',
+          a: 'Qualquer data financeira: vencimentos, renovações, pagamentos pontuais ou revisões que não queira esquecer.',
         },
         {
-          q: 'Os documentos são validados automaticamente?',
-          a: 'Esta demonstração mostra o estado de recebido ou pendente de cada documento; a validação de conteúdo não faz parte da demonstração atual.',
+          q: 'Vou receber os avisos por e-mail?',
+          a: 'Previsto, ainda não implementado nesta fase de validação.',
         },
         {
-          q: 'Liga-se ao banco ou à instituição?',
-          a: 'Não, atualmente não há nenhuma integração bancária ativa; é uma demonstração do fluxo de recolha de documentos.',
-        },
-        {
-          q: 'Quando poderei usá-lo com clientes reais?',
-          a: 'Ainda estamos a validar o produto. Experimente-o com dados fictícios e inscreva-se no acesso antecipado para ser dos primeiros.',
+          q: 'É isto que distingue o InverDocs de uma calculadora de patrimônio?',
+          a: 'Sim — unir patrimônio e calendário num só lugar é exatamente o que queremos validar.',
         },
       ],
-      finalCta: 'Experimente agora com um processo de crédito fictício',
+      cta: 'Ver como funciona o calendário',
+      finalCta: 'Experimente agora com dados fictícios',
     },
-    property: {
-      name: 'Administradores de condomínios',
-      tagline: 'Gerencie condomínios, não e-mails pendentes.',
-      intro: 'Cada condomínio envolve titularidades, fornecedores e seguros que precisam ser mantidos atualizados.',
-      painPoints: [
-        'Titularidades e fornecedores dispersos',
-        'Seguros e documentos que precisam de revisão',
-        'Comunicação repetitiva com cada proprietário',
-      ],
-      cta: 'Ver como funciona para administradores de condomínios',
-      valueProp: 'A InverDocs não é um arquivo de condomínios: é o que lhe poupa de perseguir cada proprietário por e-mail para obter o que falta.',
-      useCases: [
-        'Novo condomínio: peça escritura, IMI e dados de contacto a cada proprietário com um único link.',
-        'Renovação de seguro: solicite apólices e recibos atualizados sem telefonar condomínio a condomínio.',
-        'Mudança de fornecedor: recolha orçamentos e documentação do novo fornecedor num único processo.',
-      ],
-      docExamples: [
-        'Escritura da propriedade',
-        'Último recibo do IMI',
-        'Certidão de residência',
-        'Apólice de seguro do condomínio',
-      ],
-      howItWorks: [
-        { title: 'Escolha o modelo de gestão', body: 'A lista de documentos necessários é gerada automaticamente.' },
-        { title: 'Envie o link a cada proprietário', body: 'Cada proprietário carrega os seus documentos sem conta nem palavra-passe.' },
-        { title: 'Acompanhe todos os condomínios', body: 'Vê de imediato que proprietários ainda não enviaram nada.' },
-      ],
-      comparisonTraditional: [
-        'Telefonar ou escrever condomínio a condomínio para pedir documentos',
-        'Papéis e e-mails repartidos entre várias pessoas',
-        'Não saber quem enviou o seguro renovado',
-        'Repetir o mesmo pedido todos os anos',
-      ],
-      comparisonInverdocs: [
-        'Um link por proprietário, sem telefonemas',
-        'Documentação de cada condomínio centralizada',
-        'Estado de cada proprietário visível de imediato',
-        'O mesmo modelo reutilizável ano após ano',
-      ],
-      benefits: [
-        'Menos chamadas para pedir papéis',
-        'Proprietários que sabem exatamente o que enviar',
-        'Documentação de cada condomínio sempre localizável',
-        'Menos tempo perdido entre condomínios diferentes',
-      ],
-      pricingNote:
-        'Ainda estamos em acesso antecipado: os preços definitivos serão confirmados antes do lançamento. Inscreva-se para garantir as condições iniciais.',
-      faqs: [
-        {
-          q: 'Posso gerir vários condomínios ao mesmo tempo?',
-          a: 'Sim, cada condomínio é um processo independente com o seu próprio link por proprietário.',
-        },
-        { q: 'Os proprietários precisam de criar uma conta?', a: 'Não. Recebem um link e carregam os documentos diretamente, sem registo.' },
-        {
-          q: 'Posso reutilizar a mesma lista de documentos?',
-          a: 'Sim, pode personalizá-la uma vez e usá-la como modelo para os próximos condomínios.',
-        },
-        {
-          q: 'Quando estará disponível para todos?',
-          a: 'Já pode experimentá-lo com dados fictícios nesta página; o acesso antecipado dá-lhe prioridade quando abrirmos o produto completo.',
-        },
-      ],
-      finalCta: 'Experimente agora com um processo de condomínio fictício',
-    },
-    accounting: {
-      name: 'Contabilidades',
-      tagline: 'Os seus clientes, em dia. Os seus documentos, também.',
-      intro: 'Faturas, fechamentos e documentação laboral e fiscal chegam de cada cliente em momentos diferentes.',
-      painPoints: [
-        'Faturas e documentação dispersas por cliente',
-        'Fechamentos que dependem de documentos pendentes',
-        'Documentação laboral e fiscal recorrente',
-      ],
-      cta: 'Ver como funciona para contabilidades',
-      valueProp: 'A InverDocs não é uma gestão documental: é o que lhe poupa de perseguir faturas e documentação laboral cliente a cliente.',
-      useCases: [
-        'Fecho trimestral: peça faturas e documentação fiscal a cada cliente com um único link.',
-        'Folhas de vencimento do mês: solicite os documentos que faltam sem telefonar um a um.',
-        'Novo cliente: recolha toda a documentação inicial num único processo.',
-      ],
-      docExamples: ['Documento de identificação', 'Últimas faturas emitidas e recebidas', 'Último recibo do IMI', 'Certidão de residência'],
-      howItWorks: [
-        { title: 'Escolha o modelo de gestão', body: 'A lista de documentos necessários é gerada automaticamente.' },
-        { title: 'Envie o link ao cliente', body: 'Cada cliente carrega os seus documentos sem conta nem palavra-passe.' },
-        { title: 'Acompanhe todos os clientes', body: 'Vê de imediato quem ainda não enviou nada antes do fecho.' },
-      ],
-      comparisonTraditional: [
-        'Perseguir faturas por e-mail cliente a cliente',
-        'Fechos atrasados por documentos pendentes',
-        'Não saber quem já enviou a documentação do mês',
-        'Repetir o mesmo pedido a cada fecho',
-      ],
-      comparisonInverdocs: [
-        'Um link por cliente, sem perseguir',
-        'Documentação de cada cliente centralizada',
-        'Estado de cada cliente visível antes do fecho',
-        'O mesmo modelo reutilizável todos os meses',
-      ],
-      benefits: [
-        'Menos tempo a perseguir documentos a cada fecho',
-        'Clientes que sabem exatamente o que enviar',
-        'Documentação de cada cliente sempre localizável',
-        'Fechos mais pontuais',
-      ],
-      pricingNote:
-        'Ainda estamos em acesso antecipado: os preços definitivos serão confirmados antes do lançamento. Inscreva-se para garantir as condições iniciais.',
-      faqs: [
-        { q: 'Posso gerir muitos clientes ao mesmo tempo?', a: 'Sim, cada cliente tem o seu próprio processo e link independentes.' },
-        { q: 'Os meus clientes precisam de criar uma conta?', a: 'Não. Recebem um link e carregam os documentos diretamente, sem registo.' },
-        { q: 'Posso usar a mesma lista em todos os fechos?', a: 'Sim, pode personalizá-la uma vez e reutilizá-la como modelo.' },
-        {
-          q: 'Quando estará disponível para todos?',
-          a: 'Já pode experimentá-lo com dados fictícios nesta página; o acesso antecipado dá-lhe prioridade quando abrirmos o produto completo.',
-        },
-      ],
-      finalCta: 'Experimente agora com um processo de contabilidade fictício',
-    },
-    landlord: {
-      name: 'Proprietários particulares',
-      tagline: 'Uma mensagem para todos. Um link para cada um.',
+    inmobiliario: {
+      name: 'Imobiliário',
+      tagline: 'O seu imóvel também é patrimônio, não só um lugar para viver.',
       intro:
-        'Quando publica um anúncio de arrendamento, dezenas de pessoas candidatam-se no mesmo dia. Crie um processo e partilhe um link individual com cada candidato, em vez de repetir a mesma conversa vezes sem conta.',
+        'Se você tem um imóvel próprio ou alugado, ele faz parte do seu patrimônio como qualquer outro ativo — com o seu próprio valor e as suas próprias datas.',
       painPoints: [
-        'Dezenas de mensagens repetidas sempre que publica um anúncio',
-        'Documentos de cada candidato dispersos entre email e WhatsApp',
-        'Difícil comparar quem tem a documentação completa antes de decidir',
+        'Você não sabe quanto vale realmente o seu imóvel hoje, só na compra',
+        'A hipoteca vive separada do resto do seu patrimônio',
+        'Se aluga um imóvel, acompanha isso numa folha separada',
       ],
-      cta: 'Ver como funciona para proprietários particulares',
-      valueProp: 'A InverDocs não é um sítio para guardar documentos: é o que lhe poupa de repetir a mesma conversa com cada candidato.',
       useCases: [
-        'Publica um anúncio: envie o mesmo link a todos os candidatos que escrevem no primeiro dia.',
-        'Compara candidatos: vê de imediato quem já enviou toda a documentação e quem não.',
-        'Escolhe o inquilino: partilha o processo apenas com a pessoa escolhida.',
-      ],
-      docExamples: [
-        'Documento de identificação do candidato',
-        'Comprovativo de rendimentos',
-        'Declaração de situação profissional',
-        'Fiança bancária ou fiador',
+        'Você adiciona o seu imóvel próprio com o valor estimado atual.',
+        'Liga-lhe a hipoteca pendente como dívida associada.',
+        'Se o aluga, acompanha os rendimentos dentro do mesmo patrimônio.',
       ],
       howItWorks: [
-        { title: 'Escolha o modelo de arrendamento', body: 'A lista de documentos necessários é gerada automaticamente.' },
-        { title: 'Partilhe o mesmo link', body: 'Cada candidato abre-o e carrega os seus próprios documentos separadamente.' },
-        { title: 'Compare quem tem o processo completo', body: 'Vê instantaneamente quem enviou tudo e quem não.' },
-      ],
-      comparisonTraditional: [
-        'Repetir a mesma explicação a cada pessoa que escreve',
-        'Documentos de diferentes candidatos misturados na mesma conversa',
-        'Não saber quem enviou tudo e quem não',
-        'Decidir sem ter toda a informação à mão',
-      ],
-      comparisonInverdocs: [
-        'Um único link para todos os candidatos',
-        'Documentos de cada candidato separados automaticamente',
-        'Estado de cada candidato visível de imediato',
-        'Decisão mais fácil com toda a informação reunida',
+        { title: 'Adicione o imóvel', body: 'Valor estimado, e se é próprio ou alugado.' },
+        { title: 'Ligue-o à dívida', body: 'A hipoteca pendente é subtraída automaticamente do valor.' },
+        { title: 'Acompanhe a evolução', body: 'Veja como muda o seu peso dentro do seu patrimônio total.' },
       ],
       benefits: [
-        'Menos mensagens repetidas por cada anúncio',
-        'Candidatos que sabem exatamente o que enviar',
-        'Comparação mais simples entre candidatos',
-        'Menos tempo para fechar o arrendamento',
+        'O seu imóvel, integrado com o resto do patrimônio, não separado',
+        'Hipoteca e valor do imóvel juntos, não em dois lugares',
+        'Uma só vista se tiver mais de um imóvel',
+        'Base para decidir vender, alugar ou manter',
       ],
-      pricingNote:
-        'Ainda estamos em acesso antecipado: os preços definitivos serão confirmados antes do lançamento. Inscreva-se para garantir as condições iniciais.',
       faqs: [
-        { q: 'Posso partilhar o mesmo link com vários candidatos?', a: 'Sim, cada pessoa que o abre carrega os seus próprios documentos separadamente.' },
-        { q: 'Os candidatos precisam de criar uma conta?', a: 'Não. Abrem o link e carregam os documentos diretamente, sem registo.' },
         {
-          q: 'O que acontece se receber muitos candidatos?',
-          a: 'Pode ver o estado de cada um a partir do mesmo processo, sem abrir conversas separadas.',
+          q: 'Como se atualiza o valor do imóvel?',
+          a: 'Hoje, manualmente. Uma atualização automática baseada em dados de mercado é um plano futuro, ainda não implementado.',
         },
         {
-          q: 'Quando estará disponível para todos?',
-          a: 'Já pode experimentá-lo com dados fictícios nesta página; o acesso antecipado dá-lhe prioridade quando abrirmos o produto completo.',
+          q: 'Posso adicionar mais de um imóvel?',
+          a: 'Sim, cada imóvel adiciona-se separadamente com o seu próprio valor e dívida.',
+        },
+        {
+          q: 'Serve se eu alugo, não sou proprietário?',
+          a: 'Sim, pode acompanhar os rendimentos de aluguel mesmo sem possuir nenhum imóvel.',
         },
       ],
-      finalCta: 'Experimente agora com um processo de arrendamento fictício',
+      cta: 'Ver como funciona o imobiliário',
+      finalCta: 'Experimente agora com dados fictícios',
+    },
+    libertadFinanciera: {
+      name: 'Liberdade financeira',
+      tagline: 'Saber para onde você vai, não só onde está agora.',
+      intro:
+        'Um objetivo financeiro sem data e número concretos fica apenas numa boa intenção. Defina-o e acompanhe o progresso real.',
+      painPoints: [
+        'Você tem uma ideia vaga de poupar mais, sem nenhuma cifra nem data',
+        'Não sabe se o seu ritmo atual o leva até lá ou não',
+        'Cada "objetivo" acaba como resolução de ano novo esquecida em fevereiro',
+      ],
+      useCases: [
+        'Você define um objetivo de patrimônio líquido para uma data concreta.',
+        'Vê o progresso real até esse objetivo, atualizado com o seu patrimônio.',
+        'Ajusta o objetivo se a sua situação mudar.',
+      ],
+      howItWorks: [
+        { title: 'Defina o objetivo', body: 'Uma cifra de patrimônio líquido e uma data para a alcançar.' },
+        { title: 'Acompanhe o progresso', body: 'Compara-se automaticamente com o seu patrimônio atual.' },
+        { title: 'Ajuste o rumo', body: 'Se se desviar, vê isso a tempo de corrigir.' },
+      ],
+      benefits: [
+        'Um objetivo com cifra e data, não só uma boa intenção',
+        'Progresso visível, não uma sensação vaga',
+        'Baseado no seu patrimônio real, não numa estimativa separada',
+        'Deixa-o ver se o seu ritmo atual é suficiente',
+      ],
+      faqs: [
+        {
+          q: 'Posso ter mais de um objetivo ao mesmo tempo?',
+          a: 'Previsto, ainda não implementado nesta fase de validação.',
+        },
+        {
+          q: 'Isto é uma calculadora de investimentos?',
+          a: 'Não. Não fazemos projeções nem recomendações de investimento — apenas acompanhamos o progresso até à cifra que você definir.',
+        },
+        {
+          q: 'O que preciso para começar?',
+          a: 'Ter o seu patrimônio líquido inserido; a partir daí, só é preciso definir a cifra e a data.',
+        },
+      ],
+      cta: 'Ver como funciona a liberdade financeira',
+      finalCta: 'Experimente agora com dados fictícios',
+    },
+    documentos: {
+      name: 'Documentos',
+      tagline: 'Os papéis importantes, não perdidos entre e-mails.',
+      intro:
+        'Cartão de cidadão, escrituras, seguros, recibos de vencimento: os documentos que acompanham o seu patrimônio, guardados no seu próprio espaço, não no nosso servidor.',
+      painPoints: [
+        'A escritura do seu imóvel está num e-mail de há três anos, se a encontrar',
+        'Cada documento importante vive num lugar diferente',
+        'Você não sabe se tem todos os papéis que lhe poderiam pedir',
+      ],
+      docExamples: ['Cartão de cidadão ou passaporte', 'Escritura de propriedade', 'Apólice de seguro de casa', 'Recibo de vencimento ou comprovativo de rendimentos'],
+      useCases: [
+        'Você liga a escritura do imóvel ao próprio imóvel no seu patrimônio.',
+        'Guarda a apólice do seguro com a data de renovação no calendário.',
+        'Tem o cartão de cidadão e outros documentos básicos à mão quando precisa.',
+      ],
+      howItWorks: [
+        { title: 'Carregue o documento', body: 'É guardado no seu próprio espaço de armazenamento, não no nosso servidor.' },
+        { title: 'Ligue-o', body: 'Associa-o ao ativo ou dívida correspondente.' },
+        { title: 'Encontre-o quando precisar', body: 'Um só lugar, não dez e-mails ou pastas diferentes.' },
+      ],
+      benefits: [
+        'Documentos guardados no seu próprio Drive, OneDrive ou Dropbox',
+        'Ligados ao patrimônio, não dispersos',
+        'Um só lugar para os encontrar, não uma busca no e-mail',
+        'Nunca guardados nos nossos servidores',
+      ],
+      faqs: [
+        {
+          q: 'Onde ficam guardados os meus documentos?',
+          a: 'Previsto: no seu próprio Drive, OneDrive ou Dropbox — ainda não implementado nesta fase de validação.',
+        },
+        {
+          q: 'Outra pessoa pode ver os meus documentos?',
+          a: 'Não, a menos que você decida isso explicitamente.',
+        },
+        {
+          q: 'Que tipo de documentos posso guardar?',
+          a: 'Qualquer documento relacionado com o seu patrimônio: identidade, propriedade, seguros ou rendimentos, entre outros.',
+        },
+      ],
+      cta: 'Ver como funcionam os documentos',
+      finalCta: 'Experimente agora com dados fictícios',
+    },
+    automatizacion: {
+      name: 'Automação',
+      tagline: 'Deixe o sistema lembrar-se por você, não o contrário.',
+      intro:
+        'Importar dados dos seus bancos e receber lembretes automáticos de prazos — para que manter o patrimônio atualizado não seja mais uma tarefa pendente.',
+      painPoints: [
+        'Atualizar o patrimônio à mão todos os meses é uma tarefa sempre adiada',
+        'Os avisos de prazos dependem de você se lembrar',
+        'Cada banco ou corretora tem o seu próprio formato, difícil de combinar',
+      ],
+      useCases: [
+        'Você importa o saldo das suas contas em vez de o inserir à mão todas as vezes.',
+        'Recebe um lembrete automático antes de uma renovação vencer.',
+        'O patrimônio mantém-se atualizado sem pensar nisso todas as semanas.',
+      ],
+      howItWorks: [
+        { title: 'Conecte ou importe', body: 'Dos seus bancos e corretoras, quando disponível.' },
+        { title: 'Defina os avisos', body: 'Que prazos quer que lhe lembrem e com que margem.' },
+        { title: 'Deixe funcionar sozinho', body: 'O patrimônio e o calendário mantêm-se atualizados por você.' },
+      ],
+      benefits: [
+        'Menos inserção manual de dados',
+        'Lembretes que não dependem da sua memória',
+        'Patrimônio atualizado sem trabalho semanal',
+        'Pensado para crescer com mais bancos e corretoras',
+      ],
+      faqs: [
+        {
+          q: 'Já se pode importar dados automaticamente?',
+          a: 'Ainda não. É um dos planos previstos para o futuro produto, não disponível nesta fase de validação.',
+        },
+        {
+          q: 'Com que bancos vai funcionar?',
+          a: 'Ainda não decidimos — depende do interesse real que validarmos através do acesso privado.',
+        },
+        {
+          q: 'E se eu preferir inserir tudo à mão?',
+          a: 'Sem problema, a inserção manual continuará sempre a ser uma opção.',
+        },
+      ],
+      cta: 'Ver como funciona a automação',
+      finalCta: 'Experimente agora com dados fictícios',
     },
   },
 
-  pricing: {
-    title: 'Preços indicativos',
-    intro:
-      'Preços provisórios em EUR por mês + IVA, enquanto validamos o produto. Sem cobrança nem compromisso ao inscrever-se no acesso antecipado.',
-    prelaunchNote: 'Pré-lançamento — preços sujeitos a alterações antes do lançamento.',
-    plans: [
-      {
-        id: 'starter',
-        name: 'Starter',
-        price: '29€/mês',
-        features: ['1 utilizador', '10 processos ativos', 'Modelos, links e acompanhamento'],
-        cta: 'Escolher Starter',
-      },
-      {
-        id: 'professional',
-        name: 'Professional',
-        price: '49€/mês',
-        features: ['3 utilizadores', '50 processos ativos', 'Lembretes e personalização'],
-        cta: 'Escolher Professional',
-        highlighted: true,
-      },
-      {
-        id: 'business',
-        name: 'Business',
-        price: '99€/mês',
-        features: ['10 utilizadores', '200 processos ativos', 'Equipas e permissões avançadas'],
-        cta: 'Escolher Business',
-      },
-    ],
+  topicLabels: {
+    useCases: 'Casos de uso',
+    howItWorks: 'Como funciona',
+    benefits: 'Benefícios',
+    faq: 'Perguntas frequentes',
+    documentsPreview: 'Exemplo de documentos',
   },
 
   earlyAccess: {
-    title: 'Acesso antecipado',
+    title: 'Acesso privado',
     intro: 'Inscreva-se para ser um dos primeiros a experimentar o InverDocs. Sem custo nem compromisso.',
-    emailLabel: 'E-mail profissional',
-    sectorLabel: 'Setor',
-    sectorOptions: {
-      realEstate: 'Imobiliárias',
-      mortgage: 'Intermediários de crédito',
-      property: 'Administradores de condomínios',
-      accounting: 'Contabilidades',
-      landlord: 'Proprietário particular',
-      other: 'Outro',
-    },
-    planLabel: 'Plano de interesse (opcional)',
-    planOptions: {
-      unknown: 'Ainda não sei',
-      starter: 'Starter',
-      professional: 'Professional',
-      business: 'Business',
-    },
+    emailLabel: 'Endereço de e-mail',
     consentText:
       'Ao enviar, você concorda que entremos em contacto sobre o InverDocs. Não partilharemos o seu e-mail com terceiros.',
     submitLabel: 'Enviar',
     successTitle: 'Obrigado!',
-    successBody: 'Registámos o seu interesse. Entraremos em contacto quando abrirmos o acesso antecipado.',
+    successBody: 'Registámos o seu interesse. Entraremos em contacto quando abrirmos o acesso privado.',
     verificationNote: 'Vamos enviar-te um email para confirmar o teu endereço. Não partilhamos o teu email com terceiros.',
     errorGeneric: 'Não foi possível enviar o formulário. Tenta novamente dentro de alguns minutos.',
-  },
-
-  features: {
-    title: 'Funcionalidades',
-    intro: 'O que torna o InverDocs útil desde o primeiro processo.',
-    items: [
-      {
-        title: 'Modelos por setor',
-        body: 'Escolha o modelo do seu setor e comece com os documentos que já sabe que vai precisar.',
-      },
-      {
-        title: 'Um link único revogável',
-        body: 'Um link por processo, sem conta para o cliente, revogável quando for preciso.',
-      },
-      {
-        title: 'Acompanhamento em tempo real',
-        body: 'Veja o estado de cada processo e o que falta, sem precisar perguntar.',
-      },
-      {
-        title: 'Lembretes automáticos',
-        body: 'Disponível nos planos Professional e Business: lembretes para o cliente não se esquecer.',
-      },
-      {
-        title: 'Equipas e permissões',
-        body: 'Disponível no plano Business: vários utilizadores com permissões diferenciadas.',
-      },
-    ],
   },
 
   security: {
@@ -513,7 +386,7 @@ export default {
     currentTitle: 'Neste site, hoje',
     currentItems: [
       'Ligação cifrada (HTTPS) servida pela Cloudflare.',
-      'O formulário de acesso antecipado já guarda os seus dados e envia um email de verificação real, com links de utilização única que expiram ao fim de 24 horas.',
+      'O formulário de acesso privado já guarda os seus dados e envia um email de verificação real, com links de utilização única que expiram ao fim de 24 horas.',
       'Cabeçalhos de segurança básicos (política de conteúdo, HSTS) em todo o site.',
       'O nosso painel de administração interno já está protegido com autenticação forte (Cloudflare Access) e tokens verificados em cada pedido.',
       'Sem contas de utilizador públicas nem palavras-passe nesta fase.',
@@ -529,18 +402,9 @@ export default {
 
   about: {
     title: 'Sobre o InverDocs',
-    body: 'O InverDocs nasce na Catalunha para resolver um problema muito concreto: a recolha de documentos junto dos clientes consome demasiado tempo a profissionais de setores como o imobiliário, a intermediação de crédito, a administração de condomínios e a contabilidade. Estamos em fase de validação: antes de construir o produto completo, queremos confirmar convosco que vale a pena fazê-lo. Ainda não somos uma equipa ampla nem temos histórico — esse é, deliberadamente, o ponto de partida.',
+    body: 'O InverDocs nasce na Catalunha para resolver um problema muito concreto: o seu patrimônio vive espalhado em dez lugares diferentes, e os prazos que o acompanham (renovações, vencimentos) em nenhum. Queremos reuni-lo num só lugar, gratuito para uso pessoal. Estamos em fase de validação: antes de construir o produto completo, queremos confirmar convosco que vale a pena fazê-lo. Ainda não somos uma equipa ampla nem temos histórico — esse é, deliberadamente, o ponto de partida.',
   },
 
-  howItWorks: {
-    title: 'Como funciona',
-    intro: 'Três passos, sem que o seu cliente precise de criar conta.',
-  },
-
-  integrationsPage: {
-    title: 'Armazenamento e integrações',
-    intro: 'Os documentos são guardados no seu próprio espaço, não no nosso.',
-  },
 
   contact: {
     title: 'Contacto',
@@ -549,34 +413,22 @@ export default {
     note: 'Ainda não temos uma equipa de suporte ampla nem um tempo de resposta garantido — responderemos assim que possível.',
   },
 
+
   demo: {
     title: 'Demonstração interativa',
-    intro: 'Experimente o fluxo completo com um processo fictício. Nenhum ficheiro real é carregado e nenhum dado real é pedido.',
-    caseLabel: 'Processo fictício',
-    caseName: 'Arrendamento — Apartamento no Eixample, 3º andar',
-    createLinkButton: 'Criar o link fictício',
-    linkLabel: 'Link fictício para o inquilino',
-    linkValue: 'inverdocs.com/d/demo-7f3a2b',
-    docsTitle: 'Documentos solicitados (fictícios)',
-    docs: [
-      { id: 'id', label: 'Cartão de cidadão ou passaporte' },
-      { id: 'payslips', label: 'Últimos 3 recibos de vencimento' },
-      { id: 'contract', label: 'Contrato de trabalho' },
-      { id: 'guarantee', label: 'Fiança bancária ou fiador' },
+    intro: 'Veja como ficariam o seu patrimônio e o seu calendário financeiro, com dados fictícios.',
+    fictitiousBadge: 'Dados fictícios',
+    netWorthLabel: 'Patrimônio líquido (fictício)',
+    netWorthValue: '184.300 €',
+    netWorthCaption: 'Soma de ativos (imóvel, contas, investimentos) menos dívidas (hipoteca pendente).',
+    calendarTitle: 'Próximos prazos (fictícios)',
+    events: [
+      { label: 'Renovação do seguro de casa', when: 'Em 12 dias' },
+      { label: 'Revisão da taxa de juro da hipoteca', when: 'Em 1 mês' },
+      { label: 'Vencimento de um depósito a prazo', when: 'Em 2 meses' },
     ],
-    statusPending: 'Pendente',
-    statusReceived: 'Recebido',
-    sendButton: 'Enviar o link (simulado)',
-    progressTitle: 'Progresso do processo',
-    markReceivedHint: 'Clique num documento para simular que foi recebido.',
-    reminderButton: 'Enviar um lembrete (simulado)',
-    reminderSent: 'Lembrete simulado enviado — não foi enviado nenhum email real.',
-    reviewTitle: 'Revisão',
-    reviewComplete: 'Todos os documentos fictícios estão marcados como recebidos. Pode marcar o processo como revisto.',
-    reviewPending: 'Ainda faltam documentos por receber.',
-    resetButton: 'Reiniciar a demonstração',
     disclaimer:
-      'Esta demonstração é totalmente local: nenhum ficheiro é carregado, nenhum dado é guardado ou enviado, e não representa nenhum cliente ou processo real.',
+      'Esta demonstração é totalmente estática: nenhum dado real é registado e não representa o patrimônio de nenhuma pessoa real.',
   },
 
   playground: {
@@ -678,11 +530,11 @@ export default {
       },
       {
         heading: 'Objeto',
-        body: 'Este site (inverdocs.com) apresenta a InverDocs, um projeto em fase de validação comercial. Ainda não oferece o produto completo descrito: é uma página de apresentação com um formulário de acesso antecipado para recolher interesse real de profissionais dos setores imobiliário, de intermediação de crédito, de administração de condomínios, de contabilidade e de arrendamento particular.',
+        body: 'Este site (inverdocs.com) apresenta a InverDocs, um projeto em fase de validação: uma plataforma pessoal e gratuita de gestão de patrimônio e calendário financeiro. Ainda não oferece o produto completo descrito: é uma página de apresentação com um formulário de acesso privado para recolher interesse real de pessoas interessadas.',
       },
       {
         heading: 'Condições de utilização',
-        body: 'A utilização deste site implica a aceitação destas condições. Comprometes-te a fazer um uso lícito do mesmo, sem prejudicar os direitos de terceiros nem o funcionamento do site. Não é permitido introduzir dados de terceiros sem o seu consentimento, nem utilizar o formulário de acesso antecipado para fins diferentes dos previstos.',
+        body: 'A utilização deste site implica a aceitação destas condições. Comprometes-te a fazer um uso lícito do mesmo, sem prejudicar os direitos de terceiros nem o funcionamento do site. Não é permitido introduzir dados de terceiros sem o seu consentimento, nem utilizar o formulário de acesso privado para fins diferentes dos previstos.',
       },
       {
         heading: 'Propriedade intelectual',
@@ -709,15 +561,15 @@ export default {
       },
       {
         heading: 'Que dados tratamos',
-        body: 'Quando te inscreves no acesso antecipado, tratamos: o teu email, o setor profissional indicado, o idioma e, opcionalmente, o plano pelo qual demonstras interesse. Também registamos dados técnicos de atribuição (fonte, campanha, página de entrada) se chegares através de um link com parâmetros de rastreio, e o teu endereço IP de forma temporária para prevenir abuso do formulário (limite de pedidos e verificação anti-robôs).',
+        body: 'Quando te inscreves no acesso privado, tratamos: o teu email e o idioma. Também registamos dados técnicos de atribuição (fonte, campanha, página de entrada) se chegares através de um link com parâmetros de rastreio, e o teu endereço IP de forma temporária para prevenir abuso do formulário (limite de pedidos e verificação anti-robôs).',
       },
       {
         heading: 'Finalidade e base jurídica',
-        body: 'Tratamos estes dados para gerir a lista de acesso antecipado, contactar-te sobre o projeto e, se o indicares expressamente, para te considerar candidato a uma entrevista ou piloto. A base jurídica é o teu consentimento explícito ao marcar a casa correspondente no formulário.',
+        body: 'Tratamos estes dados para gerir a lista de acesso privado, contactar-te sobre o projeto e, se o indicares expressamente, para te considerar candidato a uma entrevista ou piloto. A base jurídica é o teu consentimento explícito ao marcar a casa correspondente no formulário.',
       },
       {
         heading: 'Conservação',
-        body: 'Conservamos os teus dados enquanto possam ser úteis para te contactar sobre o acesso antecipado, ou até que solicites a sua eliminação. Podes pedir a qualquer momento que eliminemos os teus dados escrevendo para hola@inverdocs.com; o pedido é gerido manualmente a partir do nosso painel interno.',
+        body: 'Conservamos os teus dados enquanto possam ser úteis para te contactar sobre o acesso privado, ou até que solicites a sua eliminação. Podes pedir a qualquer momento que eliminemos os teus dados escrevendo para hola@inverdocs.com; o pedido é gerido manualmente a partir do nosso painel interno.',
       },
       {
         heading: 'A quem cedemos os dados',
@@ -754,7 +606,7 @@ export default {
 
   verify: {
     title: 'Confirma o teu email',
-    intro: 'Para terminares a inscrição no acesso antecipado, confirma que este email é teu.',
+    intro: 'Para terminares a inscrição no acesso privado, confirma que este email é teu.',
     confirmButton: 'Confirmar email',
     successTitle: 'Email confirmado',
     successBody: 'Obrigado, o teu email já está verificado.',

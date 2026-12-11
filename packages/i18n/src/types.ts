@@ -3,39 +3,21 @@
 // le falta o le sobra una clave — esa es la "paridad de claves" que pide
 // PRODUCT_SPEC.md, aplicada en tiempo de compilación en vez de a mano.
 
-export type SectorId = 'realEstate' | 'mortgage' | 'property' | 'accounting' | 'landlord';
-export type PlanId = 'starter' | 'professional' | 'business';
+export type TopicId = 'patrimonio' | 'calendario' | 'inmobiliario' | 'libertadFinanciera' | 'documentos' | 'automatizacion';
 
-export interface SectorContent {
+export interface TopicContent {
   name: string;
-  /** Lema ya fijado en PRODUCT_SPEC.md (texto dado literalmente en catalán,
-   * traducido/adaptado aquí por idioma). */
   tagline: string;
   intro: string;
   painPoints: string[];
+  useCases: string[];
+  howItWorks: { title: string; body: string }[];
+  benefits: string[];
+  faqs: { q: string; a: string }[];
   cta: string;
-  /** Campos extendidos (landing comercial completa) — opcionales: solo se
-   * rellenan para los sectores prioritarios (inmobiliarias, hipotecario);
-   * el resto sigue mostrando la versión mínima (hero + pain points). */
-  valueProp?: string;
-  useCases?: string[];
+  finalCta: string;
+  /** Solo relevante para el tema "documentos": ejemplos de documentos previstos. */
   docExamples?: string[];
-  howItWorks?: { title: string; body: string }[];
-  comparisonTraditional?: string[];
-  comparisonInverdocs?: string[];
-  benefits?: string[];
-  pricingNote?: string;
-  faqs?: { q: string; a: string }[];
-  finalCta?: string;
-}
-
-export interface PricingPlan {
-  id: PlanId;
-  name: string;
-  price: string;
-  features: string[];
-  cta: string;
-  highlighted?: boolean;
 }
 
 export interface LegalSection {
@@ -50,17 +32,18 @@ export interface Dictionary {
   suggestionDismiss: string;
 
   nav: {
-    solutions: string;
-    features: string;
-    pricing: string;
+    patrimonio: string;
+    calendario: string;
+    inmobiliario: string;
     demo: string;
     earlyAccess: string;
     menuLabel: string;
   };
 
   footerNav: {
-    howItWorks: string;
-    integrations: string;
+    libertadFinanciera: string;
+    documentos: string;
+    automatizacion: string;
     security: string;
     about: string;
     contact: string;
@@ -84,21 +67,17 @@ export interface Dictionary {
     demoTitle: string;
     demoBody: string;
     demoCta: string;
-    sectorsTitle: string;
-    sectorsBody: string;
-    sectorsCta: string;
-    sectorsOtherTitle: string;
-    sectorsOtherBody: string;
+    topicsTitle: string;
+    topicsBody: string;
+    topicsOtherTitle: string;
+    topicsOtherBody: string;
     benefitsTitle: string;
     benefits: { title: string; body: string }[];
-    integrationsTitle: string;
-    integrationsBody: string;
-    integrationsNote: string;
+    automationTitle: string;
+    automationBody: string;
+    automationCta: string;
     languagesTitle: string;
     languagesBody: string;
-    pricingTeaserTitle: string;
-    pricingTeaserBody: string;
-    pricingTeaserCta: string;
     faqTitle: string;
     faq: { q: string; a: string }[];
     finalCtaTitle: string;
@@ -106,40 +85,27 @@ export interface Dictionary {
     finalCtaButton: string;
   };
 
-  solutions: {
-    title: string;
-    intro: string;
-  };
+  topics: Record<TopicId, TopicContent>;
 
-  sectors: Record<SectorId, SectorContent>;
-
-  pricing: {
-    title: string;
-    intro: string;
-    prelaunchNote: string;
-    plans: PricingPlan[];
+  /** Encabezados genéricos reutilizados por todas las páginas de tema (ver TopicSection.astro). */
+  topicLabels: {
+    useCases: string;
+    howItWorks: string;
+    benefits: string;
+    faq: string;
+    documentsPreview: string;
   };
 
   earlyAccess: {
     title: string;
     intro: string;
     emailLabel: string;
-    sectorLabel: string;
-    sectorOptions: Record<SectorId | 'other', string>;
-    planLabel: string;
-    planOptions: Record<'unknown' | PlanId, string>;
     consentText: string;
     submitLabel: string;
     successTitle: string;
     successBody: string;
     verificationNote: string;
     errorGeneric: string;
-  };
-
-  features: {
-    title: string;
-    intro: string;
-    items: { title: string; body: string }[];
   };
 
   security: {
@@ -157,16 +123,6 @@ export interface Dictionary {
     body: string;
   };
 
-  howItWorks: {
-    title: string;
-    intro: string;
-  };
-
-  integrationsPage: {
-    title: string;
-    intro: string;
-  };
-
   contact: {
     title: string;
     intro: string;
@@ -174,31 +130,22 @@ export interface Dictionary {
     note: string;
   };
 
+  /** Página /demo: mockup estático con datos ficticios (patrimonio + calendario), sin backend. */
   demo: {
     title: string;
     intro: string;
-    caseLabel: string;
-    caseName: string;
-    createLinkButton: string;
-    linkLabel: string;
-    linkValue: string;
-    docsTitle: string;
-    docs: { id: string; label: string }[];
-    statusPending: string;
-    statusReceived: string;
-    sendButton: string;
-    progressTitle: string;
-    markReceivedHint: string;
-    reminderButton: string;
-    reminderSent: string;
-    reviewTitle: string;
-    reviewComplete: string;
-    reviewPending: string;
-    resetButton: string;
+    fictitiousBadge: string;
+    netWorthLabel: string;
+    netWorthValue: string;
+    netWorthCaption: string;
+    calendarTitle: string;
+    events: { label: string; when: string }[];
     disclaimer: string;
   };
 
-  /** Playground funcional: expediente real (D1) de demostración, no el SaaS definitivo. */
+  /** Playground funcional heredado (expediente real en D1) — ya no enlazado desde la navegación
+   * nueva (pivote a patrimonio/calendario), se conserva el código sin borrar hasta decidir su
+   * futuro en una fase posterior (ver docs/plan-inverdocs/PROGRESO.md). */
   playground: {
     fictitiousBadge: string;
     create: {

@@ -24,8 +24,9 @@ const { locale, dict, routeId } = Astro.props;
 				<span class="font-display font-semibold text-text-on-dark">inverdocs</span>
 			</div>
 			<nav class="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-				<a href={localePath(locale, 'how-it-works')} class="hover:text-text-on-dark">{dict.footerNav.howItWorks}</a>
-				<a href={localePath(locale, 'integrations')} class="hover:text-text-on-dark">{dict.footerNav.integrations}</a>
+				<a href={localePath(locale, 'topic-libertad-financiera')} class="hover:text-text-on-dark">{dict.footerNav.libertadFinanciera}</a>
+				<a href={localePath(locale, 'topic-documentos')} class="hover:text-text-on-dark">{dict.footerNav.documentos}</a>
+				<a href={localePath(locale, 'topic-automatizacion')} class="hover:text-text-on-dark">{dict.footerNav.automatizacion}</a>
 				<a href={localePath(locale, 'security')} class="hover:text-text-on-dark">{dict.footerNav.security}</a>
 				<a href={localePath(locale, 'about')} class="hover:text-text-on-dark">{dict.footerNav.about}</a>
 				<a href={localePath(locale, 'contact')} class="hover:text-text-on-dark">{dict.footerNav.contact}</a>

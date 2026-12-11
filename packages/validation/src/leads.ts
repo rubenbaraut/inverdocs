@@ -5,8 +5,6 @@ import { LOCALES } from '@inverdocs/i18n';
 const EMAIL_MAX = 254;
 const SHORT_TEXT_MAX = 150;
 
-export const SECTOR_IDS = ['realEstate', 'mortgage', 'property', 'accounting', 'landlord'] as const;
-export const PLAN_IDS = ['starter', 'professional', 'business'] as const;
 export const MONTHLY_CASES = ['1-10', '11-30', '31-100', '>100'] as const;
 export const CURRENT_WORKFLOWS = ['whatsapp', 'email', 'cloud', 'crm', 'mixed', 'other'] as const;
 
@@ -27,9 +25,7 @@ export const createLeadSchema = z.object({
     .max(EMAIL_MAX)
     .email()
     .transform(normalizeEmail),
-  sector: z.enum(SECTOR_IDS),
   locale: z.enum(LOCALES),
-  interestedPlan: z.enum(PLAN_IDS).optional(),
   privacyAccepted: z.literal(true),
   turnstileToken: z.string().min(1).max(4000),
   attribution: z

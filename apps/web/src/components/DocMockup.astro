@@ -8,10 +8,8 @@ interface Props {
 
 const { dict } = Astro.props;
 const { demo, nav } = dict;
-// Vista estática del mismo expedient fictici que la demo interactiva (no
-// inventa datos nuevos): dos documents ja marcats com a "rebut" y dos
-// pendents, para mostrar de un vistazo lo que hace el producto.
-const rows = demo.docs.map((doc, i) => ({ ...doc, received: i < 2 }));
+// Vista estática del mismo mockup fictici que la pàgina /demo (no inventa
+// datos nous): el net worth i els primers esdeveniments del calendari.
 ---
 
 <div class="mock-window w-full max-w-md">
@@ -20,21 +18,21 @@ const rows = demo.docs.map((doc, i) => ({ ...doc, received: i < 2 }));
 		<span class="mock-dot" aria-hidden="true"></span>
 		<span class="mock-dot" aria-hidden="true"></span>
 		<span class="ml-2 flex-1 truncate rounded-sm bg-surface px-2 py-0.5 font-mono text-xs text-text-muted">
-			{demo.linkValue}
+			{demo.fictitiousBadge}
 		</span>
 		<span class="tag border border-border-strong text-text-muted">{nav.demo}</span>
 	</div>
 	<div class="p-5">
-		<p class="text-xs text-text-muted">{demo.caseLabel}</p>
-		<p class="mt-0.5 font-display font-semibold">{demo.caseName}</p>
-		<div class="mt-4">
-			{rows.map((row) => (
+		<p class="text-xs text-text-muted">{demo.netWorthLabel}</p>
+		<p class="mt-0.5 font-display text-2xl font-semibold text-accent">{demo.netWorthValue}</p>
+		<div class="mt-4 flex flex-col gap-2">
+			{demo.events.slice(0, 3).map((event) => (
 				<div class="mock-doc-row">
-					<span class="text-sm">{row.label}</span>
-					<span class:list={['tag', row.received ? 'tag-received' : 'tag-pending']}>
-						<Icon name={row.received ? 'check-circle' : 'clock'} class="h-3.5 w-3.5" />
-						{row.received ? demo.statusReceived : demo.statusPending}
+					<span class="flex items-center gap-2 text-sm">
+						<Icon name="calendar" class="h-3.5 w-3.5 text-text-muted" />
+						{event.label}
 					</span>
+					<span class="text-xs text-text-muted">{event.when}</span>
 				</div>
 			))}
 		</div>

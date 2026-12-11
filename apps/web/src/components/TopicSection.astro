@@ -1,0 +1,140 @@
+---
+import Icon, { TOPIC_ICONS, STEP_ICONS } from './Icon.astro';
+import { localePath, type Dictionary, type Locale, type TopicId } from '@inverdocs/i18n';
+
+interface Props {
+  locale: Locale;
+  dict: Dictionary;
+  topicId: TopicId;
+}
+
+const { locale, dict, topicId } = Astro.props;
+const topic = dict.topics[topicId];
+const labels = dict.topicLabels;
+const earlyAccessHref = localePath(locale, 'early-access');
+const demoHref = localePath(locale, 'demo');
+---
+
+<section class="gradient-mesh px-6 pb-16 pt-16">
+	<div class="mx-auto grid max-w-5xl items-start gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
+		<div>
+			<span class="icon-badge h-12 w-12">
+				<Icon name={TOPIC_ICONS[topicId]} class="h-6 w-6" />
+			</span>
+			<h1 class="text-display mt-5">{topic.name}</h1>
+			<p class="mt-3 max-w-md text-lg font-semibold text-accent">{topic.tagline}</p>
+			<p class="mt-5 max-w-md text-text-muted">{topic.intro}</p>
+			<div class="mt-8 flex flex-wrap items-center gap-4">
+				<a href={earlyAccessHref} class="btn btn-primary">{topic.cta}</a>
+				<a href={demoHref} class="text-sm font-semibold text-text-muted hover:underline">{dict.home.demoCta}</a>
+			</div>
+		</div>
+		<div class="rounded-lg border border-border bg-surface p-6">
+			<ul class="flex flex-col gap-5">
+				{topic.painPoints.map((point) => (
+					<li class="flex items-start gap-3">
+						<span class="mt-1.5 h-2 w-2 shrink-0 rounded-sm bg-accent" aria-hidden="true"></span>
+						<span class="text-sm text-text-muted">{point}</span>
+					</li>
+				))}
+			</ul>
+		</div>
+	</div>
+</section>
+
+{topic.docExamples && (
+	<section class="border-t border-border px-6 py-12">
+		<div class="mx-auto grid max-w-5xl items-center gap-10 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
+			<div>
+				<h2 class="font-display text-2xl font-semibold">{labels.documentsPreview}</h2>
+				<p class="mt-3 max-w-md text-sm text-text-muted">{topic.intro}</p>
+			</div>
+			<div class="mock-window w-full">
+				<div class="mock-window-bar">
+					<span class="mock-dot" aria-hidden="true"></span>
+					<span class="mock-dot" aria-hidden="true"></span>
+					<span class="mock-dot" aria-hidden="true"></span>
+					<span class="ml-2 rounded-sm bg-surface px-2 py-0.5 font-mono text-xs text-text-muted">{dict.demo.fictitiousBadge}</span>
+				</div>
+				<div class="p-5">
+					<p class="text-xs text-text-muted">{topic.name}</p>
+					<div class="mt-4">
+						{topic.docExamples.map((doc) => (
+							<div class="mock-doc-row">
+								<span class="text-sm">{doc}</span>
+							</div>
+						))}
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+)}
+
+<section class="border-t border-border px-6 py-12">
+	<div class="mx-auto max-w-5xl">
+		<h2 class="font-display text-2xl font-semibold">{labels.useCases}</h2>
+		<div class="mt-8 grid gap-6 sm:grid-cols-3">
+			{topic.useCases.map((useCase) => (
+				<div class="rounded-lg border border-border bg-surface p-6">
+					<p class="text-sm text-text-muted">{useCase}</p>
+				</div>
+			))}
+		</div>
+	</div>
+</section>
+
+<section class="border-t border-border px-6 py-12">
+	<div class="mx-auto max-w-5xl">
+		<h2 class="font-display text-2xl font-semibold">{labels.howItWorks}</h2>
+		<ol class="mt-8 grid gap-6 sm:grid-cols-3">
+			{topic.howItWorks.map((step, i) => (
+				<li class="relative rounded-lg border border-border bg-surface p-6">
+					<span class="absolute right-5 top-5 font-display text-sm font-semibold text-border-strong">0{i + 1}</span>
+					<span class="icon-badge h-11 w-11">
+						<Icon name={STEP_ICONS[i] ?? STEP_ICONS[0]} class="h-5 w-5" />
+					</span>
+					<h3 class="mt-4 font-semibold">{step.title}</h3>
+					<p class="mt-1.5 text-sm text-text-muted">{step.body}</p>
+				</li>
+			))}
+		</ol>
+	</div>
+</section>
+
+<section class="border-t border-border px-6 py-12">
+	<div class="mx-auto max-w-5xl">
+		<h2 class="font-display text-2xl font-semibold">{labels.benefits}</h2>
+		<ul class="mt-8 grid gap-5 sm:grid-cols-2">
+			{topic.benefits.map((benefit) => (
+				<li class="flex items-start gap-3 rounded-lg border border-border bg-surface p-5">
+					<Icon name="check-circle" class="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+					<span class="text-sm text-text-muted">{benefit}</span>
+				</li>
+			))}
+		</ul>
+	</div>
+</section>
+
+<section class="border-t border-border px-6 py-12">
+	<div class="mx-auto max-w-2xl">
+		<h2 class="font-display text-2xl font-semibold">{labels.faq}</h2>
+		<div class="mt-6 flex flex-col divide-y divide-border">
+			{topic.faqs.map((faq) => (
+				<details class="group py-4">
+					<summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-medium [&::-webkit-details-marker]:hidden">
+						{faq.q}
+						<Icon name="chevron-down" class="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" />
+					</summary>
+					<p class="mt-2 text-sm text-text-muted">{faq.a}</p>
+				</details>
+			))}
+		</div>
+	</div>
+</section>
+
+<section class="border-t border-border px-6 py-12">
+	<div class="mx-auto max-w-2xl text-center">
+		<a href={earlyAccessHref} class="btn btn-primary">{topic.finalCta}</a>
+	</div>
+</section>

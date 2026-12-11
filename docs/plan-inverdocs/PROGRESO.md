@@ -3,7 +3,8 @@
 | Fase | Estado | Commit / evidencia |
 |---|---|---|
 | 0 — Auditoría | Hecho (2026-12-11) | ver Hallazgos verificados; sin commit de código, solo este documento |
-| 1–9 | Pendiente | — |
+| 1 — Landing y demo | Hecho (2026-12-11) | ver "Fase 1" abajo; commit local pendiente de push |
+| 2–9 | Pendiente | — |
 
 ## Hallazgos verificados (2026-12-11)
 
@@ -36,12 +37,31 @@ Migración de datos reales (patrimonio personal del propietario): pendiente de a
 Apertura pública: pendiente de revisión legal y aprobación expresa.
 
 ## Bloqueos y riesgos
-1. **Decisión de producto pendiente sobre `document-share`/`tenant-management`** (ver hallazgo crítico arriba) — no bloquea el inicio de la fase 1 (landing), pero sí debería resolverse antes de la fase 6.
+1. ~~Decisión de producto pendiente sobre `document-share`/`tenant-management`~~ — **resuelto por el propietario (2026-12-11): abandonar el SaaS B2B, seguir el plan nuevo.** No se reutiliza ni se migra `document-share`/`tenant-management`; quedan intactos y de solo lectura en Invertools.
 2. Migración de stack Next.js+Supabase → Astro+D1+Workers para cualquier lógica reutilizada de Invertools: no hay atajo, cada pieza reutilizada se reescribe, no se importa.
 3. `r2_buckets` no configurado aún en `wrangler.jsonc` — necesario antes de la fase 6, no bloquea fases 1–5.
 4. No se ha verificado disponibilidad de credenciales de Google OAuth ni de un proveedor de IA — se documentará como bloqueo puntual si aparece al llegar a esas fases, sin imprimir secretos.
+5. El antiguo playground interactivo de recogida de documentos (`DemoSection.astro`, rutas `/playground/[token]`, `/api/v1/playground/*`, tablas D1 asociadas) **se ha desenlazado de la navegación pública pero no se ha borrado** — queda como código muerto hasta que se decida su destino (reutilizar parte de su UI para "documentos" en una fase posterior, o eliminarlo). No afecta a usuarios porque ya no hay enlaces públicos hacia él.
+
+## Fase 1 — Landing y demo (2026-12-11)
+
+**Qué cambió** (commit local, pendiente de `git push` hasta confirmación explícita):
+- **IA de contenido**: sustituidos los 5 sectores B2B (inmobiliarias, hipotecario, fincas, gestorías, propietarios) y las páginas `/solutions`, `/pricing`, `/features`, `/how-it-works`, `/integrations` por **6 páginas de tema**: Patrimonio, Calendario, Inmobiliario, Libertad financiera, Documentos, Automatización — mismo patrón de contenido (hero, casos de uso, cómo funciona, beneficios, FAQ, CTA final) reutilizando `SectorSection.astro` renombrado a `TopicSection.astro`.
+- **Tipos e i18n**: `packages/i18n/src/types.ts` reemplaza `SectorId`/`SectorContent`/`PlanId`/`PricingPlan` por `TopicId`/`TopicContent`; los 7 diccionarios (`ca/es/en/fr/de/it/pt`) tienen contenido nuevo y completo para los 6 temas, con paridad de claves comprobada por `satisfies Dictionary` (typecheck en verde).
+- **Rutas**: `packages/i18n/src/routes.ts` tiene 6 slugs de tema localizados por idioma; se retiran los slugs de sector/solutions/pricing/features/how-it-works/integrations. `apps/web/public/_redirects` añade 301 desde cada slug antiguo (en los 7 idiomas) hacia su equivalente más cercano en la IA nueva.
+- **Home**: la cuadrícula de sectores pasa a cuadrícula de temas; la sección de integraciones (Google Drive/OneDrive/Dropbox) pasa a una sección de "automatización prevista"; se retira el teaser de precios (no hay página de precios).
+- **Demo**: la ruta `/demo` deja de mostrar el playground interactivo de documentos (B2B) y pasa a un mockup estático (`PatrimonioDemoSection.astro`) con patrimonio neto ficticio + próximos vencimientos ficticios en un calendario, sin backend ni registro de datos. El mockup de la portada (`DocMockup.astro`) se repropone igual.
+- **Acceso**: el formulario de alta (`EarlyAccessSection.astro`) pierde los selectores de sector y plan (ya no existen sectores B2B ni planes de precio); el backend (`packages/validation/src/leads.ts`, `apps/web/src/pages/api/v1/leads.ts`) deja de requerir `sector`/`interestedPlan` del cliente y usa un valor fijo `'personal'` en la columna `sector` (TEXT sin restricción, sin migración de base de datos). El panel admin (`apps/admin`) no se ha tocado — sigue funcionando igual porque lee el valor como texto libre, no como enum.
+- **CTA**: "Accés anticipat" → "Accés privat" (y equivalentes en los 7 idiomas), acorde a la nueva naturaleza de acceso privado antes del lanzamiento público.
+- **Legal**: `legalNotice`/`privacyPolicy`/`about` actualizados en los 7 idiomas para describir el nuevo producto (plataforma personal de patrimonio y calendario) en vez del SaaS B2B de documentos, y para reflejar que el formulario ya no pide sector ni plan.
+- **Google Analytics**: comprobado que no existe ninguna referencia en el código (`grep` sin resultados) — no había nada que retirar.
+- **Calculadoras**: no se ha implementado ninguna, conforme a la instrucción explícita de la fase.
+
+**Pruebas realizadas**: `pnpm run typecheck` (0 errores, web + admin), `pnpm run lint` (sin errores), `pnpm run test` (19 tests, todos en verde), `pnpm run build:docker` (build completo en verde: 112 páginas estáticas generadas correctamente para los 7 idiomas, incluidas las 6 páginas de tema, demo, acceso privado y legales; 71 reglas de redirección parseadas sin error). No se ha probado visualmente en navegador en esta fase (verificación por build + typecheck + lint + test, consistente con el resto del proyecto).
+
+**Riesgos conocidos**: el playground interactivo (documentos B2B) queda como código muerto sin enlaces (ver bloqueo 5). Las traducciones de las 6 páginas de tema en 7 idiomas se han escrito en una sola pasada; conviene una revisión editorial humana antes de un lanzamiento público real.
 
 ## Siguiente acción
-Iniciar fase 1 (landing y demo) según `fases/01-landing.md`, mantiendo intacta la infraestructura actual (dominio, DNS, Cloudflare, CI) y sin prometer funcionalidades todavía no construidas.
+Confirmar con el propietario el `git push` de este commit (regla de la sesión: no se empuja sin un "sí" explícito). Después, iniciar fase 2 (autenticación) según `fases/02-*.md`, evaluando Better Auth sobre D1 tal como pide `PLAN.md`, sin reutilizar el motor de Supabase Auth de Invertools.
 
 Actualizar este archivo con fecha, fase, commits, pruebas reales, resultados, bloqueos y siguiente acción. No registrar secretos ni datos personales.

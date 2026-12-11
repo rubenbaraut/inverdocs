@@ -9,8 +9,6 @@ interface Props {
 
 const { dict, locale } = Astro.props;
 const ea = dict.earlyAccess;
-const sectorEntries = Object.entries(ea.sectorOptions) as [string, string][];
-const planEntries = Object.entries(ea.planOptions) as [string, string][];
 // Sitekey pública de Turnstile (no es secreta, se incrusta en el HTML).
 // Por defecto, la de pruebas "siempre aprueba" publicada por Cloudflare,
 // hasta que el propietario cree un widget real (ver docs/known-issues.md).
@@ -32,20 +30,6 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x0000000
 					required
 					class="rounded-md border border-border-strong bg-surface px-3 py-2 text-text focus-visible:outline-offset-2"
 				/>
-			</div>
-
-			<div class="flex flex-col gap-1.5">
-				<label for="ea-sector" class="text-sm font-semibold">{ea.sectorLabel}</label>
-				<select id="ea-sector" name="sector" class="rounded-md border border-border-strong bg-surface px-3 py-2 text-text">
-					{sectorEntries.map(([key, label]) => <option value={key}>{label}</option>)}
-				</select>
-			</div>
-
-			<div class="flex flex-col gap-1.5">
-				<label for="ea-plan" class="text-sm font-semibold">{ea.planLabel}</label>
-				<select id="ea-plan" name="plan" class="rounded-md border border-border-strong bg-surface px-3 py-2 text-text">
-					{planEntries.map(([key, label]) => <option value={key}>{label}</option>)}
-				</select>
 			</div>
 
 			<label class="flex items-start gap-2 text-sm text-text-muted">
@@ -74,21 +58,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x0000000
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
 <script type="module" define:vars={{ locale, ea_errorGeneric: ea.errorGeneric }}>
-	// Precarga sector/plan desde la URL (?sector=, ?plan=) cuando el CTA de
-	// origen los indica, pero NUNCA preselecciona un plan por defecto si no
-	// viene en la URL (PRODUCT_SPEC.md: "no seleccionar por defecto una
-	// disposición a pagar").
 	const params = new URLSearchParams(window.location.search);
-	const sectorField = document.getElementById('ea-sector');
-	const planField = document.getElementById('ea-plan');
-	const sectorParam = params.get('sector');
-	const planParam = params.get('plan');
-	if (sectorParam && sectorField && [...sectorField.options].some((o) => o.value === sectorParam)) {
-		sectorField.value = sectorParam;
-	}
-	if (planParam && planField && [...planField.options].some((o) => o.value === planParam)) {
-		planField.value = planParam;
-	}
 
 	const form = document.getElementById('early-access-form');
 	const errorBox = document.getElementById('early-access-error');
@@ -102,7 +72,6 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x0000000
 		submitBtn.disabled = true;
 
 		const turnstileToken = form.querySelector('input[name="cf-turnstile-response"]')?.value ?? '';
-		const planValue = planField?.value;
 
 		try {
 			const res = await fetch('/api/v1/leads', {
@@ -110,9 +79,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x0000000
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({
 					email: document.getElementById('ea-email').value,
-					sector: sectorField.value,
 					locale,
-					interestedPlan: planValue && planValue !== 'unknown' ? planValue : undefined,
 					privacyAccepted: true,
 					turnstileToken,
 					attribution: {
