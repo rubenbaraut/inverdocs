@@ -104,6 +104,17 @@ Aviso legal y Política de privacidad (`/legal-notice`, `/privacy`) están escri
 
 Tras sustituir la IA de sectores/precios por la de patrimonio/calendario (fase 1 del plan maestro, ver `docs/plan-inverdocs/PROGRESO.md`), el playground interactivo de recogida de documentos (`apps/web/src/components/DemoSection.astro`, rutas `[locale]/playground/[token].astro`, `[locale]/d/[token].astro`, `apps/web/src/pages/api/v1/playground/*` y sus tablas D1) sigue en el repositorio y funcionando, pero ya no tiene ningún enlace público desde la navegación ni las páginas de tema. No afecta a usuarios porque nadie puede llegar a él desde la web pública, pero es código muerto hasta que se decida su destino (reutilizar parte de su UI para la fase 6 de "documentos", o eliminarlo junto con sus rutas y tablas). El panel de administración (`apps/admin`) sigue leyendo la columna `leads.sector` como texto libre (ahora siempre `'personal'` para altas nuevas) sin necesitar ningún cambio de esquema.
 
+## Fase 2 (auth): pendientes antes de producción real
+
+- **Credenciales de Google OAuth**: `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` no configuradas (pendiente de que el propietario cree un proyecto en Google Cloud Console). El código completo (PKCE + verificación de `id_token`) está escrito y pasa el typecheck, pero no se ha probado contra Google real. Mientras tanto, el botón "Continuar con Google" está oculto y los endpoints `/api/v1/auth/google/*` devuelven 503.
+- **`MFA_ENCRYPTION_KEY` sin fijar en remoto**: en local se generó una clave de prueba (ver `.dev.vars`, ignorado por git); en producción hay que fijarla con `wrangler secret put MFA_ENCRYPTION_KEY` antes de que nadie pueda activar MFA de verdad.
+- **Allowlist sin panel**: añadir un email se hace con un `INSERT` directo en D1 (`wrangler d1 execute`); no hay UI hasta que la Fase 6 adapte `apps/admin`.
+- **Sin código QR para MFA**: la pantalla de configuración solo muestra el secreto en texto para introducción manual, no un QR escaneable.
+- **Revocación de sesiones en KV sin bloqueo optimista**: el índice de sesiones por usuario (`user-sessions:<id>`) se lee y reescribe sin transacción — con pocos usuarios concurrentes (la situación actual) el riesgo de condición de carrera es bajo, pero no está probado bajo concurrencia real.
+- **Sin endpoint `/me`**: no hay forma de que JavaScript del cliente consulte "¿quién ha iniciado sesión?" fuera de las páginas que ya lo comprueban en el servidor. Se añadirá si una página futura lo necesita.
+- **Verificación visual en navegador pendiente**: igual que en fases anteriores, no se ha podido abrir `/login`, `/register` ni `/app/security` en Chrome real en esta sesión — solo se ha probado por HTTP con `curl` contra `astro dev` en Docker con D1/KV locales.
+- **Migración `0003_needy_jamie_braddock.sql` sin aplicar en D1 remoto**: aplicada solo en local; aplicarla en remoto (`wrangler d1 migrations apply inverdocs --remote`) requiere la misma autorización explícita que las migraciones anteriores.
+
 ## Marca "InverDocs": disponibilidad no verificada
 
 No se ha comprobado registro de marca (OEPM/EUIPO) ni colisión con marcas de terceros para el nombre "InverDocs" ni para el monograma. Esto es una decisión de negocio/legal del propietario, fuera del alcance del checkpoint de diseño de Fase 2 — no afirmar en ningún sitio que la marca está "libre" o "comprobada".

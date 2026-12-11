@@ -1,5 +1,14 @@
 # Progreso
 
+## 2026-12-11 — Fase 2 del plan maestro: autenticación completa
+
+- **Qué se construyó:** sistema de autenticación propio sobre D1 + KV (no Better Auth, ver `docs/adr/0017-fase2-autenticacion.md` para la justificación): registro con allowlist privada, verificación de email, login con contraseña, recuperación de contraseña, sesiones en KV, MFA por TOTP (opcional para usuarios, obligatorio para el propietario) y Google OAuth con PKCE (código completo pero inactivo hasta tener credenciales reales).
+- **Nuevo paquete `packages/auth`** con 11 tests (hash de contraseñas, TOTP, cifrado de campo) y nuevas tablas D1 (`users`, `oauth_accounts`, `user_tokens`, `allowlist`, `auth_events`, migración `0003`, aplicada en local).
+- **Páginas nuevas en los 7 idiomas:** `/login`, `/register`, `/forgot-password`, `/verify-account/[token]`, `/reset-password/[token]`, y el área privada `/app` + `/app/security` (placeholder: el patrimonio y el calendario reales llegan en las fases 3–4).
+- **El primer usuario registrado se convierte automáticamente en propietario** (`role: 'owner'`), y la app le exige activar MFA antes de dejarle ver nada más del área privada.
+- **Verificado:** typecheck/lint/test en verde, build completo vía Docker, y un recorrido E2E real contra `astro dev` con D1/KV locales por `curl` (registro con/sin allowlist, verificación de email, login con/sin MFA, acceso cruzado negativo a `/app`, límite de tasa de login, activación/bloqueo de desactivación de MFA). Sin verificación visual en navegador (misma limitación de sesiones anteriores) ni prueba real de Google OAuth (sin credenciales).
+- **Pendiente:** credenciales de Google OAuth, panel de administración para la allowlist (Fase 6), QR de MFA, aplicar la migración en D1 remoto — todo detallado en `docs/known-issues.md` y `docs/plan-inverdocs/PROGRESO.md`. Sin `git push` todavía, pendiente de confirmación explícita del propietario.
+
 ## 2026-12-11 — Pivote de producto: fase 1 del plan maestro (landing y demo de patrimonio/calendario)
 
 - **Contexto:** el propietario aportó un plan maestro (`docs/plan-inverdocs/`) para pivotar InverDocs de un SaaS B2B de recopilación de documentos a una plataforma personal y gratuita de gestión de patrimonio y calendario financiero. Tras confirmación explícita ("Sí, empieza ahora"), auditoría de fase 0 (read-only, incluido el repo externo "Invertools" = `~/dev/flat-profitabillity`), y decisión explícita del propietario de abandonar el SaaS B2B en favor del plan nuevo, se ejecutó la fase 1 ("landing y demo") según `docs/plan-inverdocs/fases/01-landing.md`.

@@ -13,6 +13,9 @@ export type RouteId =
   | 'topic-documentos'
   | 'topic-automatizacion'
   | 'early-access'
+  | 'login'
+  | 'register'
+  | 'forgot-password'
   | 'security'
   | 'about'
   | 'contact'
@@ -84,6 +87,36 @@ export const ROUTES: Record<RouteId, Record<Locale, string>> = {
     de: 'fruehzugang',
     it: 'accesso-anticipato',
     pt: 'acesso-antecipado',
+  },
+  // Fase 2 (auth): páginas funcionales de acceso, separadas de
+  // "early-access" (el formulario de interés previo, que sigue existiendo
+  // hasta que el registro público se abra de verdad).
+  login: {
+    ca: 'inicia-sessio',
+    es: 'iniciar-sesion',
+    en: 'login',
+    fr: 'connexion',
+    de: 'anmelden',
+    it: 'accedi',
+    pt: 'entrar',
+  },
+  register: {
+    ca: 'registre',
+    es: 'registro',
+    en: 'register',
+    fr: 'inscription',
+    de: 'registrieren',
+    it: 'registrati',
+    pt: 'registo',
+  },
+  'forgot-password': {
+    ca: 'recupera-contrasenya',
+    es: 'recuperar-contrasena',
+    en: 'forgot-password',
+    fr: 'mot-de-passe-oublie',
+    de: 'passwort-vergessen',
+    it: 'password-dimenticata',
+    pt: 'esqueci-password',
   },
   security: {
     ca: 'seguretat',

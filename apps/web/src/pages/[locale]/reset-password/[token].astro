@@ -1,0 +1,79 @@
+---
+import '../../../styles/global.css';
+import { localePath, dictionaries, isLocale, type Locale } from '@inverdocs/i18n';
+
+// Página transaccional (enlace de un correo), de un solo uso: no indexable, no prerenderizada.
+export const prerender = false;
+
+const { locale: rawLocale, token } = Astro.params as { locale: string; token: string };
+const locale: Locale = isLocale(rawLocale) ? rawLocale : 'ca';
+const dict = dictionaries[locale];
+const r = dict.auth.resetPassword;
+---
+
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>inverdocs — {r.title}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body class="flex min-h-screen flex-col items-center justify-center bg-warm px-6 text-text">
+    <a href={localePath(locale, 'home')} class="mb-8 flex items-center gap-2.5">
+      <svg viewBox="0 0 64 64" class="h-7 w-7" role="img" aria-label="InverDocs">
+        <rect x="1" y="1" width="62" height="62" rx="16" fill="#12372A" />
+        <rect x="18" y="26" width="7" height="22" rx="3.5" fill="#F7F8F3" />
+        <rect x="18" y="15" width="7" height="7" rx="2" fill="#F7F8F3" />
+        <path d="M30 26h8a10 10 0 0 1 0 22h-8z" fill="#F7F8F3" />
+      </svg>
+      <span class="text-lg font-semibold">inverdocs</span>
+    </a>
+
+    <div class="w-full max-w-sm rounded-xl border border-border bg-surface p-8 text-center">
+      <h1 class="text-section-title mb-2">{r.title}</h1>
+      <p id="reset-intro" class="mb-6 text-sm text-text-muted">{r.intro}</p>
+
+      <form id="reset-form" class="flex flex-col gap-4 text-left">
+        <label class="text-sm font-semibold" for="reset-password">{dict.auth.fields.newPassword}</label>
+        <input id="reset-password" name="password" type="password" minlength="10" required class="rounded-md border border-border-strong bg-surface px-3 py-2" />
+        <button type="submit" class="btn btn-primary">{r.submit}</button>
+      </form>
+
+      <div id="reset-result" class="hidden mt-6"></div>
+    </div>
+
+    <script define:vars={{ token, r, loginHref: localePath(locale, 'login') }}>
+      const form = document.getElementById('reset-form');
+      const intro = document.getElementById('reset-intro');
+      const result = document.getElementById('reset-result');
+
+      function showResult(ok, body) {
+        form.classList.add('hidden');
+        intro.classList.add('hidden');
+        result.classList.remove('hidden');
+        const linkHtml = `<p class="mt-4"><a class="btn btn-secondary" href="${loginHref}">${r.backToLogin}</a></p>`;
+        result.innerHTML = `<p class="text-sm font-semibold ${ok ? 'text-success' : 'text-error'}">${body}</p>${ok ? linkHtml : ''}`;
+      }
+
+      form?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const submitBtn = form.querySelector('button[type="submit"]');
+        submitBtn.disabled = true;
+        try {
+          const res = await fetch('/api/v1/auth/reset-password', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ token, password: document.getElementById('reset-password').value }),
+          });
+          const data = await res.json();
+          showResult(Boolean(data.ok), data.ok ? r.success : r.invalid);
+        } catch {
+          showResult(false, r.invalid);
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>

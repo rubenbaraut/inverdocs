@@ -1,0 +1,76 @@
+---
+import '../../../styles/global.css';
+import { createDb, users } from '@inverdocs/database';
+import { eq } from 'drizzle-orm';
+import { env } from 'cloudflare:workers';
+import { localePath, dictionaries, isLocale, type Locale } from '@inverdocs/i18n';
+import { getCurrentSession } from '../../../lib/auth';
+
+// Área privada: nunca estática (depende de la cookie de sesión).
+export const prerender = false;
+
+const { locale: rawLocale } = Astro.params as { locale: string };
+const locale: Locale = isLocale(rawLocale) ? rawLocale : 'ca';
+const dict = dictionaries[locale];
+const a = dict.auth.app;
+
+const session = await getCurrentSession(Astro.request);
+if (!session) {
+  return Astro.redirect(`/${locale}/login`, 302);
+}
+
+// MFA obligatorio para el propietario (DECISIONES.md bloque 1): si todavía
+// no lo tiene activo, se le fuerza a la pantalla de seguridad antes de ver
+// nada más del área privada.
+let mfaEnabled = true;
+if (session.role === 'owner') {
+  const db = createDb(env.DB);
+  const rows = await db.select({ mfaEnabledAt: users.mfaEnabledAt }).from(users).where(eq(users.id, session.userId)).limit(1);
+  mfaEnabled = Boolean(rows[0]?.mfaEnabledAt);
+  if (!mfaEnabled) {
+    return Astro.redirect(`/${locale}/app/security?required=1`, 302);
+  }
+}
+---
+
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>inverdocs — {a.welcomeTitle}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body class="min-h-screen bg-warm text-text">
+    <header class="flex items-center justify-between border-b border-border px-6 py-4">
+      <a href={localePath(locale, 'home')} class="flex items-center gap-2.5">
+        <svg viewBox="0 0 64 64" class="h-7 w-7" role="img" aria-label="InverDocs">
+          <rect x="1" y="1" width="62" height="62" rx="16" fill="#12372A" />
+          <rect x="18" y="26" width="7" height="22" rx="3.5" fill="#F7F8F3" />
+          <rect x="18" y="15" width="7" height="7" rx="2" fill="#F7F8F3" />
+          <path d="M30 26h8a10 10 0 0 1 0 22h-8z" fill="#F7F8F3" />
+        </svg>
+        <span class="text-lg font-semibold">inverdocs</span>
+      </a>
+      <nav class="flex items-center gap-4 text-sm">
+        <a href={`/${locale}/app/security`} class="text-text-muted hover:text-text">{a.securityLink}</a>
+        <button id="logout-btn" type="button" class="btn btn-secondary">{a.logout}</button>
+      </nav>
+    </header>
+
+    <main class="mx-auto max-w-2xl px-6 py-16 text-center">
+      <h1 class="text-section-title">{a.welcomeTitle}</h1>
+      <p class="mt-4 text-text-muted">{a.placeholderBody}</p>
+    </main>
+
+    <script define:vars={{ loginHref: localePath(locale, 'login') }}>
+      document.getElementById('logout-btn')?.addEventListener('click', async () => {
+        try {
+          await fetch('/api/v1/auth/logout', { method: 'POST' });
+        } finally {
+          window.location.href = loginHref;
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -4,7 +4,8 @@
 |---|---|---|
 | 0 — Auditoría | Hecho (2026-12-11) | ver Hallazgos verificados; sin commit de código, solo este documento |
 | 1 — Landing y demo | Hecho (2026-12-11) | ver "Fase 1" abajo; commit local pendiente de push |
-| 2–9 | Pendiente | — |
+| 2 — Autenticación | Hecho con pendientes documentados (2026-12-11) | ver "Fase 2" abajo y `docs/adr/0017-fase2-autenticacion.md`; commit local pendiente de push |
+| 3–9 | Pendiente | — |
 
 ## Hallazgos verificados (2026-12-11)
 
@@ -61,7 +62,17 @@ Apertura pública: pendiente de revisión legal y aprobación expresa.
 
 **Riesgos conocidos**: el playground interactivo (documentos B2B) queda como código muerto sin enlaces (ver bloqueo 5). Las traducciones de las 6 páginas de tema en 7 idiomas se han escrito en una sola pasada; conviene una revisión editorial humana antes de un lanzamiento público real.
 
+## Fase 2 — Autenticación (2026-12-11)
+
+Detalle completo, decisiones y verificación E2E en `docs/adr/0017-fase2-autenticacion.md`. Resumen:
+
+- Auth propia sobre D1 + KV (no Better Auth: justificación en el ADR), con email/contraseña, verificación de email, recuperación de contraseña, sesiones, MFA por TOTP (obligatorio para el propietario) y Google OAuth con PKCE (código completo, inactivo hasta tener credenciales reales).
+- Registro cerrado con allowlist privada (`REGISTRATION_OPEN=false` por defecto); el primer usuario registrado se convierte automáticamente en propietario.
+- Nuevo paquete `packages/auth` (11 tests), nuevas tablas D1 (migración `0003`, aplicada en local, no en remoto), páginas nuevas en los 7 idiomas (`/login`, `/register`, `/forgot-password`, `/verify-account/[token]`, `/reset-password/[token]`, `/app`, `/app/security`).
+- Verificado: typecheck/lint/test en verde, build Docker completo, E2E real por `curl` contra `astro dev` con D1/KV locales (registro, verificación, login con/sin MFA, acceso cruzado negativo, límite de tasa, bloqueo de desactivación de MFA para el propietario).
+- **No se declara 100% cerrada**: faltan credenciales de Google OAuth (bloqueo externo, no técnico), panel de allowlist (correspondiente a la Fase 6, no anticipado), QR de MFA, verificación visual en navegador, y aplicar la migración en D1 remoto. Todo en `docs/known-issues.md`.
+
 ## Siguiente acción
-Confirmar con el propietario el `git push` de este commit (regla de la sesión: no se empuja sin un "sí" explícito). Después, iniciar fase 2 (autenticación) según `fases/02-*.md`, evaluando Better Auth sobre D1 tal como pide `PLAN.md`, sin reutilizar el motor de Supabase Auth de Invertools.
+Confirmar con el propietario el `git push` de los commits de las fases 1 y 2 (regla de la sesión: no se empuja sin un "sí" explícito). Después, iniciar fase 3 (patrimonio) según `fases/03-patrimonio.md`, adaptando el modelo conceptual de `net_worth_*` de Invertools a tablas D1/Drizzle nuevas.
 
 Actualizar este archivo con fecha, fase, commits, pruebas reales, resultados, bloqueos y siguiente acción. No registrar secretos ni datos personales.

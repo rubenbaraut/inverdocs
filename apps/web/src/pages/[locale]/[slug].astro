@@ -25,7 +25,13 @@ import {
 export const prerender = true;
 
 export function getStaticPaths() {
-  const pageRouteIds = (Object.keys(ROUTES) as RouteId[]).filter((id) => id !== 'home');
+  // Fase 2 (auth): estas rutas tienen página propia (ver [locale]/login.astro,
+  // etc., cada una con su propio prerender/sesión) y no pasan por este
+  // renderizador genérico de contenido de marketing.
+  const authPageRouteIds: RouteId[] = ['login', 'register', 'forgot-password'];
+  const pageRouteIds = (Object.keys(ROUTES) as RouteId[]).filter(
+    (id) => id !== 'home' && !authPageRouteIds.includes(id),
+  );
   return LOCALES.flatMap((locale) =>
     pageRouteIds.map((routeId) => ({
       params: { locale, slug: ROUTES[routeId][locale] },
@@ -52,6 +58,10 @@ const titles: Record<RouteId, string> = {
   demo: `inverdocs — ${dict.demo.title}`,
   'legal-notice': `inverdocs — ${dict.legalNotice.title}`,
   privacy: `inverdocs — ${dict.privacyPolicy.title}`,
+  // Inalcanzables aquí (ver AUTH_PAGE_ROUTE_IDS arriba); solo para que el tipo cierre.
+  login: '',
+  register: '',
+  'forgot-password': '',
 };
 
 const descriptions: Record<RouteId, string> = {
@@ -69,6 +79,9 @@ const descriptions: Record<RouteId, string> = {
   demo: dict.demo.intro,
   'legal-notice': dict.legalNotice.sections[0]?.body ?? dict.legalNotice.title,
   privacy: dict.privacyPolicy.sections[0]?.body ?? dict.privacyPolicy.title,
+  login: '',
+  register: '',
+  'forgot-password': '',
 };
 
 // Home siempre encabeza la miga de pan (mismo texto que el logo/wordmark en
@@ -95,6 +108,9 @@ const breadcrumbs: Record<RouteId, BreadcrumbItem[]> = {
   demo: [{ name: 'inverdocs', routeId: 'home' }, { name: dict.demo.title, routeId: 'demo' }],
   'legal-notice': [{ name: 'inverdocs', routeId: 'home' }, { name: dict.legalNotice.title, routeId: 'legal-notice' }],
   privacy: [{ name: 'inverdocs', routeId: 'home' }, { name: dict.privacyPolicy.title, routeId: 'privacy' }],
+  login: [],
+  register: [],
+  'forgot-password': [],
 };
 
 // Mientras falte la identidad legal real (nombre/NIF/domicilio), estas dos

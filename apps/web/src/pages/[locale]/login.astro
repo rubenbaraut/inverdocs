@@ -1,0 +1,118 @@
+---
+import SeoHead from '../../components/SeoHead.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import { localePath, dictionaries, isLocale, type Locale } from '@inverdocs/i18n';
+import { getCurrentSession } from '../../lib/auth';
+import { env } from 'cloudflare:workers';
+
+// Sesión + formulario: necesita la cookie de la petición, no puede ser estática.
+export const prerender = false;
+
+const { locale: rawLocale } = Astro.params as { locale: string };
+const locale: Locale = isLocale(rawLocale) ? rawLocale : 'ca';
+const dict = dictionaries[locale];
+const l = dict.auth.login;
+
+const session = await getCurrentSession(Astro.request);
+if (session) {
+  return Astro.redirect(`/${locale}/app`, 302);
+}
+
+const googleEnabled = Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
+---
+
+<html lang={locale}>
+  <head>
+    <SeoHead locale={locale} routeId="login" title={`inverdocs — ${l.title}`} description={l.intro} forceNoindex />
+  </head>
+  <body class="bg-warm text-text">
+    <Header locale={locale} dict={dict} routeId="login" />
+    <main class="flex min-h-[70vh] items-center justify-center px-6 py-16">
+      <div class="w-full max-w-sm rounded-xl border border-border bg-surface p-8">
+        <h1 class="text-section-title">{l.title}</h1>
+        <p class="mt-2 text-sm text-text-muted">{l.intro}</p>
+
+        {
+          googleEnabled && (
+            <a href={`/api/v1/auth/google/start?locale=${locale}`} class="btn btn-secondary mt-6 w-full">
+              {l.googleButton}
+            </a>
+          )
+        }
+
+        <form id="login-form" class="mt-6 flex flex-col gap-4" novalidate>
+          <div class="flex flex-col gap-1.5">
+            <label for="login-email" class="text-sm font-semibold">{dict.auth.fields.email}</label>
+            <input id="login-email" name="email" type="email" required class="rounded-md border border-border-strong bg-surface px-3 py-2" />
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label for="login-password" class="text-sm font-semibold">{dict.auth.fields.password}</label>
+            <input id="login-password" name="password" type="password" required class="rounded-md border border-border-strong bg-surface px-3 py-2" />
+          </div>
+          <div id="login-mfa-field" class="hidden flex-col gap-1.5">
+            <label for="login-mfa" class="text-sm font-semibold">{dict.auth.fields.mfaCode}</label>
+            <input id="login-mfa" name="mfaCode" type="text" inputmode="numeric" maxlength="6" class="rounded-md border border-border-strong bg-surface px-3 py-2" />
+          </div>
+          <button type="submit" class="btn btn-primary">{l.submit}</button>
+          <p id="login-error" class="hidden text-center text-xs text-error"></p>
+        </form>
+
+        <div class="mt-6 flex flex-col gap-2 text-center text-sm text-text-muted">
+          <a href={localePath(locale, 'forgot-password')} class="underline">{l.forgotLink}</a>
+          <p>{l.registerPrompt} <a href={localePath(locale, 'register')} class="underline">{l.registerLink}</a></p>
+        </div>
+      </div>
+    </main>
+    <Footer locale={locale} dict={dict} routeId="login" />
+
+    <script type="module" define:vars={{ locale, errors: l, appPath: `/${locale}/app` }}>
+      const form = document.getElementById('login-form');
+      const errorBox = document.getElementById('login-error');
+      const mfaField = document.getElementById('login-mfa-field');
+
+      const ERROR_MESSAGES = {
+        invalid_credentials: errors.errorInvalidCredentials,
+        mfa_required: errors.errorMfaRequired,
+        mfa_invalid: errors.errorMfaInvalid,
+        email_not_verified: errors.errorEmailNotVerified,
+        rate_limited: errors.errorRateLimited,
+      };
+
+      form?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        errorBox.hidden = true;
+        const submitBtn = form.querySelector('button[type="submit"]');
+        submitBtn.disabled = true;
+
+        try {
+          const res = await fetch('/api/v1/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              email: document.getElementById('login-email').value,
+              password: document.getElementById('login-password').value,
+              mfaCode: document.getElementById('login-mfa').value || undefined,
+            }),
+          });
+          const data = await res.json();
+          if (data.ok) {
+            window.location.href = appPath;
+            return;
+          }
+          if (data.error === 'mfa_required') {
+            mfaField.classList.remove('hidden');
+            mfaField.classList.add('flex');
+          }
+          errorBox.textContent = ERROR_MESSAGES[data.error] ?? errors.errorGeneric;
+          errorBox.hidden = false;
+        } catch {
+          errorBox.textContent = errors.errorGeneric;
+          errorBox.hidden = false;
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>

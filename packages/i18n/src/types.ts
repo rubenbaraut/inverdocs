@@ -215,6 +215,89 @@ export interface Dictionary {
     };
   };
 
+  /** Fase 2 (autenticación): páginas de acceso, área privada mínima y gestión de MFA. */
+  auth: {
+    fields: { email: string; password: string; newPassword: string; mfaCode: string };
+    login: {
+      title: string;
+      intro: string;
+      submit: string;
+      googleButton: string;
+      forgotLink: string;
+      registerPrompt: string;
+      registerLink: string;
+      errorInvalidCredentials: string;
+      errorMfaRequired: string;
+      errorMfaInvalid: string;
+      errorEmailNotVerified: string;
+      errorRateLimited: string;
+      errorGeneric: string;
+    };
+    register: {
+      title: string;
+      intro: string;
+      submit: string;
+      googleButton: string;
+      loginPrompt: string;
+      loginLink: string;
+      privacyNote: string;
+      success: string;
+      errorNotAllowlisted: string;
+      errorRateLimited: string;
+      errorGeneric: string;
+    };
+    forgotPassword: {
+      title: string;
+      intro: string;
+      submit: string;
+      sent: string;
+      backToLogin: string;
+    };
+    resetPassword: {
+      title: string;
+      intro: string;
+      submit: string;
+      success: string;
+      invalid: string;
+      backToLogin: string;
+    };
+    verifyAccount: {
+      title: string;
+      intro: string;
+      confirmButton: string;
+      successTitle: string;
+      successBody: string;
+      errorTitle: string;
+      errorBody: string;
+      resendLabel: string;
+      resendButton: string;
+      resendSent: string;
+    };
+    app: {
+      welcomeTitle: string;
+      placeholderBody: string;
+      logout: string;
+      securityLink: string;
+      mfaRequiredBanner: string;
+    };
+    mfa: {
+      setupTitle: string;
+      setupIntro: string;
+      secretLabel: string;
+      scanHint: string;
+      codeLabel: string;
+      enableButton: string;
+      enabledNotice: string;
+      requiredForOwner: string;
+      disableTitle: string;
+      disableIntro: string;
+      disablePasswordLabel: string;
+      disableButton: string;
+      errorInvalidCode: string;
+      errorInvalidPassword: string;
+    };
+  };
+
   /** Visible en las páginas legales mientras LEGAL_IDENTITY_COMPLETE sea false (packages/i18n/src/legal.ts). */
   legalDraftNotice: string;
 

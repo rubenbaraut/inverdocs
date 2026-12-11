@@ -1,0 +1,117 @@
+---
+import SeoHead from '../../components/SeoHead.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import { localePath, dictionaries, isLocale, type Locale } from '@inverdocs/i18n';
+import { getCurrentSession } from '../../lib/auth';
+import { env } from 'cloudflare:workers';
+
+export const prerender = false;
+
+const { locale: rawLocale } = Astro.params as { locale: string };
+const locale: Locale = isLocale(rawLocale) ? rawLocale : 'ca';
+const dict = dictionaries[locale];
+const r = dict.auth.register;
+
+const session = await getCurrentSession(Astro.request);
+if (session) {
+  return Astro.redirect(`/${locale}/app`, 302);
+}
+
+const googleEnabled = Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
+const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x00000000000000000000AA';
+---
+
+<html lang={locale}>
+  <head>
+    <SeoHead locale={locale} routeId="register" title={`inverdocs — ${r.title}`} description={r.intro} forceNoindex />
+  </head>
+  <body class="bg-warm text-text">
+    <Header locale={locale} dict={dict} routeId="register" />
+    <main class="flex min-h-[70vh] items-center justify-center px-6 py-16">
+      <div class="w-full max-w-sm rounded-xl border border-border bg-surface p-8">
+        <h1 class="text-section-title">{r.title}</h1>
+        <p class="mt-2 text-sm text-text-muted">{r.intro}</p>
+
+        {
+          googleEnabled && (
+            <a href={`/api/v1/auth/google/start?locale=${locale}`} class="btn btn-secondary mt-6 w-full">
+              {r.googleButton}
+            </a>
+          )
+        }
+
+        <form id="register-form" class="mt-6 flex flex-col gap-4" novalidate>
+          <div class="flex flex-col gap-1.5">
+            <label for="register-email" class="text-sm font-semibold">{dict.auth.fields.email}</label>
+            <input id="register-email" name="email" type="email" required class="rounded-md border border-border-strong bg-surface px-3 py-2" />
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label for="register-password" class="text-sm font-semibold">{dict.auth.fields.password}</label>
+            <input id="register-password" name="password" type="password" minlength="10" required class="rounded-md border border-border-strong bg-surface px-3 py-2" />
+          </div>
+          <div class="cf-turnstile" data-sitekey={turnstileSiteKey}></div>
+          <p class="text-xs text-text-muted">{r.privacyNote}</p>
+          <button type="submit" class="btn btn-primary">{r.submit}</button>
+          <p id="register-error" class="hidden text-center text-xs text-error"></p>
+        </form>
+
+        <div id="register-success" class="hidden text-center text-sm text-text-muted"></div>
+
+        <p class="mt-6 text-center text-sm text-text-muted">
+          {r.loginPrompt} <a href={localePath(locale, 'login')} class="underline">{r.loginLink}</a>
+        </p>
+      </div>
+    </main>
+    <Footer locale={locale} dict={dict} routeId="register" />
+
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    <script type="module" define:vars={{ locale, errors: r }}>
+      const form = document.getElementById('register-form');
+      const errorBox = document.getElementById('register-error');
+      const successBox = document.getElementById('register-success');
+
+      const ERROR_MESSAGES = {
+        not_allowlisted: errors.errorNotAllowlisted,
+        rate_limited: errors.errorRateLimited,
+      };
+
+      form?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (!form.reportValidity()) return;
+        errorBox.hidden = true;
+        const submitBtn = form.querySelector('button[type="submit"]');
+        submitBtn.disabled = true;
+        const turnstileToken = form.querySelector('input[name="cf-turnstile-response"]')?.value ?? '';
+
+        try {
+          const res = await fetch('/api/v1/auth/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              email: document.getElementById('register-email').value,
+              password: document.getElementById('register-password').value,
+              locale,
+              turnstileToken,
+            }),
+          });
+          const data = await res.json();
+          if (data.ok) {
+            form.hidden = true;
+            successBox.textContent = errors.success;
+            successBox.hidden = false;
+            return;
+          }
+          errorBox.textContent = ERROR_MESSAGES[data.error] ?? errors.errorGeneric;
+          errorBox.hidden = false;
+          if (window.turnstile) window.turnstile.reset();
+        } catch {
+          errorBox.textContent = errors.errorGeneric;
+          errorBox.hidden = false;
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>

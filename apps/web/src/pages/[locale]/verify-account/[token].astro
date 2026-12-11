@@ -1,0 +1,101 @@
+---
+import '../../../styles/global.css';
+import { localePath, dictionaries, isLocale, type Locale } from '@inverdocs/i18n';
+
+export const prerender = false;
+
+const { locale: rawLocale, token } = Astro.params as { locale: string; token: string };
+const locale: Locale = isLocale(rawLocale) ? rawLocale : 'ca';
+const dict = dictionaries[locale];
+const v = dict.auth.verifyAccount;
+---
+
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>inverdocs — {v.title}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body class="flex min-h-screen flex-col items-center justify-center bg-warm px-6 text-text">
+    <a href={localePath(locale, 'home')} class="mb-8 flex items-center gap-2.5">
+      <svg viewBox="0 0 64 64" class="h-7 w-7" role="img" aria-label="InverDocs">
+        <rect x="1" y="1" width="62" height="62" rx="16" fill="#12372A" />
+        <rect x="18" y="26" width="7" height="22" rx="3.5" fill="#F7F8F3" />
+        <rect x="18" y="15" width="7" height="7" rx="2" fill="#F7F8F3" />
+        <path d="M30 26h8a10 10 0 0 1 0 22h-8z" fill="#F7F8F3" />
+      </svg>
+      <span class="text-lg font-semibold">inverdocs</span>
+    </a>
+
+    <div class="w-full max-w-sm rounded-xl border border-border bg-surface p-8 text-center">
+      <h1 class="text-section-title mb-2">{v.title}</h1>
+      <p id="verify-intro" class="mb-6 text-sm text-text-muted">{v.intro}</p>
+
+      <button id="confirm-btn" type="button" class="btn btn-primary w-full" data-token={token}>
+        {v.confirmButton}
+      </button>
+
+      <div id="verify-result" class="hidden mt-6"></div>
+
+      <form id="resend-form" class="hidden mt-6 flex flex-col gap-3 text-left">
+        <label class="text-sm font-medium" for="resend-email">{v.resendLabel}</label>
+        <input id="resend-email" name="email" type="email" required class="rounded-lg border border-border bg-warm px-3 py-2 text-sm" />
+        <button type="submit" class="btn btn-secondary">{v.resendButton}</button>
+      </form>
+    </div>
+
+    <script define:vars={{ v, locale, loginHref: localePath(locale, 'login') }}>
+      const confirmBtn = document.getElementById('confirm-btn');
+      const result = document.getElementById('verify-result');
+      const resendForm = document.getElementById('resend-form');
+      const intro = document.getElementById('verify-intro');
+
+      function showResult(ok, title, body) {
+        confirmBtn.classList.add('hidden');
+        intro.classList.add('hidden');
+        result.classList.remove('hidden');
+        const linkHtml = `<p class="mt-4"><a class="btn btn-secondary" href="${loginHref}">${v.title}</a></p>`;
+        result.innerHTML = `<p class="text-base font-semibold ${ok ? 'text-success' : 'text-error'}">${title}</p><p class="mt-2 text-sm text-text-muted">${body}</p>${ok ? linkHtml : ''}`;
+        if (!ok) resendForm.classList.remove('hidden');
+      }
+
+      confirmBtn.addEventListener('click', async () => {
+        confirmBtn.disabled = true;
+        try {
+          const res = await fetch('/api/v1/auth/verify-email', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ token: confirmBtn.dataset.token }),
+          });
+          const data = await res.json();
+          if (data.ok) {
+            showResult(true, v.successTitle, v.successBody);
+          } else {
+            showResult(false, v.errorTitle, v.errorBody);
+          }
+        } catch {
+          showResult(false, v.errorTitle, v.errorBody);
+        }
+      });
+
+      resendForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('resend-email').value;
+        const submitBtn = resendForm.querySelector('button');
+        submitBtn.disabled = true;
+        try {
+          await fetch('/api/v1/auth/resend-verification', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, locale }),
+          });
+        } catch {
+          // Igualmente mostramos el mensaje genérico.
+        }
+        resendForm.innerHTML = `<p class="text-sm text-text-muted">${v.resendSent}</p>`;
+      });
+    </script>
+  </body>
+</html>

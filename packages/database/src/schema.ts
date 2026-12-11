@@ -197,3 +197,109 @@ export const playgroundDocuments = sqliteTable(
   },
   (table) => [index('playground_documents_case_id_idx').on(table.caseId)],
 );
+
+// Fase 2 (autenticación, pivote patrimonio/calendario). Registro público
+// cerrado en esta primera versión: solo emails en `allowlist` pueden crear
+// cuenta (DECISIONES.md bloque 1). `role` distingue al propietario (MFA
+// obligatorio) del resto; no hay todavía roles de colaborador (Fase 8).
+export const USER_ROLES = ['owner', 'user'] as const;
+export type UserRole = (typeof USER_ROLES)[number];
+
+export const allowlist = sqliteTable(
+  'allowlist',
+  {
+    id: text('id').primaryKey(),
+    email: text('email').notNull(),
+    addedBy: text('added_by').notNull(), // email de quien lo añadió (siempre el propietario por ahora)
+    note: text('note'),
+    createdAt: integer('created_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+  },
+  (table) => [uniqueIndex('allowlist_email_unique').on(table.email)],
+);
+
+export const users = sqliteTable(
+  'users',
+  {
+    id: text('id').primaryKey(),
+    email: text('email').notNull(),
+    // Null si el usuario solo entra por Google OAuth (sin contraseña propia).
+    passwordHash: text('password_hash'),
+    name: text('name'),
+    role: text('role').notNull().default('user'), // ver USER_ROLES
+    emailVerifiedAt: integer('email_verified_at', { mode: 'timestamp_ms' }),
+    // TOTP: secreto cifrado (AES-GCM, clave separada de la BD — ver
+    // packages/auth) en vez de en claro, nunca el código de un solo uso.
+    mfaSecretEncrypted: text('mfa_secret_encrypted'),
+    mfaEnabledAt: integer('mfa_enabled_at', { mode: 'timestamp_ms' }),
+    disabledAt: integer('disabled_at', { mode: 'timestamp_ms' }), // baja (recuperación 30 días, Fase 9)
+    createdAt: integer('created_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+    updatedAt: integer('updated_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+  },
+  (table) => [uniqueIndex('users_email_unique').on(table.email)],
+);
+
+export const oauthAccounts = sqliteTable(
+  'oauth_accounts',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    provider: text('provider').notNull(), // 'google'
+    providerAccountId: text('provider_account_id').notNull(), // Google `sub`
+    createdAt: integer('created_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+  },
+  (table) => [
+    uniqueIndex('oauth_accounts_provider_account_unique').on(table.provider, table.providerAccountId),
+    index('oauth_accounts_user_id_idx').on(table.userId),
+  ],
+);
+
+// Verificación de email, recuperación de contraseña: mismo patrón de token
+// opaco hasheado que `verification_tokens` (leads), pero separado porque
+// referencia a `users`, no a `leads` (dominios distintos, ver ADR fase 2).
+export const userTokens = sqliteTable(
+  'user_tokens',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    tokenHash: text('token_hash').notNull(),
+    purpose: text('purpose').notNull(), // 'email_verification' | 'password_reset'
+    expiresAt: integer('expires_at', { mode: 'timestamp_ms' }).notNull(),
+    usedAt: integer('used_at', { mode: 'timestamp_ms' }),
+    createdAt: integer('created_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+  },
+  (table) => [
+    uniqueIndex('user_tokens_hash_unique').on(table.tokenHash),
+    index('user_tokens_user_id_idx').on(table.userId),
+  ],
+);
+
+// Auditoría mínima de acceso (DECISIONES.md bloque 7: "auditoría de
+// accesos... minimizada"), sin copiar la contraseña ni el token.
+export const authEvents = sqliteTable(
+  'auth_events',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id'), // null si el intento fue con un email que no existe
+    email: text('email').notNull(),
+    event: text('event').notNull(), // 'login_success' | 'login_failed' | 'register' | 'password_reset' | 'mfa_enabled' | 'mfa_disabled' | 'mfa_failed' | 'logout'
+    ip: text('ip'),
+    createdAt: integer('created_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+  },
+  (table) => [index('auth_events_user_id_idx').on(table.userId), index('auth_events_email_idx').on(table.email)],
+);

@@ -26,6 +26,11 @@ const CSP = [
 // pero además cubre /d/:token, que vive fuera del prefijo de idioma.
 const PLAYGROUND_PATH = /^\/[a-z]{2}\/playground\/|^\/d\//;
 
+// Fase 2 (auth): área privada tras sesión (/app/*) y páginas transaccionales
+// con token de un solo uso (verificación de cuenta, restablecer contraseña)
+// — mismo trato que el resto de rutas sensibles: sin caché, sin indexar.
+const PRIVATE_PATH = /^\/[a-z]{2}\/app(\/|$)|^\/[a-z]{2}\/(verify-account|reset-password)\//;
+
 export const onRequest = defineMiddleware(async (context, next) => {
   const response = await next();
   response.headers.set('Content-Security-Policy', CSP);
@@ -33,7 +38,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   response.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   response.headers.set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
-  if (PLAYGROUND_PATH.test(context.url.pathname)) {
+  if (PLAYGROUND_PATH.test(context.url.pathname) || PRIVATE_PATH.test(context.url.pathname)) {
     response.headers.set('Cache-Control', 'no-store');
     response.headers.set('X-Robots-Tag', 'noindex, nofollow');
   }
