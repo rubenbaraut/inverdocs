@@ -55,15 +55,15 @@
   ],
   // Fase 6 (documentos). `wrangler dev --local` emula este bucket en disco
   // sin tocar Cloudflare, así que esto no requiere autorización para
-  // verificar en local. El bucket real "inverdocs-documents" en Cloudflare
-  // NO se ha creado: a diferencia de D1/KV arriba, esta sesión no tiene
-  // autorización explícita del propietario para crear recursos nuevos en su
-  // cuenta — ver docs/known-issues.md. Crearlo y desplegar queda pendiente de
-  // esa autorización, igual que cualquier otro despliegue remoto.
-  "r2_buckets": [
-    {
-      "binding": "DOCUMENTS",
-      "bucket_name": "inverdocs-documents"
-    }
-  ]
+  // verificar en local. El binding R2 real se retiró de aquí el 2026-12-12:
+  // llevaba desde la fase 6 declarado sin que el bucket existiera de verdad,
+  // y sin R2 habilitado en la cuenta (Cloudflare lo pide explícitamente en
+  // el dashboard), lo que hacía fallar TODO `wrangler deploy` de este Worker
+  // — no solo documentos. Con autorización explícita del propietario se quitó
+  // para desbloquear el despliegue del resto de la aplicación; mientras no
+  // se restaure, cualquier endpoint que use `env.DOCUMENTS` (subida/descarga/
+  // borrado de documentos, extracción de IA, purga de cuenta) falla con 500
+  // en vez de con un error claro — ver docs/known-issues.md. Restaurar en
+  // cuanto el propietario habilite R2 y se cree el bucket real.
+  "r2_buckets": []
 }

@@ -1,5 +1,14 @@
 # Progreso
 
+## 2026-12-12 — Incidente: `inverdocs.com` seguía sirviendo la web antigua (CI rota desde la fase 6)
+
+- **Reportado por el propietario:** "yo no veo nada en inverdocs sigue habiendo la página antigua" tras el push y despliegue de las fases 1–9 y el panel de admin.
+- **Causa raíz encontrada:** el job `deploy` de `.github/workflows/ci.yml` lleva fallando en los 3 últimos pushes a `main` (`3a53b46`, `b19ade7`, `b59d660` — confirmado vía la API de GitHub Actions, `typecheck/lint/build` en verde pero `Deploy to Cloudflare Workers` en rojo). El motivo: `apps/web/wrangler.jsonc` declara desde la fase 6 un binding R2 (`DOCUMENTS` → bucket `inverdocs-documents`) cuyo bucket real nunca se creó — y, al intentar crearlo ahora, resultó que **R2 ni siquiera está habilitado en la cuenta de Cloudflare** (lo exige el dashboard, acción del propietario, código de error 10042). Eso hace fallar `wrangler deploy` del Worker entero, no solo la parte de documentos, así que ningún push desde la fase 6 en adelante había llegado nunca a desplegarse de verdad — `inverdocs.com` seguía sirviendo el build de antes del pivote (`82fac32`).
+- **Arreglado con autorización explícita del propietario:** se retiró el binding R2 de `apps/web/wrangler.jsonc` (ver `docs/known-issues.md` para el detalle de qué se rompe mientras tanto: documentos, extracción de IA sobre documentos, purga de datos al borrar cuenta) y se desplegó `apps/web` manualmente (`npx wrangler deploy`, build hecho en el contenedor Docker del proyecto con `PUBLIC_TURNSTILE_SITE_KEY` igual que en CI, porque el Node local —22.23.2— ya no cumple el mínimo de Astro).
+- **Verificado con `curl` real:** `https://inverdocs.com/` y `/ca` ya devuelven el `<title>` del pivote ("El teu patrimoni, no cent pestanyes"), y `/ca/app` redirige con `302` al login como corresponde sin sesión.
+- **Pendiente:** que el propietario habilite R2 en el dashboard de Cloudflare y confirme para crear el bucket real y devolver el binding — hasta entonces, documentos/IA de documentos/purga de cuenta siguen rotos en producción (degradación acotada y documentada, no silenciosa). El job `deploy` de CI seguirá fallando igual que antes hasta que se arregle esto en el propio workflow o se confirme que el deploy manual es la vía mientras tanto.
+- **Commit:** pendiente de crear en este mismo turno.
+
 ## 2026-12-12 — Panel visual de administración (cierra el hueco de la fase 9)
 
 - **Qué se construyó:** tres páginas nuevas en `apps/admin` (protegidas por el Cloudflare Access real ya configurado en producción desde la fase 6 — ver corrección más abajo), sobre las tablas creadas en la fase 9:

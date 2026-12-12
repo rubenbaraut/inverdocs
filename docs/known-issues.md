@@ -163,11 +163,23 @@ una decisión explícita y nueva del propietario.
   proyecto; la fase lo pedía ("PWA sin caché privada") pero no se ha
   construido en esta sesión. Cuando se añada, el requisito ya decidido es que
   nunca cachee una página o respuesta autenticada.
-- **Bucket R2 real no creado en Cloudflare**: `apps/web/wrangler.jsonc`
-  declara el binding `DOCUMENTS` (`inverdocs-documents`), que `wrangler dev
-  --local` emula en disco sin tocar la cuenta real. Crear el bucket de verdad
-  y desplegar requiere la misma autorización explícita de despliegue remoto
-  que las migraciones.
+- **R2 retirado temporalmente de `apps/web/wrangler.jsonc` (2026-12-12),
+  rompiendo documentos/IA/purga de cuenta**: el binding `DOCUMENTS`
+  (`inverdocs-documents`) llevaba declarado desde la fase 6 sin que el
+  bucket existiera, y además **R2 ni siquiera está habilitado en la cuenta
+  de Cloudflare** (lo exige el dashboard, acción del propietario). Esto hacía
+  fallar `wrangler deploy` del Worker entero — no solo documentos — y
+  explica por qué `inverdocs.com` seguía sirviendo la web antigua (anterior
+  al pivote) después de varios pushes con CI en verde hasta el paso de
+  despliegue. Con autorización explícita se quitó el binding de
+  `wrangler.jsonc` para desbloquear el despliegue del resto de la
+  aplicación. **Mientras no se restaure**: subir/descargar/borrar un
+  documento, la extracción de IA sobre un documento, y la purga de datos al
+  borrar una cuenta (`purgeUserData` intenta listar/borrar objetos R2) fallan
+  con 500 en vez de con un error claro. Pendiente: que el propietario
+  habilite R2 en el dashboard de Cloudflare, crear el bucket real
+  (`wrangler r2 bucket create inverdocs-documents`), devolver el binding a
+  `wrangler.jsonc` y volver a desplegar.
 - **Sin edición de un objetivo ya creado desde la UI**: `PATCH
   /api/v1/goals/[id]` existe y está probado, pero la página `/app/goals` solo
   tiene alta y archivado, no un formulario de edición.
