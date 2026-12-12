@@ -6,3 +6,4 @@ export * from './calendar';
 export * from './goals';
 export * from './documents';
 export * from './ai';
+export * from './collaborators';

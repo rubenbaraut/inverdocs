@@ -127,7 +127,21 @@ Detalle completo, decisiones y verificación E2E en `docs/adr/0021-fase7-ia.md`.
 - Verificado: typecheck/build Docker en verde, 134 tests en todo el monorepo, E2E real con dos cuentas cubriendo: módulo apagado por defecto sin credencial, activación manual con confirmación/doble-confirmación, corte de gasto real (presupuesto de 1 céntimo bloqueando la segunda llamada), fallo de proveedor simulado sin filas a medias, extracción de alta/baja confianza según el contenido real disponible, deduplicación por reextracción, un documento con instrucción imperativa incrustada extraído solo como dato citado sin ejecutar nada, y aislamiento negativo entre dos usuarios en documentos/extracciones/propuestas.
 - **No se declara 100% cerrada**: sin proveedor de IA real, sin OCR/lectura real de PDF o imagen (solo texto plano), asistente sin memoria de conversación, sin panel de administración para los interruptores, sin verificación visual en navegador real, migración sin aplicar en remoto. Todo en `docs/known-issues.md`.
 
+## Fase 8 — Colaboradores (2026-12-12)
+
+Detalle completo, decisiones y verificación E2E en `docs/adr/0022-fase8-colaboradores.md`. Resumen:
+
+- Colaboradores externos (seguros, financiación, inversión, jurídico, fiscal, mantenimiento, inmobiliario, alquiler) gestionados internamente: ningún proveedor tiene cuenta ni portal propio, y solo el rol `owner` puede crearlos, activarlos o cambiar el estado de una solicitud. **Ningún colaborador real existe en ningún entorno** — la única fila usada para verificar esta fase vive solo en la base de datos local.
+- Visibilidad contextual sin ranking por comisión: la consulta y la función pura que deciden qué colaboradores mostrar (`packages/collaborators`, 16 tests) nunca leen `collaboratorAgreements`; el único orden es `displayOrder` fijado a mano.
+- Solicitud interna voluntaria con minimización real: el usuario elige qué campos compartir de una whitelist fija, y lo compartido queda como una copia fija tomada en ese instante, nunca un enlace vivo al activo/pasivo — borrarlo o editarlo después no cambia lo ya compartido, y el colaborador no obtiene ningún acceso permanente al patrimonio.
+- Seguimiento de estado como máquina de un solo sentido (`solicitado→contactado→oferta→contratado|rechazado`), sin saltos de paso ni cambios tras un estado terminal; la comisión solo se registra junto con `contratado`, nunca calculada por el sistema.
+- Acuerdos comerciales (`collaboratorAgreements`) solo registran lo ya negociado por el propietario fuera del sistema; ningún endpoint calcula ni sugiere una comisión.
+- Atribución transparente: un código de captación por colaborador, capturado una sola vez en `users.referred_by_collaborator_code` si el registro lo incluía.
+- Página nueva `/app/collaborators` en los 7 idiomas, con enlace añadido a las 8 páginas de la app.
+- Verificado: `astro check` y 150 tests del monorepo en verde, E2E real con dos cuentas cubriendo: colaborador invisible hasta activarlo, regla contextual visible/invisible según el tipo de activo, solicitud rechazada por campos vacíos/fuera de whitelist/sin activo-pasivo enlazado (bug detectado y corregido en la propia verificación), snapshot de datos compartidos exacto, aislamiento entre usuarios, máquina de estados completa con rechazo de salto de paso y de cambio tras estado terminal, y atribución de captación de extremo a extremo.
+- **No se declara 100% cerrada**: sin colaborador/acuerdo/código real, sin panel de administración dedicado (gestión por API/D1 directo), página de usuario sin filtrar por activo/pasivo concreto, sin seguimiento de clics de atribución, sin verificación visual en navegador real, migración sin aplicar en remoto. Todo en `docs/known-issues.md`.
+
 ## Siguiente acción
-Confirmar con el propietario el `git push` de los commits de las fases 1, 2, 3, 4, 6 y 7 (fase 5 saltada explícitamente; regla de la sesión: no se empuja sin un "sí" explícito). Después, decidir si continuar a fase 8 ("Colaboradores") según `fases/08-*.md`.
+Confirmar con el propietario el `git push` de los commits de las fases 1, 2, 3, 4, 6, 7 y 8 (fase 5 saltada explícitamente; regla de la sesión: no se empuja sin un "sí" explícito). Después, decidir si continuar a fase 9 según `fases/09-*.md`.
 
 Actualizar este archivo con fecha, fase, commits, pruebas reales, resultados, bloqueos y siguiente acción. No registrar secretos ni datos personales.

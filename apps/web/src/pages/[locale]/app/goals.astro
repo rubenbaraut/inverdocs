@@ -17,6 +17,7 @@ const a = dict.auth.app;
 const w = dict.wealth;
 const c = dict.calendar;
 const ai = dict.ai;
+const col = dict.collaborators;
 const g = dict.goals;
 
 const session = await getCurrentSession(Astro.request);
@@ -82,6 +83,7 @@ const formatEuro = (cents: number) => (cents / 100).toLocaleString(locale === 'e
         <a href={`/${locale}/app/goals`} class="font-medium text-text">{g.nav}</a>
         <a href={`/${locale}/app/documents`} class="text-text-muted hover:text-text">{dict.documents.nav}</a>
         <a href={`/${locale}/app/assistant`} class="text-text-muted hover:text-text">{ai.nav}</a>
+        <a href={`/${locale}/app/collaborators`} class="text-text-muted hover:text-text">{col.nav}</a>
         <button id="logout-btn" type="button" class="btn btn-secondary">{a.logout}</button>
       </nav>
     </header>

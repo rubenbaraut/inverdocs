@@ -234,6 +234,8 @@ export const users = sqliteTable(
     mfaSecretEncrypted: text('mfa_secret_encrypted'),
     mfaEnabledAt: integer('mfa_enabled_at', { mode: 'timestamp_ms' }),
     disabledAt: integer('disabled_at', { mode: 'timestamp_ms' }), // baja (recuperación 30 días, Fase 9)
+    // Fase 8: código de atribución de colaborador capturado en el registro, nunca reconstruido después.
+    referredByCollaboratorCode: text('referred_by_collaborator_code'),
     createdAt: integer('created_at', { mode: 'timestamp_ms' })
       .notNull()
       .default(sql`(unixepoch('subsec') * 1000)`),
@@ -861,4 +863,135 @@ export const aiAssistantProposals = sqliteTable(
     expiresAt: integer('expires_at', { mode: 'timestamp_ms' }).notNull(),
   },
   (table) => [index('ai_assistant_proposals_user_id_idx').on(table.userId)],
+);
+
+// Fase 8 (colaboradores). DECISIONES.md bloque 4: "administración interna,
+// sin portal de proveedor" — un colaborador es un registro que gestiona el
+// propietario (nunca el propio proveedor, que no tiene cuenta ni acceso),
+// y nunca se activa solo ni se inventa: `active` nace en `false` y solo el
+// propietario lo cambia tras un acuerdo comercial y jurídico real.
+export const COLLABORATOR_CATEGORIES = ['seguros', 'financiacion', 'inversion', 'juridico', 'fiscal', 'mantenimiento', 'inmobiliario', 'alquiler'] as const;
+export type CollaboratorCategory = (typeof COLLABORATOR_CATEGORIES)[number];
+
+export const collaborators = sqliteTable(
+  'collaborators',
+  {
+    id: text('id').primaryKey(),
+    name: text('name').notNull(),
+    category: text('category').notNull(), // ver COLLABORATOR_CATEGORIES
+    // JSON de códigos de país ISO-3166 alpha-2, p. ej. '["ES"]'. Configurable, no limitado a España, aunque hoy solo tiene sentido ahí.
+    countryCoverageJson: text('country_coverage_json').notNull().default('["ES"]'),
+    // JSON opcional de región/provincia/municipio (texto libre), más fino que el país.
+    regionCoverageJson: text('region_coverage_json'),
+    active: integer('active', { mode: 'boolean' }).notNull().default(false),
+    notes: text('notes'),
+    createdAt: integer('created_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+    updatedAt: integer('updated_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+  },
+  (table) => [index('collaborators_category_idx').on(table.category)],
+);
+
+export const COLLABORATOR_AGREEMENT_TYPES = ['none', 'fixed', 'percentage', 'per_lead', 'per_contract', 'renewal'] as const;
+export type CollaboratorAgreementType = (typeof COLLABORATOR_AGREEMENT_TYPES)[number];
+
+// El propietario negocia los acuerdos (DECISIONES.md): esta tabla solo
+// registra lo ya negociado, nunca propone ni calcula una comisión.
+export const collaboratorAgreements = sqliteTable(
+  'collaborator_agreements',
+  {
+    id: text('id').primaryKey(),
+    collaboratorId: text('collaborator_id')
+      .notNull()
+      .references(() => collaborators.id, { onDelete: 'cascade' }),
+    type: text('type').notNull(), // ver COLLABORATOR_AGREEMENT_TYPES
+    amountCents: integer('amount_cents'), // 'fixed' | 'per_lead' | 'per_contract'
+    percentagePermille: integer('percentage_permille'), // 'percentage'
+    validFrom: text('valid_from').notNull(), // 'YYYY-MM-DD'
+    validUntil: text('valid_until'),
+    conditions: text('conditions'),
+    createdAt: integer('created_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+  },
+  (table) => [index('collaborator_agreements_collaborator_id_idx').on(table.collaboratorId)],
+);
+
+// Reglas de aparición contextual (DECISIONES.md: "sin ranking por
+// comisión"): `displayOrder` es un valor manual sin relación con ningún
+// importe de `collaboratorAgreements`, y esta tabla nunca se cruza con esa
+// en la consulta que decide qué se muestra al usuario.
+export const collaboratorRules = sqliteTable(
+  'collaborator_rules',
+  {
+    id: text('id').primaryKey(),
+    collaboratorId: text('collaborator_id')
+      .notNull()
+      .references(() => collaborators.id, { onDelete: 'cascade' }),
+    assetType: text('asset_type'), // ver ASSET_TYPES; null = no restringido por tipo de activo
+    liabilityType: text('liability_type'), // ver LIABILITY_TYPES; null = no restringido por tipo de pasivo
+    hidden: integer('hidden', { mode: 'boolean' }).notNull().default(false),
+    displayOrder: integer('display_order').notNull().default(0),
+    createdAt: integer('created_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+  },
+  (table) => [index('collaborator_rules_collaborator_id_idx').on(table.collaboratorId)],
+);
+
+export const COLLABORATOR_REQUEST_STATUSES = ['solicitado', 'contactado', 'oferta', 'contratado', 'rechazado'] as const;
+export type CollaboratorRequestStatus = (typeof COLLABORATOR_REQUEST_STATUSES)[number];
+
+// Solicitud interna voluntaria (DECISIONES.md): `sharedFieldsJson` es una
+// COPIA explícita y minimizada de los datos que el usuario decidió
+// compartir en el momento de pedirla, nunca un enlace vivo a
+// `assets`/`liabilities` — borrar o editar el activo después no cambia
+// (ni revela más) lo ya compartido, y el colaborador nunca tiene acceso
+// directo ni permanente al patrimonio del usuario.
+export const collaboratorRequests = sqliteTable(
+  'collaborator_requests',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    collaboratorId: text('collaborator_id')
+      .notNull()
+      .references(() => collaborators.id),
+    assetId: text('asset_id').references(() => assets.id, { onDelete: 'set null' }),
+    liabilityId: text('liability_id').references(() => liabilities.id, { onDelete: 'set null' }),
+    sharedFieldsJson: text('shared_fields_json').notNull(), // Record<string, string|number|null> JSON, minimizado
+    purpose: text('purpose').notNull(),
+    status: text('status').notNull().default('solicitado'), // ver COLLABORATOR_REQUEST_STATUSES
+    commissionCents: integer('commission_cents'), // solo si procede, sobre acuerdo ya confirmado
+    createdAt: integer('created_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+    updatedAt: integer('updated_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+  },
+  (table) => [index('collaborator_requests_user_id_idx').on(table.userId), index('collaborator_requests_collaborator_id_idx').on(table.collaboratorId)],
+);
+
+// Atribución transparente de captación (DECISIONES.md: "enlaces/códigos de
+// captación de usuarios por colaboradores"): un código por colaborador,
+// capturado en `users.referredByCollaboratorCode` en el registro si el
+// enlace lo incluía — nunca inferido ni reconstruido después.
+export const collaboratorAttributionCodes = sqliteTable(
+  'collaborator_attribution_codes',
+  {
+    id: text('id').primaryKey(),
+    collaboratorId: text('collaborator_id')
+      .notNull()
+      .references(() => collaborators.id, { onDelete: 'cascade' }),
+    code: text('code').notNull(),
+    createdAt: integer('created_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+  },
+  (table) => [uniqueIndex('collaborator_attribution_codes_code_unique').on(table.code)],
 );

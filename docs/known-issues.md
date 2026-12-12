@@ -218,6 +218,35 @@ una decisión explícita y nueva del propietario.
 - **Migración `0008_cute_mother_askani.sql` sin aplicar en D1 remoto**:
   aplicada solo en local.
 
+## Fase 8 (colaboradores): pendientes antes de producción real
+
+- **Ningún colaborador, acuerdo ni código de atribución real existe en
+  ningún entorno**: la única fila usada para verificar esta fase
+  ("Seguros Demo S.L.") vive solo en la base de datos local de desarrollo.
+  Crear un colaborador real exige: negociación del acuerdo por el
+  propietario, revisión comercial y jurídica, y solo entonces activarlo
+  (`collaborators.active = true`) — el módulo no hace nada por sí solo.
+- **Sin panel de administración dedicado**: crear colaboradores, acuerdos,
+  reglas de visibilidad y códigos de atribución, y mover el estado de una
+  solicitud, se hace por API (`POST`/`PATCH` bajo `/api/v1/collaborators/*`,
+  exigiendo rol `owner`) o con `wrangler d1 execute` directo — igual que
+  `ai_settings` en la fase 7. El bloque de admin de DECISIONES.md
+  pertenece a una fase posterior de adaptación de `apps/admin`.
+- **La página de usuario no filtra por activo/pasivo concreto**: muestra
+  todos los colaboradores activos visibles en cualquier contexto porque
+  todavía no existe una vista de detalle de un activo/pasivo individual
+  desde la que enlazar con ese contexto ya fijado; el usuario elige el
+  activo/pasivo dentro del propio formulario de solicitud.
+- **Atribución de captación sin seguimiento de clics**: solo se guarda si
+  el usuario llegó a registrarse con un código válido
+  (`users.referred_by_collaborator_code`); no hay analítica de cuántas
+  veces se usó un enlace ni de conversión.
+- **Verificación visual en navegador pendiente**: igual que en fases
+  anteriores, solo se ha probado por HTTP con `curl` contra `astro dev` en
+  Docker con D1/R2 locales.
+- **Migración `0009_dark_stick.sql` sin aplicar en D1 remoto**: aplicada
+  solo en local.
+
 ## Marca "InverDocs": disponibilidad no verificada
 
 No se ha comprobado registro de marca (OEPM/EUIPO) ni colisión con marcas de terceros para el nombre "InverDocs" ni para el monograma. Esto es una decisión de negocio/legal del propietario, fuera del alcance del checkpoint de diseño de Fase 2 — no afirmar en ningún sitio que la marca está "libre" o "comprobada".

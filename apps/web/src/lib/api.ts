@@ -17,3 +17,13 @@ export async function requireSession(request: Request): Promise<SessionData | Re
 export function isSession(value: SessionData | Response): value is SessionData {
   return !(value instanceof Response);
 }
+
+/** Administración interna de colaboradores (DECISIONES.md bloque 4: "el propietario negocia los acuerdos"): solo el rol 'owner', nunca un usuario normal. */
+export async function requireOwnerSession(request: Request): Promise<SessionData | Response> {
+  const session = await requireSession(request);
+  if (!isSession(session)) return session;
+  if (session.role !== 'owner') {
+    return jsonResponse({ ok: false, error: 'forbidden' }, 403);
+  }
+  return session;
+}

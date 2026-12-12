@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
-import { sql } from 'drizzle-orm';
-import { createDb, users, userTokens, authEvents } from '@inverdocs/database';
+import { sql, eq } from 'drizzle-orm';
+import { createDb, users, userTokens, authEvents, collaboratorAttributionCodes } from '@inverdocs/database';
 import { registerSchema } from '@inverdocs/validation';
 import { verifyTurnstileToken, checkRateLimit, generateOpaqueToken, hashToken } from '@inverdocs/security';
 import { hashPassword, isEmailAllowlisted } from '@inverdocs/auth';
@@ -69,9 +69,18 @@ export const POST: APIRoute = async ({ request }) => {
   const existingCount = await db.select({ count: sql<number>`count(*)` }).from(users);
   const role = Number(existingCount[0]?.count ?? 0) === 0 ? 'owner' : 'user';
 
+  // Atribución transparente (DECISIONES.md bloque 4): el código solo se
+  // guarda si corresponde a un enlace de captación real ya existente, nunca
+  // uno inventado por el cliente.
+  let referredByCollaboratorCode: string | undefined;
+  if (input.referralCode) {
+    const codeRows = await db.select({ code: collaboratorAttributionCodes.code }).from(collaboratorAttributionCodes).where(eq(collaboratorAttributionCodes.code, input.referralCode)).limit(1);
+    if (codeRows.length > 0) referredByCollaboratorCode = codeRows[0].code;
+  }
+
   const insertResult = await db
     .insert(users)
-    .values({ id: userId, email: input.email, passwordHash, role, createdAt: now, updatedAt: now })
+    .values({ id: userId, email: input.email, passwordHash, role, referredByCollaboratorCode, createdAt: now, updatedAt: now })
     .onConflictDoNothing({ target: users.email });
 
   const wasInserted = (insertResult.meta?.changes ?? 0) > 0;

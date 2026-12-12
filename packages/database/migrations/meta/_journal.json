@@ -64,6 +64,13 @@
       "when": 1797069283760,
       "tag": "0008_cute_mother_askani",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1797073318589,
+      "tag": "0009_dark_stick",
+      "breakpoints": true
     }
   ]
 }

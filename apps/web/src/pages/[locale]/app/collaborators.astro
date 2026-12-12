@@ -1,0 +1,244 @@
+---
+import '../../../styles/global.css';
+import { createDb, users, collaborators, collaboratorRules, collaboratorRequests, assets, liabilities } from '@inverdocs/database';
+import { eq } from 'drizzle-orm';
+import { env } from 'cloudflare:workers';
+import { localePath, dictionaries, isLocale, type Locale } from '@inverdocs/i18n';
+import { getCurrentSession } from '../../../lib/auth';
+import { sortByDisplayOrder } from '@inverdocs/collaborators';
+
+export const prerender = false;
+
+const { locale: rawLocale } = Astro.params as { locale: string };
+const locale: Locale = isLocale(rawLocale) ? rawLocale : 'ca';
+const dict = dictionaries[locale];
+const a = dict.auth.app;
+const w = dict.wealth;
+const c = dict.calendar;
+const g = dict.goals;
+const d = dict.documents;
+const ai = dict.ai;
+const col = dict.collaborators;
+
+const session = await getCurrentSession(Astro.request);
+if (!session) {
+  return Astro.redirect(`/${locale}/login`, 302);
+}
+
+const db = createDb(env.DB);
+if (session.role === 'owner') {
+  const rows = await db.select({ mfaEnabledAt: users.mfaEnabledAt }).from(users).where(eq(users.id, session.userId)).limit(1);
+  if (!rows[0]?.mfaEnabledAt) {
+    return Astro.redirect(`/${locale}/app/security?required=1`, 302);
+  }
+}
+
+// Visibilidad contextual sin filtrar por tipo (listado general): ver
+// DECISIONES.md bloque 4, "sin ranking por comisión" — el orden viene solo
+// de `displayOrder`, nunca de `collaboratorAgreements`.
+const activeCollaborators = await db.select({ id: collaborators.id, name: collaborators.name, category: collaborators.category }).from(collaborators).where(eq(collaborators.active, true));
+const visibleCollaborators = [];
+for (const collaborator of activeCollaborators) {
+  const rules = await db.select().from(collaboratorRules).where(eq(collaboratorRules.collaboratorId, collaborator.id));
+  const hidden = rules.length > 0 && rules.every((r) => r.hidden);
+  if (!hidden) {
+    const displayOrder = rules.length > 0 ? Math.min(...rules.map((r) => r.displayOrder)) : 0;
+    visibleCollaborators.push({ ...collaborator, displayOrder });
+  }
+}
+const collaboratorList = sortByDisplayOrder(visibleCollaborators);
+
+const userAssets = await db.select({ id: assets.id, name: assets.name }).from(assets).where(eq(assets.userId, session.userId));
+const userLiabilities = await db.select({ id: liabilities.id, name: liabilities.name }).from(liabilities).where(eq(liabilities.userId, session.userId));
+
+const myRequests = await db.select().from(collaboratorRequests).where(eq(collaboratorRequests.userId, session.userId));
+const requestsWithNames = myRequests.map((r) => ({ ...r, collaboratorName: activeCollaborators.find((c) => c.id === r.collaboratorId)?.name ?? r.collaboratorId }));
+
+const shareFieldLabels: Record<string, string> = {
+  name: col.form.shareFieldName,
+  type: col.form.shareFieldType,
+  valueCents: col.form.shareFieldValueCents,
+  ownershipPermille: col.form.shareFieldOwnershipPermille,
+  notes: col.form.shareFieldNotes,
+  category: col.form.shareFieldCategory,
+};
+---
+
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>inverdocs — {col.title}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body class="min-h-screen bg-warm text-text">
+    <header class="flex items-center justify-between border-b border-border px-6 py-4">
+      <a href={localePath(locale, 'home')} class="flex items-center gap-2.5">
+        <svg viewBox="0 0 64 64" class="h-7 w-7" role="img" aria-label="InverDocs">
+          <rect x="1" y="1" width="62" height="62" rx="16" fill="#12372A" />
+          <rect x="18" y="26" width="7" height="22" rx="3.5" fill="#F7F8F3" />
+          <rect x="18" y="15" width="7" height="7" rx="2" fill="#F7F8F3" />
+          <path d="M30 26h8a10 10 0 0 1 0 22h-8z" fill="#F7F8F3" />
+        </svg>
+        <span class="text-lg font-semibold">inverdocs</span>
+      </a>
+      <nav class="flex items-center gap-4 text-sm">
+        <a href={`/${locale}/app`} class="text-text-muted hover:text-text">{w.nav.dashboard}</a>
+        <a href={`/${locale}/app/assets`} class="text-text-muted hover:text-text">{w.nav.assets}</a>
+        <a href={`/${locale}/app/liabilities`} class="text-text-muted hover:text-text">{w.nav.liabilities}</a>
+        <a href={`/${locale}/app/movements`} class="text-text-muted hover:text-text">{w.nav.movements}</a>
+        <a href={`/${locale}/app/calendar`} class="text-text-muted hover:text-text">{c.nav}</a>
+        <a href={`/${locale}/app/goals`} class="text-text-muted hover:text-text">{g.nav}</a>
+        <a href={`/${locale}/app/documents`} class="text-text-muted hover:text-text">{d.nav}</a>
+        <a href={`/${locale}/app/assistant`} class="text-text-muted hover:text-text">{ai.nav}</a>
+        <a href={`/${locale}/app/collaborators`} class="font-medium text-text">{col.nav}</a>
+        <button id="logout-btn" type="button" class="btn btn-secondary">{a.logout}</button>
+      </nav>
+    </header>
+
+    <main class="mx-auto max-w-2xl px-6 py-12">
+      <h1 class="text-section-title">{col.title}</h1>
+      <p class="mt-2 text-sm text-text-muted">{col.intro}</p>
+
+      <section class="mt-8">
+        {collaboratorList.length === 0 && <p class="text-sm text-text-muted">{col.noneAvailable}</p>}
+        <ul class="flex flex-col gap-2">
+          {
+            collaboratorList.map((collaborator) => (
+              <li class="flex items-center justify-between rounded-lg border border-border bg-surface p-4">
+                <div>
+                  <p class="font-medium">{collaborator.name}</p>
+                  <p class="text-xs text-text-muted">{col.categoryLabels[collaborator.category as keyof typeof col.categoryLabels] ?? collaborator.category}</p>
+                </div>
+                <button type="button" class="btn btn-secondary request-help-btn" data-collaborator-id={collaborator.id} data-collaborator-name={collaborator.name}>
+                  {col.requestButton}
+                </button>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section id="request-form-section" class="mt-8 hidden rounded-lg border border-border bg-surface p-4">
+        <h2 class="text-lg font-semibold" id="request-form-title">{col.form.title}</h2>
+        <form id="request-form" class="mt-4 flex flex-col gap-3">
+          <input type="hidden" id="request-collaborator-id" />
+          <label class="text-sm">
+            {col.form.purposeLabel}
+            <textarea id="request-purpose" required maxlength="500" placeholder={col.form.purposePlaceholder} class="mt-1 w-full rounded-md border border-border-strong bg-white px-3 py-2"></textarea>
+          </label>
+
+          <div class="flex gap-3 text-sm">
+            <label class="flex-1">
+              {w.nav.assets}
+              <select id="request-asset-id" class="mt-1 w-full rounded-md border border-border-strong bg-white px-3 py-2">
+                <option value="">—</option>
+                {userAssets.map((asset) => <option value={asset.id}>{asset.name}</option>)}
+              </select>
+            </label>
+            <label class="flex-1">
+              {w.nav.liabilities}
+              <select id="request-liability-id" class="mt-1 w-full rounded-md border border-border-strong bg-white px-3 py-2">
+                <option value="">—</option>
+                {userLiabilities.map((liability) => <option value={liability.id}>{liability.name}</option>)}
+              </select>
+            </label>
+          </div>
+
+          <fieldset class="text-sm">
+            <legend>{col.form.shareFieldsLabel}</legend>
+            {
+              Object.entries(shareFieldLabels).map(([field, label]) => (
+                <label class="mt-1 flex items-center gap-2">
+                  <input type="checkbox" class="share-field-checkbox" value={field} />
+                  {label}
+                </label>
+              ))
+            }
+          </fieldset>
+
+          <div class="flex gap-2">
+            <button type="submit" class="btn btn-primary">{col.form.submitButton}</button>
+            <button type="button" id="request-form-cancel" class="btn btn-secondary">{col.form.cancelButton}</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="mt-10">
+        <h2 class="text-lg font-semibold">{col.myRequestsTitle}</h2>
+        {requestsWithNames.length === 0 && <p class="mt-2 text-sm text-text-muted">{col.noRequestsYet}</p>}
+        <ul class="mt-2 flex flex-col gap-2">
+          {
+            requestsWithNames.map((request) => (
+              <li class="rounded-lg border border-border bg-surface p-3 text-sm">
+                <span class="font-medium">{request.collaboratorName}</span> — <span>{col.statusLabels[request.status as keyof typeof col.statusLabels] ?? request.status}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+    </main>
+
+    <script
+      define:vars={{
+        loginHref: localePath(locale, 'login'),
+        requestSentNotice: col.requestSentNotice,
+        statusLabels: col.statusLabels,
+        errorGeneric: w.common.errorGeneric,
+      }}
+    >
+      document.getElementById('logout-btn')?.addEventListener('click', async () => {
+        try {
+          await fetch('/api/v1/auth/logout', { method: 'POST' });
+        } finally {
+          window.location.href = loginHref;
+        }
+      });
+
+      const formSection = document.getElementById('request-form-section');
+      const formTitle = document.getElementById('request-form-title');
+      const collaboratorIdInput = document.getElementById('request-collaborator-id');
+
+      document.querySelectorAll('.request-help-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          collaboratorIdInput.value = btn.dataset.collaboratorId;
+          formTitle.textContent = btn.dataset.collaboratorName;
+          formSection.classList.remove('hidden');
+          formSection.scrollIntoView({ behavior: 'smooth' });
+        });
+      });
+
+      document.getElementById('request-form-cancel')?.addEventListener('click', () => {
+        formSection.classList.add('hidden');
+        document.getElementById('request-form').reset();
+      });
+
+      document.getElementById('request-form')?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const sharedFields = Array.from(document.querySelectorAll('.share-field-checkbox:checked')).map((el) => el.value);
+        if (sharedFields.length === 0) {
+          alert(errorGeneric);
+          return;
+        }
+        const assetId = document.getElementById('request-asset-id').value || undefined;
+        const liabilityId = document.getElementById('request-liability-id').value || undefined;
+        const body = {
+          collaboratorId: collaboratorIdInput.value,
+          purpose: document.getElementById('request-purpose').value,
+          sharedFields,
+          ...(assetId ? { assetId } : {}),
+          ...(liabilityId ? { liabilityId } : {}),
+        };
+        const res = await fetch('/api/v1/collaborators/requests', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        const data = await res.json();
+        if (data.ok) {
+          alert(requestSentNotice);
+          window.location.reload();
+        } else {
+          alert(errorGeneric);
+        }
+      });
+    </script>
+  </body>
+</html>

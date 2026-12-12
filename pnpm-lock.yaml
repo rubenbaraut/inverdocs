@@ -236,6 +236,9 @@ importers:
       '@inverdocs/calendar':
         specifier: workspace:*
         version: link:../../packages/calendar
+      '@inverdocs/collaborators':
+        specifier: workspace:*
+        version: link:../../packages/collaborators
       '@inverdocs/database':
         specifier: workspace:*
         version: link:../../packages/database
@@ -326,6 +329,15 @@ importers:
         specifier: ^3.2.4
         version: 3.2.7(jiti@2.7.0)(lightningcss@1.33.0)(supports-color@10.2.2)(tsx@4.23.15)(yaml@2.9.1)
 
+  packages/collaborators:
+    devDependencies:
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: ^3.2.4
+        version: 3.2.7(jiti@2.7.0)(lightningcss@1.33.0)(supports-color@10.2.2)(tsx@4.23.15)(yaml@2.9.1)
+
   packages/database:
     dependencies:
       drizzle-orm:
@@ -384,6 +396,9 @@ importers:
 
   packages/validation:
     dependencies:
+      '@inverdocs/collaborators':
+        specifier: workspace:*
+        version: link:../collaborators
       '@inverdocs/database':
         specifier: workspace:*
         version: link:../database

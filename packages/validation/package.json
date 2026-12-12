@@ -14,7 +14,8 @@
   "dependencies": {
     "zod": "^4.6.7",
     "@inverdocs/i18n": "workspace:*",
-    "@inverdocs/database": "workspace:*"
+    "@inverdocs/database": "workspace:*",
+    "@inverdocs/collaborators": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^6.0.3",

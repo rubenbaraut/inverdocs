@@ -18,6 +18,7 @@ const c = dict.calendar;
 const g = dict.goals;
 const d = dict.documents;
 const ai = dict.ai;
+const col = dict.collaborators;
 
 const session = await getCurrentSession(Astro.request);
 if (!session) {
@@ -79,6 +80,7 @@ const today = new Date().toISOString().slice(0, 10);
         <a href={`/${locale}/app/goals`} class="text-text-muted hover:text-text">{g.nav}</a>
         <a href={`/${locale}/app/documents`} class="text-text-muted hover:text-text">{d.nav}</a>
         <a href={`/${locale}/app/assistant`} class="text-text-muted hover:text-text">{ai.nav}</a>
+        <a href={`/${locale}/app/collaborators`} class="text-text-muted hover:text-text">{col.nav}</a>
         <button id="logout-btn" type="button" class="btn btn-secondary">{a.logout}</button>
       </nav>
     </header>

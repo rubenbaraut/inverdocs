@@ -569,6 +569,48 @@ export interface Dictionary {
     };
   };
 
+  collaborators: {
+    nav: string;
+    title: string;
+    intro: string;
+    noneAvailable: string;
+    requestButton: string;
+    categoryLabels: {
+      seguros: string;
+      financiacion: string;
+      inversion: string;
+      juridico: string;
+      fiscal: string;
+      mantenimiento: string;
+      inmobiliario: string;
+      alquiler: string;
+    };
+    form: {
+      title: string;
+      purposeLabel: string;
+      purposePlaceholder: string;
+      shareFieldsLabel: string;
+      shareFieldName: string;
+      shareFieldType: string;
+      shareFieldValueCents: string;
+      shareFieldOwnershipPermille: string;
+      shareFieldNotes: string;
+      shareFieldCategory: string;
+      submitButton: string;
+      cancelButton: string;
+    };
+    requestSentNotice: string;
+    myRequestsTitle: string;
+    noRequestsYet: string;
+    statusLabels: {
+      solicitado: string;
+      contactado: string;
+      oferta: string;
+      contratado: string;
+      rechazado: string;
+    };
+  };
+
   /** Visible en las páginas legales mientras LEGAL_IDENTITY_COMPLETE sea false (packages/i18n/src/legal.ts). */
   legalDraftNotice: string;
 

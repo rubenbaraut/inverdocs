@@ -15,6 +15,8 @@ export const registerSchema = z.object({
   password: z.string().min(PASSWORD_MIN).max(PASSWORD_MAX),
   locale: z.enum(LOCALES),
   turnstileToken: z.string().min(1).max(4000),
+  // Fase 8 (colaboradores): código de atribución opcional de un enlace de captación. Nunca obligatorio.
+  referralCode: z.string().trim().min(1).max(100).optional(),
 });
 export type RegisterInput = z.infer<typeof registerSchema>;
 
