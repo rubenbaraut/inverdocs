@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import Nav from '../components/Nav.astro';
 import { env } from 'cloudflare:workers';
 import { createDb, leads } from '@inverdocs/database';
 import { and, desc, eq, like, or, sql } from 'drizzle-orm';
@@ -79,6 +80,8 @@ function keepParams(overrides: Record<string, string>) {
         <h1 class="text-xl font-semibold">inverdocs — admin</h1>
         <span class="text-sm text-text-muted">{Astro.locals.identity.email}</span>
       </header>
+
+      <Nav current="leads" />
 
       <section class="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
         <div class="rounded-lg border border-border bg-surface p-4">

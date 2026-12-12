@@ -252,10 +252,14 @@ una decisión explícita y nueva del propietario.
   "autorización expresa para abrir registro público" (`docs/plan-inverdocs/fases/09-lanzamiento.md`).
   No se ha tocado `REGISTRATION_OPEN` ni la lógica de allowlist en este
   trabajo; sigue siendo una decisión pendiente y explícita del propietario.
-- **Sin Cloudflare Access real configurado**: la puerta de `apps/admin`
-  (`middleware.ts`) ya falla cerrado sin `ACCESS_TEAM_DOMAIN`/`ACCESS_AUDIENCE`
-  — configurarlos de verdad exige el panel de Cloudflare del propietario,
-  fuera del alcance de esta sesión.
+- **Las nuevas páginas de `apps/admin` (IA, feature flags, auditoría) de esta
+  fase no se han desplegado ni verificado en producción todavía**: Cloudflare
+  Access para `apps/admin` ya está configurado y funcionando en producción
+  desde la fase 6 (`ACCESS_TEAM_DOMAIN`/`ACCESS_AUDIENCE` fijados en
+  `apps/admin/wrangler.jsonc`, login confirmado por el propietario) — lo
+  que falta no es Access, sino desplegar el nuevo código, que requiere
+  autorización explícita de `wrangler deploy` igual que cualquier otro
+  despliegue.
 - **Sin prueba de restauración de backup real**: D1 tiene recuperación
   nativa de punto en el tiempo, pero probarla de verdad exige tocar la
   base de datos remota, prohibido sin autorización explícita.

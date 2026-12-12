@@ -20,6 +20,7 @@
     "@tailwindcss/vite": "^4.3.5",
     "@inverdocs/database": "workspace:*",
     "@inverdocs/security": "workspace:*",
+    "@inverdocs/validation": "workspace:*",
     "drizzle-orm": "^0.45.4"
   },
   "devDependencies": {

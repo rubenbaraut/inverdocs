@@ -1,0 +1,119 @@
+---
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+import { env } from 'cloudflare:workers';
+import { createDb, featureFlags } from '@inverdocs/database';
+import { desc } from 'drizzle-orm';
+
+const db = createDb(env.DB);
+const flags = await db.select().from(featureFlags).orderBy(desc(featureFlags.updatedAt));
+---
+
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>inverdocs admin — feature flags</title>
+  </head>
+  <body class="min-h-screen p-6">
+    <div class="mx-auto max-w-3xl">
+      <header class="mb-6 flex items-center justify-between">
+        <h1 class="text-xl font-semibold">inverdocs — admin</h1>
+        <span class="text-sm text-text-muted">{Astro.locals.identity.email}</span>
+      </header>
+
+      <Nav current="flags" />
+
+      <p class="mb-4 text-xs text-text-muted">
+        Solo dos ámbitos: global y usuario. No existe ámbito de "grupo" — no hay concepto de equipo/colaborador compartido en la
+        aplicación todavía (docs/known-issues.md).
+      </p>
+
+      <form id="create-form" class="mb-6 rounded-lg border border-border bg-surface p-5 text-sm flex flex-wrap items-end gap-3">
+        <label class="flex flex-col gap-1">
+          <span class="font-semibold">Clave</span>
+          <input name="key" required maxlength="100" class="rounded-md border border-border px-3 py-1.5" placeholder="p.ej. new-dashboard" />
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-semibold">Ámbito</span>
+          <select name="scope" class="rounded-md border border-border px-3 py-1.5">
+            <option value="global">global</option>
+            <option value="user">user</option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-semibold">ID de usuario</span>
+          <input name="scopeId" maxlength="100" class="rounded-md border border-border px-3 py-1.5" placeholder="solo si ámbito=user" />
+        </label>
+        <label class="flex items-center gap-2 pb-1.5">
+          <input type="checkbox" name="enabled" />
+          <span>Activado</span>
+        </label>
+        <button type="submit" class="rounded-md bg-accent px-3 py-1.5 text-white">Guardar</button>
+        <p id="create-status" class="w-full text-xs text-text-muted"></p>
+      </form>
+
+      <table class="w-full border-collapse text-sm">
+        <thead>
+          <tr class="border-b border-border text-left text-text-muted">
+            <th class="py-2 pr-4">Clave</th>
+            <th class="py-2 pr-4">Ámbito</th>
+            <th class="py-2 pr-4">ID</th>
+            <th class="py-2 pr-4">Activado</th>
+            <th class="py-2 pr-4">Actualizado</th>
+            <th class="py-2 pr-4"></th>
+          </tr>
+        </thead>
+        <tbody>
+          {flags.length === 0 && (
+            <tr><td colspan="6" class="py-4 text-text-muted">Sin feature flags todavía.</td></tr>
+          )}
+          {flags.map((f) => (
+            <tr class="border-b border-border" data-id={f.id}>
+              <td class="py-2 pr-4">{f.key}</td>
+              <td class="py-2 pr-4">{f.scope}</td>
+              <td class="py-2 pr-4">{f.scopeId ?? '—'}</td>
+              <td class="py-2 pr-4">{f.enabled ? 'Sí' : 'No'}</td>
+              <td class="py-2 pr-4">{new Date(f.updatedAt).toLocaleString('es-ES')}</td>
+              <td class="py-2 pr-4">
+                <button class="delete-btn rounded-md border border-error px-2 py-1 text-xs text-error" data-id={f.id}>Eliminar</button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <script>
+      const createForm = document.getElementById('create-form') as HTMLFormElement;
+      const createStatus = document.getElementById('create-status') as HTMLElement;
+      createForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const body = {
+          key: createForm.key.value.trim(),
+          scope: createForm.scope.value,
+          scopeId: createForm.scopeId.value.trim() || undefined,
+          enabled: createForm.enabled.checked,
+        };
+        const res = await fetch('/api/feature-flags', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        if (res.ok) window.location.reload();
+        else createStatus.textContent = `Error: ${await res.text()}`;
+      });
+
+      document.querySelectorAll('.delete-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = btn.getAttribute('data-id');
+          if (!confirm('¿Eliminar este feature flag?')) return;
+          const res = await fetch(`/api/feature-flags?id=${id}`, { method: 'DELETE' });
+          if (res.ok) window.location.reload();
+          else alert(`Error al eliminar: ${await res.text()}`);
+        });
+      });
+    </script>
+  </body>
+</html>

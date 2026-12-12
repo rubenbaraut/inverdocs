@@ -1,0 +1,23 @@
+---
+interface Props {
+  current: 'leads' | 'ai' | 'flags' | 'audit';
+}
+const { current } = Astro.props;
+const links = [
+  { href: '/', key: 'leads', label: 'Leads' },
+  { href: '/ai-settings', key: 'ai', label: 'IA' },
+  { href: '/feature-flags', key: 'flags', label: 'Feature flags' },
+  { href: '/audit-log', key: 'audit', label: 'Auditoría' },
+] as const;
+---
+
+<nav class="mb-6 flex gap-4 border-b border-border pb-3 text-sm">
+  {links.map((l) => (
+    <a
+      href={l.href}
+      class={l.key === current ? 'font-semibold text-accent' : 'text-text-muted hover:text-accent'}
+    >
+      {l.label}
+    </a>
+  ))}
+</nav>

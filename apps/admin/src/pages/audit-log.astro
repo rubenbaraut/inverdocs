@@ -1,0 +1,60 @@
+---
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+import { env } from 'cloudflare:workers';
+import { createDb, auditLog } from '@inverdocs/database';
+import { desc } from 'drizzle-orm';
+
+const db = createDb(env.DB);
+const entries = await db.select().from(auditLog).orderBy(desc(auditLog.createdAt)).limit(200);
+---
+
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>inverdocs admin — auditoría</title>
+  </head>
+  <body class="min-h-screen p-6">
+    <div class="mx-auto max-w-4xl">
+      <header class="mb-6 flex items-center justify-between">
+        <h1 class="text-xl font-semibold">inverdocs — admin</h1>
+        <span class="text-sm text-text-muted">{Astro.locals.identity.email}</span>
+      </header>
+
+      <Nav current="audit" />
+
+      <p class="mb-4 text-xs text-text-muted">
+        Últimas 200 entradas de la auditoría genérica de la aplicación (cuentas, feature flags, ajustes de IA, colaboradores). El
+        detalle nunca incluye cifras patrimoniales ni contenido de documentos.
+      </p>
+
+      <table class="w-full border-collapse text-sm">
+        <thead>
+          <tr class="border-b border-border text-left text-text-muted">
+            <th class="py-2 pr-4">Fecha</th>
+            <th class="py-2 pr-4">Actor</th>
+            <th class="py-2 pr-4">Acción</th>
+            <th class="py-2 pr-4">Objetivo</th>
+            <th class="py-2 pr-4">Detalle</th>
+          </tr>
+        </thead>
+        <tbody>
+          {entries.length === 0 && (
+            <tr><td colspan="5" class="py-4 text-text-muted">Sin eventos registrados.</td></tr>
+          )}
+          {entries.map((e) => (
+            <tr class="border-b border-border">
+              <td class="py-2 pr-4 whitespace-nowrap">{new Date(e.createdAt).toLocaleString('es-ES')}</td>
+              <td class="py-2 pr-4">{e.actorEmail}</td>
+              <td class="py-2 pr-4">{e.action}</td>
+              <td class="py-2 pr-4">{e.targetType ?? '—'}{e.targetId ? `:${e.targetId}` : ''}</td>
+              <td class="py-2 pr-4 text-text-muted">{e.detail ?? '—'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </body>
+</html>
