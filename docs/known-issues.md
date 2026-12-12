@@ -113,7 +113,7 @@ Tras sustituir la IA de sectores/precios por la de patrimonio/calendario (fase 1
 - **Revocación de sesiones en KV sin bloqueo optimista**: el índice de sesiones por usuario (`user-sessions:<id>`) se lee y reescribe sin transacción — con pocos usuarios concurrentes (la situación actual) el riesgo de condición de carrera es bajo, pero no está probado bajo concurrencia real.
 - **Sin endpoint `/me`**: no hay forma de que JavaScript del cliente consulte "¿quién ha iniciado sesión?" fuera de las páginas que ya lo comprueban en el servidor. Se añadirá si una página futura lo necesita.
 - **Verificación visual en navegador pendiente**: igual que en fases anteriores, no se ha podido abrir `/login`, `/register` ni `/app/security` en Chrome real en esta sesión — solo se ha probado por HTTP con `curl` contra `astro dev` en Docker con D1/KV locales.
-- **Migración `0003_needy_jamie_braddock.sql` sin aplicar en D1 remoto**: aplicada solo en local; aplicarla en remoto (`wrangler d1 migrations apply inverdocs --remote`) requiere la misma autorización explícita que las migraciones anteriores.
+- ~~Migración `0003_needy_jamie_braddock.sql` sin aplicar en D1 remoto~~ **Hecho (2026-12-12)**: aplicada en remoto junto con 0004–0010, con autorización explícita.
 
 ## Fase 3 (patrimonio): pendientes antes de producción real
 
@@ -123,7 +123,7 @@ Tras sustituir la IA de sectores/precios por la de patrimonio/calendario (fase 1
 - **Sin pantalla de rentabilidad por período**: `computeReturn` existe y está probada, pero no hay una vista de 1/3/6/12 meses que la use todavía — necesita el contexto temporal que aporta el calendario (Fase 4).
 - **Sin edición de movimientos ni de valoraciones concretas tras crearlos**: solo alta y archivado; editar nombre/titularidad de un activo ya existente es posible por API (`PATCH`) pero no tiene formulario en la página.
 - **Verificación visual en navegador pendiente**: igual que en fases anteriores, no se ha podido abrir `/app`, `/app/assets`, `/app/liabilities` ni `/app/movements` en Chrome real en esta sesión — solo se ha probado por HTTP con `curl` contra `astro dev` en Docker con D1/KV locales, más la lectura del HTML servido.
-- **Migración `0004_big_penance.sql` sin aplicar en D1 remoto**: aplicada solo en local; aplicarla en remoto requiere la misma autorización explícita que las migraciones anteriores.
+- ~~Migración `0004_big_penance.sql` sin aplicar en D1 remoto~~ **Hecho (2026-12-12)**: aplicada en remoto, con autorización explícita.
 
 ## Fase 4 (calendario): pendientes antes de producción real
 
@@ -134,7 +134,7 @@ Tras sustituir la IA de sectores/precios por la de patrimonio/calendario (fase 1
 - **Sin colaboradores vinculados a eventos**: pertenece al bloque 4 de DECISIONES.md (gestión de colaboradores), fuera del alcance de esta fase.
 - **Sin edición de la lista de movimientos/valoraciones desde el calendario**: confirmar una ocurrencia crea o concilia un movimiento, pero no hay UI para revisar/corregir ese movimiento después desde el calendario (sí desde `/app/movements`, Fase 3).
 - **Verificación visual en navegador pendiente**: igual que en fases anteriores, solo se ha probado por HTTP con `curl` contra `astro dev` en Docker con D1/KV locales, más la lectura del HTML servido (5 vistas, 2 locales).
-- **Migración `0005_petite_falcon.sql` sin aplicar en D1 remoto**: aplicada solo en local.
+- ~~Migración `0005_petite_falcon.sql` sin aplicar en D1 remoto~~ **Hecho (2026-12-12)**: aplicada en remoto, con autorización explícita.
 
 ## Fase 5 (migración): saltada explícitamente por decisión del propietario
 
@@ -181,8 +181,8 @@ una decisión explícita y nueva del propietario.
   HTTP con `curl` contra `astro dev` en Docker con D1/R2 locales (incluida
   verificación directa de que el objeto R2 se borra junto con la fila D1 con
   `wrangler r2 object get --local`).
-- **Migraciones `0006_massive_marvex.sql` y `0007_breezy_eternity.sql` sin
-  aplicar en D1 remoto**: aplicadas solo en local.
+- ~~Migraciones `0006_massive_marvex.sql` y `0007_breezy_eternity.sql` sin
+  aplicar en D1 remoto~~ **Hecho (2026-12-12)**: aplicadas en remoto, con autorización explícita.
 
 ## Fase 7 (IA): pendientes antes de producción real
 
@@ -214,8 +214,8 @@ una decisión explícita y nueva del propietario.
 - **Verificación visual en navegador pendiente**: igual que en fases
   anteriores, solo se ha probado por HTTP con `curl` contra `astro dev` en
   Docker con D1/R2 locales.
-- **Migración `0008_cute_mother_askani.sql` sin aplicar en D1 remoto**:
-  aplicada solo en local.
+- ~~Migración `0008_cute_mother_askani.sql` sin aplicar en D1 remoto~~
+  **Hecho (2026-12-12)**: aplicada en remoto, con autorización explícita.
 
 ## Fase 8 (colaboradores): pendientes antes de producción real
 
@@ -243,8 +243,8 @@ una decisión explícita y nueva del propietario.
 - **Verificación visual en navegador pendiente**: igual que en fases
   anteriores, solo se ha probado por HTTP con `curl` contra `astro dev` en
   Docker con D1/R2 locales.
-- **Migración `0009_dark_stick.sql` sin aplicar en D1 remoto**: aplicada
-  solo en local.
+- ~~Migración `0009_dark_stick.sql` sin aplicar en D1 remoto~~ **Hecho
+  (2026-12-12)**: aplicada en remoto, con autorización explícita.
 
 ## Fase 9 (administración y lanzamiento): pendientes antes de producción real
 
@@ -289,8 +289,11 @@ una decisión explícita y nueva del propietario.
   que es solo del servidor de desarrollo: `astro build` genera esos
   archivos correctamente en `dist/client/`. No bloqueante para producción,
   pero impide comprobar la PWA con `curl` contra `astro dev`.
-- **Migración `0010_worried_silver_sable.sql` sin aplicar en D1 remoto**:
-  aplicada solo en local.
+- ~~Migración `0010_worried_silver_sable.sql` sin aplicar en D1 remoto~~
+  **Hecho (2026-12-12)**: aplicada en remoto, con autorización explícita. Se
+  descubrió durante este trabajo que la base remota llevaba desde la fase 2
+  sin las migraciones 0003–0010 aplicadas, pese a que `apps/web` se despliega
+  automáticamente en cada push a `main` — corregido aplicando las 8 de golpe.
 
 ## Marca "InverDocs": disponibilidad no verificada
 
