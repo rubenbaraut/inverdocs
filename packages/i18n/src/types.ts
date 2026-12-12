@@ -377,6 +377,96 @@ export interface Dictionary {
     movementTypes: Record<'income' | 'expense' | 'transfer' | 'contribution' | 'withdrawal' | 'mortgage_payment', string>;
   };
 
+  calendar: {
+    nav: string; // enlace en la navegación privada
+    title: string;
+    intro: string;
+    views: { month: string; week: string; agenda: string; year: string; timeline: string };
+    filters: { all: string; asset: string; category: string; status: string };
+    addButton: string;
+    emptyState: string;
+    form: {
+      titleLabel: string;
+      categoryLabel: string;
+      cashflowKindLabel: string;
+      assetLabel: string;
+      assetNone: string;
+      liabilityLabel: string;
+      liabilityNone: string;
+      amountLabel: string;
+      amountUncertain: string;
+      startDateLabel: string;
+      dateUncertain: string;
+      freqLabel: string;
+      intervalLabel: string;
+      endModeLabel: string;
+      endCountLabel: string;
+      endUntilLabel: string;
+      notesLabel: string;
+      save: string;
+      cancel: string;
+    };
+    freq: Record<'none' | 'daily' | 'weekly' | 'monthly' | 'yearly', string>;
+    endMode: Record<'never' | 'count' | 'until', string>;
+    status: Record<'previsto' | 'confirmado' | 'pendiente' | 'en_curso' | 'completado' | 'vencido' | 'pospuesto' | 'cancelado', string>;
+    category: Record<
+      | 'alquiler'
+      | 'ibi'
+      | 'comunidad'
+      | 'hipoteca'
+      | 'revision_tipo'
+      | 'vencimiento'
+      | 'seguro'
+      | 'preaviso'
+      | 'mantenimiento'
+      | 'contrato'
+      | 'aportacion'
+      | 'deposito'
+      | 'dividendo'
+      | 'impuesto'
+      | 'objetivo'
+      | 'libre',
+      string
+    >;
+    occurrence: {
+      confirmButton: string;
+      editButton: string;
+      cancelButton: string;
+      confirmModalTitle: string;
+      confirmModalBody: string;
+      confirmModalConfirm: string;
+      archiveSeriesButton: string;
+      archiveSeriesConfirm: string;
+    };
+    forecast: {
+      title: string;
+      months1: string;
+      months3: string;
+      months6: string;
+      months12: string;
+      expected: string;
+      actual: string;
+      income: string;
+      expense: string;
+      contribution: string;
+    };
+    suggestions: {
+      title: string;
+      intro: string;
+      acceptButton: string;
+      emptyState: string;
+    };
+    preferences: {
+      title: string;
+      timezoneLabel: string;
+      reminderDaysLabel: string;
+      emailRemindersLabel: string;
+      weeklySummaryLabel: string;
+      monthlySummaryLabel: string;
+      save: string;
+    };
+  };
+
   /** Visible en las páginas legales mientras LEGAL_IDENTITY_COMPLETE sea false (packages/i18n/src/legal.ts). */
   legalDraftNotice: string;
 

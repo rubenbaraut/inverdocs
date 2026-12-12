@@ -1,5 +1,19 @@
 # Progreso
 
+## 2026-12-12 — Fase 4 del plan maestro: calendario patrimonial
+
+- **Qué se construyó:** series y ocurrencias de calendario sobre D1 (ver `docs/adr/0019-fase4-calendario.md`): recurrencia diaria/semanal/mensual/anual con recorte correcto de fin de mes y años bisiestos, excepciones individuales que sobreviven a la edición de la serie sin duplicarse, 8 estados operativos con "vencido" derivado en lectura, confirmación explícita de una ocurrencia como movimiento real (o conciliación con uno existente) con unicidad transaccional, previsión 1/3/6/12 meses previsto-vs-real, sugerencias automáticas editables basadas en los propios pasivos del usuario, y recordatorios con zona horaria, deduplicación y reintentos.
+- **Paquete nuevo:** `packages/calendar` (37 tests Vitest), funciones puras sin Drizzle/Workers: aritmética de fechas por día-época (sin husos horarios), generación/regeneración de ocurrencias, derivación de estado, previsión y reglas de recordatorio.
+- **Tablas nuevas en D1:** `calendar_series`, `calendar_occurrences`, `calendar_preferences`, `calendar_reminder_log` (migración `0005_petite_falcon.sql`, aplicada solo en local).
+- **Endpoints nuevos:** `/api/v1/calendar/{series,occurrences,forecast,preferences,suggestions,reminders/run}`, todos con aislamiento por usuario verificado por E2E.
+- **Páginas nuevas:** `/app/calendar` en los 7 idiomas, con 5 vistas (mes/semana/agenda/año/timeline — mes/semana/año de solo lectura, interacción completa en agenda/timeline), previsión, sugerencias y preferencias de recordatorios.
+- **Verificación:** `pnpm -r run test` (95 tests, todo en verde), `astro check` (0 errores), `astro build` en Docker, y una batería E2E en vivo con dos cuentas cubriendo: recorte de fin de mes/bisiesto en vivo, edición de serie sin duplicar ni alterar una excepción individual, confirmación con split de hipoteca inválido/válido y doble confirmación (409 sin movimiento huérfano — se detectó y corrigió un `FOREIGN KEY constraint failed` real por el orden insertar-antes-de-reclamar), previsión verificada a mano, cancelación de serie sin tocar histórico, aislamiento cruzado entre usuarios, y deduplicación de un recordatorio en una segunda ejecución del job.
+- **Corrección durante la implementación:** D1 limita a 100 variables ligadas por sentencia; una serie mensual a 35 meses superaba ese límite en un único `INSERT` multifila (280 variables) — se trocearon las inserciones/borrados de ocurrencias en lotes.
+- **Pendiente:** sin plantillas oficiales de obligaciones por país (requiere fuentes legales verificadas, no se inventan), vistas mes/semana/año de solo lectura, recordatorios disparados manualmente en vez de por un Cron Trigger real desplegado, reintentos no forzados en vivo (proveedor mock no falla), sin colaboradores en eventos, sin verificación visual en navegador real, migración no aplicada en remoto — todo detallado en `docs/known-issues.md`.
+- **Commit:** pendiente de crear en este mismo turno (ver git log tras esta sesión).
+- **Riesgos:** ninguno nuevo más allá de los ya documentados (migración/push pendientes de autorización).
+- **Siguiente acción:** confirmar con el propietario el `git push` de las fases 1–4, y si procede, iniciar la Fase 5 según `docs/plan-inverdocs/fases/`.
+
 ## 2026-12-12 — Fase 3 del plan maestro: motor de patrimonio
 
 - **Qué se construyó:** modelo relacional nuevo sobre D1 (no se reutiliza el blob JSON por fecha de Invertools, ver `docs/adr/0018-fase3-patrimonio.md`): activos y pasivos como entidades persistentes con titularidad en milésimas, histórico híbrido de solo-inserción (capturas periódicas + ediciones retroactivas auditables por `asOfDate`/`enteredAt`), movimientos (ingreso, gasto, transferencia, aportación, retirada, cuota de hipoteca con split amortización/interés) y un dashboard con patrimonio neto, distribución por tipo (donut SVG sin librería) y modo privacidad persistido por usuario.

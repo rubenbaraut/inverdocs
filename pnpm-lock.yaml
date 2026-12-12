@@ -230,6 +230,9 @@ importers:
       '@inverdocs/auth':
         specifier: workspace:*
         version: link:../../packages/auth
+      '@inverdocs/calendar':
+        specifier: workspace:*
+        version: link:../../packages/calendar
       '@inverdocs/database':
         specifier: workspace:*
         version: link:../../packages/database
@@ -291,6 +294,15 @@ importers:
       jose:
         specifier: ^6.2.19
         version: 6.2.19
+    devDependencies:
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: ^3.2.4
+        version: 3.2.7(jiti@2.7.0)(lightningcss@1.33.0)(supports-color@10.2.2)(tsx@4.23.15)(yaml@2.9.1)
+
+  packages/calendar:
     devDependencies:
       typescript:
         specifier: ^6.0.3

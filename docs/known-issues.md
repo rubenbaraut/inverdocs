@@ -125,6 +125,17 @@ Tras sustituir la IA de sectores/precios por la de patrimonio/calendario (fase 1
 - **Verificación visual en navegador pendiente**: igual que en fases anteriores, no se ha podido abrir `/app`, `/app/assets`, `/app/liabilities` ni `/app/movements` en Chrome real en esta sesión — solo se ha probado por HTTP con `curl` contra `astro dev` en Docker con D1/KV locales, más la lectura del HTML servido.
 - **Migración `0004_big_penance.sql` sin aplicar en D1 remoto**: aplicada solo en local; aplicarla en remoto requiere la misma autorización explícita que las migraciones anteriores.
 
+## Fase 4 (calendario): pendientes antes de producción real
+
+- **Sin plantillas oficiales de obligaciones por país/municipio**: la fase pide plantillas para España con fuentes oficiales, fecha de revisión y confirmación explícita (IBI, plazos fiscales, renovaciones...). Esto requiere investigación legal real por fuente verificada; no se ha inventado ninguna obligación ni fecha. Solo existe el mecanismo de sugerencia (editable, trazable por `templateKey`), limitado a una cuota periódica derivada de los propios pasivos del usuario (hipoteca/préstamo), nunca de un dato externo no verificado.
+- **Vistas mes/semana/año de solo lectura**: muestran un recuento de eventos por día y enlazan a la agenda filtrada; no hay arrastrar/soltar, ni edición inline, ni distinción visual por estado/categoría dentro de la cuadrícula. Toda la interacción (filtros, confirmar, cancelar, crear) vive en las vistas agenda/timeline.
+- **Recordatorios disparados manualmente, no por un Cron Trigger real**: `POST /api/v1/calendar/reminders/run` procesa los recordatorios del usuario de la sesión que lo invoca; un job nocturno real sobre todos los usuarios necesitaría un Cron Trigger desplegado en `wrangler.jsonc`, lo que requiere autorización explícita de despliegue remoto (CLAUDE.md). La lógica de deduplicación/reintentos/zona horaria es la misma que usaría ese job.
+- **Reintentos de envío no forzados en vivo**: `shouldRetryReminder` está probado por unidad; el proveedor de email mock nunca falla, así que el camino de reintento real (tercer intento tras dos fallos) no se ha podido demostrar end-to-end sin un proveedor que falle a propósito.
+- **Sin colaboradores vinculados a eventos**: pertenece al bloque 4 de DECISIONES.md (gestión de colaboradores), fuera del alcance de esta fase.
+- **Sin edición de la lista de movimientos/valoraciones desde el calendario**: confirmar una ocurrencia crea o concilia un movimiento, pero no hay UI para revisar/corregir ese movimiento después desde el calendario (sí desde `/app/movements`, Fase 3).
+- **Verificación visual en navegador pendiente**: igual que en fases anteriores, solo se ha probado por HTTP con `curl` contra `astro dev` en Docker con D1/KV locales, más la lectura del HTML servido (5 vistas, 2 locales).
+- **Migración `0005_petite_falcon.sql` sin aplicar en D1 remoto**: aplicada solo en local.
+
 ## Marca "InverDocs": disponibilidad no verificada
 
 No se ha comprobado registro de marca (OEPM/EUIPO) ni colisión con marcas de terceros para el nombre "InverDocs" ni para el monograma. Esto es una decisión de negocio/legal del propietario, fuera del alcance del checkpoint de diseño de Fase 2 — no afirmar en ningún sitio que la marca está "libre" o "comprobada".

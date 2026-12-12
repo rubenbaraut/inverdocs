@@ -478,3 +478,173 @@ export const dashboardPreferences = sqliteTable('dashboard_preferences', {
     .notNull()
     .default(sql`(unixepoch('subsec') * 1000)`),
 });
+
+// Fase 4 (calendario). Una serie describe la regla (fecha de inicio,
+// recurrencia, importe esperado); las ocurrencias son filas materializadas,
+// una por fecha, con su propio estado — así "editar una serie" puede
+// regenerar solo las ocurrencias futuras no completadas/no editadas
+// individualmente, sin tocar el histórico (fases/04-calendario.md).
+export const CALENDAR_CATEGORIES = [
+  'alquiler',
+  'ibi',
+  'comunidad',
+  'hipoteca',
+  'revision_tipo',
+  'vencimiento',
+  'seguro',
+  'preaviso',
+  'mantenimiento',
+  'contrato',
+  'aportacion',
+  'deposito',
+  'dividendo',
+  'impuesto',
+  'objetivo',
+  'libre',
+] as const;
+export type CalendarCategory = (typeof CALENDAR_CATEGORIES)[number];
+
+export const CALENDAR_FREQUENCIES = ['none', 'daily', 'weekly', 'monthly', 'yearly'] as const;
+export type CalendarFrequency = (typeof CALENDAR_FREQUENCIES)[number];
+
+export const CALENDAR_SOURCES = ['manual', 'suggested'] as const;
+export type CalendarSource = (typeof CALENDAR_SOURCES)[number];
+
+// Efecto de caja esperado de la serie, para la previsión y para el tipo de
+// movimiento por defecto al confirmar una ocurrencia (packages/calendar). No
+// se deriva de `category` (p. ej. "mantenimiento" puede ser gasto o, más
+// raro, un cobro de garantía) para no asumir un mapeo que pueda ser erróneo.
+export const CALENDAR_CASHFLOW_KINDS = ['income', 'expense', 'contribution', 'none'] as const;
+export type CalendarCashflowKind = (typeof CALENDAR_CASHFLOW_KINDS)[number];
+
+export const calendarSeries = sqliteTable(
+  'calendar_series',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    title: text('title').notNull(),
+    category: text('category').notNull(), // ver CALENDAR_CATEGORIES
+    assetId: text('asset_id').references(() => assets.id, { onDelete: 'set null' }),
+    liabilityId: text('liability_id').references(() => liabilities.id, { onDelete: 'set null' }),
+    amountCents: integer('amount_cents'), // importe esperado por defecto; una ocurrencia puede sobrescribirlo
+    cashflowKind: text('cashflow_kind').notNull().default('expense'), // ver CALENDAR_CASHFLOW_KINDS
+    amountCertain: integer('amount_certain', { mode: 'boolean' }).notNull().default(true),
+    dateCertain: integer('date_certain', { mode: 'boolean' }).notNull().default(true),
+    startDate: text('start_date').notNull(), // 'YYYY-MM-DD', primera ocurrencia
+    freq: text('freq').notNull().default('none'), // ver CALENDAR_FREQUENCIES
+    intervalCount: integer('interval_count').notNull().default(1),
+    endMode: text('end_mode').notNull().default('never'), // 'never' | 'count' | 'until'
+    endCount: integer('end_count'),
+    endUntil: text('end_until'), // 'YYYY-MM-DD'
+    source: text('source').notNull().default('manual'), // ver CALENDAR_SOURCES
+    templateKey: text('template_key'), // referencia a la sugerencia que la originó, si aplica
+    notes: text('notes'),
+    archivedAt: integer('archived_at', { mode: 'timestamp_ms' }), // cancelar la serie completa: nunca se borra, conserva ocurrencias
+    createdAt: integer('created_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+    updatedAt: integer('updated_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+  },
+  (table) => [index('calendar_series_user_id_idx').on(table.userId)],
+);
+
+export const CALENDAR_OCCURRENCE_STATUSES = [
+  'previsto',
+  'confirmado',
+  'pendiente',
+  'en_curso',
+  'completado',
+  'vencido',
+  'pospuesto',
+  'cancelado',
+] as const;
+export type CalendarOccurrenceStatus = (typeof CALENDAR_OCCURRENCE_STATUSES)[number];
+
+export const calendarOccurrences = sqliteTable(
+  'calendar_occurrences',
+  {
+    id: text('id').primaryKey(),
+    seriesId: text('series_id')
+      .notNull()
+      .references(() => calendarSeries.id, { onDelete: 'cascade' }),
+    // Denormalizado desde la serie para poder aislar por usuario en el WHERE
+    // de cada consulta sin JOIN (mismo patrón que el resto de Fase 3).
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    date: text('date').notNull(), // 'YYYY-MM-DD', fecha efectiva (puede diferir de originalDate si se pospuso)
+    originalDate: text('original_date').notNull(), // fecha generada por la regla; permite detectar huecos al regenerar
+    amountCents: integer('amount_cents'), // sobrescribe el de la serie si no es null
+    // Estado operativo (ver CALENDAR_OCCURRENCE_STATUSES). "vencido" se puede
+    // derivar en lectura (fecha pasada + no completado/cancelado) además de
+    // guardarse aquí explícitamente tras un job de actualización.
+    status: text('status').notNull().default('previsto'),
+    isException: integer('is_exception', { mode: 'boolean' }).notNull().default(false),
+    movementId: text('movement_id').references(() => movements.id, { onDelete: 'set null' }),
+    note: text('note'),
+    createdAt: integer('created_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+    updatedAt: integer('updated_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+  },
+  (table) => [
+    index('calendar_occurrences_user_id_idx').on(table.userId),
+    index('calendar_occurrences_date_idx').on(table.userId, table.date),
+    index('calendar_occurrences_series_id_idx').on(table.seriesId),
+    // Unicidad transaccional: una ocurrencia solo puede conciliarse con un
+    // movimiento real una vez (evita duplicar al confirmar dos veces).
+    uniqueIndex('calendar_occurrences_movement_id_unique').on(table.movementId),
+  ],
+);
+
+// Preferencias de recordatorios: zona horaria del usuario, anticipación y
+// resúmenes. Una fila por usuario, creada perezosamente.
+export const calendarPreferences = sqliteTable('calendar_preferences', {
+  userId: text('user_id')
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  timezone: text('timezone').notNull().default('Europe/Madrid'),
+  reminderDaysBefore: integer('reminder_days_before').notNull().default(3),
+  emailRemindersEnabled: integer('email_reminders_enabled', { mode: 'boolean' }).notNull().default(true),
+  weeklySummaryEnabled: integer('weekly_summary_enabled', { mode: 'boolean' }).notNull().default(false),
+  monthlySummaryEnabled: integer('monthly_summary_enabled', { mode: 'boolean' }).notNull().default(true),
+  updatedAt: integer('updated_at', { mode: 'timestamp_ms' })
+    .notNull()
+    .default(sql`(unixepoch('subsec') * 1000)`),
+});
+
+// Registro de envíos para deduplicar (no repetir el mismo recordatorio) y
+// controlar reintentos tras un fallo del proveedor de email.
+export const CALENDAR_REMINDER_KINDS = ['occurrence', 'weekly_summary', 'monthly_summary'] as const;
+export type CalendarReminderKind = (typeof CALENDAR_REMINDER_KINDS)[number];
+
+export const calendarReminderLog = sqliteTable(
+  'calendar_reminder_log',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    kind: text('kind').notNull(), // ver CALENDAR_REMINDER_KINDS
+    occurrenceId: text('occurrence_id').references(() => calendarOccurrences.id, { onDelete: 'cascade' }),
+    // Clave de deduplicación: para 'occurrence' es su fecha de vencimiento;
+    // para los resúmenes, el lunes de la semana o el día 1 del mes, en
+    // 'YYYY-MM-DD'. Única por (usuario, tipo, ocurrencia, periodo).
+    scheduledFor: text('scheduled_for').notNull(),
+    status: text('status').notNull().default('sent'), // 'sent' | 'failed'
+    attempts: integer('attempts').notNull().default(1),
+    sentAt: integer('sent_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+  },
+  (table) => [
+    index('calendar_reminder_log_user_id_idx').on(table.userId),
+    uniqueIndex('calendar_reminder_log_dedup_unique').on(table.userId, table.kind, table.occurrenceId, table.scheduledFor),
+  ],
+);

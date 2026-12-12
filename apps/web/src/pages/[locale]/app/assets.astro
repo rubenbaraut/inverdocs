@@ -14,6 +14,7 @@ const locale: Locale = isLocale(rawLocale) ? rawLocale : 'ca';
 const dict = dictionaries[locale];
 const a = dict.auth.app;
 const w = dict.wealth;
+const c = dict.calendar;
 
 const session = await getCurrentSession(Astro.request);
 if (!session) {
@@ -71,6 +72,7 @@ const today = new Date().toISOString().slice(0, 10);
         <a href={`/${locale}/app`} class="text-text-muted hover:text-text">{w.nav.dashboard}</a>
         <a href={`/${locale}/app/liabilities`} class="text-text-muted hover:text-text">{w.nav.liabilities}</a>
         <a href={`/${locale}/app/movements`} class="text-text-muted hover:text-text">{w.nav.movements}</a>
+        <a href={`/${locale}/app/calendar`} class="text-text-muted hover:text-text">{c.nav}</a>
         <button id="logout-btn" type="button" class="btn btn-secondary">{a.logout}</button>
       </nav>
     </header>

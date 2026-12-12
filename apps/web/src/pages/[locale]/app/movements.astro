@@ -13,6 +13,7 @@ const locale: Locale = isLocale(rawLocale) ? rawLocale : 'ca';
 const dict = dictionaries[locale];
 const a = dict.auth.app;
 const w = dict.wealth;
+const c = dict.calendar;
 
 const session = await getCurrentSession(Astro.request);
 if (!session) {
@@ -67,6 +68,7 @@ const assetNameById = new Map(assetOptions.map((a) => [a.id, a.name]));
         <a href={`/${locale}/app`} class="text-text-muted hover:text-text">{w.nav.dashboard}</a>
         <a href={`/${locale}/app/assets`} class="text-text-muted hover:text-text">{w.nav.assets}</a>
         <a href={`/${locale}/app/liabilities`} class="text-text-muted hover:text-text">{w.nav.liabilities}</a>
+        <a href={`/${locale}/app/calendar`} class="text-text-muted hover:text-text">{c.nav}</a>
         <button id="logout-btn" type="button" class="btn btn-secondary">{a.logout}</button>
       </nav>
     </header>

@@ -6,7 +6,8 @@
 | 1 — Landing y demo | Hecho (2026-12-11) | ver "Fase 1" abajo; commit local pendiente de push |
 | 2 — Autenticación | Hecho con pendientes documentados (2026-12-11) | ver "Fase 2" abajo y `docs/adr/0017-fase2-autenticacion.md`; commit local pendiente de push |
 | 3 — Patrimonio | Hecho con pendientes documentados (2026-12-12) | ver "Fase 3" abajo y `docs/adr/0018-fase3-patrimonio.md`; commit local pendiente de push |
-| 4–9 | Pendiente | — |
+| 4 — Calendario | Hecho con pendientes documentados (2026-12-12) | ver "Fase 4" abajo y `docs/adr/0019-fase4-calendario.md`; commit local pendiente de push |
+| 5–9 | Pendiente | — |
 
 ## Hallazgos verificados (2026-12-11)
 
@@ -84,7 +85,20 @@ Detalle completo, decisiones de esquema y verificación E2E en `docs/adr/0018-fa
 - Verificado: typecheck/lint/test en verde, build Docker completo, E2E real por `curl` contra `astro dev` con D1/KV locales — incluida la paridad funcional pedida por el criterio de salida: transferencias y aportaciones nunca cuentan como ingreso/gasto, titularidad parcial de activo y pasivo sin doble cómputo de deuda, histórico retroactivo sin alterar el valor actual, redondeo determinista, y aislamiento negativo entre dos usuarios de prueba.
 - **No se declara 100% cerrada**: faltan movimientos recurrentes (dependen del calendario, Fase 4), importación/exportación (Fase 6/7), reordenación de widgets del dashboard, vista de rentabilidad por período, edición de movimientos/valoraciones ya creados, verificación visual en navegador real, y aplicar la migración en D1 remoto. Todo en `docs/known-issues.md`.
 
+## Fase 4 — Calendario (2026-12-12)
+
+Detalle completo, decisiones de esquema y verificación E2E en `docs/adr/0019-fase4-calendario.md`. Resumen:
+
+- Series + ocurrencias materializadas sobre D1: recurrencia diaria/semanal/mensual/anual recalculada siempre desde la fecha ancla (recorte correcto de fin de mes y 29 de febrero, sin arrastrar el recorte), excepciones individuales protegidas al regenerar la serie, 8 estados con "vencido" derivado en lectura.
+- Nuevo paquete `packages/calendar` (37 tests): fechas por día-época, generación/regeneración de ocurrencias, previsión 1/3/6/12 meses, reglas de recordatorio — funciones puras, sin D1 ni Workers.
+- Nuevas tablas D1 (migración `0005`, aplicada en local, no en remoto) y endpoints `/api/v1/calendar/*` con aislamiento por usuario.
+- Confirmación explícita de ocurrencia → movimiento (o conciliación) con unicidad transaccional real (se detectó y corrigió un `FOREIGN KEY constraint failed` en vivo por el orden de inserción).
+- Sugerencias automáticas editables basadas en los pasivos propios del usuario (sin inventar obligaciones legales/fiscales); recordatorios con zona horaria del usuario, deduplicación y reintentos.
+- Página nueva `/app/calendar` en los 7 idiomas, 5 vistas (mes/semana/año de solo lectura; agenda/timeline con todas las acciones).
+- Verificado: typecheck/lint/test en verde (95 tests en todo el monorepo), build Docker completo, E2E real por `curl` contra `astro dev` con D1/KV locales — fin de mes/bisiesto, edición de serie sin duplicar, confirmación de transferencia/hipoteca con validación, doble confirmación rechazada, previsión verificada a mano, cancelación de serie sin tocar histórico, aislamiento negativo entre dos usuarios, deduplicación de recordatorio.
+- **No se declara 100% cerrada**: sin plantillas oficiales de obligaciones por país (requiere fuentes legales verificadas), vistas mes/semana/año de solo lectura, recordatorios disparados manualmente (no por un Cron Trigger real desplegado), reintentos no forzados en vivo, sin colaboradores en eventos, sin verificación visual en navegador real, migración sin aplicar en remoto. Todo en `docs/known-issues.md`.
+
 ## Siguiente acción
-Confirmar con el propietario el `git push` de los commits de las fases 1, 2 y 3 (regla de la sesión: no se empuja sin un "sí" explícito). Después, iniciar fase 4 (calendario) según `fases/04-calendario.md`.
+Confirmar con el propietario el `git push` de los commits de las fases 1, 2, 3 y 4 (regla de la sesión: no se empuja sin un "sí" explícito). Después, iniciar fase 5 según `fases/05-*.md`.
 
 Actualizar este archivo con fecha, fase, commits, pruebas reales, resultados, bloqueos y siguiente acción. No registrar secretos ni datos personales.

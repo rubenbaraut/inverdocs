@@ -1,0 +1,526 @@
+---
+import '../../../styles/global.css';
+import { createDb, users, assets, liabilities, calendarSeries, calendarOccurrences, calendarPreferences, movements, CALENDAR_CATEGORIES } from '@inverdocs/database';
+import { and, eq, gte, lte, isNull } from 'drizzle-orm';
+import { env } from 'cloudflare:workers';
+import { localePath, dictionaries, isLocale, type Locale } from '@inverdocs/i18n';
+import { getCurrentSession } from '../../../lib/auth';
+import { effectiveStatus, computeForecastWindows, type ForecastOccurrence, type ForecastMovement, type OccurrenceStatus } from '@inverdocs/calendar';
+import { todayISO } from '../../../lib/calendar';
+
+export const prerender = false;
+
+const { locale: rawLocale } = Astro.params as { locale: string };
+const locale: Locale = isLocale(rawLocale) ? rawLocale : 'ca';
+const dict = dictionaries[locale];
+const a = dict.auth.app;
+const w = dict.wealth;
+const c = dict.calendar;
+
+const session = await getCurrentSession(Astro.request);
+if (!session) {
+  return Astro.redirect(`/${locale}/login`, 302);
+}
+
+const db = createDb(env.DB);
+if (session.role === 'owner') {
+  const rows = await db.select({ mfaEnabledAt: users.mfaEnabledAt }).from(users).where(eq(users.id, session.userId)).limit(1);
+  if (!rows[0]?.mfaEnabledAt) {
+    return Astro.redirect(`/${locale}/app/security?required=1`, 302);
+  }
+}
+
+const url = new URL(Astro.request.url);
+const view = (url.searchParams.get('view') as 'month' | 'week' | 'year' | 'agenda' | 'timeline' | null) ?? 'agenda';
+const filterAsset = url.searchParams.get('asset') ?? '';
+const filterCategory = url.searchParams.get('category') ?? '';
+const filterStatus = url.searchParams.get('status') ?? '';
+
+const today = todayISO();
+
+function addDays(iso: string, days: number): string {
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+function startOfWeek(iso: string): string {
+  const d = new Date(`${iso}T00:00:00Z`);
+  const dow = (d.getUTCDay() + 6) % 7; // lunes = 0
+  d.setUTCDate(d.getUTCDate() - dow);
+  return d.toISOString().slice(0, 10);
+}
+function startOfMonth(iso: string): string {
+  return `${iso.slice(0, 7)}-01`;
+}
+function endOfMonth(iso: string): string {
+  const [y, m] = iso.slice(0, 7).split('-').map(Number);
+  return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
+}
+
+// Rango de datos a cargar según la vista: agenda/timeline ven más adelante,
+// mes/semana se ciñen a su periodo, año abarca el año natural completo.
+let rangeFrom: string;
+let rangeTo: string;
+if (view === 'month') {
+  rangeFrom = startOfMonth(today);
+  rangeTo = endOfMonth(today);
+} else if (view === 'week') {
+  rangeFrom = startOfWeek(today);
+  rangeTo = addDays(rangeFrom, 6);
+} else if (view === 'year') {
+  rangeFrom = `${today.slice(0, 4)}-01-01`;
+  rangeTo = `${today.slice(0, 4)}-12-31`;
+} else {
+  rangeFrom = addDays(today, -14);
+  rangeTo = addDays(today, 90);
+}
+
+const occurrenceRows = await db
+  .select({
+    id: calendarOccurrences.id,
+    seriesId: calendarOccurrences.seriesId,
+    date: calendarOccurrences.date,
+    amountCents: calendarOccurrences.amountCents,
+    status: calendarOccurrences.status,
+    movementId: calendarOccurrences.movementId,
+    title: calendarSeries.title,
+    category: calendarSeries.category,
+    cashflowKind: calendarSeries.cashflowKind,
+    assetId: calendarSeries.assetId,
+    liabilityId: calendarSeries.liabilityId,
+    amountCertain: calendarSeries.amountCertain,
+    dateCertain: calendarSeries.dateCertain,
+    defaultAmountCents: calendarSeries.amountCents,
+  })
+  .from(calendarOccurrences)
+  .innerJoin(calendarSeries, eq(calendarOccurrences.seriesId, calendarSeries.id))
+  .where(and(eq(calendarOccurrences.userId, session.userId), gte(calendarOccurrences.date, rangeFrom), lte(calendarOccurrences.date, rangeTo)));
+
+const occurrences = occurrenceRows
+  .map((o) => ({ ...o, effectiveStatus: effectiveStatus(o.status as OccurrenceStatus, o.date, today) }))
+  .filter((o) => !filterAsset || o.assetId === filterAsset)
+  .filter((o) => !filterCategory || o.category === filterCategory)
+  .filter((o) => !filterStatus || o.effectiveStatus === filterStatus)
+  .sort((x, y) => x.date.localeCompare(y.date));
+
+const byDate = new Map<string, typeof occurrences>();
+for (const occ of occurrences) {
+  if (!byDate.has(occ.date)) byDate.set(occ.date, []);
+  byDate.get(occ.date)!.push(occ);
+}
+
+// Previsión 1/3/6/12 meses vs real: se calcula sobre TODO el histórico del
+// usuario, no solo el rango visible de la vista actual.
+const allOccRows = await db
+  .select({
+    date: calendarOccurrences.date,
+    status: calendarOccurrences.status,
+    amountCents: calendarOccurrences.amountCents,
+    cashflowKind: calendarSeries.cashflowKind,
+    defaultAmountCents: calendarSeries.amountCents,
+  })
+  .from(calendarOccurrences)
+  .innerJoin(calendarSeries, eq(calendarOccurrences.seriesId, calendarSeries.id))
+  .where(eq(calendarOccurrences.userId, session.userId));
+const forecastOccurrences: ForecastOccurrence[] = allOccRows.map((r) => ({
+  date: r.date,
+  cashflowKind: r.cashflowKind as ForecastOccurrence['cashflowKind'],
+  amountCents: r.amountCents ?? r.defaultAmountCents,
+  status: r.status,
+}));
+const movementRows = await db
+  .select({ date: movements.date, type: movements.type, amountCents: movements.amountCents, interestCents: movements.interestCents })
+  .from(movements)
+  .where(eq(movements.userId, session.userId));
+const forecastMovements: ForecastMovement[] = movementRows.map((m) => ({
+  date: m.date,
+  type: m.type as ForecastMovement['type'],
+  amountCents: m.amountCents,
+  interestCents: m.interestCents,
+}));
+const forecast = computeForecastWindows(forecastOccurrences, forecastMovements, today);
+
+const assetOptions = await db.select({ id: assets.id, name: assets.name }).from(assets).where(and(eq(assets.userId, session.userId), isNull(assets.archivedAt)));
+const liabilityOptions = await db
+  .select({ id: liabilities.id, name: liabilities.name })
+  .from(liabilities)
+  .where(and(eq(liabilities.userId, session.userId), isNull(liabilities.archivedAt)));
+
+// Sugerencias: hipotecas/préstamos activos sin una serie de calendario ya enlazada.
+const linkedSeries = await db
+  .select({ liabilityId: calendarSeries.liabilityId })
+  .from(calendarSeries)
+  .where(and(eq(calendarSeries.userId, session.userId), isNull(calendarSeries.archivedAt)));
+const linkedLiabilityIds = new Set(linkedSeries.map((l) => l.liabilityId).filter((v): v is string => Boolean(v)));
+const liabilityTypes = await db
+  .select({ id: liabilities.id, name: liabilities.name, type: liabilities.type })
+  .from(liabilities)
+  .where(and(eq(liabilities.userId, session.userId), isNull(liabilities.archivedAt)));
+const suggestions = liabilityTypes.filter((l) => (l.type === 'hipoteca' || l.type === 'prestamo') && !linkedLiabilityIds.has(l.id));
+
+const prefsRows = await db.select().from(calendarPreferences).where(eq(calendarPreferences.userId, session.userId)).limit(1);
+const prefs = prefsRows[0] ?? { timezone: 'Europe/Madrid', reminderDaysBefore: 3, emailRemindersEnabled: true, weeklySummaryEnabled: false, monthlySummaryEnabled: true };
+
+const formatEuro = (cents: number) => (cents / 100).toLocaleString(locale === 'en' ? 'en-GB' : locale, { style: 'currency', currency: 'EUR' });
+
+function viewHref(v: string): string {
+  const u = new URL(Astro.request.url);
+  u.searchParams.set('view', v);
+  return u.pathname + u.search;
+}
+
+// Vista mensual/anual: solo recuentos por día, lectura (fases/04-calendario.md
+// se cubre en profundidad con la vista "agenda"; mes/semana/año/línea de
+// tiempo son resúmenes de solo lectura — ver docs/known-issues.md).
+const countsByDate = new Map<string, number>();
+for (const occ of occurrences) countsByDate.set(occ.date, (countsByDate.get(occ.date) ?? 0) + 1);
+---
+
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>inverdocs — {c.title}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body class="min-h-screen bg-warm text-text">
+    <header class="flex items-center justify-between border-b border-border px-6 py-4">
+      <a href={localePath(locale, 'home')} class="flex items-center gap-2.5">
+        <svg viewBox="0 0 64 64" class="h-7 w-7" role="img" aria-label="InverDocs">
+          <rect x="1" y="1" width="62" height="62" rx="16" fill="#12372A" />
+          <rect x="18" y="26" width="7" height="22" rx="3.5" fill="#F7F8F3" />
+          <rect x="18" y="15" width="7" height="7" rx="2" fill="#F7F8F3" />
+          <path d="M30 26h8a10 10 0 0 1 0 22h-8z" fill="#F7F8F3" />
+        </svg>
+        <span class="text-lg font-semibold">inverdocs</span>
+      </a>
+      <nav class="flex items-center gap-4 text-sm">
+        <a href={`/${locale}/app`} class="text-text-muted hover:text-text">{w.nav.dashboard}</a>
+        <a href={`/${locale}/app/assets`} class="text-text-muted hover:text-text">{w.nav.assets}</a>
+        <a href={`/${locale}/app/liabilities`} class="text-text-muted hover:text-text">{w.nav.liabilities}</a>
+        <a href={`/${locale}/app/movements`} class="text-text-muted hover:text-text">{w.nav.movements}</a>
+        <a href={`/${locale}/app/calendar`} class="font-medium text-text">{c.nav}</a>
+        <button id="logout-btn" type="button" class="btn btn-secondary">{a.logout}</button>
+      </nav>
+    </header>
+
+    <main class="mx-auto max-w-4xl px-6 py-12">
+      <h1 class="text-section-title">{c.title}</h1>
+      <p class="mt-2 text-sm text-text-muted">{c.intro}</p>
+
+      <nav class="mt-6 flex gap-2 text-sm" aria-label="vistas">
+        {(['month', 'week', 'agenda', 'year', 'timeline'] as const).map((v) => (
+          <a href={viewHref(v)} class={`rounded-full px-3 py-1 ${view === v ? 'bg-ink text-white' : 'border border-border text-text-muted hover:text-text'}`}>
+            {c.views[v]}
+          </a>
+        ))}
+      </nav>
+
+      {/* Filtros: solo afectan a la vista agenda/línea de tiempo (listados detallados). */}
+      {(view === 'agenda' || view === 'timeline') && (
+        <form method="get" class="mt-4 flex flex-wrap items-end gap-3 text-sm">
+          <input type="hidden" name="view" value={view} />
+          <div>
+            <label class="block text-xs text-text-muted" for="f-asset">{c.filters.asset}</label>
+            <select id="f-asset" name="asset" class="rounded-md border border-border-strong bg-surface px-2 py-1">
+              <option value="">{c.filters.all}</option>
+              {assetOptions.map((o) => (
+                <option value={o.id} selected={o.id === filterAsset}>{o.name}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-text-muted" for="f-category">{c.filters.category}</label>
+            <select id="f-category" name="category" class="rounded-md border border-border-strong bg-surface px-2 py-1">
+              <option value="">{c.filters.all}</option>
+              {CALENDAR_CATEGORIES.map((cat) => (
+                <option value={cat} selected={cat === filterCategory}>{c.category[cat]}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-text-muted" for="f-status">{c.filters.status}</label>
+            <select id="f-status" name="status" class="rounded-md border border-border-strong bg-surface px-2 py-1">
+              <option value="">{c.filters.all}</option>
+              {(Object.keys(c.status) as (keyof typeof c.status)[]).map((s) => (
+                <option value={s} selected={s === filterStatus}>{c.status[s]}</option>
+              ))}
+            </select>
+          </div>
+          <button type="submit" class="btn btn-secondary">{c.filters.all}</button>
+        </form>
+      )}
+
+      {/* Vista mes/semana/año: recuento de eventos por día, solo lectura. */}
+      {(view === 'month' || view === 'week' || view === 'year') && (
+        <div class="mt-6 grid grid-cols-7 gap-2 text-center text-xs">
+          {Array.from(countsByDate.entries())
+            .sort((x, y) => x[0].localeCompare(y[0]))
+            .map(([date, count]) => (
+              <a href={`${viewHref('agenda')}&status=`} class="rounded-md border border-border bg-surface p-2 hover:border-accent">
+                <p class="font-semibold">{date.slice(8, 10)}/{date.slice(5, 7)}</p>
+                <p class="text-text-muted">{count}</p>
+              </a>
+            ))}
+          {countsByDate.size === 0 && <p class="col-span-7 text-text-muted">{c.emptyState}</p>}
+        </div>
+      )}
+
+      {/* Vista agenda/línea de tiempo: listado completo agrupado por fecha, con acciones. */}
+      {(view === 'agenda' || view === 'timeline') && (
+        <div class="mt-6 flex flex-col gap-6">
+          {Array.from(byDate.entries()).map(([date, items]) => (
+            <div>
+              <h3 class="text-xs font-semibold uppercase text-text-muted">{date}</h3>
+              <ul class="mt-2 flex flex-col gap-2">
+                {items.map((occ) => (
+                  <li class="flex items-center justify-between rounded-lg border border-border bg-surface p-3 text-sm" data-occurrence-id={occ.id}>
+                    <div>
+                      <p class="font-medium">
+                        {occ.title} <span class="text-xs text-text-muted">· {c.category[occ.category as keyof typeof c.category]}</span>
+                      </p>
+                      <p class="text-xs text-text-muted">
+                        {c.status[occ.effectiveStatus as keyof typeof c.status]}
+                        {occ.amountCents != null || occ.defaultAmountCents != null ? ` · ${formatEuro(occ.amountCents ?? occ.defaultAmountCents ?? 0)}` : ''}
+                        {!occ.amountCertain ? ` (${c.form.amountUncertain})` : ''}
+                      </p>
+                    </div>
+                    <div class="flex gap-2">
+                      {!occ.movementId && occ.effectiveStatus !== 'cancelado' && occ.cashflowKind !== 'none' && (
+                        <button type="button" class="btn btn-secondary confirm-occ" data-id={occ.id}>{c.occurrence.confirmButton}</button>
+                      )}
+                      {occ.effectiveStatus !== 'cancelado' && occ.effectiveStatus !== 'completado' && (
+                        <button type="button" class="btn btn-secondary cancel-occ" data-id={occ.id}>{c.occurrence.cancelButton}</button>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          {byDate.size === 0 && <p class="text-sm text-text-muted">{c.emptyState}</p>}
+        </div>
+      )}
+
+      {/* Previsión 1/3/6/12 meses */}
+      <section class="mt-10 rounded-lg border border-border bg-surface p-6">
+        <h2 class="text-sm font-semibold">{c.forecast.title}</h2>
+        <div class="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+          {([1, 3, 6, 12] as const).map((m) => (
+            <div class="rounded-md border border-border p-3 text-xs">
+              <p class="font-semibold">{c.forecast[`months${m}` as 'months1']}</p>
+              <p class="mt-1 text-text-muted">{c.forecast.income}: {c.forecast.expected} {formatEuro(forecast[m].expectedIncomeCents)} / {c.forecast.actual} {formatEuro(forecast[m].actualIncomeCents)}</p>
+              <p class="text-text-muted">{c.forecast.expense}: {c.forecast.expected} {formatEuro(forecast[m].expectedExpenseCents)} / {c.forecast.actual} {formatEuro(forecast[m].actualExpenseCents)}</p>
+              <p class="text-text-muted">{c.forecast.contribution}: {c.forecast.expected} {formatEuro(forecast[m].expectedContributionCents)} / {c.forecast.actual} {formatEuro(forecast[m].actualContributionCents)}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Sugerencias automáticas editables */}
+      <section class="mt-6 rounded-lg border border-border bg-surface p-6">
+        <h2 class="text-sm font-semibold">{c.suggestions.title}</h2>
+        <p class="mt-1 text-xs text-text-muted">{c.suggestions.intro}</p>
+        <ul class="mt-3 flex flex-col gap-2">
+          {suggestions.map((s) => (
+            <li class="flex items-center justify-between rounded-md border border-border p-3 text-sm" data-liability-id={s.id}>
+              <span>{s.name}</span>
+              <button type="button" class="btn btn-secondary accept-suggestion" data-liability-id={s.id} data-liability-name={s.name}>
+                {c.suggestions.acceptButton}
+              </button>
+            </li>
+          ))}
+        </ul>
+        {suggestions.length === 0 && <p class="mt-2 text-xs text-text-muted">{c.suggestions.emptyState}</p>}
+      </section>
+
+      {/* Crear evento */}
+      <form id="series-form" class="mt-6 flex flex-col gap-3 rounded-lg border border-border bg-surface p-6">
+        <h2 class="text-sm font-semibold">{c.addButton}</h2>
+
+        <label class="text-sm" for="s-title">{c.form.titleLabel}</label>
+        <input id="s-title" required class="rounded-md border border-border-strong bg-surface px-3 py-2" />
+
+        <label class="text-sm" for="s-category">{c.form.categoryLabel}</label>
+        <select id="s-category" class="rounded-md border border-border-strong bg-surface px-3 py-2">
+          {CALENDAR_CATEGORIES.map((cat) => <option value={cat}>{c.category[cat]}</option>)}
+        </select>
+
+        <label class="text-sm" for="s-cashflow">{c.form.cashflowKindLabel}</label>
+        <select id="s-cashflow" class="rounded-md border border-border-strong bg-surface px-3 py-2">
+          <option value="expense">{c.forecast.expense}</option>
+          <option value="income">{c.forecast.income}</option>
+          <option value="contribution">{c.forecast.contribution}</option>
+          <option value="none">—</option>
+        </select>
+
+        <label class="text-sm" for="s-asset">{c.form.assetLabel}</label>
+        <select id="s-asset" class="rounded-md border border-border-strong bg-surface px-3 py-2">
+          <option value="">{c.form.assetNone}</option>
+          {assetOptions.map((o) => <option value={o.id}>{o.name}</option>)}
+        </select>
+
+        <label class="text-sm" for="s-liability">{c.form.liabilityLabel}</label>
+        <select id="s-liability" class="rounded-md border border-border-strong bg-surface px-3 py-2">
+          <option value="">{c.form.liabilityNone}</option>
+          {liabilityOptions.map((o) => <option value={o.id}>{o.name}</option>)}
+        </select>
+
+        <label class="text-sm" for="s-amount">{c.form.amountLabel}</label>
+        <input id="s-amount" type="number" min="0" step="0.01" class="rounded-md border border-border-strong bg-surface px-3 py-2" />
+
+        <label class="text-sm" for="s-start">{c.form.startDateLabel}</label>
+        <input id="s-start" type="date" value={today} class="rounded-md border border-border-strong bg-surface px-3 py-2" />
+
+        <label class="text-sm" for="s-freq">{c.form.freqLabel}</label>
+        <select id="s-freq" class="rounded-md border border-border-strong bg-surface px-3 py-2">
+          <option value="none">{c.freq.none}</option>
+          <option value="daily">{c.freq.daily}</option>
+          <option value="weekly">{c.freq.weekly}</option>
+          <option value="monthly">{c.freq.monthly}</option>
+          <option value="yearly">{c.freq.yearly}</option>
+        </select>
+
+        <label class="text-sm" for="s-interval">{c.form.intervalLabel}</label>
+        <input id="s-interval" type="number" min="1" value="1" class="rounded-md border border-border-strong bg-surface px-3 py-2" />
+
+        <label class="text-sm" for="s-end-mode">{c.form.endModeLabel}</label>
+        <select id="s-end-mode" class="rounded-md border border-border-strong bg-surface px-3 py-2">
+          <option value="never">{c.endMode.never}</option>
+          <option value="count">{c.endMode.count}</option>
+          <option value="until">{c.endMode.until}</option>
+        </select>
+        <input id="s-end-count" type="number" min="1" placeholder={c.form.endCountLabel} class="hidden rounded-md border border-border-strong bg-surface px-3 py-2" />
+        <input id="s-end-until" type="date" class="hidden rounded-md border border-border-strong bg-surface px-3 py-2" />
+
+        <button type="submit" class="btn btn-primary">{c.form.save}</button>
+        <p id="series-form-error" class="hidden text-sm text-error"></p>
+      </form>
+
+      {/* Preferencias de recordatorios */}
+      <form id="prefs-form" class="mt-6 flex flex-col gap-3 rounded-lg border border-border bg-surface p-6">
+        <h2 class="text-sm font-semibold">{c.preferences.title}</h2>
+        <label class="text-sm" for="p-timezone">{c.preferences.timezoneLabel}</label>
+        <input id="p-timezone" value={prefs.timezone} class="rounded-md border border-border-strong bg-surface px-3 py-2" />
+        <label class="text-sm" for="p-days">{c.preferences.reminderDaysLabel}</label>
+        <input id="p-days" type="number" min="0" max="60" value={prefs.reminderDaysBefore} class="rounded-md border border-border-strong bg-surface px-3 py-2" />
+        <label class="flex items-center gap-2 text-sm"><input id="p-email" type="checkbox" checked={prefs.emailRemindersEnabled} /> {c.preferences.emailRemindersLabel}</label>
+        <label class="flex items-center gap-2 text-sm"><input id="p-weekly" type="checkbox" checked={prefs.weeklySummaryEnabled} /> {c.preferences.weeklySummaryLabel}</label>
+        <label class="flex items-center gap-2 text-sm"><input id="p-monthly" type="checkbox" checked={prefs.monthlySummaryEnabled} /> {c.preferences.monthlySummaryLabel}</label>
+        <button type="submit" class="btn btn-secondary">{c.preferences.save}</button>
+      </form>
+    </main>
+
+    <script define:vars={{ loginHref: localePath(locale, 'login'), errorGeneric: w.common.errorGeneric, confirmModalBody: c.occurrence.confirmModalBody, archiveSeriesConfirm: c.occurrence.archiveSeriesConfirm }}>
+      document.getElementById('logout-btn')?.addEventListener('click', async () => {
+        try {
+          await fetch('/api/v1/auth/logout', { method: 'POST' });
+        } finally {
+          window.location.href = loginHref;
+        }
+      });
+
+      const endMode = document.getElementById('s-end-mode');
+      const endCount = document.getElementById('s-end-count');
+      const endUntil = document.getElementById('s-end-until');
+      const syncEnd = () => {
+        endCount.classList.toggle('hidden', endMode.value !== 'count');
+        endUntil.classList.toggle('hidden', endMode.value !== 'until');
+      };
+      endMode?.addEventListener('change', syncEnd);
+      syncEnd();
+
+      document.getElementById('series-form')?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const errorEl = document.getElementById('series-form-error');
+        errorEl.hidden = true;
+        const amountEuros = parseFloat(document.getElementById('s-amount').value || '');
+        const body = {
+          title: document.getElementById('s-title').value,
+          category: document.getElementById('s-category').value,
+          cashflowKind: document.getElementById('s-cashflow').value,
+          assetId: document.getElementById('s-asset').value || undefined,
+          liabilityId: document.getElementById('s-liability').value || undefined,
+          amountCents: Number.isFinite(amountEuros) && document.getElementById('s-amount').value !== '' ? Math.round(amountEuros * 100) : undefined,
+          startDate: document.getElementById('s-start').value,
+          freq: document.getElementById('s-freq').value,
+          intervalCount: Number(document.getElementById('s-interval').value || '1'),
+          endMode: endMode.value,
+          endCount: endMode.value === 'count' ? Number(endCount.value || '1') : undefined,
+          endUntil: endMode.value === 'until' ? endUntil.value || undefined : undefined,
+        };
+        try {
+          const res = await fetch('/api/v1/calendar/series', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+          const data = await res.json();
+          if (data.ok) {
+            window.location.reload();
+          } else {
+            errorEl.textContent = errorGeneric;
+            errorEl.hidden = false;
+          }
+        } catch {
+          errorEl.textContent = errorGeneric;
+          errorEl.hidden = false;
+        }
+      });
+
+      document.querySelectorAll('.confirm-occ').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          if (!window.confirm(confirmModalBody)) return;
+          const id = btn.getAttribute('data-id');
+          const res = await fetch(`/api/v1/calendar/occurrences/${id}/confirm`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+          const data = await res.json();
+          if (data.ok) window.location.reload();
+          else window.alert(errorGeneric);
+        });
+      });
+
+      document.querySelectorAll('.cancel-occ').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = btn.getAttribute('data-id');
+          const res = await fetch(`/api/v1/calendar/occurrences/${id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: 'cancelado' }),
+          });
+          const data = await res.json();
+          if (data.ok) window.location.reload();
+          else window.alert(errorGeneric);
+        });
+      });
+
+      document.querySelectorAll('.accept-suggestion').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const liabilityId = btn.getAttribute('data-liability-id');
+          const liabilityName = btn.getAttribute('data-liability-name');
+          const amountEuros = window.prompt(`${liabilityName}`);
+          if (!amountEuros) return;
+          const amountCents = Math.round(parseFloat(amountEuros) * 100);
+          if (!Number.isFinite(amountCents) || amountCents <= 0) return;
+          const res = await fetch('/api/v1/calendar/suggestions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ liabilityId, amountCents, startDate: new Date().toISOString().slice(0, 10) }),
+          });
+          const data = await res.json();
+          if (data.ok) window.location.reload();
+          else window.alert(errorGeneric);
+        });
+      });
+
+      document.getElementById('prefs-form')?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const body = {
+          timezone: document.getElementById('p-timezone').value,
+          reminderDaysBefore: Number(document.getElementById('p-days').value || '3'),
+          emailRemindersEnabled: document.getElementById('p-email').checked,
+          weeklySummaryEnabled: document.getElementById('p-weekly').checked,
+          monthlySummaryEnabled: document.getElementById('p-monthly').checked,
+        };
+        await fetch('/api/v1/calendar/preferences', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        window.location.reload();
+      });
+    </script>
+  </body>
+</html>
