@@ -755,3 +755,110 @@ export const onboardingState = sqliteTable('onboarding_state', {
     .notNull()
     .default(sql`(unixepoch('subsec') * 1000)`),
 });
+
+// Fase 7 (IA). Fila única (`id = 'global'`): el corte de gasto y el
+// interruptor general son globales a toda la instancia, no por usuario
+// (DECISIONES.md bloque 5: "corte global de gasto IA configurable"). Por
+// defecto todo desactivado: mientras no haya un proveedor real revisado
+// (tratamiento, retención, entrenamiento con datos del usuario) y
+// autorización explícita del propietario, el módulo permanece apagado
+// (IMPLEMENTATION_PLAN.md: "si falta una credencial, mantener módulo
+// desactivado y documentar bloqueo").
+export const aiSettings = sqliteTable('ai_settings', {
+  id: text('id').primaryKey().default('global'),
+  enabled: integer('enabled', { mode: 'boolean' }).notNull().default(false),
+  extractionEnabled: integer('extraction_enabled', { mode: 'boolean' }).notNull().default(false),
+  assistantEnabled: integer('assistant_enabled', { mode: 'boolean' }).notNull().default(false),
+  provider: text('provider').notNull().default('mock'), // 'mock' en desarrollo; ver packages/ai
+  monthlyBudgetCents: integer('monthly_budget_cents').notNull().default(0),
+  updatedAt: integer('updated_at', { mode: 'timestamp_ms' })
+    .notNull()
+    .default(sql`(unixepoch('subsec') * 1000)`),
+});
+
+// Registro de consumo para el corte de gasto global: se suma por mes
+// calendario (`createdAt`) contra `aiSettings.monthlyBudgetCents`, nunca por
+// cuota comercial individual (DECISIONES.md: "sin cuotas comerciales de
+// uso").
+export const AI_FEATURES = ['extraction', 'assistant'] as const;
+export type AIFeature = (typeof AI_FEATURES)[number];
+
+export const aiUsageLog = sqliteTable(
+  'ai_usage_log',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    feature: text('feature').notNull(), // ver AI_FEATURES
+    estimatedCostCents: integer('estimated_cost_cents').notNull(),
+    createdAt: integer('created_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+  },
+  (table) => [index('ai_usage_log_created_at_idx').on(table.createdAt)],
+);
+
+export const AI_EXTRACTION_STATUSES = ['pending_review', 'confirmed', 'rejected'] as const;
+export type AIExtractionStatus = (typeof AI_EXTRACTION_STATUSES)[number];
+
+// Una fila por intento de extracción sobre un documento. `contentHash`
+// identifica el documento+proveedor para detectar que ya se extrajo antes
+// (DECISIONES.md: evitar duplicados); `proposedFields`/`evidence` son JSON en
+// texto porque son estructuras variables según el tipo de documento, nunca
+// se aplican a `movements`/`goals` hasta que el usuario confirma
+// explícitamente (`appliedMovementId` queda null hasta entonces).
+export const documentExtractions = sqliteTable(
+  'document_extractions',
+  {
+    id: text('id').primaryKey(),
+    documentId: text('document_id')
+      .notNull()
+      .references(() => documents.id, { onDelete: 'cascade' }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    status: text('status').notNull().default('pending_review'), // ver AI_EXTRACTION_STATUSES
+    confidencePermille: integer('confidence_permille').notNull(),
+    evidenceJson: text('evidence_json').notNull(), // string[] JSON: fragmentos citados del documento
+    proposedFieldsJson: text('proposed_fields_json').notNull(), // Record<string, string|number|null> JSON
+    contentHash: text('content_hash').notNull(),
+    appliedMovementId: text('applied_movement_id').references(() => movements.id, { onDelete: 'set null' }),
+    createdAt: integer('created_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+    reviewedAt: integer('reviewed_at', { mode: 'timestamp_ms' }),
+  },
+  (table) => [index('document_extractions_document_id_idx').on(table.documentId), index('document_extractions_content_hash_idx').on(table.contentHash)],
+);
+
+export const AI_PROPOSAL_STATUSES = ['pending', 'confirmed', 'rejected', 'expired'] as const;
+export type AIProposalStatus = (typeof AI_PROPOSAL_STATUSES)[number];
+
+export const AI_OPERATION_TYPES = ['create_movement', 'none'] as const;
+export type AIOperationType = (typeof AI_OPERATION_TYPES)[number];
+
+// Propuesta del asistente web: nunca escribe nada por sí misma.
+// `operationPayload` se revalida por completo contra el mismo esquema Zod
+// que el formulario manual al confirmar (packages/validation `createMovementSchema`), así que una inyección de instrucciones en el mensaje del
+// usuario como máximo produce una propuesta que el usuario debe confirmar a
+// mano, y que se rechaza igual que cualquier dato manual inválido.
+export const aiAssistantProposals = sqliteTable(
+  'ai_assistant_proposals',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    operationType: text('operation_type').notNull(), // ver AI_OPERATION_TYPES
+    operationPayloadJson: text('operation_payload_json'), // null si operationType = 'none'
+    answerText: text('answer_text').notNull(),
+    status: text('status').notNull().default('pending'), // ver AI_PROPOSAL_STATUSES
+    appliedMovementId: text('applied_movement_id').references(() => movements.id, { onDelete: 'set null' }),
+    createdAt: integer('created_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+    expiresAt: integer('expires_at', { mode: 'timestamp_ms' }).notNull(),
+  },
+  (table) => [index('ai_assistant_proposals_user_id_idx').on(table.userId)],
+);

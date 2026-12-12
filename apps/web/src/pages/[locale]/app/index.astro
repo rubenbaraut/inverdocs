@@ -19,6 +19,7 @@ const w = dict.wealth;
 const c = dict.calendar;
 const g = dict.goals;
 const d = dict.documents;
+const ai = dict.ai;
 const ie = dict.importExport;
 
 const session = await getCurrentSession(Astro.request);
@@ -130,6 +131,7 @@ const liabilitySegments = Object.entries(netWorth.liabilitiesByType).map(([type,
         <a href={`/${locale}/app/calendar`} class="text-text-muted hover:text-text">{c.nav}</a>
         <a href={`/${locale}/app/goals`} class="text-text-muted hover:text-text">{g.nav}</a>
         <a href={`/${locale}/app/documents`} class="text-text-muted hover:text-text">{d.nav}</a>
+        <a href={`/${locale}/app/assistant`} class="text-text-muted hover:text-text">{ai.nav}</a>
         <a href={`/${locale}/app/security`} class="text-text-muted hover:text-text">{a.securityLink}</a>
         <button id="logout-btn" type="button" class="btn btn-secondary">{a.logout}</button>
       </nav>

@@ -887,6 +887,35 @@ export default {
     importErrorsLabel: 'Rows with errors',
   },
 
+
+  ai: {
+    nav: 'Assistant',
+    title: 'Assistant',
+    intro: 'Describe a movement and I\'ll propose it for you to confirm; nothing is ever recorded without your confirmation.',
+    disabledNotice: 'The assistant is not active on this account yet.',
+    inputPlaceholder: 'For example: "I spent 20€ at the supermarket"',
+    sendButton: 'Send',
+    thinking: 'Thinking...',
+    confirmButton: 'Confirm',
+    rejectButton: 'Dismiss',
+    confirmedNotice: 'Movement recorded.',
+    rejectedNotice: 'Proposal dismissed.',
+    errorProviderFailure: 'The AI provider failed. Try again.',
+    extraction: {
+      extractButton: 'Extract data with AI',
+      extractingLabel: 'Extracting...',
+      lowConfidenceNotice: 'Low confidence: review the fields before confirming.',
+      fieldsTitle: 'Proposed fields',
+      evidenceTitle: 'Fragments detected in the document',
+      confirmButton: 'Confirm and create movement',
+      rejectButton: 'Dismiss',
+      confirmedNotice: 'Movement created from the document.',
+      rejectedNotice: 'Extraction dismissed.',
+      alreadyReviewed: 'This extraction has already been reviewed.',
+      errorProviderFailure: 'The AI provider failed. Try again.',
+    },
+  },
+
   legalDraftNotice:
     "This page is a draft: the legal identity of the data controller (name or company name, tax ID and registered address) is still pending confirmation. It will be updated before the real launch.",
 

@@ -887,6 +887,35 @@ export default {
     importErrorsLabel: 'Files amb errors',
   },
 
+
+  ai: {
+    nav: 'Assistent',
+    title: 'Assistent',
+    intro: "Descriu un moviment i te'l proposaré per confirmar; mai es registra res sense que ho confirmis.",
+    disabledNotice: 'L\'assistent encara no està actiu en aquest compte.',
+    inputPlaceholder: 'Per exemple: "he gastat 20€ al supermercat"',
+    sendButton: 'Enviar',
+    thinking: 'Pensant...',
+    confirmButton: 'Confirmar',
+    rejectButton: 'Descartar',
+    confirmedNotice: 'Moviment registrat.',
+    rejectedNotice: 'Proposta descartada.',
+    errorProviderFailure: 'El proveïdor d\'IA ha fallat. Torna-ho a provar.',
+    extraction: {
+      extractButton: 'Extreure dades amb IA',
+      extractingLabel: 'Extraient...',
+      lowConfidenceNotice: 'Confiança baixa: revisa els camps abans de confirmar.',
+      fieldsTitle: 'Camps proposats',
+      evidenceTitle: 'Fragments detectats al document',
+      confirmButton: 'Confirmar i crear moviment',
+      rejectButton: 'Descartar',
+      confirmedNotice: 'Moviment creat a partir del document.',
+      rejectedNotice: 'Extracció descartada.',
+      alreadyReviewed: 'Aquesta extracció ja s\'ha revisat.',
+      errorProviderFailure: 'El proveïdor d\'IA ha fallat. Torna-ho a provar.',
+    },
+  },
+
   legalDraftNotice:
     'Aquesta pàgina és un esborrany: encara falta confirmar la identitat legal del responsable del tractament (nom o raó social, NIF i domicili). S\'actualitzarà abans del llançament real.',
 

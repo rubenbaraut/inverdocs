@@ -888,6 +888,35 @@ export default {
     importErrorsLabel: 'Lignes en erreur',
   },
 
+
+  ai: {
+    nav: 'Assistant',
+    title: 'Assistant',
+    intro: 'Décris un mouvement et je te le proposerai pour confirmation ; rien n\'est jamais enregistré sans ta confirmation.',
+    disabledNotice: 'L\'assistant n\'est pas encore actif sur ce compte.',
+    inputPlaceholder: 'Par exemple : "j\'ai dépensé 20€ au supermarché"',
+    sendButton: 'Envoyer',
+    thinking: 'Réflexion...',
+    confirmButton: 'Confirmer',
+    rejectButton: 'Ignorer',
+    confirmedNotice: 'Mouvement enregistré.',
+    rejectedNotice: 'Proposition ignorée.',
+    errorProviderFailure: 'Le fournisseur d\'IA a échoué. Réessaie.',
+    extraction: {
+      extractButton: 'Extraire les données avec l\'IA',
+      extractingLabel: 'Extraction...',
+      lowConfidenceNotice: 'Confiance faible : vérifie les champs avant de confirmer.',
+      fieldsTitle: 'Champs proposés',
+      evidenceTitle: 'Fragments détectés dans le document',
+      confirmButton: 'Confirmer et créer le mouvement',
+      rejectButton: 'Ignorer',
+      confirmedNotice: 'Mouvement créé à partir du document.',
+      rejectedNotice: 'Extraction ignorée.',
+      alreadyReviewed: 'Cette extraction a déjà été vérifiée.',
+      errorProviderFailure: 'Le fournisseur d\'IA a échoué. Réessaie.',
+    },
+  },
+
   legalDraftNotice:
     "Cette page est un brouillon : l'identité légale du responsable du traitement (nom ou raison sociale, numéro fiscal et adresse) reste à confirmer. Elle sera mise à jour avant le lancement réel.",
 

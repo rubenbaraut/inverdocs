@@ -184,6 +184,40 @@ una decisión explícita y nueva del propietario.
 - **Migraciones `0006_massive_marvex.sql` y `0007_breezy_eternity.sql` sin
   aplicar en D1 remoto**: aplicadas solo en local.
 
+## Fase 7 (IA): pendientes antes de producción real
+
+- **Ningún proveedor de IA real contratado**: solo existe `MockAIProvider`
+  (`packages/ai`), determinista y sin red, usado para probar todo el
+  pipeline sin coste ni envío real de datos a un tercero. Activar un
+  proveedor real (Anthropic, OpenAI u otro) requiere: decisión explícita del
+  propietario sobre cuál, verificación de su tratamiento/retención/
+  transferencias/ausencia de entrenamiento con datos del usuario, la
+  credencial correspondiente fijada como secreto (nunca en `wrangler.jsonc`
+  ni en el repositorio), y cambiar `ai_settings.provider` + habilitar los
+  interruptores — todo detrás de la misma interfaz `AIProvider`, sin
+  rediseñar el módulo.
+- **`ai_settings` desactivado por defecto** (`enabled = false`): el módulo
+  no hace nada hasta que alguien lo encienda explícitamente con un `UPDATE`
+  directo en D1 (no hay panel de administración todavía).
+- **Sin OCR ni lectura real de PDF/imagen**: `readDocumentTextForExtraction`
+  solo lee contenido real de `text/csv`/`application/json`; para el resto
+  (PDF, imágenes — la mayoría de pólizas/facturas reales) solo se dispone
+  del nombre de archivo, lo que da intencionadamente una extracción de baja
+  confianza en vez de inventar contenido no leído.
+- **Asistente sin memoria de conversación**: cada mensaje se procesa de
+  forma independiente, sin contexto de mensajes anteriores en la misma
+  sesión de chat.
+- **Sin panel de administración para IA**: cambiar los interruptores
+  globales o el presupuesto mensual se hace con `wrangler d1 execute`
+  directo; el bloque de admin de DECISIONES.md ("consumo IA/R2, feature
+  flags globales/usuario/grupo") pertenece a una fase posterior de
+  adaptación de `apps/admin`.
+- **Verificación visual en navegador pendiente**: igual que en fases
+  anteriores, solo se ha probado por HTTP con `curl` contra `astro dev` en
+  Docker con D1/R2 locales.
+- **Migración `0008_cute_mother_askani.sql` sin aplicar en D1 remoto**:
+  aplicada solo en local.
+
 ## Marca "InverDocs": disponibilidad no verificada
 
 No se ha comprobado registro de marca (OEPM/EUIPO) ni colisión con marcas de terceros para el nombre "InverDocs" ni para el monograma. Esto es una decisión de negocio/legal del propietario, fuera del alcance del checkpoint de diseño de Fase 2 — no afirmar en ningún sitio que la marca está "libre" o "comprobada".

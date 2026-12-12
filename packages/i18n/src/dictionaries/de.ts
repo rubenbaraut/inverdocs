@@ -888,6 +888,35 @@ export default {
     importErrorsLabel: 'Zeilen mit Fehlern',
   },
 
+
+  ai: {
+    nav: 'Assistent',
+    title: 'Assistent',
+    intro: 'Beschreibe eine Bewegung, und ich schlage sie dir zur Bestätigung vor; ohne deine Bestätigung wird nie etwas gespeichert.',
+    disabledNotice: 'Der Assistent ist für dieses Konto noch nicht aktiv.',
+    inputPlaceholder: 'Zum Beispiel: "ich habe 20€ im Supermarkt ausgegeben"',
+    sendButton: 'Senden',
+    thinking: 'Denke nach...',
+    confirmButton: 'Bestätigen',
+    rejectButton: 'Verwerfen',
+    confirmedNotice: 'Bewegung erfasst.',
+    rejectedNotice: 'Vorschlag verworfen.',
+    errorProviderFailure: 'Der KI-Anbieter ist fehlgeschlagen. Versuch es erneut.',
+    extraction: {
+      extractButton: 'Daten mit KI extrahieren',
+      extractingLabel: 'Extrahiere...',
+      lowConfidenceNotice: 'Geringe Sicherheit: Felder vor dem Bestätigen prüfen.',
+      fieldsTitle: 'Vorgeschlagene Felder',
+      evidenceTitle: 'Im Dokument erkannte Ausschnitte',
+      confirmButton: 'Bestätigen und Bewegung erstellen',
+      rejectButton: 'Verwerfen',
+      confirmedNotice: 'Bewegung aus dem Dokument erstellt.',
+      rejectedNotice: 'Extraktion verworfen.',
+      alreadyReviewed: 'Diese Extraktion wurde bereits geprüft.',
+      errorProviderFailure: 'Der KI-Anbieter ist fehlgeschlagen. Versuch es erneut.',
+    },
+  },
+
   legalDraftNotice:
     'Diese Seite ist ein Entwurf: Die rechtliche Identität des Verantwortlichen (Name oder Firmenname, Steuernummer und Anschrift) steht noch aus. Sie wird vor dem tatsächlichen Start aktualisiert.',
 

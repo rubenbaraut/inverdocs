@@ -28,6 +28,7 @@
     "@inverdocs/wealth": "workspace:*",
     "@inverdocs/calendar": "workspace:*",
     "@inverdocs/goals": "workspace:*",
+    "@inverdocs/ai": "workspace:*",
     "drizzle-orm": "^0.45.4"
   },
   "devDependencies": {

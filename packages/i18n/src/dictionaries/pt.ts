@@ -888,6 +888,35 @@ export default {
     importErrorsLabel: 'Linhas com erros',
   },
 
+
+  ai: {
+    nav: 'Assistente',
+    title: 'Assistente',
+    intro: 'Descreve um movimento e vou propor-te para confirmares; nunca se regista nada sem a tua confirmação.',
+    disabledNotice: 'O assistente ainda não está ativo nesta conta.',
+    inputPlaceholder: 'Por exemplo: "gastei 20€ no supermercado"',
+    sendButton: 'Enviar',
+    thinking: 'A pensar...',
+    confirmButton: 'Confirmar',
+    rejectButton: 'Descartar',
+    confirmedNotice: 'Movimento registado.',
+    rejectedNotice: 'Proposta descartada.',
+    errorProviderFailure: 'O fornecedor de IA falhou. Tenta novamente.',
+    extraction: {
+      extractButton: 'Extrair dados com IA',
+      extractingLabel: 'A extrair...',
+      lowConfidenceNotice: 'Confiança baixa: revê os campos antes de confirmar.',
+      fieldsTitle: 'Campos propostos',
+      evidenceTitle: 'Fragmentos detetados no documento',
+      confirmButton: 'Confirmar e criar movimento',
+      rejectButton: 'Descartar',
+      confirmedNotice: 'Movimento criado a partir do documento.',
+      rejectedNotice: 'Extração descartada.',
+      alreadyReviewed: 'Esta extração já foi revista.',
+      errorProviderFailure: 'O fornecedor de IA falhou. Tenta novamente.',
+    },
+  },
+
   legalDraftNotice:
     'Esta página é um rascunho: ainda falta confirmar a identidade legal do responsável pelo tratamento (nome ou razão social, NIF e morada). Será atualizada antes do lançamento real.',
 

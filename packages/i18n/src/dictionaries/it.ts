@@ -887,6 +887,35 @@ export default {
     importErrorsLabel: 'Righe con errori',
   },
 
+
+  ai: {
+    nav: 'Assistente',
+    title: 'Assistente',
+    intro: 'Descrivi un movimento e te lo proporrò da confermare; non si registra mai nulla senza la tua conferma.',
+    disabledNotice: 'L\'assistente non è ancora attivo su questo account.',
+    inputPlaceholder: 'Per esempio: "ho speso 20€ al supermercato"',
+    sendButton: 'Invia',
+    thinking: 'Sto pensando...',
+    confirmButton: 'Confermare',
+    rejectButton: 'Scartare',
+    confirmedNotice: 'Movimento registrato.',
+    rejectedNotice: 'Proposta scartata.',
+    errorProviderFailure: 'Il fornitore di IA ha fallito. Riprova.',
+    extraction: {
+      extractButton: 'Estrai dati con IA',
+      extractingLabel: 'Estrazione...',
+      lowConfidenceNotice: 'Confidenza bassa: controlla i campi prima di confermare.',
+      fieldsTitle: 'Campi proposti',
+      evidenceTitle: 'Frammenti individuati nel documento',
+      confirmButton: 'Confermare e creare movimento',
+      rejectButton: 'Scartare',
+      confirmedNotice: 'Movimento creato dal documento.',
+      rejectedNotice: 'Estrazione scartata.',
+      alreadyReviewed: 'Questa estrazione è già stata revisionata.',
+      errorProviderFailure: 'Il fornitore di IA ha fallito. Riprova.',
+    },
+  },
+
   legalDraftNotice:
     "Questa pagina è una bozza: manca ancora la conferma dell'identità legale del titolare del trattamento (nome o ragione sociale, partita IVA e indirizzo). Sarà aggiornata prima del lancio reale.",
 

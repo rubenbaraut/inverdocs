@@ -5,6 +5,7 @@ import { and, eq, isNull } from 'drizzle-orm';
 import { env } from 'cloudflare:workers';
 import { localePath, dictionaries, isLocale, type Locale } from '@inverdocs/i18n';
 import { getCurrentSession } from '../../../lib/auth';
+import { getAiSettings } from '../../../lib/ai';
 
 export const prerender = false;
 
@@ -16,6 +17,7 @@ const w = dict.wealth;
 const c = dict.calendar;
 const g = dict.goals;
 const d = dict.documents;
+const ai = dict.ai;
 
 const session = await getCurrentSession(Astro.request);
 if (!session) {
@@ -36,6 +38,9 @@ const docRows = await db
   .where(and(eq(documents.userId, session.userId), isNull(documents.archivedAt)));
 
 const assetRows = await db.select({ id: assets.id, name: assets.name }).from(assets).where(and(eq(assets.userId, session.userId), isNull(assets.archivedAt)));
+
+const aiSettingsRow = await getAiSettings(db);
+const extractionActive = aiSettingsRow.enabled && aiSettingsRow.extractionEnabled;
 
 const formatSize = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.round(bytes / 1024)} KB` : `${(bytes / (1024 * 1024)).toFixed(1)} MB`);
 ---
@@ -67,6 +72,7 @@ const formatSize = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.round(bytes
         <a href={`/${locale}/app/calendar`} class="text-text-muted hover:text-text">{c.nav}</a>
         <a href={`/${locale}/app/goals`} class="text-text-muted hover:text-text">{g.nav}</a>
         <a href={`/${locale}/app/documents`} class="font-medium text-text">{d.nav}</a>
+        <a href={`/${locale}/app/assistant`} class="text-text-muted hover:text-text">{ai.nav}</a>
         <button id="logout-btn" type="button" class="btn btn-secondary">{a.logout}</button>
       </nav>
     </header>
@@ -78,21 +84,29 @@ const formatSize = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.round(bytes
       <ul class="mt-8 flex flex-col gap-2">
         {
           docRows.map((doc) => (
-            <li class="flex items-center justify-between rounded-lg border border-border bg-surface p-3 text-sm" data-doc-id={doc.id}>
-              <div>
-                <p class="font-medium">{doc.filename}</p>
-                <p class="text-xs text-text-muted">
-                  {d.category[doc.category as keyof typeof d.category]} · {formatSize(doc.sizeBytes)}
-                </p>
+            <li class="rounded-lg border border-border bg-surface p-3 text-sm" data-doc-id={doc.id}>
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="font-medium">{doc.filename}</p>
+                  <p class="text-xs text-text-muted">
+                    {d.category[doc.category as keyof typeof d.category]} · {formatSize(doc.sizeBytes)}
+                  </p>
+                </div>
+                <div class="flex items-center gap-2">
+                  {extractionActive && (
+                    <button type="button" class="btn btn-secondary extract-doc" data-id={doc.id}>
+                      {ai.extraction.extractButton}
+                    </button>
+                  )}
+                  <a href={`/api/v1/documents/${doc.id}`} class="btn btn-secondary">
+                    {d.downloadButton}
+                  </a>
+                  <button type="button" class="btn btn-secondary delete-doc" data-id={doc.id}>
+                    {d.deleteButton}
+                  </button>
+                </div>
               </div>
-              <div class="flex items-center gap-2">
-                <a href={`/api/v1/documents/${doc.id}`} class="btn btn-secondary">
-                  {d.downloadButton}
-                </a>
-                <button type="button" class="btn btn-secondary delete-doc" data-id={doc.id}>
-                  {d.deleteButton}
-                </button>
-              </div>
+              <div class="extraction-result mt-3 hidden text-xs" />
             </li>
           ))
         }
@@ -134,6 +148,15 @@ const formatSize = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.round(bytes
         deleteConfirm: d.deleteConfirm,
         errorUnsupportedType: d.errorUnsupportedType,
         errorTooLarge: d.errorTooLarge,
+        extracting: ai.extraction.extractingLabel,
+        lowConfidenceNotice: ai.extraction.lowConfidenceNotice,
+        fieldsTitle: ai.extraction.fieldsTitle,
+        evidenceTitle: ai.extraction.evidenceTitle,
+        confirmExtractionLabel: ai.extraction.confirmButton,
+        rejectExtractionLabel: ai.extraction.rejectButton,
+        confirmedExtractionNotice: ai.extraction.confirmedNotice,
+        rejectedExtractionNotice: ai.extraction.rejectedNotice,
+        errorProviderFailure: ai.extraction.errorProviderFailure,
       }}
     >
       document.getElementById('logout-btn')?.addEventListener('click', async () => {
@@ -191,6 +214,110 @@ const formatSize = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.round(bytes
           const data = await res.json();
           if (data.ok) window.location.reload();
           else window.alert(errorGeneric);
+        });
+      });
+
+      document.querySelectorAll('.extract-doc').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = btn.getAttribute('data-id');
+          const li = btn.closest('li');
+          const resultEl = li?.querySelector('.extraction-result');
+          if (!resultEl) return;
+          resultEl.classList.remove('hidden');
+          resultEl.textContent = extracting;
+
+          let data;
+          try {
+            const res = await fetch(`/api/v1/ai/documents/${id}/extract`, { method: 'POST' });
+            data = await res.json();
+          } catch {
+            resultEl.textContent = errorGeneric;
+            return;
+          }
+          if (!data.ok) {
+            resultEl.textContent = data.error === 'provider_failure' ? errorProviderFailure : errorGeneric;
+            return;
+          }
+
+          const extraction = data.extraction;
+          resultEl.innerHTML = '';
+
+          if (extraction.confidencePermille < 500) {
+            const notice = document.createElement('p');
+            notice.className = 'text-amber-700';
+            notice.textContent = lowConfidenceNotice;
+            resultEl.appendChild(notice);
+          }
+
+          const fieldsTitleEl = document.createElement('p');
+          fieldsTitleEl.className = 'font-medium';
+          fieldsTitleEl.textContent = fieldsTitle;
+          resultEl.appendChild(fieldsTitleEl);
+
+          const fieldsList = document.createElement('ul');
+          fieldsList.className = 'ml-4 list-disc';
+          for (const [key, value] of Object.entries(extraction.fields)) {
+            if (value == null) continue;
+            const li2 = document.createElement('li');
+            li2.textContent = `${key}: ${value}`;
+            fieldsList.appendChild(li2);
+          }
+          resultEl.appendChild(fieldsList);
+
+          if (extraction.evidence?.length) {
+            const evidenceTitleEl = document.createElement('p');
+            evidenceTitleEl.className = 'mt-2 font-medium';
+            evidenceTitleEl.textContent = evidenceTitle;
+            resultEl.appendChild(evidenceTitleEl);
+            const evidenceList = document.createElement('ul');
+            evidenceList.className = 'ml-4 list-disc text-text-muted';
+            for (const fragment of extraction.evidence) {
+              const li3 = document.createElement('li');
+              li3.textContent = fragment;
+              evidenceList.appendChild(li3);
+            }
+            resultEl.appendChild(evidenceList);
+          }
+
+          const actions = document.createElement('div');
+          actions.className = 'mt-2 flex gap-2';
+          const confirmBtn = document.createElement('button');
+          confirmBtn.type = 'button';
+          confirmBtn.className = 'btn btn-primary';
+          confirmBtn.textContent = confirmExtractionLabel;
+          const rejectBtn = document.createElement('button');
+          rejectBtn.type = 'button';
+          rejectBtn.className = 'btn btn-secondary';
+          rejectBtn.textContent = rejectExtractionLabel;
+
+          confirmBtn.addEventListener('click', async () => {
+            const fields = {
+              type: extraction.fields.amountCents >= 0 ? 'expense' : 'income',
+              date: extraction.fields.date ?? new Date().toISOString().slice(0, 10),
+              amountCents: Math.abs(extraction.fields.amountCents ?? 0),
+            };
+            const confirmRes = await fetch(`/api/v1/ai/extractions/${extraction.id}/confirm`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ fields }),
+            });
+            const confirmData = await confirmRes.json();
+            actions.remove();
+            const notice = document.createElement('p');
+            notice.textContent = confirmData.ok ? confirmedExtractionNotice : errorGeneric;
+            resultEl.appendChild(notice);
+          });
+          rejectBtn.addEventListener('click', async () => {
+            await fetch(`/api/v1/ai/extractions/${extraction.id}/reject`, { method: 'POST' });
+            actions.remove();
+            const notice = document.createElement('p');
+            notice.textContent = rejectedExtractionNotice;
+            resultEl.appendChild(notice);
+          });
+
+          actions.appendChild(confirmBtn);
+          actions.appendChild(rejectBtn);
+          resultEl.appendChild(actions);
         });
       });
     </script>

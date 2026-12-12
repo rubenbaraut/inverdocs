@@ -887,6 +887,35 @@ export default {
     importErrorsLabel: 'Filas con errores',
   },
 
+
+  ai: {
+    nav: 'Asistente',
+    title: 'Asistente',
+    intro: 'Describe un movimiento y te lo propondré para confirmar; nunca se registra nada sin que lo confirmes.',
+    disabledNotice: 'El asistente todavía no está activo en esta cuenta.',
+    inputPlaceholder: 'Por ejemplo: "he gastado 20€ en el supermercado"',
+    sendButton: 'Enviar',
+    thinking: 'Pensando...',
+    confirmButton: 'Confirmar',
+    rejectButton: 'Descartar',
+    confirmedNotice: 'Movimiento registrado.',
+    rejectedNotice: 'Propuesta descartada.',
+    errorProviderFailure: 'El proveedor de IA ha fallado. Inténtalo de nuevo.',
+    extraction: {
+      extractButton: 'Extraer datos con IA',
+      extractingLabel: 'Extrayendo...',
+      lowConfidenceNotice: 'Confianza baja: revisa los campos antes de confirmar.',
+      fieldsTitle: 'Campos propuestos',
+      evidenceTitle: 'Fragmentos detectados en el documento',
+      confirmButton: 'Confirmar y crear movimiento',
+      rejectButton: 'Descartar',
+      confirmedNotice: 'Movimiento creado a partir del documento.',
+      rejectedNotice: 'Extracción descartada.',
+      alreadyReviewed: 'Esta extracción ya se ha revisado.',
+      errorProviderFailure: 'El proveedor de IA ha fallado. Inténtalo de nuevo.',
+    },
+  },
+
   legalDraftNotice:
     'Esta página es un borrador: todavía falta confirmar la identidad legal del responsable del tratamiento (nombre o razón social, NIF y domicilio). Se actualizará antes del lanzamiento real.',
 

@@ -541,6 +541,34 @@ export interface Dictionary {
     importErrorsLabel: string;
   };
 
+  ai: {
+    nav: string;
+    title: string;
+    intro: string;
+    disabledNotice: string;
+    inputPlaceholder: string;
+    sendButton: string;
+    thinking: string;
+    confirmButton: string;
+    rejectButton: string;
+    confirmedNotice: string;
+    rejectedNotice: string;
+    errorProviderFailure: string;
+    extraction: {
+      extractButton: string;
+      extractingLabel: string;
+      lowConfidenceNotice: string;
+      fieldsTitle: string;
+      evidenceTitle: string;
+      confirmButton: string;
+      rejectButton: string;
+      confirmedNotice: string;
+      rejectedNotice: string;
+      alreadyReviewed: string;
+      errorProviderFailure: string;
+    };
+  };
+
   /** Visible en las páginas legales mientras LEGAL_IDENTITY_COMPLETE sea false (packages/i18n/src/legal.ts). */
   legalDraftNotice: string;
 
