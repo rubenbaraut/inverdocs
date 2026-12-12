@@ -5,6 +5,7 @@ import { createDb, collaboratorRequests, type CollaboratorRequestStatus } from '
 import { updateCollaboratorRequestStatusSchema } from '@inverdocs/validation';
 import { isValidStatusTransition } from '@inverdocs/collaborators';
 import { isSession, requireOwnerSession, jsonResponse } from '../../../../../../lib/api';
+import { logAudit } from '../../../../../../lib/audit';
 
 export const prerender = false;
 
@@ -45,6 +46,14 @@ export const PATCH: APIRoute = async ({ request, params }) => {
     .update(collaboratorRequests)
     .set({ status: parsed.data.status, commissionCents: parsed.data.commissionCents, updatedAt: new Date() })
     .where(eq(collaboratorRequests.id, id));
+  await logAudit(db, {
+    actorUserId: session.userId,
+    actorEmail: session.email,
+    action: 'collaborator_request_status_changed',
+    targetType: 'collaborator_request',
+    targetId: id,
+    detail: `${current.status}->${parsed.data.status}`,
+  });
 
   return jsonResponse({ ok: true }, 200);
 };

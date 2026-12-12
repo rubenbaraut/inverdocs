@@ -5,6 +5,7 @@ import { createDb, collaborators, collaboratorRules } from '@inverdocs/database'
 import { createCollaboratorSchema } from '@inverdocs/validation';
 import { ruleMatchesContext, sortByDisplayOrder } from '@inverdocs/collaborators';
 import { requireSession, isSession, requireOwnerSession, jsonResponse } from '../../../../lib/api';
+import { logAudit } from '../../../../lib/audit';
 
 export const prerender = false;
 
@@ -71,6 +72,7 @@ export const POST: APIRoute = async ({ request }) => {
     regionCoverageJson: data.regionCoverage ? JSON.stringify(data.regionCoverage) : undefined,
     notes: data.notes,
   });
+  await logAudit(db, { actorUserId: session.userId, actorEmail: session.email, action: 'collaborator_created', targetType: 'collaborator', targetId: id });
 
   return jsonResponse({ ok: true, id }, 201);
 };

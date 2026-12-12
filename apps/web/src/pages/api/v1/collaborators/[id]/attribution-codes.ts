@@ -3,6 +3,7 @@ import { env } from 'cloudflare:workers';
 import { eq } from 'drizzle-orm';
 import { createDb, collaborators, collaboratorAttributionCodes } from '@inverdocs/database';
 import { isSession, requireOwnerSession, jsonResponse } from '../../../../../lib/api';
+import { logAudit } from '../../../../../lib/audit';
 
 export const prerender = false;
 
@@ -32,6 +33,7 @@ export const POST: APIRoute = async ({ request, params }) => {
   } catch {
     return jsonResponse({ ok: false, error: 'code_taken' }, 409);
   }
+  await logAudit(db, { actorUserId: session.userId, actorEmail: session.email, action: 'collaborator_attribution_code_created', targetType: 'collaborator', targetId: collaboratorId });
 
   return jsonResponse({ ok: true, id, code }, 201);
 };

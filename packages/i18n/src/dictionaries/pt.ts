@@ -602,6 +602,20 @@ export default {
       errorInvalidCode: 'Código incorreto. Tenta novamente.',
       errorInvalidPassword: 'Palavra-passe incorreta.',
     },
+    account: {
+      title: 'Conta',
+      deactivateTitle: 'Desativar conta',
+      deactivateIntro: 'Fecha o acesso de imediato. Podes recuperá-la voltando a iniciar sessão com a tua palavra-passe nos próximos 30 dias; passado esse prazo é eliminada definitivamente.',
+      deactivatePasswordLabel: 'Palavra-passe atual',
+      deactivateButton: 'Desativar conta',
+      deactivatedNotice: 'Conta desativada. Podes recuperá-la iniciando sessão nos próximos 30 dias.',
+      deleteTitle: 'Eliminar conta agora',
+      deleteIntro: 'Elimina todos os teus dados de imediato, sem esperar pelos 30 dias de recuperação. Não pode ser desfeito.',
+      deletePasswordLabel: 'Palavra-passe atual',
+      deleteButton: 'Eliminar conta definitivamente',
+      deleteConfirm: 'Tens a certeza? Esta ação elimina todos os teus dados de imediato e não pode ser desfeita.',
+      errorInvalidPassword: 'Palavra-passe incorreta.',
+    },
   },
 
   wealth: {

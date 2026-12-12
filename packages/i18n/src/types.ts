@@ -296,6 +296,20 @@ export interface Dictionary {
       errorInvalidCode: string;
       errorInvalidPassword: string;
     };
+    account: {
+      title: string;
+      deactivateTitle: string;
+      deactivateIntro: string;
+      deactivatePasswordLabel: string;
+      deactivateButton: string;
+      deactivatedNotice: string;
+      deleteTitle: string;
+      deleteIntro: string;
+      deletePasswordLabel: string;
+      deleteButton: string;
+      deleteConfirm: string;
+      errorInvalidPassword: string;
+    };
   };
 
   wealth: {

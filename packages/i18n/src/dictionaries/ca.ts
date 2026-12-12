@@ -601,6 +601,20 @@ export default {
       errorInvalidCode: 'Codi incorrecte. Torna-ho a provar.',
       errorInvalidPassword: 'Contrasenya incorrecta.',
     },
+    account: {
+      title: 'Compte',
+      deactivateTitle: 'Desactivar compte',
+      deactivateIntro: "Tanca l'accés immediatament. Pots recuperar-lo tornant a iniciar sessió amb la teva contrasenya en els propers 30 dies; passat aquest termini s'esborra definitivament.",
+      deactivatePasswordLabel: 'Contrasenya actual',
+      deactivateButton: 'Desactivar compte',
+      deactivatedNotice: 'Compte desactivat. Pots recuperar-lo iniciant sessió en els propers 30 dies.',
+      deleteTitle: 'Esborrar compte ara',
+      deleteIntro: "Esborra totes les teves dades immediatament, sense esperar els 30 dies de recuperació. No es pot desfer.",
+      deletePasswordLabel: 'Contrasenya actual',
+      deleteButton: 'Esborrar compte definitivament',
+      deleteConfirm: "Segur? Aquesta acció esborra totes les teves dades immediatament i no es pot desfer.",
+      errorInvalidPassword: 'Contrasenya incorrecta.',
+    },
   },
 
   wealth: {

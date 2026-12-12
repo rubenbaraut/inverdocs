@@ -54,6 +54,8 @@ const assetNameById = new Map(assetOptions.map((a) => [a.id, a.name]));
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#12372A" />
     <title>inverdocs — {w.movements.title}</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
@@ -224,5 +226,6 @@ const assetNameById = new Map(assetOptions.map((a) => [a.id, a.name]));
         }
       });
     </script>
+    <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');</script>
   </body>
 </html>

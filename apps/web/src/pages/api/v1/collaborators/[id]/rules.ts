@@ -4,6 +4,7 @@ import { eq } from 'drizzle-orm';
 import { createDb, collaborators, collaboratorRules } from '@inverdocs/database';
 import { createCollaboratorRuleSchema } from '@inverdocs/validation';
 import { isSession, requireOwnerSession, jsonResponse } from '../../../../../lib/api';
+import { logAudit } from '../../../../../lib/audit';
 
 export const prerender = false;
 
@@ -30,6 +31,7 @@ export const POST: APIRoute = async ({ request, params }) => {
 
   const id = crypto.randomUUID();
   await db.insert(collaboratorRules).values({ id, collaboratorId, ...parsed.data });
+  await logAudit(db, { actorUserId: session.userId, actorEmail: session.email, action: 'collaborator_rule_created', targetType: 'collaborator', targetId: collaboratorId });
 
   return jsonResponse({ ok: true, id }, 201);
 };

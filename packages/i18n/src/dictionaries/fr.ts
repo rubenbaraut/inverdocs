@@ -602,6 +602,20 @@ export default {
       errorInvalidCode: 'Code incorrect. Veuillez réessayer.',
       errorInvalidPassword: 'Mot de passe incorrect.',
     },
+    account: {
+      title: 'Compte',
+      deactivateTitle: 'Désactiver le compte',
+      deactivateIntro: "Ferme l'accès immédiatement. Vous pouvez le récupérer en vous reconnectant avec votre mot de passe dans les 30 prochains jours ; au-delà, il est supprimé définitivement.",
+      deactivatePasswordLabel: 'Mot de passe actuel',
+      deactivateButton: 'Désactiver le compte',
+      deactivatedNotice: 'Compte désactivé. Vous pouvez le récupérer en vous connectant dans les 30 prochains jours.',
+      deleteTitle: 'Supprimer le compte maintenant',
+      deleteIntro: "Supprime toutes vos données immédiatement, sans attendre les 30 jours de récupération. Action irréversible.",
+      deletePasswordLabel: 'Mot de passe actuel',
+      deleteButton: 'Supprimer définitivement le compte',
+      deleteConfirm: "Êtes-vous sûr ? Cette action supprime toutes vos données immédiatement et ne peut pas être annulée.",
+      errorInvalidPassword: 'Mot de passe incorrect.',
+    },
   },
 
   wealth: {

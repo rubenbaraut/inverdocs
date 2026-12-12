@@ -601,6 +601,20 @@ export default {
       errorInvalidCode: 'Codice non corretto. Riprova.',
       errorInvalidPassword: 'Password non corretta.',
     },
+    account: {
+      title: 'Account',
+      deactivateTitle: "Disattiva account",
+      deactivateIntro: "Chiude l'accesso immediatamente. Puoi recuperarlo accedendo di nuovo con la tua password nei prossimi 30 giorni; trascorso questo termine viene eliminato definitivamente.",
+      deactivatePasswordLabel: 'Password attuale',
+      deactivateButton: 'Disattiva account',
+      deactivatedNotice: 'Account disattivato. Puoi recuperarlo accedendo nei prossimi 30 giorni.',
+      deleteTitle: "Elimina account ora",
+      deleteIntro: "Elimina tutti i tuoi dati immediatamente, senza attendere i 30 giorni di recupero. Non può essere annullato.",
+      deletePasswordLabel: 'Password attuale',
+      deleteButton: "Elimina definitivamente l'account",
+      deleteConfirm: "Sei sicuro? Questa azione elimina immediatamente tutti i tuoi dati e non può essere annullata.",
+      errorInvalidPassword: 'Password errata.',
+    },
   },
 
   wealth: {

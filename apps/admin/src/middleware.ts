@@ -1,7 +1,6 @@
 import { defineMiddleware } from 'astro/middleware';
 import { env } from 'cloudflare:workers';
-import { verifyAccessRequest } from '@inverdocs/security';
-import { isSameOrigin } from './lib/csrf';
+import { verifyAccessRequest, isSameOrigin } from '@inverdocs/security';
 
 const SAFE_METHODS = new Set(['GET', 'HEAD']);
 

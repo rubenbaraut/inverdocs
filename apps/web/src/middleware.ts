@@ -1,4 +1,5 @@
 import { defineMiddleware } from 'astro/middleware';
+import { isSameOrigin } from '@inverdocs/security';
 
 // Cabeceras de seguridad básicas (TECHNICAL_SPEC.md / known-issues.md:
 // pendiente desde Fase 5, imprescindible antes de lanzamiento real).
@@ -31,7 +32,16 @@ const PLAYGROUND_PATH = /^\/[a-z]{2}\/playground\/|^\/d\//;
 // — mismo trato que el resto de rutas sensibles: sin caché, sin indexar.
 const PRIVATE_PATH = /^\/[a-z]{2}\/app(\/|$)|^\/[a-z]{2}\/(verify-account|reset-password)\//;
 
+const SAFE_METHODS = new Set(['GET', 'HEAD']);
+
 export const onRequest = defineMiddleware(async (context, next) => {
+  // CSRF (DECISIONES.md bloque 7): la cookie de sesión propia viajaría
+  // igual en una petición cross-site; se exige same-origin en toda
+  // mutación de la API — mismo criterio que apps/admin, fail closed.
+  if (context.url.pathname.startsWith('/api/') && !SAFE_METHODS.has(context.request.method) && !isSameOrigin(context.request)) {
+    return new Response(JSON.stringify({ ok: false, error: 'invalid_origin' }), { status: 403, headers: { 'Content-Type': 'application/json' } });
+  }
+
   const response = await next();
   response.headers.set('Content-Security-Policy', CSP);
   response.headers.set('X-Content-Type-Options', 'nosniff');

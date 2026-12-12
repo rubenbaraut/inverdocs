@@ -79,9 +79,9 @@ No se ha verificado en esta sesión la configuración real de `inverdocs.com` en
 - Compatibilidad real de `wrangler.jsonc` con bindings D1/KV/Turnstile una vez se implemente la fase 5 (backend) — la configuración actual es solo para el sitio estático.
 - `compatibility_date` en `wrangler.jsonc` está fijada a `2026-11-30` porque es la fecha más reciente soportada por el binario `workerd` instalado en el momento de este andamiaje; revisar y actualizar cuando se actualicen las dependencias.
 
-## Favicon/app-icon: solo SVG, sin `.ico`/PNG multi-tamaño todavía
+## Favicon/app-icon: solo SVG + iconos PWA 192/512, sin `.ico` multi-tamaño ni `apple-touch-icon` todavía
 
-Se sustituyó `apps/web/public/favicon.svg` por el monograma real aprobado en el checkpoint de marca (Fase 2). El `favicon.ico` que generó `create-astro` (placeholder genérico) se dejó tal cual como fallback para navegadores sin soporte de favicon SVG. **Pendiente:** generar un `.ico` multi-tamaño y un `apple-touch-icon.png` a partir de `packages/brand/svg/icon.svg` (herramienta de rasterizado no disponible en esta sesión). No bloqueante — los navegadores modernos usan el SVG.
+Se sustituyó `apps/web/public/favicon.svg` por el monograma real aprobado en el checkpoint de marca (Fase 2). El `favicon.ico` que generó `create-astro` (placeholder genérico) se dejó tal cual como fallback para navegadores sin soporte de favicon SVG. En la Fase 9 se rasterizó ese mismo SVG con ImageMagick (disponible en el contenedor Docker, no en el host) a `apps/web/public/icons/icon-192.png` e `icon-512.png` para el manifest de la PWA — mismo logotipo real, ningún marcador de posición. **Pendiente:** un `.ico` multi-tamaño y un `apple-touch-icon.png` siguen sin generarse. No bloqueante — los navegadores modernos usan el SVG, y los dos tamaños PWA ya cubren la instalación.
 
 ## Fase 6 (panel admin): pendientes antes de producción real
 
@@ -207,11 +207,10 @@ una decisión explícita y nueva del propietario.
 - **Asistente sin memoria de conversación**: cada mensaje se procesa de
   forma independiente, sin contexto de mensajes anteriores en la misma
   sesión de chat.
-- **Sin panel de administración para IA**: cambiar los interruptores
-  globales o el presupuesto mensual se hace con `wrangler d1 execute`
-  directo; el bloque de admin de DECISIONES.md ("consumo IA/R2, feature
-  flags globales/usuario/grupo") pertenece a una fase posterior de
-  adaptación de `apps/admin`.
+- **Sin panel visual de administración para IA** (cerrado parcialmente en
+  la Fase 9): `GET`/`PATCH /api/v1/admin/ai-settings` ya permite cambiar
+  los interruptores y el presupuesto sin tocar D1 directamente, pero sigue
+  sin existir ninguna interfaz visual en `apps/admin` — se opera por API.
 - **Verificación visual en navegador pendiente**: igual que en fases
   anteriores, solo se ha probado por HTTP con `curl` contra `astro dev` en
   Docker con D1/R2 locales.
@@ -246,6 +245,48 @@ una decisión explícita y nueva del propietario.
   Docker con D1/R2 locales.
 - **Migración `0009_dark_stick.sql` sin aplicar en D1 remoto**: aplicada
   solo en local.
+
+## Fase 9 (administración y lanzamiento): pendientes antes de producción real
+
+- **Registro público sigue cerrado**: el criterio de salida de esta fase exige
+  "autorización expresa para abrir registro público" (`docs/plan-inverdocs/fases/09-lanzamiento.md`).
+  No se ha tocado `REGISTRATION_OPEN` ni la lógica de allowlist en este
+  trabajo; sigue siendo una decisión pendiente y explícita del propietario.
+- **Sin Cloudflare Access real configurado**: la puerta de `apps/admin`
+  (`middleware.ts`) ya falla cerrado sin `ACCESS_TEAM_DOMAIN`/`ACCESS_AUDIENCE`
+  — configurarlos de verdad exige el panel de Cloudflare del propietario,
+  fuera del alcance de esta sesión.
+- **Sin prueba de restauración de backup real**: D1 tiene recuperación
+  nativa de punto en el tiempo, pero probarla de verdad exige tocar la
+  base de datos remota, prohibido sin autorización explícita.
+- **Textos legales sin revisión profesional**: siguen en borrador
+  (`legalDraftNotice`), tal como ya se documentó en fases anteriores.
+- **Sin auditoría de seguridad por terceros.**
+- **Purga de cuenta perezosa, no por reloj**: la cuenta se borra en el
+  siguiente intento de inicio de sesión con ese email tras 30 días
+  desactivada, no en un instante garantizado — mismo criterio que
+  `rate_limit_events`, sin un Cron Trigger nuevo (requeriría desplegar).
+  Si el titular nunca vuelve a intentar entrar, la cuenta permanece
+  desactivada indefinidamente sin purgarse sola.
+- **Sin panel visual de administración**: colaboradores, feature flags,
+  `ai_settings` y auditoría se gestionan por API (`/api/v1/admin/*`,
+  `/api/v1/feature-flags`, `/api/v1/collaborators/*`) o `wrangler d1
+  execute` directo; el bloque de admin de DECISIONES.md ("panel existente
+  adaptado") sigue sin una interfaz visual propia en `apps/admin`.
+- **Feature flags sin alcance "grupo"**: solo `global` y `user`
+  implementados — no existe ningún concepto de grupo de usuarios en la
+  aplicación al que atar ese tercer alcance.
+- **Verificación visual en navegador pendiente**: igual que en fases
+  anteriores, solo se ha probado por HTTP con `curl` contra `astro dev` en
+  Docker con D1/R2 locales. Además, se detectó que `astro dev` (no
+  `astro build`) enruta peticiones a rutas estáticas de `public/`
+  (`/favicon.svg`, `/manifest.webmanifest`, `/sw.js`, `/icons/*`) hacia la
+  página dinámica `[locale]/index.astro` en lugar de servirlas — confirmado
+  que es solo del servidor de desarrollo: `astro build` genera esos
+  archivos correctamente en `dist/client/`. No bloqueante para producción,
+  pero impide comprobar la PWA con `curl` contra `astro dev`.
+- **Migración `0010_worried_silver_sable.sql` sin aplicar en D1 remoto**:
+  aplicada solo en local.
 
 ## Marca "InverDocs": disponibilidad no verificada
 

@@ -601,6 +601,20 @@ export default {
       errorInvalidCode: 'Código incorrecto. Vuelve a intentarlo.',
       errorInvalidPassword: 'Contraseña incorrecta.',
     },
+    account: {
+      title: 'Cuenta',
+      deactivateTitle: 'Desactivar cuenta',
+      deactivateIntro: 'Cierra el acceso de inmediato. Puedes recuperarla volviendo a iniciar sesión con tu contraseña en los próximos 30 días; pasado ese plazo se borra definitivamente.',
+      deactivatePasswordLabel: 'Contraseña actual',
+      deactivateButton: 'Desactivar cuenta',
+      deactivatedNotice: 'Cuenta desactivada. Puedes recuperarla iniciando sesión en los próximos 30 días.',
+      deleteTitle: 'Borrar cuenta ahora',
+      deleteIntro: 'Borra todos tus datos de inmediato, sin esperar los 30 días de recuperación. No se puede deshacer.',
+      deletePasswordLabel: 'Contraseña actual',
+      deleteButton: 'Borrar cuenta definitivamente',
+      deleteConfirm: '¿Seguro? Esta acción borra todos tus datos de inmediato y no se puede deshacer.',
+      errorInvalidPassword: 'Contraseña incorrecta.',
+    },
   },
 
   wealth: {

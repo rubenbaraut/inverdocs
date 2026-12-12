@@ -602,6 +602,20 @@ export default {
       errorInvalidCode: 'Falscher Code. Bitte versuche es erneut.',
       errorInvalidPassword: 'Falsches Passwort.',
     },
+    account: {
+      title: 'Konto',
+      deactivateTitle: 'Konto deaktivieren',
+      deactivateIntro: 'Sperrt den Zugang sofort. Du kannst es innerhalb der nächsten 30 Tage wiederherstellen, indem du dich mit deinem Passwort erneut anmeldest; danach wird es endgültig gelöscht.',
+      deactivatePasswordLabel: 'Aktuelles Passwort',
+      deactivateButton: 'Konto deaktivieren',
+      deactivatedNotice: 'Konto deaktiviert. Du kannst es innerhalb der nächsten 30 Tage durch Anmelden wiederherstellen.',
+      deleteTitle: 'Konto jetzt löschen',
+      deleteIntro: 'Löscht alle deine Daten sofort, ohne auf die 30-tägige Wiederherstellungsfrist zu warten. Kann nicht widerrufen werden.',
+      deletePasswordLabel: 'Aktuelles Passwort',
+      deleteButton: 'Konto endgültig löschen',
+      deleteConfirm: 'Bist du sicher? Diese Aktion löscht sofort alle deine Daten und kann nicht widerrufen werden.',
+      errorInvalidPassword: 'Falsches Passwort.',
+    },
   },
 
   wealth: {

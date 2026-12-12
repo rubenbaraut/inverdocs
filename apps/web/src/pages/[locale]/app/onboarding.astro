@@ -32,6 +32,8 @@ if (session.role === 'owner') {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#12372A" />
     <title>inverdocs — {o.title}</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
@@ -75,5 +77,6 @@ if (session.role === 'owner') {
       document.getElementById('skip-btn')?.addEventListener('click', () => send('skip'));
       document.getElementById('finish-btn')?.addEventListener('click', () => send('complete'));
     </script>
+    <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');</script>
   </body>
 </html>

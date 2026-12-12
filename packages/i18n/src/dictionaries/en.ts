@@ -601,6 +601,20 @@ export default {
       errorInvalidCode: 'Incorrect code. Please try again.',
       errorInvalidPassword: 'Incorrect password.',
     },
+    account: {
+      title: 'Account',
+      deactivateTitle: 'Deactivate account',
+      deactivateIntro: 'Closes access immediately. You can recover it by logging back in with your password within the next 30 days; after that it is permanently deleted.',
+      deactivatePasswordLabel: 'Current password',
+      deactivateButton: 'Deactivate account',
+      deactivatedNotice: 'Account deactivated. You can recover it by logging in within the next 30 days.',
+      deleteTitle: 'Delete account now',
+      deleteIntro: 'Deletes all your data immediately, without waiting for the 30-day recovery period. This cannot be undone.',
+      deletePasswordLabel: 'Current password',
+      deleteButton: 'Permanently delete account',
+      deleteConfirm: 'Are you sure? This deletes all your data immediately and cannot be undone.',
+      errorInvalidPassword: 'Incorrect password.',
+    },
   },
 
   wealth: {

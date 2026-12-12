@@ -4,6 +4,7 @@ import { eq } from 'drizzle-orm';
 import { createDb, collaborators } from '@inverdocs/database';
 import { updateCollaboratorSchema } from '@inverdocs/validation';
 import { isSession, requireOwnerSession, jsonResponse } from '../../../../lib/api';
+import { logAudit } from '../../../../lib/audit';
 
 export const prerender = false;
 
@@ -33,5 +34,13 @@ export const PATCH: APIRoute = async ({ request, params }) => {
     .returning({ id: collaborators.id });
 
   if (result.length === 0) return jsonResponse({ ok: false, error: 'not_found' }, 404);
+  await logAudit(db, {
+    actorUserId: session.userId,
+    actorEmail: session.email,
+    action: 'collaborator_updated',
+    targetType: 'collaborator',
+    targetId: id,
+    detail: Object.keys(parsed.data).join(','),
+  });
   return jsonResponse({ ok: true }, 200);
 };

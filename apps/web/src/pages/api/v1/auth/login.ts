@@ -4,7 +4,9 @@ import { eq } from 'drizzle-orm';
 import { createDb, users, authEvents, type UserRole } from '@inverdocs/database';
 import { loginSchema } from '@inverdocs/validation';
 import { checkRateLimit } from '@inverdocs/security';
-import { verifyPassword, verifyTotpCode, decryptField, importFieldKey, createSession, sessionCookieHeader } from '@inverdocs/auth';
+import { verifyPassword, verifyTotpCode, decryptField, importFieldKey, createSession, sessionCookieHeader, isPastRecoveryWindow } from '@inverdocs/auth';
+import { purgeUserData } from '../../../../lib/account';
+import { logAudit } from '../../../../lib/audit';
 
 export const prerender = false;
 
@@ -51,13 +53,26 @@ export const POST: APIRoute = async ({ request }) => {
     return jsonResponse({ ok: false, error: 'invalid_credentials' }, 401);
   };
 
-  if (!user || !user.passwordHash || user.disabledAt) {
+  if (!user || !user.passwordHash) {
     return genericFail();
   }
 
   const passwordOk = await verifyPassword(password, user.passwordHash);
   if (!passwordOk) {
     return genericFail();
+  }
+
+  // Baja de cuenta con recuperación de 30 días (DECISIONES.md bloque 7): la
+  // contraseña correcta ya se ha comprobado, así que reactivar o purgar
+  // aquí es seguro — un intento ajeno nunca llega hasta este punto.
+  if (user.disabledAt) {
+    if (isPastRecoveryWindow(user.disabledAt, new Date())) {
+      await purgeUserData(db, env.DOCUMENTS, user.id);
+      await db.insert(authEvents).values({ id: crypto.randomUUID(), email, event: 'account_purged_past_recovery' });
+      return genericFail();
+    }
+    await db.update(users).set({ disabledAt: null, updatedAt: new Date() }).where(eq(users.id, user.id));
+    await logAudit(db, { actorUserId: user.id, actorEmail: user.email, action: 'account_reactivated', targetType: 'user', targetId: user.id });
   }
 
   if (user.mfaEnabledAt && user.mfaSecretEncrypted) {

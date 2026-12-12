@@ -141,7 +141,21 @@ Detalle completo, decisiones y verificación E2E en `docs/adr/0022-fase8-colabor
 - Verificado: `astro check` y 150 tests del monorepo en verde, E2E real con dos cuentas cubriendo: colaborador invisible hasta activarlo, regla contextual visible/invisible según el tipo de activo, solicitud rechazada por campos vacíos/fuera de whitelist/sin activo-pasivo enlazado (bug detectado y corregido en la propia verificación), snapshot de datos compartidos exacto, aislamiento entre usuarios, máquina de estados completa con rechazo de salto de paso y de cambio tras estado terminal, y atribución de captación de extremo a extremo.
 - **No se declara 100% cerrada**: sin colaborador/acuerdo/código real, sin panel de administración dedicado (gestión por API/D1 directo), página de usuario sin filtrar por activo/pasivo concreto, sin seguimiento de clics de atribución, sin verificación visual en navegador real, migración sin aplicar en remoto. Todo en `docs/known-issues.md`.
 
+## Fase 9 — Administración y lanzamiento (2026-12-12)
+
+Detalle completo, decisiones y verificación E2E en `docs/adr/0023-fase9-administracion-lanzamiento.md`. Resumen:
+
+- CSRF compartido (`isSameOrigin`) aplicado también a `apps/web`, no solo a `apps/admin` como hasta ahora.
+- Baja de cuenta con recuperación de 30 días, reactivación automática al reiniciar sesión dentro del plazo, borrado definitivo inmediato ("opción anticipada") y purga perezosa tras la ventana — sin cron nuevo, mismo criterio que `rate_limit_events`.
+- Auditoría genérica de la aplicación (`audit_log`), conectada a cuentas, feature flags, `ai_settings` y toda la administración de colaboradores de la Fase 8.
+- Feature flags global/usuario (sin "grupo": no existe ese concepto todavía en la aplicación).
+- `GET`/`PATCH /api/v1/admin/ai-settings` cierra el hueco de administración que dejó abierto la Fase 7.
+- PWA instalable: manifest, iconos reales rasterizados del logotipo existente, y un service worker que nunca cachea nada de `/app` ni `/api`.
+- **No se abre el registro público**: el criterio de salida de esta fase lo exige como autorización expresa del propietario, no asumible de un "continúa" genérico — igual que el proveedor de IA real (Fase 7) o un colaborador real (Fase 8).
+- Verificado: `astro check` en verde en `apps/web` y `apps/admin`, 154 tests del monorepo en verde, `astro build` confirma los archivos de la PWA en `dist/client/`, y E2E real cubriendo CSRF, baja/reactivación/purga de cuenta, feature flags, administración de IA y auditoría.
+- **No se declara 100% cerrada**: sin autorización para abrir registro público, sin Cloudflare Access real, sin prueba de restauración de backup remoto, sin revisión legal profesional ni auditoría de seguridad externa, sin panel visual de administración, purga de cuenta perezosa no garantizada por reloj. Todo en `docs/known-issues.md`.
+
 ## Siguiente acción
-Confirmar con el propietario el `git push` de los commits de las fases 1, 2, 3, 4, 6, 7 y 8 (fase 5 saltada explícitamente; regla de la sesión: no se empuja sin un "sí" explícito). Después, decidir si continuar a fase 9 según `fases/09-*.md`.
+Confirmar con el propietario el `git push` de los commits de las fases 1, 2, 3, 4, 6, 7, 8 y 9 (fase 5 saltada explícitamente; regla de la sesión: no se empuja sin un "sí" explícito). Esta fase 9 no cierra el plan maestro por sí sola: antes de cualquier lanzamiento real falta la autorización expresa de registro público, Cloudflare Access configurado de verdad, una prueba real de restauración de backup, y revisión legal y de seguridad profesionales — todas decisiones o recursos del propietario, no de esta sesión.
 
 Actualizar este archivo con fecha, fase, commits, pruebas reales, resultados, bloqueos y siguiente acción. No registrar secretos ni datos personales.

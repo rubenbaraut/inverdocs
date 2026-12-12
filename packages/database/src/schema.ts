@@ -995,3 +995,52 @@ export const collaboratorAttributionCodes = sqliteTable(
   },
   (table) => [uniqueIndex('collaborator_attribution_codes_code_unique').on(table.code)],
 );
+
+// Fase 9 (administración y lanzamiento). DECISIONES.md bloque 7: "feature
+// flags globales/usuario/grupo" — se implementan global y por usuario;
+// "grupo" se deja fuera a propósito (CLAUDE.md: "no introducir complejidad
+// por anticipación") porque todavía no existe ningún concepto de grupo de
+// usuarios en la aplicación al que atar ese alcance.
+export const FEATURE_FLAG_SCOPES = ['global', 'user'] as const;
+export type FeatureFlagScope = (typeof FEATURE_FLAG_SCOPES)[number];
+
+export const featureFlags = sqliteTable(
+  'feature_flags',
+  {
+    id: text('id').primaryKey(),
+    key: text('key').notNull(),
+    scope: text('scope').notNull(), // ver FEATURE_FLAG_SCOPES
+    // null para 'global'; id de usuario para 'user'.
+    scopeId: text('scope_id'),
+    enabled: integer('enabled', { mode: 'boolean' }).notNull().default(false),
+    createdAt: integer('created_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+    updatedAt: integer('updated_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+  },
+  (table) => [uniqueIndex('feature_flags_key_scope_scope_id_unique').on(table.key, table.scope, table.scopeId)],
+);
+
+// Auditoría de la aplicación principal (DECISIONES.md bloque 7: "auditoría
+// de accesos, cambios, administración, consentimientos e IA, minimizada y
+// protegida"), distinta de `admin_audit` (propia del panel de leads
+// anterior): `detail` es siempre texto corto no sensible, nunca una copia
+// del contenido real (ninguna cifra de patrimonio, ningún documento).
+export const auditLog = sqliteTable(
+  'audit_log',
+  {
+    id: text('id').primaryKey(),
+    actorUserId: text('actor_user_id'),
+    actorEmail: text('actor_email').notNull(),
+    action: text('action').notNull(),
+    targetType: text('target_type'),
+    targetId: text('target_id'),
+    detail: text('detail'),
+    createdAt: integer('created_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+  },
+  (table) => [index('audit_log_actor_user_id_idx').on(table.actorUserId), index('audit_log_created_at_idx').on(table.createdAt)],
+);
