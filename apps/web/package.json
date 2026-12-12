@@ -25,6 +25,7 @@
     "@inverdocs/email": "workspace:*",
     "@inverdocs/security": "workspace:*",
     "@inverdocs/auth": "workspace:*",
+    "@inverdocs/wealth": "workspace:*",
     "drizzle-orm": "^0.45.4"
   },
   "devDependencies": {

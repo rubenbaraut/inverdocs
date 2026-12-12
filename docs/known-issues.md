@@ -115,6 +115,16 @@ Tras sustituir la IA de sectores/precios por la de patrimonio/calendario (fase 1
 - **Verificación visual en navegador pendiente**: igual que en fases anteriores, no se ha podido abrir `/login`, `/register` ni `/app/security` en Chrome real en esta sesión — solo se ha probado por HTTP con `curl` contra `astro dev` en Docker con D1/KV locales.
 - **Migración `0003_needy_jamie_braddock.sql` sin aplicar en D1 remoto**: aplicada solo en local; aplicarla en remoto (`wrangler d1 migrations apply inverdocs --remote`) requiere la misma autorización explícita que las migraciones anteriores.
 
+## Fase 3 (patrimonio): pendientes antes de producción real
+
+- **Sin movimientos recurrentes ni generación automática**: cada movimiento se da de alta a mano; la recurrencia y la generación automática de eventos (hipoteca, IBI, dividendos...) pertenecen al calendario (Fase 4), que todavía no existe.
+- **Sin importación/exportación CSV/Excel/JSON**: pertenece a Documentación e IA (Fase 6/7), no a esta fase.
+- **Dashboard configurable mínimo**: el modo privacidad (ocultar importes) sí está implementado y persistido por usuario; no hay todavía reordenación u ocultación individual de widgets (el campo `widgetsJson` existe en el esquema para cuando haga falta, sin UI aún con un solo usuario).
+- **Sin pantalla de rentabilidad por período**: `computeReturn` existe y está probada, pero no hay una vista de 1/3/6/12 meses que la use todavía — necesita el contexto temporal que aporta el calendario (Fase 4).
+- **Sin edición de movimientos ni de valoraciones concretas tras crearlos**: solo alta y archivado; editar nombre/titularidad de un activo ya existente es posible por API (`PATCH`) pero no tiene formulario en la página.
+- **Verificación visual en navegador pendiente**: igual que en fases anteriores, no se ha podido abrir `/app`, `/app/assets`, `/app/liabilities` ni `/app/movements` en Chrome real en esta sesión — solo se ha probado por HTTP con `curl` contra `astro dev` en Docker con D1/KV locales, más la lectura del HTML servido.
+- **Migración `0004_big_penance.sql` sin aplicar en D1 remoto**: aplicada solo en local; aplicarla en remoto requiere la misma autorización explícita que las migraciones anteriores.
+
 ## Marca "InverDocs": disponibilidad no verificada
 
 No se ha comprobado registro de marca (OEPM/EUIPO) ni colisión con marcas de terceros para el nombre "InverDocs" ni para el monograma. Esto es una decisión de negocio/legal del propietario, fuera del alcance del checkpoint de diseño de Fase 2 — no afirmar en ningún sitio que la marca está "libre" o "comprobada".

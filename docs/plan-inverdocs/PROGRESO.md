@@ -5,7 +5,8 @@
 | 0 — Auditoría | Hecho (2026-12-11) | ver Hallazgos verificados; sin commit de código, solo este documento |
 | 1 — Landing y demo | Hecho (2026-12-11) | ver "Fase 1" abajo; commit local pendiente de push |
 | 2 — Autenticación | Hecho con pendientes documentados (2026-12-11) | ver "Fase 2" abajo y `docs/adr/0017-fase2-autenticacion.md`; commit local pendiente de push |
-| 3–9 | Pendiente | — |
+| 3 — Patrimonio | Hecho con pendientes documentados (2026-12-12) | ver "Fase 3" abajo y `docs/adr/0018-fase3-patrimonio.md`; commit local pendiente de push |
+| 4–9 | Pendiente | — |
 
 ## Hallazgos verificados (2026-12-11)
 
@@ -72,7 +73,18 @@ Detalle completo, decisiones y verificación E2E en `docs/adr/0017-fase2-autenti
 - Verificado: typecheck/lint/test en verde, build Docker completo, E2E real por `curl` contra `astro dev` con D1/KV locales (registro, verificación, login con/sin MFA, acceso cruzado negativo, límite de tasa, bloqueo de desactivación de MFA para el propietario).
 - **No se declara 100% cerrada**: faltan credenciales de Google OAuth (bloqueo externo, no técnico), panel de allowlist (correspondiente a la Fase 6, no anticipado), QR de MFA, verificación visual en navegador, y aplicar la migración en D1 remoto. Todo en `docs/known-issues.md`.
 
+## Fase 3 — Patrimonio (2026-12-12)
+
+Detalle completo, decisiones de esquema y verificación E2E en `docs/adr/0018-fase3-patrimonio.md`. Resumen:
+
+- Modelo relacional nuevo sobre D1 (no el blob JSON por fecha de Invertools): activos/pasivos persistentes con titularidad en milésimas, histórico híbrido por filas de solo-inserción (auditable), movimientos con tipos que distinguen cashflow real (ingreso/gasto) de capital propio (transferencia/aportación/retirada), cuota de hipoteca con split amortización/interés validado.
+- Nuevo paquete `packages/wealth` (28 tests): aritmética monetaria en céntimos con redondeo determinista, resolución de histórico híbrido, cálculo de patrimonio neto y clasificación de cashflow — funciones puras, sin D1 ni Workers.
+- Nuevas tablas D1 (migración `0004`, aplicada en local, no en remoto) y endpoints `/api/v1/wealth/*` con aislamiento por usuario.
+- Páginas nuevas en los 7 idiomas: `/app` (dashboard real con donut SVG y modo privacidad), `/app/assets`, `/app/liabilities`, `/app/movements`.
+- Verificado: typecheck/lint/test en verde, build Docker completo, E2E real por `curl` contra `astro dev` con D1/KV locales — incluida la paridad funcional pedida por el criterio de salida: transferencias y aportaciones nunca cuentan como ingreso/gasto, titularidad parcial de activo y pasivo sin doble cómputo de deuda, histórico retroactivo sin alterar el valor actual, redondeo determinista, y aislamiento negativo entre dos usuarios de prueba.
+- **No se declara 100% cerrada**: faltan movimientos recurrentes (dependen del calendario, Fase 4), importación/exportación (Fase 6/7), reordenación de widgets del dashboard, vista de rentabilidad por período, edición de movimientos/valoraciones ya creados, verificación visual en navegador real, y aplicar la migración en D1 remoto. Todo en `docs/known-issues.md`.
+
 ## Siguiente acción
-Confirmar con el propietario el `git push` de los commits de las fases 1 y 2 (regla de la sesión: no se empuja sin un "sí" explícito). Después, iniciar fase 3 (patrimonio) según `fases/03-patrimonio.md`, adaptando el modelo conceptual de `net_worth_*` de Invertools a tablas D1/Drizzle nuevas.
+Confirmar con el propietario el `git push` de los commits de las fases 1, 2 y 3 (regla de la sesión: no se empuja sin un "sí" explícito). Después, iniciar fase 4 (calendario) según `fases/04-calendario.md`.
 
 Actualizar este archivo con fecha, fase, commits, pruebas reales, resultados, bloqueos y siguiente acción. No registrar secretos ni datos personales.

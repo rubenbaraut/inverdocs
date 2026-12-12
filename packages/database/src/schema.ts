@@ -303,3 +303,178 @@ export const authEvents = sqliteTable(
   },
   (table) => [index('auth_events_user_id_idx').on(table.userId), index('auth_events_email_idx').on(table.email)],
 );
+
+// Fase 3 — Patrimonio. Modelo relacional nuevo sobre D1 (no se reutiliza el
+// motor de Invertools, que persiste activos/pasivos como un blob JSON por
+// fecha de captura; aquí cada activo/pasivo es una entidad persistente con
+// historial propio, requerido por DECISIONES.md bloque 2: "fichas con
+// valoración, histórico, movimientos" y "porcentaje de titularidad". Solo
+// EUR (sin motor multidivisa); todos los importes en céntimos (entero) para
+// evitar errores de redondeo de coma flotante.
+export const ASSET_TYPES = [
+  'inmueble',
+  'cuenta',
+  'efectivo',
+  'fondo',
+  'etf',
+  'acciones',
+  'cripto',
+  'deposito',
+  'pension',
+  'participacion_empresarial',
+  'otro',
+] as const;
+export type AssetType = (typeof ASSET_TYPES)[number];
+
+export const LIABILITY_TYPES = ['hipoteca', 'prestamo', 'otro'] as const;
+export type LiabilityType = (typeof LIABILITY_TYPES)[number];
+
+export const assets = sqliteTable(
+  'assets',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    type: text('type').notNull(), // ver ASSET_TYPES
+    // Titularidad en milésimas (0-1000 = 0-100.0%), entero para precisión
+    // exacta; evita el problema de doble cómputo de valor/deuda del PLAN.md.
+    ownershipPermille: integer('ownership_permille').notNull().default(1000),
+    notes: text('notes'),
+    archivedAt: integer('archived_at', { mode: 'timestamp_ms' }),
+    createdAt: integer('created_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+    updatedAt: integer('updated_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+  },
+  (table) => [index('assets_user_id_idx').on(table.userId)],
+);
+
+// Histórico híbrido (DECISIONES.md bloque 2): filas de solo-inserción
+// (nunca se borran ni se sobrescriben) con `asOfDate` (fecha efectiva del
+// valor, puede ser retroactiva) y `enteredAt` (cuándo se registró el dato) —
+// la diferencia entre ambas es la propia auditoría de ediciones
+// retroactivas, sin necesidad de una tabla de auditoría separada.
+export const assetValuations = sqliteTable(
+  'asset_valuations',
+  {
+    id: text('id').primaryKey(),
+    assetId: text('asset_id')
+      .notNull()
+      .references(() => assets.id, { onDelete: 'cascade' }),
+    valueCents: integer('value_cents').notNull(),
+    asOfDate: text('as_of_date').notNull(), // 'YYYY-MM-DD'
+    source: text('source').notNull().default('manual'), // 'manual' | 'snapshot'
+    note: text('note'),
+    enteredAt: integer('entered_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+  },
+  (table) => [
+    index('asset_valuations_asset_id_idx').on(table.assetId),
+    index('asset_valuations_as_of_idx').on(table.assetId, table.asOfDate),
+  ],
+);
+
+export const liabilities = sqliteTable(
+  'liabilities',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    type: text('type').notNull(), // ver LIABILITY_TYPES
+    ownershipPermille: integer('ownership_permille').notNull().default(1000),
+    linkedAssetId: text('linked_asset_id').references(() => assets.id, { onDelete: 'set null' }), // ej. hipoteca de un inmueble
+    notes: text('notes'),
+    archivedAt: integer('archived_at', { mode: 'timestamp_ms' }),
+    createdAt: integer('created_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+    updatedAt: integer('updated_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+  },
+  (table) => [index('liabilities_user_id_idx').on(table.userId)],
+);
+
+export const liabilityValuations = sqliteTable(
+  'liability_valuations',
+  {
+    id: text('id').primaryKey(),
+    liabilityId: text('liability_id')
+      .notNull()
+      .references(() => liabilities.id, { onDelete: 'cascade' }),
+    // Saldo pendiente (siempre positivo) a la fecha indicada.
+    valueCents: integer('value_cents').notNull(),
+    asOfDate: text('as_of_date').notNull(),
+    source: text('source').notNull().default('manual'),
+    note: text('note'),
+    enteredAt: integer('entered_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+  },
+  (table) => [
+    index('liability_valuations_liability_id_idx').on(table.liabilityId),
+    index('liability_valuations_as_of_idx').on(table.liabilityId, table.asOfDate),
+  ],
+);
+
+// Movimientos: ledger de transacciones. Las transferencias y aportaciones
+// propias NO son ingreso/gasto (DECISIONES.md bloque 2); se distinguen por
+// `type` y se excluyen explícitamente del cashflow en packages/wealth.
+export const MOVEMENT_TYPES = [
+  'income', // alquiler, dividendo, nómina ahorrada, etc. (ver `category`)
+  'expense', // gasto corriente, IBI, comunidad, interés de hipoteca...
+  'transfer', // movimiento entre activos propios: no es ingreso ni gasto
+  'contribution', // aportación de dinero externo a un activo: no es rentabilidad
+  'withdrawal', // retirada de dinero de un activo hacia fuera del patrimonio
+  'mortgage_payment', // cuota de hipoteca: se divide en amortización + interés
+] as const;
+export type MovementType = (typeof MOVEMENT_TYPES)[number];
+
+export const movements = sqliteTable(
+  'movements',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    type: text('type').notNull(), // ver MOVEMENT_TYPES
+    date: text('date').notNull(), // 'YYYY-MM-DD'
+    amountCents: integer('amount_cents').notNull(), // positivo siempre; el signo lo da `type`
+    assetId: text('asset_id').references(() => assets.id, { onDelete: 'set null' }),
+    liabilityId: text('liability_id').references(() => liabilities.id, { onDelete: 'set null' }),
+    // Solo para type='transfer': activo de destino (assetId es el origen).
+    transferToAssetId: text('transfer_to_asset_id').references(() => assets.id, { onDelete: 'set null' }),
+    // Solo para type='mortgage_payment': split amortización/interés; su suma
+    // debe igualar amountCents (verificado en packages/wealth, no en D1).
+    principalCents: integer('principal_cents'),
+    interestCents: integer('interest_cents'),
+    category: text('category'), // etiqueta libre: 'alquiler', 'ibi', 'nómina', ...
+    note: text('note'),
+    createdAt: integer('created_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+  },
+  (table) => [index('movements_user_id_idx').on(table.userId), index('movements_date_idx').on(table.userId, table.date)],
+);
+
+// Preferencias del panel de patrimonio: modo privacidad y qué widgets se
+// muestran/orden — "dashboard configurable" (fases/03-patrimonio.md). Una
+// fila por usuario; se crea perezosamente con valores por defecto.
+export const dashboardPreferences = sqliteTable('dashboard_preferences', {
+  userId: text('user_id')
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  privacyMode: integer('privacy_mode', { mode: 'boolean' }).notNull().default(false),
+  // JSON: { widgetId: { visible: boolean, order: number } }
+  widgetsJson: text('widgets_json'),
+  updatedAt: integer('updated_at', { mode: 'timestamp_ms' })
+    .notNull()
+    .default(sql`(unixepoch('subsec') * 1000)`),
+});

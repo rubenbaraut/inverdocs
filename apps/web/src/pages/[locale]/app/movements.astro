@@ -1,0 +1,218 @@
+---
+import '../../../styles/global.css';
+import { createDb, users, movements, assets, MOVEMENT_TYPES } from '@inverdocs/database';
+import { and, eq, isNull, desc } from 'drizzle-orm';
+import { env } from 'cloudflare:workers';
+import { localePath, dictionaries, isLocale, type Locale } from '@inverdocs/i18n';
+import { getCurrentSession } from '../../../lib/auth';
+
+export const prerender = false;
+
+const { locale: rawLocale } = Astro.params as { locale: string };
+const locale: Locale = isLocale(rawLocale) ? rawLocale : 'ca';
+const dict = dictionaries[locale];
+const a = dict.auth.app;
+const w = dict.wealth;
+
+const session = await getCurrentSession(Astro.request);
+if (!session) {
+  return Astro.redirect(`/${locale}/login`, 302);
+}
+
+const db = createDb(env.DB);
+if (session.role === 'owner') {
+  const rows = await db.select({ mfaEnabledAt: users.mfaEnabledAt }).from(users).where(eq(users.id, session.userId)).limit(1);
+  if (!rows[0]?.mfaEnabledAt) {
+    return Astro.redirect(`/${locale}/app/security?required=1`, 302);
+  }
+}
+
+const movementRows = await db
+  .select()
+  .from(movements)
+  .where(eq(movements.userId, session.userId))
+  .orderBy(desc(movements.date))
+  .limit(50);
+
+const assetOptions = await db
+  .select({ id: assets.id, name: assets.name })
+  .from(assets)
+  .where(and(eq(assets.userId, session.userId), isNull(assets.archivedAt)));
+
+const formatEuro = (cents: number) => (cents / 100).toLocaleString(locale === 'en' ? 'en-GB' : locale, { style: 'currency', currency: 'EUR' });
+const today = new Date().toISOString().slice(0, 10);
+const assetNameById = new Map(assetOptions.map((a) => [a.id, a.name]));
+---
+
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>inverdocs — {w.movements.title}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body class="min-h-screen bg-warm text-text">
+    <header class="flex items-center justify-between border-b border-border px-6 py-4">
+      <a href={localePath(locale, 'home')} class="flex items-center gap-2.5">
+        <svg viewBox="0 0 64 64" class="h-7 w-7" role="img" aria-label="InverDocs">
+          <rect x="1" y="1" width="62" height="62" rx="16" fill="#12372A" />
+          <rect x="18" y="26" width="7" height="22" rx="3.5" fill="#F7F8F3" />
+          <rect x="18" y="15" width="7" height="7" rx="2" fill="#F7F8F3" />
+          <path d="M30 26h8a10 10 0 0 1 0 22h-8z" fill="#F7F8F3" />
+        </svg>
+        <span class="text-lg font-semibold">inverdocs</span>
+      </a>
+      <nav class="flex items-center gap-4 text-sm">
+        <a href={`/${locale}/app`} class="text-text-muted hover:text-text">{w.nav.dashboard}</a>
+        <a href={`/${locale}/app/assets`} class="text-text-muted hover:text-text">{w.nav.assets}</a>
+        <a href={`/${locale}/app/liabilities`} class="text-text-muted hover:text-text">{w.nav.liabilities}</a>
+        <button id="logout-btn" type="button" class="btn btn-secondary">{a.logout}</button>
+      </nav>
+    </header>
+
+    <main class="mx-auto max-w-3xl px-6 py-12">
+      <h1 class="text-section-title">{w.movements.title}</h1>
+      <p class="mt-2 text-sm text-text-muted">{w.movements.intro}</p>
+
+      <ul class="mt-8 flex flex-col gap-2">
+        {
+          movementRows.map((m) => (
+            <li class="flex items-center justify-between rounded-lg border border-border bg-surface p-3 text-sm">
+              <div>
+                <p class="font-medium">{w.movementTypes[m.type as keyof typeof w.movementTypes] ?? m.type}</p>
+                <p class="text-xs text-text-muted">
+                  {m.date} {m.assetId && assetNameById.has(m.assetId) ? `· ${assetNameById.get(m.assetId)}` : ''} {m.category ? `· ${m.category}` : ''}
+                </p>
+              </div>
+              <p class="font-semibold">{formatEuro(m.amountCents)}</p>
+            </li>
+          ))
+        }
+      </ul>
+      {movementRows.length === 0 && <p class="mt-4 text-sm text-text-muted">{w.movements.emptyState}</p>}
+
+      <form id="movement-form" class="mt-10 flex flex-col gap-3 rounded-lg border border-border bg-surface p-6">
+        <h2 class="text-sm font-semibold">{w.movements.addButton}</h2>
+
+        <label class="text-sm" for="movement-type">{w.movements.typeLabel}</label>
+        <select id="movement-type" class="rounded-md border border-border-strong bg-surface px-3 py-2">
+          {MOVEMENT_TYPES.map((t) => (
+            <option value={t}>{w.movementTypes[t as keyof typeof w.movementTypes]}</option>
+          ))}
+        </select>
+
+        <label class="text-sm" for="movement-amount">{w.movements.amountLabel}</label>
+        <input id="movement-amount" type="number" min="0" step="0.01" required class="rounded-md border border-border-strong bg-surface px-3 py-2" />
+
+        <div id="mortgage-split-fields" class="hidden flex-col gap-3">
+          <label class="text-sm" for="movement-principal">{w.movements.principalLabel}</label>
+          <input id="movement-principal" type="number" min="0" step="0.01" class="rounded-md border border-border-strong bg-surface px-3 py-2" />
+          <label class="text-sm" for="movement-interest">{w.movements.interestLabel}</label>
+          <input id="movement-interest" type="number" min="0" step="0.01" class="rounded-md border border-border-strong bg-surface px-3 py-2" />
+        </div>
+
+        <label class="text-sm" for="movement-date">{w.movements.dateLabel}</label>
+        <input id="movement-date" type="date" value={today} max={today} class="rounded-md border border-border-strong bg-surface px-3 py-2" />
+
+        <label class="text-sm" for="movement-asset">{w.movements.assetLabel}</label>
+        <select id="movement-asset" class="rounded-md border border-border-strong bg-surface px-3 py-2">
+          <option value="">{w.movements.assetNone}</option>
+          {assetOptions.map((a) => (
+            <option value={a.id}>{a.name}</option>
+          ))}
+        </select>
+
+        <div id="transfer-target-field" class="hidden flex-col gap-2">
+          <label class="text-sm" for="movement-transfer-target">{w.movements.assetLabel}</label>
+          <select id="movement-transfer-target" class="rounded-md border border-border-strong bg-surface px-3 py-2">
+            <option value="">{w.movements.assetNone}</option>
+            {assetOptions.map((a) => (
+              <option value={a.id}>{a.name}</option>
+            ))}
+          </select>
+        </div>
+
+        <label class="text-sm" for="movement-category">{w.movements.categoryLabel}</label>
+        <input id="movement-category" class="rounded-md border border-border-strong bg-surface px-3 py-2" />
+
+        <label class="text-sm" for="movement-note">{w.movements.noteLabel}</label>
+        <input id="movement-note" class="rounded-md border border-border-strong bg-surface px-3 py-2" />
+
+        <button type="submit" class="btn btn-primary">{w.common.save}</button>
+        <p id="movement-form-error" class="hidden text-sm text-error"></p>
+      </form>
+    </main>
+
+    <script define:vars={{ loginHref: localePath(locale, 'login'), errorGeneric: w.common.errorGeneric, errorMortgageSplit: w.movements.errorMortgageSplit }}>
+      document.getElementById('logout-btn')?.addEventListener('click', async () => {
+        try {
+          await fetch('/api/v1/auth/logout', { method: 'POST' });
+        } finally {
+          window.location.href = loginHref;
+        }
+      });
+
+      const typeSelect = document.getElementById('movement-type');
+      const mortgageFields = document.getElementById('mortgage-split-fields');
+      const transferField = document.getElementById('transfer-target-field');
+      const syncVisibility = () => {
+        mortgageFields.classList.toggle('hidden', typeSelect.value !== 'mortgage_payment');
+        mortgageFields.classList.toggle('flex', typeSelect.value === 'mortgage_payment');
+        transferField.classList.toggle('hidden', typeSelect.value !== 'transfer');
+        transferField.classList.toggle('flex', typeSelect.value === 'transfer');
+      };
+      typeSelect?.addEventListener('change', syncVisibility);
+      syncVisibility();
+
+      document.getElementById('movement-form')?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const errorEl = document.getElementById('movement-form-error');
+        errorEl.hidden = true;
+
+        const type = typeSelect.value;
+        const amountEuros = parseFloat(document.getElementById('movement-amount').value || '0');
+        const amountCents = Math.round(amountEuros * 100);
+        const date = document.getElementById('movement-date').value;
+        const assetId = document.getElementById('movement-asset').value || undefined;
+        const category = document.getElementById('movement-category').value || undefined;
+        const note = document.getElementById('movement-note').value || undefined;
+
+        const body = { type, amountCents, date, assetId, category, note };
+
+        if (type === 'transfer') {
+          body.transferToAssetId = document.getElementById('movement-transfer-target').value || undefined;
+        }
+        if (type === 'mortgage_payment') {
+          const principalEuros = parseFloat(document.getElementById('movement-principal').value || '0');
+          const interestEuros = parseFloat(document.getElementById('movement-interest').value || '0');
+          body.principalCents = Math.round(principalEuros * 100);
+          body.interestCents = Math.round(interestEuros * 100);
+          if (body.principalCents + body.interestCents !== amountCents) {
+            errorEl.textContent = errorMortgageSplit;
+            errorEl.hidden = false;
+            return;
+          }
+        }
+
+        try {
+          const res = await fetch('/api/v1/wealth/movements', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+          });
+          const data = await res.json();
+          if (data.ok) {
+            window.location.reload();
+          } else {
+            errorEl.textContent = errorGeneric;
+            errorEl.hidden = false;
+          }
+        } catch {
+          errorEl.textContent = errorGeneric;
+          errorEl.hidden = false;
+        }
+      });
+    </script>
+  </body>
+</html>

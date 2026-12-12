@@ -1,10 +1,12 @@
 ---
 import '../../../styles/global.css';
-import { createDb, users } from '@inverdocs/database';
-import { eq } from 'drizzle-orm';
+import { createDb, users, assets, assetValuations, liabilities, liabilityValuations, dashboardPreferences } from '@inverdocs/database';
+import { computeNetWorth, currentValue, type AssetSnapshot, type LiabilitySnapshot } from '@inverdocs/wealth';
+import { and, eq, isNull } from 'drizzle-orm';
 import { env } from 'cloudflare:workers';
 import { localePath, dictionaries, isLocale, type Locale } from '@inverdocs/i18n';
 import { getCurrentSession } from '../../../lib/auth';
+import { renderDonutChart, CHART_COLORS } from '../../../lib/donut';
 
 // Área privada: nunca estática (depende de la cookie de sesión).
 export const prerender = false;
@@ -13,6 +15,7 @@ const { locale: rawLocale } = Astro.params as { locale: string };
 const locale: Locale = isLocale(rawLocale) ? rawLocale : 'ca';
 const dict = dictionaries[locale];
 const a = dict.auth.app;
+const w = dict.wealth;
 
 const session = await getCurrentSession(Astro.request);
 if (!session) {
@@ -22,15 +25,67 @@ if (!session) {
 // MFA obligatorio para el propietario (DECISIONES.md bloque 1): si todavía
 // no lo tiene activo, se le fuerza a la pantalla de seguridad antes de ver
 // nada más del área privada.
-let mfaEnabled = true;
+const db = createDb(env.DB);
 if (session.role === 'owner') {
-  const db = createDb(env.DB);
   const rows = await db.select({ mfaEnabledAt: users.mfaEnabledAt }).from(users).where(eq(users.id, session.userId)).limit(1);
-  mfaEnabled = Boolean(rows[0]?.mfaEnabledAt);
+  const mfaEnabled = Boolean(rows[0]?.mfaEnabledAt);
   if (!mfaEnabled) {
     return Astro.redirect(`/${locale}/app/security?required=1`, 302);
   }
 }
+
+const assetRows = await db
+  .select()
+  .from(assets)
+  .where(and(eq(assets.userId, session.userId), isNull(assets.archivedAt)));
+const liabilityRows = await db
+  .select()
+  .from(liabilities)
+  .where(and(eq(liabilities.userId, session.userId), isNull(liabilities.archivedAt)));
+
+const assetSnapshots: AssetSnapshot[] = [];
+for (const asset of assetRows) {
+  const valuationRows = await db
+    .select({ valueCents: assetValuations.valueCents, asOfDate: assetValuations.asOfDate, enteredAt: assetValuations.enteredAt })
+    .from(assetValuations)
+    .where(eq(assetValuations.assetId, asset.id));
+  const value = currentValue(valuationRows.map((v) => ({ ...v, enteredAt: v.enteredAt.getTime() })));
+  if (value !== null) {
+    assetSnapshots.push({ id: asset.id, type: asset.type as AssetSnapshot['type'], ownershipPermille: asset.ownershipPermille, valueCents: value });
+  }
+}
+
+const liabilitySnapshots: LiabilitySnapshot[] = [];
+for (const liability of liabilityRows) {
+  const valuationRows = await db
+    .select({ valueCents: liabilityValuations.valueCents, asOfDate: liabilityValuations.asOfDate, enteredAt: liabilityValuations.enteredAt })
+    .from(liabilityValuations)
+    .where(eq(liabilityValuations.liabilityId, liability.id));
+  const value = currentValue(valuationRows.map((v) => ({ ...v, enteredAt: v.enteredAt.getTime() })));
+  if (value !== null) {
+    liabilitySnapshots.push({ id: liability.id, type: liability.type as LiabilitySnapshot['type'], ownershipPermille: liability.ownershipPermille, valueCents: value });
+  }
+}
+
+const netWorth = computeNetWorth(assetSnapshots, liabilitySnapshots);
+
+const prefRows = await db.select().from(dashboardPreferences).where(eq(dashboardPreferences.userId, session.userId)).limit(1);
+const privacyMode = prefRows[0]?.privacyMode ?? false;
+
+const hasData = assetRows.length > 0 || liabilityRows.length > 0;
+
+const formatEuro = (cents: number) => (cents / 100).toLocaleString(locale === 'en' ? 'en-GB' : locale, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+
+const assetSegments = Object.entries(netWorth.assetsByType).map(([type, valueCents], i) => ({
+  label: w.assetTypes[type as keyof typeof w.assetTypes] ?? type,
+  valueCents,
+  color: CHART_COLORS[i % CHART_COLORS.length],
+}));
+const liabilitySegments = Object.entries(netWorth.liabilitiesByType).map(([type, valueCents], i) => ({
+  label: w.liabilityTypes[type as keyof typeof w.liabilityTypes] ?? type,
+  valueCents,
+  color: CHART_COLORS[i % CHART_COLORS.length],
+}));
 ---
 
 <html lang={locale}>
@@ -38,7 +93,7 @@ if (session.role === 'owner') {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>inverdocs — {a.welcomeTitle}</title>
+    <title>inverdocs — {w.dashboard.title}</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
   <body class="min-h-screen bg-warm text-text">
@@ -53,22 +108,120 @@ if (session.role === 'owner') {
         <span class="text-lg font-semibold">inverdocs</span>
       </a>
       <nav class="flex items-center gap-4 text-sm">
+        <a href={`/${locale}/app/assets`} class="text-text-muted hover:text-text">{w.nav.assets}</a>
+        <a href={`/${locale}/app/liabilities`} class="text-text-muted hover:text-text">{w.nav.liabilities}</a>
+        <a href={`/${locale}/app/movements`} class="text-text-muted hover:text-text">{w.nav.movements}</a>
         <a href={`/${locale}/app/security`} class="text-text-muted hover:text-text">{a.securityLink}</a>
         <button id="logout-btn" type="button" class="btn btn-secondary">{a.logout}</button>
       </nav>
     </header>
 
-    <main class="mx-auto max-w-2xl px-6 py-16 text-center">
-      <h1 class="text-section-title">{a.welcomeTitle}</h1>
-      <p class="mt-4 text-text-muted">{a.placeholderBody}</p>
+    <main class="mx-auto max-w-4xl px-6 py-12">
+      <div class="flex items-center justify-between gap-4">
+        <h1 class="text-section-title">{w.dashboard.title}</h1>
+        <button id="privacy-toggle" type="button" class="btn btn-secondary btn-sm" data-privacy={String(privacyMode)}>
+          {privacyMode ? w.common.privacyShow : w.common.privacyHide}
+        </button>
+      </div>
+
+      {
+        !hasData && (
+          <div class="mt-8 rounded-lg border border-border bg-surface p-6 text-sm text-text-muted">
+            {w.dashboard.emptyState}
+          </div>
+        )
+      }
+
+      <div class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div class="rounded-lg border border-border bg-surface p-5">
+          <p class="text-xs font-semibold text-text-muted">{w.dashboard.netWorthLabel}</p>
+          <p class="mt-2 text-2xl font-bold text-ink" data-amount data-value={netWorth.netWorthCents}>
+            {privacyMode ? w.common.hiddenValue : formatEuro(netWorth.netWorthCents)}
+          </p>
+        </div>
+        <div class="rounded-lg border border-border bg-surface p-5">
+          <p class="text-xs font-semibold text-text-muted">{w.dashboard.totalAssetsLabel}</p>
+          <p class="mt-2 text-2xl font-bold" data-amount data-value={netWorth.totalAssetsCents}>
+            {privacyMode ? w.common.hiddenValue : formatEuro(netWorth.totalAssetsCents)}
+          </p>
+        </div>
+        <div class="rounded-lg border border-border bg-surface p-5">
+          <p class="text-xs font-semibold text-text-muted">{w.dashboard.totalLiabilitiesLabel}</p>
+          <p class="mt-2 text-2xl font-bold" data-amount data-value={netWorth.totalLiabilitiesCents}>
+            {privacyMode ? w.common.hiddenValue : formatEuro(netWorth.totalLiabilitiesCents)}
+          </p>
+        </div>
+      </div>
+
+      {
+        hasData && (
+          <div class="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
+            <div class="rounded-lg border border-border bg-surface p-5">
+              <p class="text-sm font-semibold">{w.dashboard.assetsBreakdownTitle}</p>
+              <div class="mt-4 flex items-center gap-4" set:html={renderDonutChart(assetSegments)} />
+              <ul class="mt-4 space-y-1 text-xs text-text-muted">
+                {assetSegments.map((s) => (
+                  <li class="flex items-center gap-2">
+                    <span class="h-2 w-2 rounded-full" style={`background-color:${s.color}`} />
+                    {s.label}
+                  </li>
+                ))}
+              </ul>
+              <a href={`/${locale}/app/assets`} class="mt-4 inline-block link-accent text-sm">{w.dashboard.manageAssetsLink}</a>
+            </div>
+            <div class="rounded-lg border border-border bg-surface p-5">
+              <p class="text-sm font-semibold">{w.dashboard.liabilitiesBreakdownTitle}</p>
+              <div class="mt-4 flex items-center gap-4" set:html={renderDonutChart(liabilitySegments)} />
+              <ul class="mt-4 space-y-1 text-xs text-text-muted">
+                {liabilitySegments.map((s) => (
+                  <li class="flex items-center gap-2">
+                    <span class="h-2 w-2 rounded-full" style={`background-color:${s.color}`} />
+                    {s.label}
+                  </li>
+                ))}
+              </ul>
+              <a href={`/${locale}/app/liabilities`} class="mt-4 inline-block link-accent text-sm">{w.dashboard.manageLiabilitiesLink}</a>
+            </div>
+          </div>
+        )
+      }
+
+      <div class="mt-6">
+        <a href={`/${locale}/app/movements`} class="link-accent text-sm">{w.dashboard.manageMovementsLink}</a>
+      </div>
     </main>
 
-    <script define:vars={{ loginHref: localePath(locale, 'login') }}>
+    <script define:vars={{ loginHref: localePath(locale, 'login'), hiddenValue: w.common.hiddenValue, showLabel: w.common.privacyShow, hideLabel: w.common.privacyHide }}>
       document.getElementById('logout-btn')?.addEventListener('click', async () => {
         try {
           await fetch('/api/v1/auth/logout', { method: 'POST' });
         } finally {
           window.location.href = loginHref;
+        }
+      });
+
+      const toggle = document.getElementById('privacy-toggle');
+      toggle?.addEventListener('click', async () => {
+        const current = toggle.dataset.privacy === 'true';
+        const next = !current;
+        toggle.dataset.privacy = String(next);
+        toggle.textContent = next ? showLabel : hideLabel;
+        document.querySelectorAll('[data-amount]').forEach((el) => {
+          if (next) {
+            el.dataset.realText = el.textContent ?? '';
+            el.textContent = hiddenValue;
+          } else if (el.dataset.realText) {
+            el.textContent = el.dataset.realText;
+          }
+        });
+        try {
+          await fetch('/api/v1/wealth/dashboard/preferences', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ privacyMode: next }),
+          });
+        } catch {
+          // Modo privacidad es solo preferencia de UI: un fallo de red no bloquea nada.
         }
       });
     </script>

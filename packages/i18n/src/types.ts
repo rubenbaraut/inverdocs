@@ -298,6 +298,85 @@ export interface Dictionary {
     };
   };
 
+  wealth: {
+    nav: { dashboard: string; assets: string; liabilities: string; movements: string };
+    common: {
+      privacyShow: string;
+      privacyHide: string;
+      hiddenValue: string;
+      save: string;
+      cancel: string;
+      add: string;
+      archive: string;
+      errorGeneric: string;
+      errorInvalidAmount: string;
+      today: string;
+    };
+    dashboard: {
+      title: string;
+      netWorthLabel: string;
+      totalAssetsLabel: string;
+      totalLiabilitiesLabel: string;
+      debtRatioLabel: string;
+      emptyState: string;
+      assetsBreakdownTitle: string;
+      liabilitiesBreakdownTitle: string;
+      manageAssetsLink: string;
+      manageLiabilitiesLink: string;
+      manageMovementsLink: string;
+    };
+    assetTypes: Record<
+      'inmueble' | 'cuenta' | 'efectivo' | 'fondo' | 'etf' | 'acciones' | 'cripto' | 'deposito' | 'pension' | 'participacion_empresarial' | 'otro',
+      string
+    >;
+    liabilityTypes: Record<'hipoteca' | 'prestamo' | 'otro', string>;
+    assets: {
+      title: string;
+      intro: string;
+      addButton: string;
+      nameLabel: string;
+      typeLabel: string;
+      ownershipLabel: string;
+      valueLabel: string;
+      currentValueLabel: string;
+      emptyState: string;
+      archiveConfirm: string;
+      updateValueButton: string;
+      valueDateLabel: string;
+    };
+    liabilities: {
+      title: string;
+      intro: string;
+      addButton: string;
+      nameLabel: string;
+      typeLabel: string;
+      ownershipLabel: string;
+      valueLabel: string;
+      currentValueLabel: string;
+      emptyState: string;
+      archiveConfirm: string;
+      updateValueButton: string;
+      valueDateLabel: string;
+    };
+    movements: {
+      title: string;
+      intro: string;
+      addButton: string;
+      typeLabel: string;
+      amountLabel: string;
+      dateLabel: string;
+      assetLabel: string;
+      assetNone: string;
+      categoryLabel: string;
+      noteLabel: string;
+      principalLabel: string;
+      interestLabel: string;
+      emptyState: string;
+      errorMortgageSplit: string;
+    };
+    movementTypes: Record<'income' | 'expense' | 'transfer' | 'contribution' | 'withdrawal' | 'mortgage_payment', string>;
+  };
+
   /** Visible en las páginas legales mientras LEGAL_IDENTITY_COMPLETE sea false (packages/i18n/src/legal.ts). */
   legalDraftNotice: string;
 

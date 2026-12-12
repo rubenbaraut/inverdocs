@@ -1,0 +1,186 @@
+---
+import '../../../styles/global.css';
+import { createDb, users, liabilities, liabilityValuations, LIABILITY_TYPES } from '@inverdocs/database';
+import { currentValue } from '@inverdocs/wealth';
+import { and, eq, isNull } from 'drizzle-orm';
+import { env } from 'cloudflare:workers';
+import { localePath, dictionaries, isLocale, type Locale } from '@inverdocs/i18n';
+import { getCurrentSession } from '../../../lib/auth';
+
+export const prerender = false;
+
+const { locale: rawLocale } = Astro.params as { locale: string };
+const locale: Locale = isLocale(rawLocale) ? rawLocale : 'ca';
+const dict = dictionaries[locale];
+const a = dict.auth.app;
+const w = dict.wealth;
+
+const session = await getCurrentSession(Astro.request);
+if (!session) {
+  return Astro.redirect(`/${locale}/login`, 302);
+}
+
+const db = createDb(env.DB);
+if (session.role === 'owner') {
+  const rows = await db.select({ mfaEnabledAt: users.mfaEnabledAt }).from(users).where(eq(users.id, session.userId)).limit(1);
+  if (!rows[0]?.mfaEnabledAt) {
+    return Astro.redirect(`/${locale}/app/security?required=1`, 302);
+  }
+}
+
+const liabilityRows = await db
+  .select()
+  .from(liabilities)
+  .where(and(eq(liabilities.userId, session.userId), isNull(liabilities.archivedAt)));
+
+const liabilityList = await Promise.all(
+  liabilityRows.map(async (liability) => {
+    const valuationRows = await db
+      .select({ valueCents: liabilityValuations.valueCents, asOfDate: liabilityValuations.asOfDate, enteredAt: liabilityValuations.enteredAt })
+      .from(liabilityValuations)
+      .where(eq(liabilityValuations.liabilityId, liability.id));
+    const value = currentValue(valuationRows.map((v) => ({ ...v, enteredAt: v.enteredAt.getTime() })));
+    return { ...liability, currentValueCents: value };
+  }),
+);
+
+const formatEuro = (cents: number) => (cents / 100).toLocaleString(locale === 'en' ? 'en-GB' : locale, { style: 'currency', currency: 'EUR' });
+const today = new Date().toISOString().slice(0, 10);
+---
+
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>inverdocs — {w.liabilities.title}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body class="min-h-screen bg-warm text-text">
+    <header class="flex items-center justify-between border-b border-border px-6 py-4">
+      <a href={localePath(locale, 'home')} class="flex items-center gap-2.5">
+        <svg viewBox="0 0 64 64" class="h-7 w-7" role="img" aria-label="InverDocs">
+          <rect x="1" y="1" width="62" height="62" rx="16" fill="#12372A" />
+          <rect x="18" y="26" width="7" height="22" rx="3.5" fill="#F7F8F3" />
+          <rect x="18" y="15" width="7" height="7" rx="2" fill="#F7F8F3" />
+          <path d="M30 26h8a10 10 0 0 1 0 22h-8z" fill="#F7F8F3" />
+        </svg>
+        <span class="text-lg font-semibold">inverdocs</span>
+      </a>
+      <nav class="flex items-center gap-4 text-sm">
+        <a href={`/${locale}/app`} class="text-text-muted hover:text-text">{w.nav.dashboard}</a>
+        <a href={`/${locale}/app/assets`} class="text-text-muted hover:text-text">{w.nav.assets}</a>
+        <a href={`/${locale}/app/movements`} class="text-text-muted hover:text-text">{w.nav.movements}</a>
+        <button id="logout-btn" type="button" class="btn btn-secondary">{a.logout}</button>
+      </nav>
+    </header>
+
+    <main class="mx-auto max-w-3xl px-6 py-12">
+      <h1 class="text-section-title">{w.liabilities.title}</h1>
+      <p class="mt-2 text-sm text-text-muted">{w.liabilities.intro}</p>
+
+      <ul id="liability-list" class="mt-8 flex flex-col gap-3">
+        {
+          liabilityList.map((liability) => (
+            <li class="flex items-center justify-between rounded-lg border border-border bg-surface p-4" data-liability-id={liability.id}>
+              <div>
+                <p class="font-semibold">{liability.name}</p>
+                <p class="text-xs text-text-muted">
+                  {w.liabilityTypes[liability.type as keyof typeof w.liabilityTypes] ?? liability.type} · {(liability.ownershipPermille / 10).toFixed(1)}%
+                </p>
+              </div>
+              <div class="text-right">
+                <p class="font-semibold">{liability.currentValueCents !== null ? formatEuro(liability.currentValueCents) : '—'}</p>
+                <button type="button" class="archive-btn text-xs text-text-muted hover:text-error" data-id={liability.id}>{w.common.archive}</button>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+      {liabilityList.length === 0 && <p class="mt-4 text-sm text-text-muted">{w.liabilities.emptyState}</p>}
+
+      <form id="liability-form" class="mt-10 flex flex-col gap-3 rounded-lg border border-border bg-surface p-6">
+        <h2 class="text-sm font-semibold">{w.liabilities.addButton}</h2>
+        <label class="text-sm" for="liability-name">{w.liabilities.nameLabel}</label>
+        <input id="liability-name" required class="rounded-md border border-border-strong bg-surface px-3 py-2" />
+
+        <label class="text-sm" for="liability-type">{w.liabilities.typeLabel}</label>
+        <select id="liability-type" class="rounded-md border border-border-strong bg-surface px-3 py-2">
+          {LIABILITY_TYPES.map((t) => (
+            <option value={t}>{w.liabilityTypes[t as keyof typeof w.liabilityTypes]}</option>
+          ))}
+        </select>
+
+        <label class="text-sm" for="liability-ownership">{w.liabilities.ownershipLabel}</label>
+        <input id="liability-ownership" type="number" min="0" max="100" step="0.1" value="100" class="rounded-md border border-border-strong bg-surface px-3 py-2" />
+
+        <label class="text-sm" for="liability-value">{w.liabilities.valueLabel}</label>
+        <input id="liability-value" type="number" min="0" step="0.01" required class="rounded-md border border-border-strong bg-surface px-3 py-2" />
+
+        <label class="text-sm" for="liability-date">{w.liabilities.valueDateLabel}</label>
+        <input id="liability-date" type="date" value={today} max={today} class="rounded-md border border-border-strong bg-surface px-3 py-2" />
+
+        <button type="submit" class="btn btn-primary">{w.common.save}</button>
+        <p id="liability-form-error" class="hidden text-sm text-error"></p>
+      </form>
+    </main>
+
+    <script define:vars={{ loginHref: localePath(locale, 'login'), errorGeneric: w.common.errorGeneric }}>
+      document.getElementById('logout-btn')?.addEventListener('click', async () => {
+        try {
+          await fetch('/api/v1/auth/logout', { method: 'POST' });
+        } finally {
+          window.location.href = loginHref;
+        }
+      });
+
+      document.getElementById('liability-form')?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const errorEl = document.getElementById('liability-form-error');
+        errorEl.hidden = true;
+        const name = document.getElementById('liability-name').value;
+        const type = document.getElementById('liability-type').value;
+        const ownershipPct = parseFloat(document.getElementById('liability-ownership').value || '100');
+        const valueEuros = parseFloat(document.getElementById('liability-value').value || '0');
+        const asOfDate = document.getElementById('liability-date').value;
+
+        try {
+          const res = await fetch('/api/v1/wealth/liabilities', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name,
+              type,
+              ownershipPermille: Math.round(ownershipPct * 10),
+              initialValueCents: Math.round(valueEuros * 100),
+              asOfDate,
+            }),
+          });
+          const data = await res.json();
+          if (data.ok) {
+            window.location.reload();
+          } else {
+            errorEl.textContent = errorGeneric;
+            errorEl.hidden = false;
+          }
+        } catch {
+          errorEl.textContent = errorGeneric;
+          errorEl.hidden = false;
+        }
+      });
+
+      document.querySelectorAll('.archive-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = btn.dataset.id;
+          try {
+            const res = await fetch(`/api/v1/wealth/liabilities/${id}`, { method: 'DELETE' });
+            const data = await res.json();
+            if (data.ok) window.location.reload();
+          } catch {
+            // noop: el usuario puede reintentar
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
