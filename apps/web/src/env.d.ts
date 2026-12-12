@@ -7,6 +7,7 @@
 declare namespace Cloudflare {
   interface Env {
     DB: D1Database;
+    DOCUMENTS: R2Bucket;
     SESSION: KVNamespace;
     TURNSTILE_SECRET_KEY?: string;
     EMAIL_PROVIDER?: string;

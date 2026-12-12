@@ -467,6 +467,80 @@ export interface Dictionary {
     };
   };
 
+  goals: {
+    nav: string;
+    title: string;
+    intro: string;
+    addButton: string;
+    emptyState: string;
+    type: Record<'financial_freedom' | 'passive_income' | 'net_worth' | 'savings' | 'debt_reduction' | 'custom', string>;
+    metric: Record<'net_worth' | 'total_debt' | 'manual', string>;
+    direction: Record<'increase' | 'decrease', string>;
+    form: {
+      titleLabel: string;
+      typeLabel: string;
+      metricLabel: string;
+      directionLabel: string;
+      targetLabel: string;
+      targetDateLabel: string;
+      manualCurrentLabel: string;
+      monthlyContributionLabel: string;
+      monthlyGrowthLabel: string;
+      notesLabel: string;
+      save: string;
+    };
+    progressLabel: string;
+    projectionLabel: string;
+    projectionUnknown: string;
+    archiveButton: string;
+    archiveConfirm: string;
+  };
+
+  documents: {
+    nav: string;
+    title: string;
+    intro: string;
+    uploadButton: string;
+    emptyState: string;
+    category: Record<'poliza' | 'contrato' | 'hipoteca' | 'factura' | 'recibo' | 'escritura' | 'otro', string>;
+    form: {
+      fileLabel: string;
+      filenameLabel: string;
+      categoryLabel: string;
+      folderLabel: string;
+      assetLabel: string;
+      assetNone: string;
+      save: string;
+    };
+    downloadButton: string;
+    deleteButton: string;
+    deleteConfirm: string;
+    errorUnsupportedType: string;
+    errorTooLarge: string;
+  };
+
+  onboarding: {
+    title: string;
+    intro: string;
+    stepAsset: string;
+    stepLiability: string;
+    stepGoal: string;
+    stepCalendar: string;
+    skipButton: string;
+    finishButton: string;
+  };
+
+  importExport: {
+    title: string;
+    intro: string;
+    exportJsonButton: string;
+    exportCsvButton: string;
+    importLabel: string;
+    importButton: string;
+    importResult: string;
+    importErrorsLabel: string;
+  };
+
   /** Visible en las páginas legales mientras LEGAL_IDENTITY_COMPLETE sea false (packages/i18n/src/legal.ts). */
   legalDraftNotice: string;
 

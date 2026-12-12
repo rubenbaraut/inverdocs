@@ -457,11 +457,19 @@ export const movements = sqliteTable(
     interestCents: integer('interest_cents'),
     category: text('category'), // etiqueta libre: 'alquiler', 'ibi', 'nómina', ...
     note: text('note'),
+    // Huella del contenido de la fila de origen (Fase 6, importación CSV):
+    // null para un movimiento creado a mano. Permite reimportar el mismo CSV
+    // sin duplicar — ver apps/web/src/lib/import-export.ts.
+    importHash: text('import_hash'),
     createdAt: integer('created_at', { mode: 'timestamp_ms' })
       .notNull()
       .default(sql`(unixepoch('subsec') * 1000)`),
   },
-  (table) => [index('movements_user_id_idx').on(table.userId), index('movements_date_idx').on(table.userId, table.date)],
+  (table) => [
+    index('movements_user_id_idx').on(table.userId),
+    index('movements_date_idx').on(table.userId, table.date),
+    index('movements_import_hash_idx').on(table.userId, table.importHash),
+  ],
 );
 
 // Preferencias del panel de patrimonio: modo privacidad y qué widgets se
@@ -648,3 +656,102 @@ export const calendarReminderLog = sqliteTable(
     uniqueIndex('calendar_reminder_log_dedup_unique').on(table.userId, table.kind, table.occurrenceId, table.scheduledFor),
   ],
 );
+
+// Fase 6 (objetivos y documentos).
+export const GOAL_TYPES = ['financial_freedom', 'passive_income', 'net_worth', 'savings', 'debt_reduction', 'custom'] as const;
+export type GoalType = (typeof GOAL_TYPES)[number];
+
+// Fuente del valor "actual" del objetivo: 'net_worth'/'total_debt' se calculan
+// en vivo a partir del propio patrimonio (packages/wealth); 'manual' es un
+// progreso que el usuario actualiza él mismo (p. ej. un objetivo personalizado
+// sin activo/pasivo asociado). Nunca se inventa una fórmula (p. ej. "25x
+// gastos anuales" para libertad financiera): el usuario fija su propio
+// `targetCents`.
+export const GOAL_METRICS = ['net_worth', 'total_debt', 'manual'] as const;
+export type GoalMetric = (typeof GOAL_METRICS)[number];
+
+export const GOAL_DIRECTIONS = ['increase', 'decrease'] as const;
+export type GoalDirection = (typeof GOAL_DIRECTIONS)[number];
+
+export const goals = sqliteTable(
+  'goals',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    title: text('title').notNull(),
+    type: text('type').notNull(), // ver GOAL_TYPES
+    metric: text('metric').notNull(), // ver GOAL_METRICS
+    direction: text('direction').notNull(), // ver GOAL_DIRECTIONS
+    // Valor de la métrica en el momento de crear el objetivo: línea base para
+    // calcular el progreso (packages/goals), ya que "aumentar desde X hasta Y"
+    // y "reducir desde X hasta Y" necesitan un punto de partida fijo.
+    startCents: integer('start_cents').notNull(),
+    targetCents: integer('target_cents').notNull(),
+    targetDate: text('target_date'), // 'YYYY-MM-DD', opcional
+    // Solo se usa y se puede actualizar si metric = 'manual'.
+    manualCurrentCents: integer('manual_current_cents'),
+    // Hipótesis EXPLÍCITA del usuario para la simulación (packages/goals):
+    // aportación mensual asumida. Nunca una rentabilidad de mercado inventada
+    // por defecto — el campo de crecimiento mensual, si se rellena, es
+    // también una hipótesis que escribe el propio usuario.
+    monthlyContributionCents: integer('monthly_contribution_cents'),
+    monthlyGrowthPermille: integer('monthly_growth_permille'),
+    notes: text('notes'),
+    archivedAt: integer('archived_at', { mode: 'timestamp_ms' }),
+    createdAt: integer('created_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+    updatedAt: integer('updated_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+  },
+  (table) => [index('goals_user_id_idx').on(table.userId)],
+);
+
+// Documentos privados en R2; esta tabla solo guarda metadatos (nunca el
+// contenido). "Eliminación coherente" (DECISIONES.md bloque 5): borrar la
+// fila sin borrar el objeto R2, o al revés, dejaría basura o un enlace roto —
+// ver apps/web/src/lib/documents.ts, que siempre borra ambos a la vez.
+export const DOCUMENT_CATEGORIES = ['poliza', 'contrato', 'hipoteca', 'factura', 'recibo', 'escritura', 'otro'] as const;
+export type DocumentCategory = (typeof DOCUMENT_CATEGORIES)[number];
+
+export const documents = sqliteTable(
+  'documents',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    filename: text('filename').notNull(),
+    mimeType: text('mime_type').notNull(),
+    sizeBytes: integer('size_bytes').notNull(),
+    category: text('category').notNull().default('otro'), // ver DOCUMENT_CATEGORIES
+    // Carpeta virtual (texto libre, p. ej. "Piso Mallorca/Seguros"): no hay
+    // jerarquía real en R2, solo una etiqueta mostrada como ruta.
+    folder: text('folder'),
+    assetId: text('asset_id').references(() => assets.id, { onDelete: 'set null' }),
+    liabilityId: text('liability_id').references(() => liabilities.id, { onDelete: 'set null' }),
+    // Clave del objeto en el bucket R2 (prefijo por usuario, ver documents.ts); nunca se expone directamente al cliente.
+    r2Key: text('r2_key').notNull(),
+    archivedAt: integer('archived_at', { mode: 'timestamp_ms' }),
+    createdAt: integer('created_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+  },
+  (table) => [index('documents_user_id_idx').on(table.userId), uniqueIndex('documents_r2_key_unique').on(table.r2Key)],
+);
+
+// Estado del onboarding guiado y saltable (DECISIONES.md bloque 6): una fila
+// por usuario, creada perezosamente la primera vez que se consulta.
+export const onboardingState = sqliteTable('onboarding_state', {
+  userId: text('user_id')
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  completedAt: integer('completed_at', { mode: 'timestamp_ms' }),
+  skippedAt: integer('skipped_at', { mode: 'timestamp_ms' }),
+  updatedAt: integer('updated_at', { mode: 'timestamp_ms' })
+    .notNull()
+    .default(sql`(unixepoch('subsec') * 1000)`),
+});

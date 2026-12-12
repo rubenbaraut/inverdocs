@@ -1,0 +1,230 @@
+---
+import '../../../styles/global.css';
+import { createDb, users, GOAL_TYPES, GOAL_METRICS, GOAL_DIRECTIONS, goals as goalsTable } from '@inverdocs/database';
+import { and, eq, isNull } from 'drizzle-orm';
+import { env } from 'cloudflare:workers';
+import { localePath, dictionaries, isLocale, type Locale } from '@inverdocs/i18n';
+import { getCurrentSession } from '../../../lib/auth';
+import { computeGoalProgress, projectMonthsToGoal, type GoalDirection } from '@inverdocs/goals';
+import { resolveAutoMetricValue } from '../../../lib/goals';
+
+export const prerender = false;
+
+const { locale: rawLocale } = Astro.params as { locale: string };
+const locale: Locale = isLocale(rawLocale) ? rawLocale : 'ca';
+const dict = dictionaries[locale];
+const a = dict.auth.app;
+const w = dict.wealth;
+const c = dict.calendar;
+const g = dict.goals;
+
+const session = await getCurrentSession(Astro.request);
+if (!session) {
+  return Astro.redirect(`/${locale}/login`, 302);
+}
+
+const db = createDb(env.DB);
+if (session.role === 'owner') {
+  const rows = await db.select({ mfaEnabledAt: users.mfaEnabledAt }).from(users).where(eq(users.id, session.userId)).limit(1);
+  if (!rows[0]?.mfaEnabledAt) {
+    return Astro.redirect(`/${locale}/app/security?required=1`, 302);
+  }
+}
+
+const goalRows = await db
+  .select()
+  .from(goalsTable)
+  .where(and(eq(goalsTable.userId, session.userId), isNull(goalsTable.archivedAt)));
+
+const goalsWithProgress = await Promise.all(
+  goalRows.map(async (goal) => {
+    const currentCents =
+      goal.metric === 'manual' ? (goal.manualCurrentCents ?? goal.startCents) : await resolveAutoMetricValue(db, session.userId, goal.metric as 'net_worth' | 'total_debt');
+    const direction = goal.direction as GoalDirection;
+    const progressPermille = computeGoalProgress(goal.startCents, currentCents, goal.targetCents, direction);
+    const projectedMonths =
+      goal.monthlyContributionCents != null
+        ? projectMonthsToGoal(currentCents, goal.targetCents, direction, goal.monthlyContributionCents, goal.monthlyGrowthPermille ?? 0)
+        : null;
+    return { ...goal, currentCents, progressPermille, projectedMonths };
+  }),
+);
+
+const formatEuro = (cents: number) => (cents / 100).toLocaleString(locale === 'en' ? 'en-GB' : locale, { style: 'currency', currency: 'EUR' });
+---
+
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>inverdocs — {g.title}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body class="min-h-screen bg-warm text-text">
+    <header class="flex items-center justify-between border-b border-border px-6 py-4">
+      <a href={localePath(locale, 'home')} class="flex items-center gap-2.5">
+        <svg viewBox="0 0 64 64" class="h-7 w-7" role="img" aria-label="InverDocs">
+          <rect x="1" y="1" width="62" height="62" rx="16" fill="#12372A" />
+          <rect x="18" y="26" width="7" height="22" rx="3.5" fill="#F7F8F3" />
+          <rect x="18" y="15" width="7" height="7" rx="2" fill="#F7F8F3" />
+          <path d="M30 26h8a10 10 0 0 1 0 22h-8z" fill="#F7F8F3" />
+        </svg>
+        <span class="text-lg font-semibold">inverdocs</span>
+      </a>
+      <nav class="flex items-center gap-4 text-sm">
+        <a href={`/${locale}/app`} class="text-text-muted hover:text-text">{w.nav.dashboard}</a>
+        <a href={`/${locale}/app/assets`} class="text-text-muted hover:text-text">{w.nav.assets}</a>
+        <a href={`/${locale}/app/liabilities`} class="text-text-muted hover:text-text">{w.nav.liabilities}</a>
+        <a href={`/${locale}/app/movements`} class="text-text-muted hover:text-text">{w.nav.movements}</a>
+        <a href={`/${locale}/app/calendar`} class="text-text-muted hover:text-text">{c.nav}</a>
+        <a href={`/${locale}/app/goals`} class="font-medium text-text">{g.nav}</a>
+        <a href={`/${locale}/app/documents`} class="text-text-muted hover:text-text">{dict.documents.nav}</a>
+        <button id="logout-btn" type="button" class="btn btn-secondary">{a.logout}</button>
+      </nav>
+    </header>
+
+    <main class="mx-auto max-w-3xl px-6 py-12">
+      <h1 class="text-section-title">{g.title}</h1>
+      <p class="mt-2 text-sm text-text-muted">{g.intro}</p>
+
+      <ul class="mt-8 flex flex-col gap-3">
+        {
+          goalsWithProgress.map((goal) => (
+            <li class="rounded-lg border border-border bg-surface p-4 text-sm" data-goal-id={goal.id}>
+              <div class="flex items-center justify-between">
+                <p class="font-medium">{goal.title}</p>
+                <button type="button" class="btn btn-secondary archive-goal" data-id={goal.id}>
+                  {g.archiveButton}
+                </button>
+              </div>
+              <p class="mt-1 text-xs text-text-muted">
+                {g.type[goal.type as keyof typeof g.type]} · {g.metric[goal.metric as keyof typeof g.metric]} · {g.direction[goal.direction as keyof typeof g.direction]}
+              </p>
+              <div class="mt-3 h-2 w-full overflow-hidden rounded-full bg-border">
+                <div class="h-full bg-accent" style={`width: ${goal.progressPermille / 10}%`} />
+              </div>
+              <p class="mt-1 text-xs text-text-muted">
+                {g.progressLabel}: {formatEuro(goal.currentCents)} / {formatEuro(goal.targetCents)} ({(goal.progressPermille / 10).toFixed(0)}%)
+              </p>
+              <p class="text-xs text-text-muted">
+                {g.projectionLabel}: {goal.projectedMonths != null ? `${goal.projectedMonths} ${locale === 'en' ? 'months' : 'meses'}` : g.projectionUnknown}
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+      {goalsWithProgress.length === 0 && <p class="mt-4 text-sm text-text-muted">{g.emptyState}</p>}
+
+      <form id="goal-form" class="mt-10 flex flex-col gap-3 rounded-lg border border-border bg-surface p-6">
+        <h2 class="text-sm font-semibold">{g.addButton}</h2>
+
+        <label class="text-sm" for="g-title">{g.form.titleLabel}</label>
+        <input id="g-title" required class="rounded-md border border-border-strong bg-surface px-3 py-2" />
+
+        <label class="text-sm" for="g-type">{g.form.typeLabel}</label>
+        <select id="g-type" class="rounded-md border border-border-strong bg-surface px-3 py-2">
+          {GOAL_TYPES.map((t) => <option value={t}>{g.type[t]}</option>)}
+        </select>
+
+        <label class="text-sm" for="g-metric">{g.form.metricLabel}</label>
+        <select id="g-metric" class="rounded-md border border-border-strong bg-surface px-3 py-2">
+          {GOAL_METRICS.map((m) => <option value={m}>{g.metric[m]}</option>)}
+        </select>
+
+        <label class="text-sm" for="g-direction">{g.form.directionLabel}</label>
+        <select id="g-direction" class="rounded-md border border-border-strong bg-surface px-3 py-2">
+          {GOAL_DIRECTIONS.map((d) => <option value={d}>{g.direction[d]}</option>)}
+        </select>
+
+        <label class="text-sm" for="g-target">{g.form.targetLabel}</label>
+        <input id="g-target" type="number" min="0" step="0.01" required class="rounded-md border border-border-strong bg-surface px-3 py-2" />
+
+        <label class="text-sm" for="g-target-date">{g.form.targetDateLabel}</label>
+        <input id="g-target-date" type="date" class="rounded-md border border-border-strong bg-surface px-3 py-2" />
+
+        <div id="g-manual-field" class="hidden flex-col gap-2">
+          <label class="text-sm" for="g-manual-current">{g.form.manualCurrentLabel}</label>
+          <input id="g-manual-current" type="number" min="0" step="0.01" class="rounded-md border border-border-strong bg-surface px-3 py-2" />
+        </div>
+
+        <label class="text-sm" for="g-contribution">{g.form.monthlyContributionLabel}</label>
+        <input id="g-contribution" type="number" min="0" step="0.01" class="rounded-md border border-border-strong bg-surface px-3 py-2" />
+
+        <label class="text-sm" for="g-growth">{g.form.monthlyGrowthLabel}</label>
+        <input id="g-growth" type="number" step="1" class="rounded-md border border-border-strong bg-surface px-3 py-2" />
+
+        <label class="text-sm" for="g-notes">{g.form.notesLabel}</label>
+        <input id="g-notes" class="rounded-md border border-border-strong bg-surface px-3 py-2" />
+
+        <button type="submit" class="btn btn-primary">{g.form.save}</button>
+        <p id="goal-form-error" class="hidden text-sm text-error"></p>
+      </form>
+    </main>
+
+    <script define:vars={{ loginHref: localePath(locale, 'login'), errorGeneric: w.common.errorGeneric, archiveConfirm: g.archiveConfirm }}>
+      document.getElementById('logout-btn')?.addEventListener('click', async () => {
+        try {
+          await fetch('/api/v1/auth/logout', { method: 'POST' });
+        } finally {
+          window.location.href = loginHref;
+        }
+      });
+
+      const metricSelect = document.getElementById('g-metric');
+      const manualField = document.getElementById('g-manual-field');
+      const syncManual = () => {
+        manualField.classList.toggle('hidden', metricSelect.value !== 'manual');
+        manualField.classList.toggle('flex', metricSelect.value === 'manual');
+      };
+      metricSelect?.addEventListener('change', syncManual);
+      syncManual();
+
+      document.getElementById('goal-form')?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const errorEl = document.getElementById('goal-form-error');
+        errorEl.hidden = true;
+        const targetEuros = parseFloat(document.getElementById('g-target').value || '0');
+        const contributionRaw = document.getElementById('g-contribution').value;
+        const growthRaw = document.getElementById('g-growth').value;
+        const manualRaw = document.getElementById('g-manual-current').value;
+        const body = {
+          title: document.getElementById('g-title').value,
+          type: document.getElementById('g-type').value,
+          metric: metricSelect.value,
+          direction: document.getElementById('g-direction').value,
+          targetCents: Math.round(targetEuros * 100),
+          targetDate: document.getElementById('g-target-date').value || undefined,
+          manualCurrentCents: metricSelect.value === 'manual' && manualRaw !== '' ? Math.round(parseFloat(manualRaw) * 100) : undefined,
+          monthlyContributionCents: contributionRaw !== '' ? Math.round(parseFloat(contributionRaw) * 100) : undefined,
+          monthlyGrowthPermille: growthRaw !== '' ? Number(growthRaw) : undefined,
+          notes: document.getElementById('g-notes').value || undefined,
+        };
+        try {
+          const res = await fetch('/api/v1/goals', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+          const data = await res.json();
+          if (data.ok) {
+            window.location.reload();
+          } else {
+            errorEl.textContent = errorGeneric;
+            errorEl.hidden = false;
+          }
+        } catch {
+          errorEl.textContent = errorGeneric;
+          errorEl.hidden = false;
+        }
+      });
+
+      document.querySelectorAll('.archive-goal').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          if (!window.confirm(archiveConfirm)) return;
+          const id = btn.getAttribute('data-id');
+          const res = await fetch(`/api/v1/goals/${id}`, { method: 'DELETE' });
+          const data = await res.json();
+          if (data.ok) window.location.reload();
+          else window.alert(errorGeneric);
+        });
+      });
+    </script>
+  </body>
+</html>

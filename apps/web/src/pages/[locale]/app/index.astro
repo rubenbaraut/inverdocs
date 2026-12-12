@@ -1,6 +1,6 @@
 ---
 import '../../../styles/global.css';
-import { createDb, users, assets, assetValuations, liabilities, liabilityValuations, dashboardPreferences } from '@inverdocs/database';
+import { createDb, users, assets, assetValuations, liabilities, liabilityValuations, dashboardPreferences, onboardingState } from '@inverdocs/database';
 import { computeNetWorth, currentValue, type AssetSnapshot, type LiabilitySnapshot } from '@inverdocs/wealth';
 import { and, eq, isNull } from 'drizzle-orm';
 import { env } from 'cloudflare:workers';
@@ -17,6 +17,9 @@ const dict = dictionaries[locale];
 const a = dict.auth.app;
 const w = dict.wealth;
 const c = dict.calendar;
+const g = dict.goals;
+const d = dict.documents;
+const ie = dict.importExport;
 
 const session = await getCurrentSession(Astro.request);
 if (!session) {
@@ -33,6 +36,18 @@ if (session.role === 'owner') {
   if (!mfaEnabled) {
     return Astro.redirect(`/${locale}/app/security?required=1`, 302);
   }
+}
+
+// Onboarding guiado y saltable (Fase 6): se muestra una sola vez, salvo que
+// el usuario lo complete o lo salte explícitamente.
+const onboardingRows = await db
+  .select({ completedAt: onboardingState.completedAt, skippedAt: onboardingState.skippedAt })
+  .from(onboardingState)
+  .where(eq(onboardingState.userId, session.userId))
+  .limit(1);
+const seenOnboarding = onboardingRows[0] && (onboardingRows[0].completedAt || onboardingRows[0].skippedAt);
+if (!seenOnboarding) {
+  return Astro.redirect(`/${locale}/app/onboarding`, 302);
 }
 
 const assetRows = await db
@@ -113,6 +128,8 @@ const liabilitySegments = Object.entries(netWorth.liabilitiesByType).map(([type,
         <a href={`/${locale}/app/liabilities`} class="text-text-muted hover:text-text">{w.nav.liabilities}</a>
         <a href={`/${locale}/app/movements`} class="text-text-muted hover:text-text">{w.nav.movements}</a>
         <a href={`/${locale}/app/calendar`} class="text-text-muted hover:text-text">{c.nav}</a>
+        <a href={`/${locale}/app/goals`} class="text-text-muted hover:text-text">{g.nav}</a>
+        <a href={`/${locale}/app/documents`} class="text-text-muted hover:text-text">{d.nav}</a>
         <a href={`/${locale}/app/security`} class="text-text-muted hover:text-text">{a.securityLink}</a>
         <button id="logout-btn" type="button" class="btn btn-secondary">{a.logout}</button>
       </nav>
@@ -191,9 +208,24 @@ const liabilitySegments = Object.entries(netWorth.liabilitiesByType).map(([type,
       <div class="mt-6">
         <a href={`/${locale}/app/movements`} class="link-accent text-sm">{w.dashboard.manageMovementsLink}</a>
       </div>
+
+      <section class="mt-10 rounded-lg border border-border bg-surface p-5">
+        <h2 class="text-sm font-semibold">{ie.title}</h2>
+        <p class="mt-1 text-xs text-text-muted">{ie.intro}</p>
+        <div class="mt-4 flex flex-wrap gap-2">
+          <a href="/api/v1/export" class="btn btn-secondary">{ie.exportJsonButton}</a>
+          <a href="/api/v1/export/movements.csv" class="btn btn-secondary">{ie.exportCsvButton}</a>
+        </div>
+        <form id="import-form" class="mt-4 flex flex-wrap items-center gap-2">
+          <label class="text-sm" for="import-file">{ie.importLabel}</label>
+          <input id="import-file" type="file" accept=".csv,text/csv" required class="rounded-md border border-border-strong bg-surface px-3 py-2 text-sm" />
+          <button type="submit" class="btn btn-primary">{ie.importButton}</button>
+        </form>
+        <p id="import-result" class="mt-2 hidden text-xs text-text-muted"></p>
+      </section>
     </main>
 
-    <script define:vars={{ loginHref: localePath(locale, 'login'), hiddenValue: w.common.hiddenValue, showLabel: w.common.privacyShow, hideLabel: w.common.privacyHide }}>
+    <script define:vars={{ loginHref: localePath(locale, 'login'), hiddenValue: w.common.hiddenValue, showLabel: w.common.privacyShow, hideLabel: w.common.privacyHide, importResultLabel: ie.importResult, importErrorsLabel: ie.importErrorsLabel, errorGeneric: w.common.errorGeneric }}>
       document.getElementById('logout-btn')?.addEventListener('click', async () => {
         try {
           await fetch('/api/v1/auth/logout', { method: 'POST' });
@@ -225,6 +257,29 @@ const liabilitySegments = Object.entries(netWorth.liabilitiesByType).map(([type,
         } catch {
           // Modo privacidad es solo preferencia de UI: un fallo de red no bloquea nada.
         }
+      });
+
+      document.getElementById('import-form')?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const fileInput = document.getElementById('import-file');
+        const file = fileInput.files?.[0];
+        const resultEl = document.getElementById('import-result');
+        if (!file) return;
+        try {
+          const csv = await file.text();
+          const res = await fetch('/api/v1/import/movements', { method: 'POST', headers: { 'Content-Type': 'text/csv' }, body: csv });
+          const data = await res.json();
+          if (!data.ok) {
+            resultEl.textContent = errorGeneric;
+          } else {
+            const lines = [`${data.imported} ${importResultLabel} (${data.skippedDuplicates} ya existentes)`];
+            if (data.rowErrors?.length) lines.push(`${importErrorsLabel}: ${data.rowErrors.map((e) => `#${e.row} ${e.message}`).join('; ')}`);
+            resultEl.textContent = lines.join(' — ');
+          }
+        } catch {
+          resultEl.textContent = errorGeneric;
+        }
+        resultEl.hidden = false;
       });
     </script>
   </body>

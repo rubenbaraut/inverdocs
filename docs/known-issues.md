@@ -136,6 +136,54 @@ Tras sustituir la IA de sectores/precios por la de patrimonio/calendario (fase 1
 - **Verificación visual en navegador pendiente**: igual que en fases anteriores, solo se ha probado por HTTP con `curl` contra `astro dev` en Docker con D1/KV locales, más la lectura del HTML servido (5 vistas, 2 locales).
 - **Migración `0005_petite_falcon.sql` sin aplicar en D1 remoto**: aplicada solo en local.
 
+## Fase 5 (migración): saltada explícitamente por decisión del propietario
+
+No se ha hecho ningún intento de leer ni simular datos de la Supabase real de
+Invertools. Requiere acceso de solo lectura real y autorización explícita
+para tratar datos personales reales, que el propietario decidió no dar por
+ahora (eligió "saltar fase 5 por ahora" cuando se le preguntó). No reabrir sin
+una decisión explícita y nueva del propietario.
+
+## Fase 6 (objetivos, documentos, onboarding, importación/exportación): pendientes antes de producción real
+
+- **Sin importación/exportación XLSX**: solo CSV (movimientos) y JSON
+  (exportación completa de patrimonio/calendario/objetivos).
+- **Idempotencia de importación CSV por hash con `SELECT` previo al
+  `INSERT`, no un índice único transaccional**: correcta para la
+  importación manual de un único usuario sin concurrencia; dos importaciones
+  simultáneas del mismo archivo por el mismo usuario podrían, en teoría,
+  duplicar una fila si ambas leen antes de que la otra escriba. No es un
+  riesgo real con el patrón de uso actual (un usuario, importación manual
+  desde el dashboard).
+- **Documentos sin antivirus ni escaneo de contenido**: la única defensa
+  frente a un archivo malicioso es la lista blanca de tipo MIME
+  (`ALLOWED_DOCUMENT_MIME_TYPES`) y el tamaño máximo (15 MB). No hay forma de
+  detectar un PDF con contenido malicioso válido según su cabecera.
+- **PWA no implementada**: no existe `manifest.json` ni service worker en el
+  proyecto; la fase lo pedía ("PWA sin caché privada") pero no se ha
+  construido en esta sesión. Cuando se añada, el requisito ya decidido es que
+  nunca cachee una página o respuesta autenticada.
+- **Bucket R2 real no creado en Cloudflare**: `apps/web/wrangler.jsonc`
+  declara el binding `DOCUMENTS` (`inverdocs-documents`), que `wrangler dev
+  --local` emula en disco sin tocar la cuenta real. Crear el bucket de verdad
+  y desplegar requiere la misma autorización explícita de despliegue remoto
+  que las migraciones.
+- **Sin edición de un objetivo ya creado desde la UI**: `PATCH
+  /api/v1/goals/[id]` existe y está probado, pero la página `/app/goals` solo
+  tiene alta y archivado, no un formulario de edición.
+- **Sin carpetas reales para documentos**: el campo `folder` existe en el
+  esquema y se guarda, pero no hay navegación por carpeta en la UI — todos los
+  documentos del usuario se listan juntos, filtrables solo por categoría vía
+  API.
+- **Verificación visual en navegador pendiente**: igual que en fases
+  anteriores, no se ha podido abrir `/app/goals`, `/app/documents` ni
+  `/app/onboarding` en Chrome real en esta sesión — solo se ha probado por
+  HTTP con `curl` contra `astro dev` en Docker con D1/R2 locales (incluida
+  verificación directa de que el objeto R2 se borra junto con la fila D1 con
+  `wrangler r2 object get --local`).
+- **Migraciones `0006_massive_marvex.sql` y `0007_breezy_eternity.sql` sin
+  aplicar en D1 remoto**: aplicadas solo en local.
+
 ## Marca "InverDocs": disponibilidad no verificada
 
 No se ha comprobado registro de marca (OEPM/EUIPO) ni colisión con marcas de terceros para el nombre "InverDocs" ni para el monograma. Esto es una decisión de negocio/legal del propietario, fuera del alcance del checkpoint de diseño de Fase 2 — no afirmar en ningún sitio que la marca está "libre" o "comprobada".

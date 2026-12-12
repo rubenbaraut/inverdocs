@@ -1,0 +1,79 @@
+---
+import '../../../styles/global.css';
+import { createDb, users } from '@inverdocs/database';
+import { eq } from 'drizzle-orm';
+import { env } from 'cloudflare:workers';
+import { dictionaries, isLocale, type Locale } from '@inverdocs/i18n';
+import { getCurrentSession } from '../../../lib/auth';
+
+export const prerender = false;
+
+const { locale: rawLocale } = Astro.params as { locale: string };
+const locale: Locale = isLocale(rawLocale) ? rawLocale : 'ca';
+const dict = dictionaries[locale];
+const o = dict.onboarding;
+
+const session = await getCurrentSession(Astro.request);
+if (!session) {
+  return Astro.redirect(`/${locale}/login`, 302);
+}
+
+const db = createDb(env.DB);
+if (session.role === 'owner') {
+  const rows = await db.select({ mfaEnabledAt: users.mfaEnabledAt }).from(users).where(eq(users.id, session.userId)).limit(1);
+  if (!rows[0]?.mfaEnabledAt) {
+    return Astro.redirect(`/${locale}/app/security?required=1`, 302);
+  }
+}
+---
+
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>inverdocs — {o.title}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body class="min-h-screen bg-warm text-text">
+    <main class="mx-auto flex min-h-screen max-w-lg flex-col items-center justify-center px-6 py-12 text-center">
+      <svg viewBox="0 0 64 64" class="h-10 w-10" role="img" aria-label="InverDocs">
+        <rect x="1" y="1" width="62" height="62" rx="16" fill="#12372A" />
+        <rect x="18" y="26" width="7" height="22" rx="3.5" fill="#F7F8F3" />
+        <rect x="18" y="15" width="7" height="7" rx="2" fill="#F7F8F3" />
+        <path d="M30 26h8a10 10 0 0 1 0 22h-8z" fill="#F7F8F3" />
+      </svg>
+      <h1 class="mt-4 text-section-title">{o.title}</h1>
+      <p class="mt-2 text-sm text-text-muted">{o.intro}</p>
+
+      <ol class="mt-8 flex w-full flex-col gap-3 text-left">
+        <li class="rounded-lg border border-border bg-surface p-4 text-sm">
+          <a href={`/${locale}/app/assets`} class="font-medium hover:underline">{o.stepAsset}</a>
+        </li>
+        <li class="rounded-lg border border-border bg-surface p-4 text-sm">
+          <a href={`/${locale}/app/liabilities`} class="font-medium hover:underline">{o.stepLiability}</a>
+        </li>
+        <li class="rounded-lg border border-border bg-surface p-4 text-sm">
+          <a href={`/${locale}/app/goals`} class="font-medium hover:underline">{o.stepGoal}</a>
+        </li>
+        <li class="rounded-lg border border-border bg-surface p-4 text-sm">
+          <a href={`/${locale}/app/calendar`} class="font-medium hover:underline">{o.stepCalendar}</a>
+        </li>
+      </ol>
+
+      <div class="mt-8 flex gap-3">
+        <button id="skip-btn" type="button" class="btn btn-secondary">{o.skipButton}</button>
+        <button id="finish-btn" type="button" class="btn btn-primary">{o.finishButton}</button>
+      </div>
+    </main>
+
+    <script define:vars={{ dashboardHref: `/${locale}/app` }}>
+      async function send(action) {
+        await fetch('/api/v1/onboarding', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action }) });
+        window.location.href = dashboardHref;
+      }
+      document.getElementById('skip-btn')?.addEventListener('click', () => send('skip'));
+      document.getElementById('finish-btn')?.addEventListener('click', () => send('complete'));
+    </script>
+  </body>
+</html>

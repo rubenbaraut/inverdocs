@@ -98,7 +98,25 @@ Detalle completo, decisiones de esquema y verificación E2E en `docs/adr/0019-fa
 - Verificado: typecheck/lint/test en verde (95 tests en todo el monorepo), build Docker completo, E2E real por `curl` contra `astro dev` con D1/KV locales — fin de mes/bisiesto, edición de serie sin duplicar, confirmación de transferencia/hipoteca con validación, doble confirmación rechazada, previsión verificada a mano, cancelación de serie sin tocar histórico, aislamiento negativo entre dos usuarios, deduplicación de recordatorio.
 - **No se declara 100% cerrada**: sin plantillas oficiales de obligaciones por país (requiere fuentes legales verificadas), vistas mes/semana/año de solo lectura, recordatorios disparados manualmente (no por un Cron Trigger real desplegado), reintentos no forzados en vivo, sin colaboradores en eventos, sin verificación visual en navegador real, migración sin aplicar en remoto. Todo en `docs/known-issues.md`.
 
+## Fase 5 — Migración (2026-12-12): saltada explícitamente por decisión del propietario
+
+Requiere acceso real de solo lectura a la Supabase de Invertools y autorización específica para tratar datos personales reales del propietario. Preguntado explícitamente, el propietario eligió "Saltar fase 5 por ahora". No se ha leído, simulado ni inventado ningún dato de migración. Ver `docs/known-issues.md`. No retomar sin una decisión explícita y nueva.
+
+## Fase 6 — Objetivos, documentos, onboarding e importación/exportación (2026-12-12)
+
+Detalle completo, decisiones de esquema y verificación E2E en `docs/adr/0020-fase6-objetivos-documentos.md`. Resumen:
+
+- Objetivos financieros (`goals`) con línea base fijada al crear (`startCents`), métrica explícita (`net_worth`/`total_debt` resueltos en vivo contra `packages/wealth`, o `manual`) y proyección por hipótesis explícitas del usuario (aportación y crecimiento mensual; por defecto crecimiento 0, nunca una rentabilidad de mercado asumida).
+- Nuevo paquete `packages/goals` (15 tests): progreso y proyección a meses — funciones puras, sin D1 ni Workers.
+- Documentos privados: metadatos en D1 (`documents`), bytes en R2 (binding `DOCUMENTS`, nuevo en `wrangler.jsonc`, emulado en local sin tocar la cuenta real de Cloudflare), lista blanca de tipo MIME y tamaño máximo (15 MB), eliminación siempre coherente entre D1 y R2.
+- Onboarding guiado y saltable (`onboarding_state`): se muestra una vez en el primer acceso al dashboard, deja de mostrarse tanto si se completa como si se salta.
+- Importación CSV idempotente de movimientos (`income`/`expense`/`contribution`/`withdrawal`, nunca `transfer`/`mortgage_payment`, que necesitan campos que un CSV plano no puede expresar con garantías) mediante un hash de contenido; errores reportados por fila sin abortar el archivo. Exportación completa en JSON (patrimonio, histórico, movimientos, objetivos, archivados incluidos) y de movimientos en CSV, con protección frente a CSV injection.
+- Nuevas tablas D1 (`goals`, `documents`, `onboarding_state` en la migración `0006`; `movements.importHash` en la `0007`), ambas aplicadas en local, no en remoto. Endpoints `/api/v1/goals/*`, `/api/v1/documents/*`, `/api/v1/onboarding`, `/api/v1/export/*`, `/api/v1/import/movements`, todos con aislamiento por usuario.
+- Páginas nuevas `/app/goals`, `/app/documents`, `/app/onboarding`, más una sección de importación/exportación añadida al dashboard — en los 7 idiomas.
+- Verificado: typecheck/build Docker en verde, 110 tests en todo el monorepo, E2E real por `curl` contra `astro dev` con D1/R2 locales: alta/progreso/proyección/archivado de objetivos, subida/descarga/rechazo de tipo/borrado coherente de documentos (confirmado con `wrangler r2 object get --local` que el objeto desaparece junto con la fila D1), aislamiento negativo entre dos usuarios en ambos recursos, importación con errores por fila, reimportación idéntica sin duplicar, exportación CSV con nota maliciosa neutralizada y JSON completo con archivados incluidos, redirección de onboarding y persistencia de "saltar". Se detectó y corrigió en vivo un fallo real: la validación de fecha del importador aceptaba `2026-02-30` (solo comprobaba la forma, no que fuera una fecha de calendario real).
+- **No se declara 100% cerrada**: sin importación/exportación XLSX, idempotencia de importación de mejor esfuerzo (no un índice único transaccional), documentos sin antivirus, PWA no implementada (ni manifest ni service worker), sin edición de objetivo desde la UI, sin navegación por carpeta de documentos, sin verificación visual en navegador real, bucket R2 real no creado en Cloudflare, migraciones sin aplicar en remoto. Todo en `docs/known-issues.md`.
+
 ## Siguiente acción
-Confirmar con el propietario el `git push` de los commits de las fases 1, 2, 3 y 4 (regla de la sesión: no se empuja sin un "sí" explícito). Después, iniciar fase 5 según `fases/05-*.md`.
+Confirmar con el propietario el `git push` de los commits de las fases 1, 2, 3, 4 y 6 (fase 5 saltada explícitamente; regla de la sesión: no se empuja sin un "sí" explícito). Después, decidir si continuar a fase 7 según `fases/07-*.md`.
 
 Actualizar este archivo con fecha, fase, commits, pruebas reales, resultados, bloqueos y siguiente acción. No registrar secretos ni datos personales.

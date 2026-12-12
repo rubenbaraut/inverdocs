@@ -27,6 +27,7 @@
     "@inverdocs/auth": "workspace:*",
     "@inverdocs/wealth": "workspace:*",
     "@inverdocs/calendar": "workspace:*",
+    "@inverdocs/goals": "workspace:*",
     "drizzle-orm": "^0.45.4"
   },
   "devDependencies": {
