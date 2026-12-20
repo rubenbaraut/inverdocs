@@ -658,16 +658,43 @@ El propietario pidió (en dos mensajes seguidos) que los pasivos tuvieran mucha 
 
 - El modo automático asume que el **tipo de interés nominal introducido se mantiene constante**: para un préstamo variable/mixto, si cambia el Euríbor el usuario tiene que actualizar manualmente `interestRateBasisPoints`; no hay integración con ningún índice externo.
 - **No se re-amortiza ante una amortización anticipada**: el modo automático no tiene forma de registrar un pago extra que reduzca capital fuera de la cuota calculada; para ese caso el usuario tendría que pasar el pasivo a modo manual y registrar el saldo real.
-- El **modal de edición rápida del resumen** (icono de lápiz) sigue permitiendo "actualizar valor" en un pasivo en modo automático: la petición se acepta pero no tiene ningún efecto (el saldo automático la ignora siempre). No es un fallo de datos, pero es confuso; pendiente ocultar ese campo en el modal cuando el pasivo es automático.
 - Las bonificaciones no tienen fecha de alta/baja: `active` es un simple on/off actual, no hay histórico de cuándo se cumplió o dejó de cumplirse un requisito.
 
 ### Pendiente
 
-- Aplicar la migración `0011` en local (necesita Docker) y, con autorización explícita, en producción.
 - Verificación visual en navegador (sin Chrome conectado en esta sesión).
-- Ocultar el campo de valor manual en el modal de edición rápida del resumen cuando el pasivo está en modo automático.
-- No se ha hecho commit ni push de este cambio.
+- Migración `0011` sin aplicar en remoto (D1 de producción) — solo con autorización explícita del propietario, igual que el resto de migraciones.
 
 ### Próxima tarea
 
 A la espera de que el propietario confirme que el commit/push de este cambio se puede hacer.
+
+
+## 2026-12-20 (continuación) — Modal de edición rápida en modo automático, migración aplicada en local, e investigación de Euríbor
+
+El propietario pidió pulir el pendiente anterior, aplicar la migración `0011` en local, y preguntó si se puede seguir el Euríbor automáticamente para el tipo variable (dejando claro que el usuario podrá editarlo siempre, porque cada banco aplica su propio diferencial).
+
+### Hecho y comprobado
+
+- **Modal de edición rápida del resumen** (`[locale]/app/index.astro`): el botón de editar un pasivo ahora lleva `data-auto` con su `trackingMode`; si es automático, el modal oculta los campos de valor/fecha y muestra el aviso del modo automático, y el envío del formulario ya no manda ninguna petición de valoración (antes se enviaba igualmente, sin efecto).
+- **Migración `0011_burly_carmella_unuscione.sql` aplicada en D1 local**, dentro del contenedor Docker (`wrangler d1 migrations apply inverdocs --local` desde `apps/web`, ejecutándose en Linux dentro del contenedor — en el host macOS 12.6.0 falla porque el runtime de Cloudflare Workers exige macOS 13.5+). **Sigue sin aplicarse en remoto** (producción), a la espera de autorización explícita aparte.
+- **Verificado en Docker**: `astro check` de `apps/web` (151 ficheros, 0 errores) y los 51 tests de `@inverdocs/wealth`.
+
+### Investigación: seguimiento automático del Euríbor (sin implementar)
+
+No se ha encontrado ninguna API gratuita y oficial que sirva el dato diario del Euríbor en JSON de forma directa y estable:
+
+- El Banco de España tiene una API de estadísticas pública y gratuita (`https://www.bde.es/webbe/es/estadisticas/recursos/api-estadisticas-bde.html`) que sí publica tipos de interés de referencia (entre ellos el Euríbor) — es la opción más fiable por ser fuente oficial, pero habría que comprobar en su documentación si expone la serie diaria con el desfase mensual que usan los bancos para revisar hipotecas, o solo series mensuales/anuales agregadas.
+- `euribor.eu/api` ofrece endpoints de "último dato", "dato por fecha" y "últimos N días", pero no está confirmado que sea gratuito ni cuál es su límite de uso ni su fiabilidad como fuente (no es un organismo oficial).
+- Varias APIs de pago (Zylalabs/interestratesapi.com, API Ninjas) también lo ofrecen, pero no tiene sentido añadir un coste recurrente y una dependencia externa de pago para un dato que, en la práctica, cada entidad bancaria aplica con su propio desfase y redondeo al revisar la hipoteca del usuario real.
+
+**Decisión de este momento**: no se implementa una integración automática con ningún índice externo. El campo `interestRateBasisPoints` sigue siendo editable por el usuario en todo momento (tanto en modo manual como en modo automático), que es como ya funciona — la pregunta del propietario confirma que esto es lo correcto, porque el Euríbor "oficial" no es el tipo final que aplica cada banco (cada uno añade su diferencial y aplica su propia fecha de revisión). Si en el futuro se quiere automatizar, el candidato a explorar primero sería la API del Banco de España, pero no se ha empezado ningún trabajo de integración.
+
+### Pendiente
+
+- Aplicar la migración `0011` en remoto (D1 de producción), solo con autorización explícita.
+- Verificación visual en navegador.
+
+### Próxima tarea
+
+A la espera de confirmación del propietario para hacer commit/push de este ajuste, y de su decisión sobre si aplicar la migración en producción ahora o más adelante.
