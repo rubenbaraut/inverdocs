@@ -381,6 +381,20 @@ export const assetValuations = sqliteTable(
   ],
 );
 
+// Interés fijo, variable (índice + diferencial) o mixto — el caso típico de
+// una hipoteca española. Tipo/diferencial/descuento se guardan en puntos
+// básicos (1 pb = 0.01%) para no arrastrar decimales: 3.25% = 325.
+export const INTEREST_RATE_TYPES = ['fixed', 'variable', 'mixed'] as const;
+export type InterestRateType = (typeof INTEREST_RATE_TYPES)[number];
+
+// Elección explícita del usuario (DECISIONES propietario 2026-12-20), no una
+// inferencia automática a partir de qué campos están rellenos: 'auto' calcula
+// el saldo pendiente solo por amortización francesa cada vez que se consulta
+// (requiere condiciones completas del préstamo); 'manual' exige que el
+// usuario siga registrando valoraciones, como hasta ahora.
+export const LIABILITY_TRACKING_MODES = ['manual', 'auto'] as const;
+export type LiabilityTrackingMode = (typeof LIABILITY_TRACKING_MODES)[number];
+
 export const liabilities = sqliteTable(
   'liabilities',
   {
@@ -393,6 +407,20 @@ export const liabilities = sqliteTable(
     ownershipPermille: integer('ownership_permille').notNull().default(1000),
     linkedAssetId: text('linked_asset_id').references(() => assets.id, { onDelete: 'set null' }), // ej. hipoteca de un inmueble
     notes: text('notes'),
+    trackingMode: text('tracking_mode').notNull().default('manual'), // ver LIABILITY_TRACKING_MODES
+    // Condiciones del préstamo, todas opcionales ('otro' normalmente no las
+    // tiene; en modo 'auto' son obligatorias, validado en Zod). Cuando el
+    // modo es 'auto', el saldo pendiente se calcula solo por amortización
+    // francesa (ver packages/wealth/src/amortization.ts) en vez de depender
+    // de que el usuario registre una valoración manual cada vez.
+    bank: text('bank'),
+    interestRateType: text('interest_rate_type'), // ver INTEREST_RATE_TYPES
+    interestRateBasisPoints: integer('interest_rate_basis_points'), // tipo nominal vigente
+    referenceIndexName: text('reference_index_name'), // p.ej. 'euribor'; solo variable/mixto
+    spreadBasisPoints: integer('spread_basis_points'), // diferencial sobre el índice; solo variable/mixto
+    originalAmountCents: integer('original_amount_cents'), // capital concedido en origen
+    termYears: integer('term_years'),
+    startDate: text('start_date'), // 'YYYY-MM-DD'
     archivedAt: integer('archived_at', { mode: 'timestamp_ms' }),
     createdAt: integer('created_at', { mode: 'timestamp_ms' })
       .notNull()
@@ -402,6 +430,29 @@ export const liabilities = sqliteTable(
       .default(sql`(unixepoch('subsec') * 1000)`),
   },
   (table) => [index('liabilities_user_id_idx').on(table.userId)],
+);
+
+// Bonificaciones: descuentos sobre el tipo de interés condicionados a
+// cumplir requisitos (nómina domiciliada, seguros, tarjeta, recibos
+// domiciliados...). Varias por pasivo, por eso es tabla propia; `active`
+// refleja si el usuario la cumple ahora mismo y entra en el cálculo del
+// tipo efectivo de la amortización automática.
+export const liabilityBonifications = sqliteTable(
+  'liability_bonifications',
+  {
+    id: text('id').primaryKey(),
+    liabilityId: text('liability_id')
+      .notNull()
+      .references(() => liabilities.id, { onDelete: 'cascade' }),
+    label: text('label').notNull(), // ej. "Nómina domiciliada", "Tarjeta de crédito"
+    discountBasisPoints: integer('discount_basis_points').notNull(),
+    active: integer('active', { mode: 'boolean' }).notNull().default(true),
+    notes: text('notes'), // detalle del requisito, p.ej. "gasto mínimo 300€/mes"
+    createdAt: integer('created_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+  },
+  (table) => [index('liability_bonifications_liability_id_idx').on(table.liabilityId)],
 );
 
 export const liabilityValuations = sqliteTable(

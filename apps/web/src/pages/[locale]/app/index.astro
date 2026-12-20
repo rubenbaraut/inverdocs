@@ -7,6 +7,7 @@ import {
   assetValuations,
   liabilities,
   liabilityValuations,
+  liabilityBonifications,
   dashboardPreferences,
   onboardingState,
   movements,
@@ -18,6 +19,8 @@ import {
   computeNetWorthHistory,
   collectHistoryDates,
   currentValue,
+  liabilityBalanceAsOf,
+  monthlyDateGrid,
   type AssetSnapshot,
   type HistoricalItem,
   type LiabilitySnapshot,
@@ -114,21 +117,29 @@ for (const asset of allAssetRows) {
 const liabilitySnapshots: LiabilitySnapshot[] = [];
 const liabilityDetails: DetailRow[] = [];
 const liabilityHistoryItems: HistoricalItem[] = [];
+const todayForBalances = todayISO();
+const liabilityAutoDates: string[] = [];
 for (const liability of allLiabilityRows) {
   const valuationRows = await db
     .select({ valueCents: liabilityValuations.valueCents, asOfDate: liabilityValuations.asOfDate, enteredAt: liabilityValuations.enteredAt })
     .from(liabilityValuations)
     .where(eq(liabilityValuations.liabilityId, liability.id));
   const valuations = valuationRows.map((v) => ({ ...v, enteredAt: v.enteredAt.getTime() }));
+  const bonifications = await db.select().from(liabilityBonifications).where(eq(liabilityBonifications.liabilityId, liability.id));
+  const resolveValueAsOf = (date: string) => liabilityBalanceAsOf(liability, valuations, bonifications, date);
+  if (liability.trackingMode === 'auto' && liability.startDate) {
+    liabilityAutoDates.push(...monthlyDateGrid(liability.startDate, liability.archivedAt ? liability.archivedAt.toISOString().slice(0, 10) : todayForBalances));
+  }
   liabilityHistoryItems.push({
     id: liability.id,
     type: liability.type as LiabilitySnapshot['type'],
     ownershipPermille: liability.ownershipPermille,
     archivedAt: liability.archivedAt ? liability.archivedAt.toISOString().slice(0, 10) : null,
     valuations,
+    resolveValueAsOf,
   });
   if (liability.archivedAt) continue;
-  const value = currentValue(valuations);
+  const value = resolveValueAsOf(todayForBalances);
   liabilityDetails.push({ id: liability.id, name: liability.name, type: liability.type, ownershipPermille: liability.ownershipPermille, valueCents: value });
   if (value !== null) {
     liabilitySnapshots.push({ id: liability.id, type: liability.type as LiabilitySnapshot['type'], ownershipPermille: liability.ownershipPermille, valueCents: value });
@@ -138,7 +149,7 @@ for (const liability of allLiabilityRows) {
 const netWorth = computeNetWorth(assetSnapshots, liabilitySnapshots);
 const debtRatioPct = netWorth.totalAssetsCents > 0 ? Math.round((netWorth.totalLiabilitiesCents / netWorth.totalAssetsCents) * 100) : 0;
 
-const historyDates = collectHistoryDates([...assetHistoryItems, ...liabilityHistoryItems]);
+const historyDates = collectHistoryDates([...assetHistoryItems, ...liabilityHistoryItems], liabilityAutoDates);
 const netWorthHistory = computeNetWorthHistory(historyDates, assetHistoryItems, liabilityHistoryItems);
 const netWorthChartPoints = netWorthHistory.map((p) => ({ date: p.date, valueCents: p.netWorthCents }));
 

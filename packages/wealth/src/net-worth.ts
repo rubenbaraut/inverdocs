@@ -67,6 +67,11 @@ export interface HistoricalItem {
   ownershipPermille: number;
   archivedAt: string | null; // 'YYYY-MM-DD', null si sigue activo
   valuations: readonly ValuationRow[];
+  // Para pasivos con seguimiento automático (ver @inverdocs/wealth
+  // amortization.ts): sustituye el histórico de `valuations` por el saldo
+  // calculado por amortización en cada fecha. Opcional para no acoplar este
+  // módulo a los detalles de amortización ni a los de un activo/pasivo real.
+  resolveValueAsOf?: (date: string) => number | null;
 }
 
 export interface NetWorthHistoryPoint {
@@ -76,12 +81,17 @@ export interface NetWorthHistoryPoint {
   netWorthCents: number;
 }
 
-/** Fechas únicas y ordenadas de un conjunto de históricos, para usar como eje X. */
-export function collectHistoryDates(items: readonly HistoricalItem[]): string[] {
+/**
+ * Fechas únicas y ordenadas de un conjunto de históricos, para usar como eje
+ * X. `extraDates` permite añadir fechas que no vienen de una valoración
+ * manual, como la rejilla mensual de un pasivo con amortización automática.
+ */
+export function collectHistoryDates(items: readonly HistoricalItem[], extraDates: readonly string[] = []): string[] {
   const dates = new Set<string>();
   for (const item of items) {
     for (const v of item.valuations) dates.add(v.asOfDate);
   }
+  for (const d of extraDates) dates.add(d);
   return [...dates].sort();
 }
 
@@ -94,7 +104,7 @@ export function computeNetWorthHistory(
     items
       .filter((item) => !item.archivedAt || item.archivedAt > date)
       .map((item) => {
-        const valueCents = valueAsOf(item.valuations, date);
+        const valueCents = item.resolveValueAsOf ? item.resolveValueAsOf(date) : valueAsOf(item.valuations, date);
         return valueCents === null ? null : { id: item.id, type: item.type as T, ownershipPermille: item.ownershipPermille, valueCents };
       })
       .filter((snapshot): snapshot is { id: string; type: T; ownershipPermille: number; valueCents: number } => snapshot !== null);

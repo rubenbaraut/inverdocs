@@ -1,7 +1,7 @@
 ---
 import '../../../styles/global.css';
-import { createDb, users, liabilities, liabilityValuations, LIABILITY_TYPES } from '@inverdocs/database';
-import { currentValue } from '@inverdocs/wealth';
+import { createDb, users, liabilities, liabilityValuations, liabilityBonifications, LIABILITY_TYPES, INTEREST_RATE_TYPES } from '@inverdocs/database';
+import { liabilityBalanceAsOf } from '@inverdocs/wealth';
 import { and, eq, isNull } from 'drizzle-orm';
 import { env } from 'cloudflare:workers';
 import { localePath, dictionaries, isLocale, type Locale } from '@inverdocs/i18n';
@@ -39,19 +39,27 @@ const liabilityRows = await db
   .from(liabilities)
   .where(and(eq(liabilities.userId, session.userId), isNull(liabilities.archivedAt)));
 
+const today = new Date().toISOString().slice(0, 10);
+
 const liabilityList = await Promise.all(
   liabilityRows.map(async (liability) => {
     const valuationRows = await db
       .select({ valueCents: liabilityValuations.valueCents, asOfDate: liabilityValuations.asOfDate, enteredAt: liabilityValuations.enteredAt })
       .from(liabilityValuations)
       .where(eq(liabilityValuations.liabilityId, liability.id));
-    const value = currentValue(valuationRows.map((v) => ({ ...v, enteredAt: v.enteredAt.getTime() })));
-    return { ...liability, currentValueCents: value };
+    const bonificationRows = await db.select().from(liabilityBonifications).where(eq(liabilityBonifications.liabilityId, liability.id));
+    const value = liabilityBalanceAsOf(
+      liability,
+      valuationRows.map((v) => ({ ...v, enteredAt: v.enteredAt.getTime() })),
+      bonificationRows,
+      today,
+    );
+    return { ...liability, currentValueCents: value, bonifications: bonificationRows };
   }),
 );
 
 const formatEuro = (cents: number) => (cents / 100).toLocaleString(locale === 'en' ? 'en-GB' : locale, { style: 'currency', currency: 'EUR' });
-const today = new Date().toISOString().slice(0, 10);
+const formatPct = (basisPoints: number) => (basisPoints / 100).toFixed(2);
 ---
 
 <html lang={locale}>
@@ -74,17 +82,78 @@ const today = new Date().toISOString().slice(0, 10);
       <ul id="liability-list" class="mt-8 flex flex-col gap-3">
         {
           liabilityList.map((liability) => (
-            <li class="flex items-center justify-between rounded-lg border border-border bg-surface p-4" data-liability-id={liability.id}>
-              <div>
-                <p class="font-semibold">{liability.name}</p>
-                <p class="text-xs text-text-muted">
-                  {w.liabilityTypes[liability.type as keyof typeof w.liabilityTypes] ?? liability.type} · {(liability.ownershipPermille / 10).toFixed(1)}%
-                </p>
+            <li class="rounded-lg border border-border bg-surface p-4" data-liability-id={liability.id}>
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="font-semibold">{liability.name}</p>
+                  <p class="text-xs text-text-muted">
+                    {w.liabilityTypes[liability.type as keyof typeof w.liabilityTypes] ?? liability.type} · {(liability.ownershipPermille / 10).toFixed(1)}%
+                  </p>
+                </div>
+                <div class="text-right">
+                  <p class="font-semibold">{liability.currentValueCents !== null ? formatEuro(liability.currentValueCents) : '—'}</p>
+                  {liability.trackingMode === 'auto' && <p class="text-[10px] text-text-muted">{w.liabilities.autoCalculatedNote}</p>}
+                  <button type="button" class="archive-btn text-xs text-text-muted hover:text-error" data-id={liability.id}>{w.common.archive}</button>
+                </div>
               </div>
-              <div class="text-right">
-                <p class="font-semibold">{liability.currentValueCents !== null ? formatEuro(liability.currentValueCents) : '—'}</p>
-                <button type="button" class="archive-btn text-xs text-text-muted hover:text-error" data-id={liability.id}>{w.common.archive}</button>
-              </div>
+
+              {(liability.bank || liability.interestRateType || liability.bonifications.length > 0) && (
+                <details class="mt-3 text-xs text-text-muted">
+                  <summary class="cursor-pointer select-none text-text">{w.liabilities.detailsLabel}</summary>
+                  <div class="mt-2 flex flex-col gap-1">
+                    {liability.bank && <p>{w.liabilities.bankLabel}: {liability.bank}</p>}
+                    {liability.interestRateType && (
+                      <p>
+                        {w.liabilities.interestRateTypeLabel}: {w.interestRateTypes[liability.interestRateType as keyof typeof w.interestRateTypes]}
+                        {liability.interestRateBasisPoints !== null && ` · ${formatPct(liability.interestRateBasisPoints)}%`}
+                      </p>
+                    )}
+                    {liability.referenceIndexName && (
+                      <p>
+                        {w.liabilities.referenceIndexLabel}: {liability.referenceIndexName}
+                        {liability.spreadBasisPoints !== null && ` + ${formatPct(liability.spreadBasisPoints)}%`}
+                      </p>
+                    )}
+                    {liability.originalAmountCents !== null && <p>{w.liabilities.originalAmountLabel}: {formatEuro(liability.originalAmountCents)}</p>}
+                    {liability.termYears !== null && <p>{w.liabilities.termYearsLabel}: {liability.termYears}</p>}
+                    {liability.startDate && <p>{w.liabilities.startDateLabel}: {liability.startDate}</p>}
+
+                    <p class="mt-2 font-semibold text-text">{w.liabilities.bonificationsTitle}</p>
+                    {liability.bonifications.length === 0 && <p>{w.liabilities.bonificationsEmptyState}</p>}
+                    <ul class="bonification-list flex flex-col gap-1" data-liability-id={liability.id}>
+                      {liability.bonifications.map((b) => (
+                        <li class="flex items-center justify-between gap-2 rounded border border-border px-2 py-1" data-bonification-id={b.id}>
+                          <span>
+                            {b.label} (-{formatPct(b.discountBasisPoints)}%){b.notes ? ` · ${b.notes}` : ''}
+                          </span>
+                          <span class="flex items-center gap-2">
+                            <label class="flex items-center gap-1">
+                              <input type="checkbox" class="bonification-active-toggle" checked={b.active} />
+                              {w.liabilities.bonificationActiveLabel}
+                            </label>
+                            <button type="button" class="bonification-remove-btn text-error">{w.liabilities.removeBonificationButton}</button>
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                    <form class="bonification-form mt-2 flex flex-wrap items-end gap-2" data-liability-id={liability.id}>
+                      <div class="flex flex-col">
+                        <label class="text-[10px]">{w.liabilities.bonificationLabelLabel}</label>
+                        <input required placeholder={w.liabilities.bonificationLabelPlaceholder} class="bonification-label-input w-40 rounded border border-border-strong bg-surface px-2 py-1" />
+                      </div>
+                      <div class="flex flex-col">
+                        <label class="text-[10px]">{w.liabilities.bonificationDiscountLabel}</label>
+                        <input required type="number" min="0" step="0.01" class="bonification-discount-input w-20 rounded border border-border-strong bg-surface px-2 py-1" />
+                      </div>
+                      <div class="flex flex-col">
+                        <label class="text-[10px]">{w.liabilities.bonificationNotesLabel}</label>
+                        <input class="bonification-notes-input w-32 rounded border border-border-strong bg-surface px-2 py-1" />
+                      </div>
+                      <button type="submit" class="btn btn-secondary text-xs">{w.liabilities.addBonificationButton}</button>
+                    </form>
+                  </div>
+                </details>
+              )}
             </li>
           ))
         }
@@ -106,11 +175,58 @@ const today = new Date().toISOString().slice(0, 10);
         <label class="text-sm" for="liability-ownership">{w.liabilities.ownershipLabel}</label>
         <input id="liability-ownership" type="number" min="0" max="100" step="0.1" value="100" class="rounded-md border border-border-strong bg-surface px-3 py-2" />
 
-        <label class="text-sm" for="liability-value">{w.liabilities.valueLabel}</label>
-        <input id="liability-value" type="number" min="0" step="0.01" required class="rounded-md border border-border-strong bg-surface px-3 py-2" />
+        <label class="text-sm" for="liability-bank">{w.liabilities.bankLabel}</label>
+        <input id="liability-bank" class="rounded-md border border-border-strong bg-surface px-3 py-2" />
 
-        <label class="text-sm" for="liability-date">{w.liabilities.valueDateLabel}</label>
-        <input id="liability-date" type="date" value={today} max={today} class="rounded-md border border-border-strong bg-surface px-3 py-2" />
+        <fieldset class="rounded-md border border-border p-3">
+          <legend class="px-1 text-sm font-semibold">{w.liabilities.trackingModeLabel}</legend>
+          <label class="flex items-center gap-2 text-sm">
+            <input type="radio" name="tracking-mode" value="manual" checked />
+            {w.liabilities.trackingModeManualLabel}
+          </label>
+          <label class="mt-1 flex items-center gap-2 text-sm">
+            <input type="radio" name="tracking-mode" value="auto" />
+            {w.liabilities.trackingModeAutoLabel}
+          </label>
+          <p class="mt-2 text-xs text-text-muted">{w.liabilities.trackingModeNotice}</p>
+        </fieldset>
+
+        <div id="manual-fields" class="flex flex-col gap-3">
+          <label class="text-sm" for="liability-value">{w.liabilities.valueLabel}</label>
+          <input id="liability-value" type="number" min="0" step="0.01" class="rounded-md border border-border-strong bg-surface px-3 py-2" />
+
+          <label class="text-sm" for="liability-date">{w.liabilities.valueDateLabel}</label>
+          <input id="liability-date" type="date" value={today} max={today} class="rounded-md border border-border-strong bg-surface px-3 py-2" />
+        </div>
+
+        <div id="auto-fields" class="hidden flex-col gap-3">
+          <p class="text-xs font-semibold text-text-muted">{w.liabilities.conditionsTitle}</p>
+
+          <label class="text-sm" for="liability-interest-rate-type">{w.liabilities.interestRateTypeLabel}</label>
+          <select id="liability-interest-rate-type" class="rounded-md border border-border-strong bg-surface px-3 py-2">
+            {INTEREST_RATE_TYPES.map((t) => (
+              <option value={t}>{w.interestRateTypes[t as keyof typeof w.interestRateTypes]}</option>
+            ))}
+          </select>
+
+          <label class="text-sm" for="liability-rate">{w.liabilities.interestRateLabel}</label>
+          <input id="liability-rate" type="number" min="0" step="0.01" class="rounded-md border border-border-strong bg-surface px-3 py-2" />
+
+          <label class="text-sm" for="liability-reference-index">{w.liabilities.referenceIndexLabel}</label>
+          <input id="liability-reference-index" placeholder={w.liabilities.referenceIndexPlaceholder} class="rounded-md border border-border-strong bg-surface px-3 py-2" />
+
+          <label class="text-sm" for="liability-spread">{w.liabilities.spreadLabel}</label>
+          <input id="liability-spread" type="number" min="0" step="0.01" class="rounded-md border border-border-strong bg-surface px-3 py-2" />
+
+          <label class="text-sm" for="liability-original-amount">{w.liabilities.originalAmountLabel}</label>
+          <input id="liability-original-amount" type="number" min="0" step="0.01" class="rounded-md border border-border-strong bg-surface px-3 py-2" />
+
+          <label class="text-sm" for="liability-term-years">{w.liabilities.termYearsLabel}</label>
+          <input id="liability-term-years" type="number" min="1" step="1" class="rounded-md border border-border-strong bg-surface px-3 py-2" />
+
+          <label class="text-sm" for="liability-start-date">{w.liabilities.startDateLabel}</label>
+          <input id="liability-start-date" type="date" max={today} class="rounded-md border border-border-strong bg-surface px-3 py-2" />
+        </div>
 
         <button type="submit" class="btn btn-primary">{w.common.save}</button>
         <p id="liability-form-error" class="hidden text-sm text-error"></p>
@@ -128,6 +244,15 @@ const today = new Date().toISOString().slice(0, 10);
         });
       });
 
+      document.querySelectorAll('input[name="tracking-mode"]').forEach((radio) => {
+        radio.addEventListener('change', () => {
+          const mode = document.querySelector('input[name="tracking-mode"]:checked').value;
+          document.getElementById('manual-fields').classList.toggle('hidden', mode !== 'manual');
+          document.getElementById('auto-fields').classList.toggle('hidden', mode !== 'auto');
+          document.getElementById('auto-fields').classList.toggle('flex', mode === 'auto');
+        });
+      });
+
       document.getElementById('liability-form')?.addEventListener('submit', async (event) => {
         event.preventDefault();
         const errorEl = document.getElementById('liability-form-error');
@@ -135,20 +260,32 @@ const today = new Date().toISOString().slice(0, 10);
         const name = document.getElementById('liability-name').value;
         const type = document.getElementById('liability-type').value;
         const ownershipPct = parseFloat(document.getElementById('liability-ownership').value || '100');
-        const valueEuros = parseFloat(document.getElementById('liability-value').value || '0');
-        const asOfDate = document.getElementById('liability-date').value;
+        const bank = document.getElementById('liability-bank').value || undefined;
+        const trackingMode = document.querySelector('input[name="tracking-mode"]:checked').value;
+
+        const body = { name, type, ownershipPermille: Math.round(ownershipPct * 10), bank, trackingMode };
+
+        if (trackingMode === 'manual') {
+          const valueEuros = parseFloat(document.getElementById('liability-value').value || '0');
+          body.initialValueCents = Math.round(valueEuros * 100);
+          body.asOfDate = document.getElementById('liability-date').value;
+        } else {
+          body.interestRateType = document.getElementById('liability-interest-rate-type').value;
+          body.interestRateBasisPoints = Math.round(parseFloat(document.getElementById('liability-rate').value || '0') * 100);
+          const referenceIndexName = document.getElementById('liability-reference-index').value;
+          if (referenceIndexName) body.referenceIndexName = referenceIndexName;
+          const spreadPct = document.getElementById('liability-spread').value;
+          if (spreadPct) body.spreadBasisPoints = Math.round(parseFloat(spreadPct) * 100);
+          body.originalAmountCents = Math.round(parseFloat(document.getElementById('liability-original-amount').value || '0') * 100);
+          body.termYears = parseInt(document.getElementById('liability-term-years').value || '0', 10);
+          body.startDate = document.getElementById('liability-start-date').value;
+        }
 
         try {
           const res = await fetch('/api/v1/wealth/liabilities', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              name,
-              type,
-              ownershipPermille: Math.round(ownershipPct * 10),
-              initialValueCents: Math.round(valueEuros * 100),
-              asOfDate,
-            }),
+            body: JSON.stringify(body),
           });
           const data = await res.json();
           if (data.ok) {
@@ -168,6 +305,56 @@ const today = new Date().toISOString().slice(0, 10);
           const id = btn.dataset.id;
           try {
             const res = await fetch(`/api/v1/wealth/liabilities/${id}`, { method: 'DELETE' });
+            const data = await res.json();
+            if (data.ok) window.location.reload();
+          } catch {
+            // noop: el usuario puede reintentar
+          }
+        });
+      });
+
+      document.querySelectorAll('.bonification-form').forEach((form) => {
+        form.addEventListener('submit', async (event) => {
+          event.preventDefault();
+          const liabilityId = form.dataset.liabilityId;
+          const label = form.querySelector('.bonification-label-input').value;
+          const discountPct = parseFloat(form.querySelector('.bonification-discount-input').value || '0');
+          const notes = form.querySelector('.bonification-notes-input').value || undefined;
+          try {
+            const res = await fetch(`/api/v1/wealth/liabilities/${liabilityId}/bonifications`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ label, discountBasisPoints: Math.round(discountPct * 100), notes }),
+            });
+            const data = await res.json();
+            if (data.ok) window.location.reload();
+          } catch {
+            // noop: el usuario puede reintentar
+          }
+        });
+      });
+
+      document.querySelectorAll('.bonification-active-toggle').forEach((checkbox) => {
+        checkbox.addEventListener('change', async () => {
+          const id = checkbox.closest('[data-bonification-id]').dataset.bonificationId;
+          try {
+            await fetch(`/api/v1/wealth/liability-bonifications/${id}`, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ active: checkbox.checked }),
+            });
+            window.location.reload();
+          } catch {
+            // noop: el usuario puede reintentar
+          }
+        });
+      });
+
+      document.querySelectorAll('.bonification-remove-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = btn.closest('[data-bonification-id]').dataset.bonificationId;
+          try {
+            const res = await fetch(`/api/v1/wealth/liability-bonifications/${id}`, { method: 'DELETE' });
             const data = await res.json();
             if (data.ok) window.location.reload();
           } catch {

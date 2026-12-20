@@ -1,9 +1,11 @@
 import { z } from 'zod';
-import { ASSET_TYPES, LIABILITY_TYPES, MOVEMENT_TYPES } from '@inverdocs/database';
+import { ASSET_TYPES, LIABILITY_TYPES, INTEREST_RATE_TYPES, LIABILITY_TRACKING_MODES, MOVEMENT_TYPES } from '@inverdocs/database';
 
 const DATE = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Fecha inválida (se espera YYYY-MM-DD)');
 const OWNERSHIP_PERMILLE = z.number().int().min(0).max(1000);
 const CENTS = z.number().int().min(0).max(1_000_000_000_00); // tope defensivo: 1.000M€
+const BASIS_POINTS = z.number().int().min(0).max(100_00); // tope defensivo: 100% en puntos básicos
+const TERM_YEARS = z.number().int().min(1).max(100);
 
 export const createAssetSchema = z.object({
   name: z.string().trim().min(1).max(200),
@@ -29,21 +31,53 @@ export const createAssetValuationSchema = z.object({
 });
 export type CreateAssetValuationInput = z.infer<typeof createAssetValuationSchema>;
 
-export const createLiabilitySchema = z.object({
-  name: z.string().trim().min(1).max(200),
-  type: z.enum(LIABILITY_TYPES),
-  ownershipPermille: OWNERSHIP_PERMILLE.default(1000),
-  linkedAssetId: z.string().trim().min(1).max(100).optional(),
-  notes: z.string().trim().max(2000).optional(),
-  initialValueCents: CENTS,
-  asOfDate: DATE,
-});
+// Campos de condiciones del préstamo, comunes a crear y actualizar un
+// pasivo: todos opcionales a nivel de Zod porque solo son obligatorios en
+// combinación con trackingMode='auto' (ver los .superRefine más abajo).
+const loanTermsShape = {
+  bank: z.string().trim().max(200).optional(),
+  interestRateType: z.enum(INTEREST_RATE_TYPES).optional(),
+  interestRateBasisPoints: BASIS_POINTS.optional(),
+  referenceIndexName: z.string().trim().max(50).optional(),
+  spreadBasisPoints: BASIS_POINTS.optional(),
+  originalAmountCents: CENTS.optional(),
+  termYears: TERM_YEARS.optional(),
+  startDate: DATE.optional(),
+};
+
+const hasFullLoanTerms = (data: { interestRateType?: string; interestRateBasisPoints?: number; originalAmountCents?: number; termYears?: number; startDate?: string }) =>
+  data.interestRateType !== undefined && data.interestRateBasisPoints !== undefined && data.originalAmountCents !== undefined && data.termYears !== undefined && data.startDate !== undefined;
+
+export const createLiabilitySchema = z
+  .object({
+    name: z.string().trim().min(1).max(200),
+    type: z.enum(LIABILITY_TYPES),
+    ownershipPermille: OWNERSHIP_PERMILLE.default(1000),
+    linkedAssetId: z.string().trim().min(1).max(100).optional(),
+    notes: z.string().trim().max(2000).optional(),
+    trackingMode: z.enum(LIABILITY_TRACKING_MODES).default('manual'),
+    ...loanTermsShape,
+    // Solo obligatorios en modo manual (saldo pendiente inicial); en modo
+    // 'auto' el saldo se calcula siempre por amortización, nunca se registra.
+    initialValueCents: CENTS.optional(),
+    asOfDate: DATE.optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (data.trackingMode === 'auto' && !hasFullLoanTerms(data)) {
+      ctx.addIssue({ code: 'custom', path: ['trackingMode'], message: 'El modo automático requiere tipo de interés, tasa, capital concedido, plazo y fecha de inicio.' });
+    }
+    if (data.trackingMode === 'manual' && (data.initialValueCents === undefined || data.asOfDate === undefined)) {
+      ctx.addIssue({ code: 'custom', path: ['initialValueCents'], message: 'El modo manual requiere el saldo pendiente inicial y su fecha.' });
+    }
+  });
 export type CreateLiabilityInput = z.infer<typeof createLiabilitySchema>;
 
 export const updateLiabilitySchema = z.object({
   name: z.string().trim().min(1).max(200).optional(),
   ownershipPermille: OWNERSHIP_PERMILLE.optional(),
   notes: z.string().trim().max(2000).optional(),
+  trackingMode: z.enum(LIABILITY_TRACKING_MODES).optional(),
+  ...loanTermsShape,
 });
 export type UpdateLiabilityInput = z.infer<typeof updateLiabilitySchema>;
 
@@ -53,6 +87,22 @@ export const createLiabilityValuationSchema = z.object({
   note: z.string().trim().max(500).optional(),
 });
 export type CreateLiabilityValuationInput = z.infer<typeof createLiabilityValuationSchema>;
+
+export const createLiabilityBonificationSchema = z.object({
+  label: z.string().trim().min(1).max(200),
+  discountBasisPoints: BASIS_POINTS,
+  active: z.boolean().default(true),
+  notes: z.string().trim().max(500).optional(),
+});
+export type CreateLiabilityBonificationInput = z.infer<typeof createLiabilityBonificationSchema>;
+
+export const updateLiabilityBonificationSchema = z.object({
+  label: z.string().trim().min(1).max(200).optional(),
+  discountBasisPoints: BASIS_POINTS.optional(),
+  active: z.boolean().optional(),
+  notes: z.string().trim().max(500).optional(),
+});
+export type UpdateLiabilityBonificationInput = z.infer<typeof updateLiabilityBonificationSchema>;
 
 export const createMovementSchema = z
   .object({

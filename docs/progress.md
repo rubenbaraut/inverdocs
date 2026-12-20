@@ -620,3 +620,54 @@ Verificación visual en navegador cuando esté disponible. No se ha hecho push d
 ### Próxima tarea
 
 A la espera de que el propietario confirme que el push de este cambio se puede hacer (igual que con el resto de encargos recientes de esta sesión).
+
+
+## 2026-12-20 — Cabecera del área privada responsive en móvil
+
+El propietario reportó (con captura de pantalla en catalán, iPhone) que la cabecera de `/app` con 9-10 enlaces no era responsive: en pantallas estrechas el contenido quedaba apretado en un tercio de la pantalla.
+
+### Hecho y comprobado
+
+- Se extrajo un componente compartido `apps/web/src/components/AppHeader.astro`, reutilizando el patrón `<details>`/`<summary>` ya usado en el `Header.astro` público para el menú hamburguesa sin JS.
+- Aplicado a las 11 páginas privadas (`index`, `assets`, `liabilities`, `movements`, `calendar`, `goals`, `documents`, `assistant`, `collaborators`, `security`, y la nueva `history`), sustituyendo cada `<header>` duplicado.
+- De paso se corrigió una inconsistencia previa: el enlace a "Seguridad" solo aparecía en el nav de `index.astro`; ahora aparece en las 11 páginas (seguro, porque cada página comprueba `mfaEnabledAt` por su cuenta y redirige si hace falta, independientemente del nav).
+- Botón de logout: pasó de `#logout-btn` (un único id) a `.logout-btn` (clase), porque ahora puede aparecer dos veces (barra de escritorio + menú móvil).
+- **Verificado por CI** (GitHub Actions, `typecheck, lint, build` + `deploy`), no con Docker local en el momento del cambio porque el propietario cerró Docker Desktop por consumo de memoria a mitad de la verificación.
+
+### Pendiente
+
+Ninguno conocido.
+
+
+## 2026-12-20 — Pasivos: condiciones del préstamo, bonificaciones y amortización automática
+
+El propietario pidió (en dos mensajes seguidos) que los pasivos tuvieran mucha más información (tipo de interés, bonificaciones —pueden ser varias—, capital inicial, capital pendiente, años, banco) y que, además, el saldo pendiente pudiera calcularse solo con el tiempo (más activo, menos pasivo) sin que el usuario tenga que ir registrando valoraciones manuales. Tras una aclaración del propietario, el cálculo automático es una opción explícita del usuario (no una inferencia), con aviso de qué implica cada modo.
+
+### Hecho y comprobado
+
+- **Esquema** (`packages/database/src/schema.ts`): nuevas columnas en `liabilities` (`trackingMode`, `bank`, `interestRateType`, `interestRateBasisPoints`, `referenceIndexName`, `spreadBasisPoints`, `originalAmountCents`, `termYears`, `startDate`) y tabla nueva `liability_bonifications` (varias por pasivo, con `discountBasisPoints` y `active`). Migración generada: `packages/database/migrations/0011_burly_carmella_unuscione.sql` (solo `CREATE TABLE`/`ALTER TABLE ADD COLUMN`, no destructiva). **No aplicada aún** ni en local ni en remoto: el runtime de D1 local necesita workerd, que no corre en este macOS (12.6.0, bajo el mínimo 13.5.0) sin Docker; cuando se recupere Docker, aplicar con `wrangler d1 migrations apply inverdocs --local` desde `apps/web`. A producción, solo con autorización explícita del propietario.
+- **Amortización francesa** (`packages/wealth/src/amortization.ts`, nuevo): `scheduledBalanceCents`/`monthlyPaymentCents`/`outstandingBalanceCents` (cuota constante estándar), `effectiveRateBasisPoints` (tipo tras restar bonificaciones activas), `liabilityBalanceAsOf` (resuelve el saldo: amortización si `trackingMode='auto'` y hay condiciones completas, histórico manual en cualquier otro caso) y `monthlyDateGrid` (rejilla mensual de fechas para el eje de la evolución del patrimonio cuando no hay valoraciones manuales que la aporten). 20 tests nuevos.
+- **Validación** (`packages/validation/src/wealth.ts`): `createLiabilitySchema` ahora exige, vía `superRefine`, o bien saldo inicial + fecha (modo manual) o bien las condiciones completas del préstamo (modo automático). Nuevos `createLiabilityBonificationSchema`/`updateLiabilityBonificationSchema`. 7 tests nuevos.
+- **API**: `POST /api/v1/wealth/liabilities` acepta los nuevos campos y, en modo automático, no crea ninguna valoración manual inicial (el saldo se calcula siempre). `GET` incluye las bonificaciones de cada pasivo. Nuevos endpoints `POST /api/v1/wealth/liabilities/[id]/bonifications` y `PATCH`/`DELETE /api/v1/wealth/liability-bonifications/[id]` (propiedad verificada vía el pasivo padre, que sí tiene `userId`).
+- **UI** (`liabilities.astro`): formulario con banco, selector explícito "automático/manual" con aviso del comportamiento de cada uno, campos de condiciones del préstamo (solo visibles en modo automático) o saldo+fecha (solo en modo manual); cada pasivo de la lista es ahora un `<details>` con las condiciones y la lista de bonificaciones (añadir, activar/desactivar, quitar).
+- **Resumen e histórico** (`index.astro`, `history.astro`): el saldo de cada pasivo (actual e histórico) se resuelve con `liabilityBalanceAsOf` en vez de solo con valoraciones manuales; para pasivos en modo automático se añade al eje de fechas una rejilla mensual desde su `startDate` (o hasta su `archivedAt` si está archivado).
+- **i18n**: ~25 claves nuevas bajo `wealth.liabilities` (banco, tipo/tasa/índice/diferencial, capital, plazo, fecha de inicio, modo de seguimiento y su aviso, bonificaciones) más `wealth.interestRateTypes`, en los 7 idiomas; paridad de claves verificada con `tsc --noEmit` contra `Dictionary`.
+- **Verificado en Docker**: `pnpm -r run test` (todos los paquetes, incluidos los 51 tests de `@inverdocs/wealth` y 22 de `@inverdocs/validation`), `astro check` de `apps/web` (151 ficheros, 0 errores) y `pnpm --filter @inverdocs/web run build` (completo, servidor + páginas estáticas).
+
+### Simplificaciones y límites conocidos (ver también docs/known-issues.md)
+
+- El modo automático asume que el **tipo de interés nominal introducido se mantiene constante**: para un préstamo variable/mixto, si cambia el Euríbor el usuario tiene que actualizar manualmente `interestRateBasisPoints`; no hay integración con ningún índice externo.
+- **No se re-amortiza ante una amortización anticipada**: el modo automático no tiene forma de registrar un pago extra que reduzca capital fuera de la cuota calculada; para ese caso el usuario tendría que pasar el pasivo a modo manual y registrar el saldo real.
+- El **modal de edición rápida del resumen** (icono de lápiz) sigue permitiendo "actualizar valor" en un pasivo en modo automático: la petición se acepta pero no tiene ningún efecto (el saldo automático la ignora siempre). No es un fallo de datos, pero es confuso; pendiente ocultar ese campo en el modal cuando el pasivo es automático.
+- Las bonificaciones no tienen fecha de alta/baja: `active` es un simple on/off actual, no hay histórico de cuándo se cumplió o dejó de cumplirse un requisito.
+
+### Pendiente
+
+- Aplicar la migración `0011` en local (necesita Docker) y, con autorización explícita, en producción.
+- Verificación visual en navegador (sin Chrome conectado en esta sesión).
+- Ocultar el campo de valor manual en el modal de edición rápida del resumen cuando el pasivo está en modo automático.
+- No se ha hecho commit ni push de este cambio.
+
+### Próxima tarea
+
+A la espera de que el propietario confirme que el commit/push de este cambio se puede hacer.

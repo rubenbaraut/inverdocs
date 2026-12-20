@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { and, eq, isNull } from 'drizzle-orm';
-import { createDb, liabilities, liabilityValuations, assets } from '@inverdocs/database';
+import { createDb, liabilities, liabilityValuations, liabilityBonifications, assets } from '@inverdocs/database';
 import { createLiabilitySchema } from '@inverdocs/validation';
 import { requireSession, isSession, jsonResponse } from '../../../../../lib/api';
 
@@ -23,7 +23,8 @@ export const GET: APIRoute = async ({ request }) => {
         .select({ valueCents: liabilityValuations.valueCents, asOfDate: liabilityValuations.asOfDate, enteredAt: liabilityValuations.enteredAt })
         .from(liabilityValuations)
         .where(eq(liabilityValuations.liabilityId, liability.id));
-      return { ...liability, valuations };
+      const bonifications = await db.select().from(liabilityBonifications).where(eq(liabilityBonifications.liabilityId, liability.id));
+      return { ...liability, valuations, bonifications };
     }),
   );
 
@@ -44,7 +45,24 @@ export const POST: APIRoute = async ({ request }) => {
   if (!parsed.success) {
     return jsonResponse({ ok: false, error: 'invalid_body' }, 400);
   }
-  const { name, type, ownershipPermille, linkedAssetId, notes, initialValueCents, asOfDate } = parsed.data;
+  const {
+    name,
+    type,
+    ownershipPermille,
+    linkedAssetId,
+    notes,
+    trackingMode,
+    bank,
+    interestRateType,
+    interestRateBasisPoints,
+    referenceIndexName,
+    spreadBasisPoints,
+    originalAmountCents,
+    termYears,
+    startDate,
+    initialValueCents,
+    asOfDate,
+  } = parsed.data;
 
   const db = createDb(env.DB);
 
@@ -61,10 +79,31 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   const liabilityId = crypto.randomUUID();
-  await db.insert(liabilities).values({ id: liabilityId, userId: session.userId, name, type, ownershipPermille, linkedAssetId, notes });
-  await db
-    .insert(liabilityValuations)
-    .values({ id: crypto.randomUUID(), liabilityId, valueCents: initialValueCents, asOfDate, source: 'manual' });
+  await db.insert(liabilities).values({
+    id: liabilityId,
+    userId: session.userId,
+    name,
+    type,
+    ownershipPermille,
+    linkedAssetId,
+    notes,
+    trackingMode,
+    bank,
+    interestRateType,
+    interestRateBasisPoints,
+    referenceIndexName,
+    spreadBasisPoints,
+    originalAmountCents,
+    termYears,
+    startDate,
+  });
+  // En modo 'auto' el saldo se calcula siempre por amortización (ver
+  // @inverdocs/wealth): no se registra ninguna valoración manual inicial.
+  if (trackingMode === 'manual' && initialValueCents !== undefined && asOfDate !== undefined) {
+    await db
+      .insert(liabilityValuations)
+      .values({ id: crypto.randomUUID(), liabilityId, valueCents: initialValueCents, asOfDate, source: 'manual' });
+  }
 
   return jsonResponse({ ok: true, id: liabilityId }, 201);
 };

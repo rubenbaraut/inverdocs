@@ -367,6 +367,7 @@ export interface Dictionary {
       string
     >;
     liabilityTypes: Record<'hipoteca' | 'prestamo' | 'otro', string>;
+    interestRateTypes: Record<'fixed' | 'variable' | 'mixed', string>;
     assets: {
       title: string;
       intro: string;
@@ -394,6 +395,32 @@ export interface Dictionary {
       archiveConfirm: string;
       updateValueButton: string;
       valueDateLabel: string;
+      trackingModeLabel: string;
+      trackingModeAutoLabel: string;
+      trackingModeManualLabel: string;
+      trackingModeNotice: string;
+      autoCalculatedNote: string;
+      bankLabel: string;
+      interestRateTypeLabel: string;
+      interestRateLabel: string;
+      referenceIndexLabel: string;
+      referenceIndexPlaceholder: string;
+      spreadLabel: string;
+      originalAmountLabel: string;
+      termYearsLabel: string;
+      startDateLabel: string;
+      conditionsTitle: string;
+      detailsLabel: string;
+      bonificationsTitle: string;
+      bonificationsIntro: string;
+      addBonificationButton: string;
+      bonificationLabelLabel: string;
+      bonificationLabelPlaceholder: string;
+      bonificationDiscountLabel: string;
+      bonificationNotesLabel: string;
+      bonificationActiveLabel: string;
+      bonificationsEmptyState: string;
+      removeBonificationButton: string;
     };
     movements: {
       title: string;

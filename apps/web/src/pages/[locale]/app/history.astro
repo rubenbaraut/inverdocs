@@ -1,14 +1,17 @@
 ---
 import '../../../styles/global.css';
-import { createDb, users, assets, assetValuations, liabilities, liabilityValuations, onboardingState } from '@inverdocs/database';
+import { createDb, users, assets, assetValuations, liabilities, liabilityValuations, liabilityBonifications, onboardingState } from '@inverdocs/database';
 import {
   computeNetWorthHistory,
   collectHistoryDates,
+  liabilityBalanceAsOf,
+  monthlyDateGrid,
   type AssetSnapshot,
   type HistoricalItem,
   type LiabilitySnapshot,
 } from '@inverdocs/wealth';
 import { eq } from 'drizzle-orm';
+import { todayISO } from '../../../lib/calendar';
 import { env } from 'cloudflare:workers';
 import { localePath, dictionaries, isLocale, type Locale } from '@inverdocs/i18n';
 import { getCurrentSession } from '../../../lib/auth';
@@ -72,22 +75,30 @@ for (const asset of allAssetRows) {
   });
 }
 
+const today = todayISO();
+const liabilityAutoDates: string[] = [];
 const liabilityHistoryItems: HistoricalItem[] = [];
 for (const liability of allLiabilityRows) {
   const valuationRows = await db
     .select({ valueCents: liabilityValuations.valueCents, asOfDate: liabilityValuations.asOfDate, enteredAt: liabilityValuations.enteredAt })
     .from(liabilityValuations)
     .where(eq(liabilityValuations.liabilityId, liability.id));
+  const valuations = valuationRows.map((v) => ({ ...v, enteredAt: v.enteredAt.getTime() }));
+  const bonifications = await db.select().from(liabilityBonifications).where(eq(liabilityBonifications.liabilityId, liability.id));
+  if (liability.trackingMode === 'auto' && liability.startDate) {
+    liabilityAutoDates.push(...monthlyDateGrid(liability.startDate, liability.archivedAt ? liability.archivedAt.toISOString().slice(0, 10) : today));
+  }
   liabilityHistoryItems.push({
     id: liability.id,
     type: liability.type as LiabilitySnapshot['type'],
     ownershipPermille: liability.ownershipPermille,
     archivedAt: liability.archivedAt ? liability.archivedAt.toISOString().slice(0, 10) : null,
-    valuations: valuationRows.map((v) => ({ ...v, enteredAt: v.enteredAt.getTime() })),
+    valuations,
+    resolveValueAsOf: (date) => liabilityBalanceAsOf(liability, valuations, bonifications, date),
   });
 }
 
-const historyDates = collectHistoryDates([...assetHistoryItems, ...liabilityHistoryItems]);
+const historyDates = collectHistoryDates([...assetHistoryItems, ...liabilityHistoryItems], liabilityAutoDates);
 const netWorthHistory = computeNetWorthHistory(historyDates, assetHistoryItems, liabilityHistoryItems);
 const hasHistory = netWorthHistory.length >= 2;
 
