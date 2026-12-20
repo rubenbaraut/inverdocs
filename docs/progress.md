@@ -692,9 +692,22 @@ No se ha encontrado ninguna API gratuita y oficial que sirva el dato diario del 
 
 ### Pendiente
 
-- Aplicar la migración `0011` en remoto (D1 de producción), solo con autorización explícita.
 - Verificación visual en navegador.
 
 ### Próxima tarea
 
-A la espera de confirmación del propietario para hacer commit/push de este ajuste, y de su decisión sobre si aplicar la migración en producción ahora o más adelante.
+Ninguna pendiente de este bloque.
+
+
+## 2026-12-20 (continuación) — Migración 0011 aplicada en producción (D1 remoto)
+
+El propietario confirmó explícitamente aplicar la migración `0011_burly_carmella_unuscione.sql` en producción, al caer en la cuenta de que el código ya desplegado (commits `541e7bf` y `3b429d0`) consultaba columnas y la tabla `liability_bonifications` que la base de datos remota todavía no tenía — sin la migración, la página de pasivos y el resumen podían fallar en producción.
+
+### Hecho y comprobado
+
+- Aplicada con `wrangler d1 migrations apply inverdocs --remote` desde `apps/web`, ejecutado en el host (no en Docker): a diferencia de D1 **local** (que necesita el runtime de Workers/miniflare, incompatible con este macOS 12.6.0), una migración **remota** solo hace llamadas a la API de Cloudflare, así que corre bien en el host con la sesión de `wrangler login` ya autenticada.
+- Verificado con `wrangler d1 execute inverdocs --remote --command "PRAGMA table_info(liabilities)"`: las columnas nuevas (`tracking_mode`, `bank`, `interest_rate_type`, `term_years`, `start_date`, etc.) están presentes en la base de datos de producción.
+
+### Pendiente
+
+Ninguno conocido para este bloque.
