@@ -1,0 +1,89 @@
+---
+// Cabecera compartida del área privada (dashboard, activos, pasivos...).
+// Antes cada página duplicaba su propio <header>/<nav>, sin ningún breakpoint
+// móvil: con 9-10 enlaces en una sola fila, en pantallas estrechas el nav
+// desbordaba y rompía el layout. Este componente centraliza esa cabecera y
+// añade un menú de hamburguesa (<details>, sin JS) por debajo de `md`, mismo
+// patrón que ya usa components/Header.astro en la web pública.
+import Icon from './Icon.astro';
+import { localePath, type Dictionary, type Locale } from '@inverdocs/i18n';
+
+export type AppNavKey =
+  | 'dashboard'
+  | 'assets'
+  | 'liabilities'
+  | 'movements'
+  | 'calendar'
+  | 'goals'
+  | 'documents'
+  | 'assistant'
+  | 'collaborators'
+  | 'security'
+  // No tiene enlace propio en el nav (se llega desde la tarjeta del
+  // resumen): solo sirve para que AppHeader no marque ningún enlace activo.
+  | 'history';
+
+interface Props {
+  locale: Locale;
+  dict: Dictionary;
+  active: AppNavKey;
+}
+
+const { locale, dict, active } = Astro.props;
+const w = dict.wealth;
+
+const links: { key: AppNavKey; href: string; label: string }[] = [
+  { key: 'dashboard', href: `/${locale}/app`, label: w.nav.dashboard },
+  { key: 'assets', href: `/${locale}/app/assets`, label: w.nav.assets },
+  { key: 'liabilities', href: `/${locale}/app/liabilities`, label: w.nav.liabilities },
+  { key: 'movements', href: `/${locale}/app/movements`, label: w.nav.movements },
+  { key: 'calendar', href: `/${locale}/app/calendar`, label: dict.calendar.nav },
+  { key: 'goals', href: `/${locale}/app/goals`, label: dict.goals.nav },
+  { key: 'documents', href: `/${locale}/app/documents`, label: dict.documents.nav },
+  { key: 'assistant', href: `/${locale}/app/assistant`, label: dict.ai.nav },
+  { key: 'collaborators', href: `/${locale}/app/collaborators`, label: dict.collaborators.nav },
+  { key: 'security', href: `/${locale}/app/security`, label: dict.auth.app.securityLink },
+];
+---
+
+<header class="flex items-center justify-between gap-3 border-b border-border px-4 py-4 sm:px-6">
+  <a href={localePath(locale, 'home')} class="flex shrink-0 items-center gap-2.5">
+    <svg viewBox="0 0 64 64" class="h-7 w-7" role="img" aria-label="InverDocs">
+      <rect x="1" y="1" width="62" height="62" rx="16" fill="#12372A" />
+      <rect x="18" y="26" width="7" height="22" rx="3.5" fill="#F7F8F3" />
+      <rect x="18" y="15" width="7" height="7" rx="2" fill="#F7F8F3" />
+      <path d="M30 26h8a10 10 0 0 1 0 22h-8z" fill="#F7F8F3" />
+    </svg>
+    <span class="text-lg font-semibold">inverdocs</span>
+  </a>
+
+  <div class="flex items-center gap-2">
+    <nav class="hidden items-center gap-4 text-sm md:flex">
+      {links.map((link) => (
+        <a href={link.href} class={link.key === active ? 'font-medium text-text' : 'text-text-muted hover:text-text'}>
+          {link.label}
+        </a>
+      ))}
+    </nav>
+    <button type="button" class="logout-btn btn btn-secondary hidden md:inline-flex">{dict.auth.app.logout}</button>
+
+    <details class="group relative md:hidden">
+      <summary
+        aria-label={dict.nav.menuLabel}
+        class="flex list-none items-center rounded-md border border-border-strong p-2 text-text-muted hover:bg-ink/5 hover:text-text [&::-webkit-details-marker]:hidden"
+      >
+        <Icon name="menu" class="h-5 w-5" />
+      </summary>
+      <nav aria-label={dict.nav.menuLabel} class="absolute right-0 z-30 mt-1 min-w-48 overflow-hidden rounded-lg border border-border bg-surface py-1 shadow-lg">
+        {links.map((link) => (
+          <a href={link.href} class={`block px-3 py-2 text-sm ${link.key === active ? 'font-medium text-text' : 'text-text-muted hover:bg-ink/5 hover:text-text'}`}>
+            {link.label}
+          </a>
+        ))}
+        <button type="button" class="logout-btn block w-full px-3 py-2 text-left text-sm text-text-muted hover:bg-ink/5 hover:text-text">
+          {dict.auth.app.logout}
+        </button>
+      </nav>
+    </details>
+  </div>
+</header>
