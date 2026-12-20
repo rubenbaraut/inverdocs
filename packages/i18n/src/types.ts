@@ -322,6 +322,7 @@ export interface Dictionary {
       cancel: string;
       add: string;
       archive: string;
+      edit: string;
       errorGeneric: string;
       errorInvalidAmount: string;
       today: string;
@@ -338,6 +339,15 @@ export interface Dictionary {
       manageAssetsLink: string;
       manageLiabilitiesLink: string;
       manageMovementsLink: string;
+      assetsDetailTitle: string;
+      liabilitiesDetailTitle: string;
+      recentMovementsTitle: string;
+      viewAllMovementsLink: string;
+      upcomingEventsTitle: string;
+      viewCalendarLink: string;
+      noUpcomingEvents: string;
+      editAssetTitle: string;
+      editLiabilityTitle: string;
     };
     assetTypes: Record<
       'inmueble' | 'cuenta' | 'efectivo' | 'fondo' | 'etf' | 'acciones' | 'cripto' | 'deposito' | 'pension' | 'participacion_empresarial' | 'otro',
