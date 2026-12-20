@@ -1,0 +1,196 @@
+---
+import '../../../styles/global.css';
+import { createDb, users, assets, assetValuations, liabilities, liabilityValuations, onboardingState } from '@inverdocs/database';
+import {
+  computeNetWorthHistory,
+  collectHistoryDates,
+  type AssetSnapshot,
+  type HistoricalItem,
+  type LiabilitySnapshot,
+} from '@inverdocs/wealth';
+import { eq } from 'drizzle-orm';
+import { env } from 'cloudflare:workers';
+import { localePath, dictionaries, isLocale, type Locale } from '@inverdocs/i18n';
+import { getCurrentSession } from '../../../lib/auth';
+import { renderLineChart } from '../../../lib/linechart';
+
+export const prerender = false;
+
+const { locale: rawLocale } = Astro.params as { locale: string };
+const locale: Locale = isLocale(rawLocale) ? rawLocale : 'ca';
+const dict = dictionaries[locale];
+const a = dict.auth.app;
+const w = dict.wealth;
+const h = dict.wealth.history;
+const c = dict.calendar;
+const g = dict.goals;
+const d = dict.documents;
+const ai = dict.ai;
+const col = dict.collaborators;
+
+const session = await getCurrentSession(Astro.request);
+if (!session) {
+  return Astro.redirect(`/${locale}/login`, 302);
+}
+
+const db = createDb(env.DB);
+if (session.role === 'owner') {
+  const rows = await db.select({ mfaEnabledAt: users.mfaEnabledAt }).from(users).where(eq(users.id, session.userId)).limit(1);
+  if (!rows[0]?.mfaEnabledAt) {
+    return Astro.redirect(`/${locale}/app/security?required=1`, 302);
+  }
+}
+
+const onboardingRows = await db
+  .select({ completedAt: onboardingState.completedAt, skippedAt: onboardingState.skippedAt })
+  .from(onboardingState)
+  .where(eq(onboardingState.userId, session.userId))
+  .limit(1);
+const seenOnboarding = onboardingRows[0] && (onboardingRows[0].completedAt || onboardingRows[0].skippedAt);
+if (!seenOnboarding) {
+  return Astro.redirect(`/${locale}/app/onboarding`, 302);
+}
+
+// Todos los activos/pasivos, incluidos los archivados: contaron para el
+// patrimonio mientras existieron (ver computeNetWorthHistory).
+const allAssetRows = await db.select().from(assets).where(eq(assets.userId, session.userId));
+const allLiabilityRows = await db.select().from(liabilities).where(eq(liabilities.userId, session.userId));
+
+const assetHistoryItems: HistoricalItem[] = [];
+for (const asset of allAssetRows) {
+  const valuationRows = await db
+    .select({ valueCents: assetValuations.valueCents, asOfDate: assetValuations.asOfDate, enteredAt: assetValuations.enteredAt })
+    .from(assetValuations)
+    .where(eq(assetValuations.assetId, asset.id));
+  assetHistoryItems.push({
+    id: asset.id,
+    type: asset.type as AssetSnapshot['type'],
+    ownershipPermille: asset.ownershipPermille,
+    archivedAt: asset.archivedAt ? asset.archivedAt.toISOString().slice(0, 10) : null,
+    valuations: valuationRows.map((v) => ({ ...v, enteredAt: v.enteredAt.getTime() })),
+  });
+}
+
+const liabilityHistoryItems: HistoricalItem[] = [];
+for (const liability of allLiabilityRows) {
+  const valuationRows = await db
+    .select({ valueCents: liabilityValuations.valueCents, asOfDate: liabilityValuations.asOfDate, enteredAt: liabilityValuations.enteredAt })
+    .from(liabilityValuations)
+    .where(eq(liabilityValuations.liabilityId, liability.id));
+  liabilityHistoryItems.push({
+    id: liability.id,
+    type: liability.type as LiabilitySnapshot['type'],
+    ownershipPermille: liability.ownershipPermille,
+    archivedAt: liability.archivedAt ? liability.archivedAt.toISOString().slice(0, 10) : null,
+    valuations: valuationRows.map((v) => ({ ...v, enteredAt: v.enteredAt.getTime() })),
+  });
+}
+
+const historyDates = collectHistoryDates([...assetHistoryItems, ...liabilityHistoryItems]);
+const netWorthHistory = computeNetWorthHistory(historyDates, assetHistoryItems, liabilityHistoryItems);
+const hasHistory = netWorthHistory.length >= 2;
+
+const netWorthPoints = netWorthHistory.map((p) => ({ date: p.date, valueCents: p.netWorthCents }));
+const totalAssetsPoints = netWorthHistory.map((p) => ({ date: p.date, valueCents: p.totalAssetsCents }));
+const totalLiabilitiesPoints = netWorthHistory.map((p) => ({ date: p.date, valueCents: p.totalLiabilitiesCents }));
+
+const formatEuro = (cents: number) => (cents / 100).toLocaleString(locale === 'en' ? 'en-GB' : locale, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+---
+
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#12372A" />
+    <title>inverdocs — {h.title}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body class="min-h-screen bg-warm text-text">
+    <header class="flex items-center justify-between border-b border-border px-6 py-4">
+      <a href={localePath(locale, 'home')} class="flex items-center gap-2.5">
+        <svg viewBox="0 0 64 64" class="h-7 w-7" role="img" aria-label="InverDocs">
+          <rect x="1" y="1" width="62" height="62" rx="16" fill="#12372A" />
+          <rect x="18" y="26" width="7" height="22" rx="3.5" fill="#F7F8F3" />
+          <rect x="18" y="15" width="7" height="7" rx="2" fill="#F7F8F3" />
+          <path d="M30 26h8a10 10 0 0 1 0 22h-8z" fill="#F7F8F3" />
+        </svg>
+        <span class="text-lg font-semibold">inverdocs</span>
+      </a>
+      <nav class="flex items-center gap-4 text-sm">
+        <a href={`/${locale}/app`} class="text-text-muted hover:text-text">{w.nav.dashboard}</a>
+        <a href={`/${locale}/app/assets`} class="text-text-muted hover:text-text">{w.nav.assets}</a>
+        <a href={`/${locale}/app/liabilities`} class="text-text-muted hover:text-text">{w.nav.liabilities}</a>
+        <a href={`/${locale}/app/movements`} class="text-text-muted hover:text-text">{w.nav.movements}</a>
+        <a href={`/${locale}/app/calendar`} class="text-text-muted hover:text-text">{c.nav}</a>
+        <a href={`/${locale}/app/goals`} class="text-text-muted hover:text-text">{g.nav}</a>
+        <a href={`/${locale}/app/documents`} class="text-text-muted hover:text-text">{d.nav}</a>
+        <a href={`/${locale}/app/assistant`} class="text-text-muted hover:text-text">{ai.nav}</a>
+        <a href={`/${locale}/app/collaborators`} class="text-text-muted hover:text-text">{col.nav}</a>
+        <button id="logout-btn" type="button" class="btn btn-secondary">{a.logout}</button>
+      </nav>
+    </header>
+
+    <main class="mx-auto max-w-6xl px-6 py-12">
+      <div class="flex items-center justify-between gap-4">
+        <div>
+          <h1 class="text-section-title">{h.title}</h1>
+          <p class="mt-1 text-sm text-text-muted">{h.intro}</p>
+        </div>
+        <a href={`/${locale}/app`} class="btn btn-secondary btn-sm">{h.backToDashboardLink}</a>
+      </div>
+
+      {!hasHistory && (
+        <div class="mt-8 rounded-lg border border-border bg-surface p-6 text-sm text-text-muted">{h.emptyState}</div>
+      )}
+
+      {hasHistory && (
+        <div class="mt-8 flex flex-col gap-6">
+          <section class="overflow-hidden rounded-lg border border-[#d5d8dc]">
+            <div class="flex items-center justify-between bg-white p-4">
+              <p class="text-sm font-semibold text-[#374151]">{h.netWorthChartTitle}</p>
+              <span class="text-xs text-[#9ca3af]">
+                {h.sinceLabel} {historyDates[0]} · {formatEuro(netWorthHistory[netWorthHistory.length - 1].netWorthCents)}
+              </span>
+            </div>
+            <div class="border-t border-[#e5e7eb] bg-white p-4">
+              <div set:html={renderLineChart(netWorthPoints, { color: '#16a34a', width: 1040, height: 220 })} />
+            </div>
+          </section>
+
+          <section class="overflow-hidden rounded-lg border border-[#d5d8dc]">
+            <div class="flex items-center justify-between bg-white p-4">
+              <p class="text-sm font-semibold text-[#374151]">{h.totalAssetsChartTitle}</p>
+              <span class="text-xs text-[#9ca3af]">{formatEuro(netWorthHistory[netWorthHistory.length - 1].totalAssetsCents)}</span>
+            </div>
+            <div class="border-t border-[#e5e7eb] bg-white p-4">
+              <div set:html={renderLineChart(totalAssetsPoints, { color: '#1a5276', width: 1040, height: 160 })} />
+            </div>
+          </section>
+
+          <section class="overflow-hidden rounded-lg border border-[#d5d8dc]">
+            <div class="flex items-center justify-between bg-white p-4">
+              <p class="text-sm font-semibold text-[#374151]">{h.totalLiabilitiesChartTitle}</p>
+              <span class="text-xs text-[#9ca3af]">{formatEuro(netWorthHistory[netWorthHistory.length - 1].totalLiabilitiesCents)}</span>
+            </div>
+            <div class="border-t border-[#e5e7eb] bg-white p-4">
+              <div set:html={renderLineChart(totalLiabilitiesPoints, { color: '#b91c1c', width: 1040, height: 160 })} />
+            </div>
+          </section>
+        </div>
+      )}
+    </main>
+
+    <script define:vars={{ loginHref: localePath(locale, 'login') }}>
+      document.getElementById('logout-btn')?.addEventListener('click', async () => {
+        try {
+          await fetch('/api/v1/auth/logout', { method: 'POST' });
+        } finally {
+          window.location.href = loginHref;
+        }
+      });
+    </script>
+    <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');</script>
+  </body>
+</html>

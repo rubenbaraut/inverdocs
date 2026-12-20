@@ -348,6 +348,19 @@ export interface Dictionary {
       noUpcomingEvents: string;
       editAssetTitle: string;
       editLiabilityTitle: string;
+      evolutionTitle: string;
+      viewEvolutionLink: string;
+      noEvolutionData: string;
+    };
+    history: {
+      title: string;
+      intro: string;
+      netWorthChartTitle: string;
+      totalAssetsChartTitle: string;
+      totalLiabilitiesChartTitle: string;
+      emptyState: string;
+      backToDashboardLink: string;
+      sinceLabel: string;
     };
     assetTypes: Record<
       'inmueble' | 'cuenta' | 'efectivo' | 'fondo' | 'etf' | 'acciones' | 'cripto' | 'deposito' | 'pension' | 'participacion_empresarial' | 'otro',

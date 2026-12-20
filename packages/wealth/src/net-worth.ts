@@ -1,4 +1,5 @@
 import { applyOwnership, sumCents } from './money';
+import { valueAsOf, type ValuationRow } from './history';
 import type { AssetType, LiabilityType } from '@inverdocs/database';
 
 export interface AssetSnapshot {
@@ -52,4 +53,56 @@ export function computeNetWorth(assets: readonly AssetSnapshot[], liabilities: r
   const debtRatioPermille = totalAssetsCents > 0 ? Math.round((totalLiabilitiesCents * 1000) / totalAssetsCents) : 0;
 
   return { totalAssetsCents, totalLiabilitiesCents, netWorthCents, debtRatioPermille, assetsByType, liabilitiesByType };
+}
+
+// Evolución del patrimonio: a diferencia del "resumen" (una sola fecha), aquí
+// se recalcula computeNetWorth en cada fecha en la que CUALQUIER activo o
+// pasivo del usuario tiene una valoración, incluidos los archivados — un
+// activo archivado sí contó para el patrimonio mientras existió, solo deja
+// de contar a partir de su `archivedAt` (en adelante se trata como ausente,
+// igual que si nunca hubiera tenido valoración esa fecha).
+export interface HistoricalItem {
+  id: string;
+  type: AssetType | LiabilityType;
+  ownershipPermille: number;
+  archivedAt: string | null; // 'YYYY-MM-DD', null si sigue activo
+  valuations: readonly ValuationRow[];
+}
+
+export interface NetWorthHistoryPoint {
+  date: string;
+  totalAssetsCents: number;
+  totalLiabilitiesCents: number;
+  netWorthCents: number;
+}
+
+/** Fechas únicas y ordenadas de un conjunto de históricos, para usar como eje X. */
+export function collectHistoryDates(items: readonly HistoricalItem[]): string[] {
+  const dates = new Set<string>();
+  for (const item of items) {
+    for (const v of item.valuations) dates.add(v.asOfDate);
+  }
+  return [...dates].sort();
+}
+
+export function computeNetWorthHistory(
+  dates: readonly string[],
+  assetItems: readonly HistoricalItem[],
+  liabilityItems: readonly HistoricalItem[],
+): NetWorthHistoryPoint[] {
+  const resolveSnapshots = <T extends AssetType | LiabilityType>(items: readonly HistoricalItem[], date: string) =>
+    items
+      .filter((item) => !item.archivedAt || item.archivedAt > date)
+      .map((item) => {
+        const valueCents = valueAsOf(item.valuations, date);
+        return valueCents === null ? null : { id: item.id, type: item.type as T, ownershipPermille: item.ownershipPermille, valueCents };
+      })
+      .filter((snapshot): snapshot is { id: string; type: T; ownershipPermille: number; valueCents: number } => snapshot !== null);
+
+  return dates.map((date) => {
+    const assets = resolveSnapshots<AssetType>(assetItems, date);
+    const liabilities = resolveSnapshots<LiabilityType>(liabilityItems, date);
+    const { totalAssetsCents, totalLiabilitiesCents, netWorthCents } = computeNetWorth(assets, liabilities);
+    return { date, totalAssetsCents, totalLiabilitiesCents, netWorthCents };
+  });
 }

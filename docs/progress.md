@@ -591,3 +591,32 @@ Ver la sección "Playground funcional" de `docs/known-issues.md`. No se ha hecho
 ### Próxima tarea
 
 Esperar confirmación del propietario para hacer commit/push (y por tanto desplegar) esta funcionalidad. Por instrucción explícita del encargo, no continuar con otras funcionalidades del SaaS después de esta tarea sin nueva indicación.
+
+
+## 2026-12-20 — Evolución del patrimonio (histórico y gráficas)
+
+El propietario pidió recuperar una funcionalidad de Invertools que faltaba: ver cómo evoluciona el patrimonio (neto, activos, pasivos) a lo largo del tiempo, con una gráfica resumida en el resumen y una página de detalle con todas las gráficas.
+
+### Hecho y comprobado
+
+- **Sin tabla nueva**: el histórico ya existía de facto en `asset_valuations`/`liability_valuations` (filas append-only con `asOfDate`, ver DECISIONES.md bloque 2). Se añadió `computeNetWorthHistory` y `collectHistoryDates` en `packages/wealth/src/net-worth.ts`, que recalculan `computeNetWorth` en cada fecha con alguna valoración registrada, incluyendo activos/pasivos archivados (cuentan hasta su `archivedAt`, luego dejan de contar). 9 tests nuevos en `net-worth.test.ts`.
+- **Gráfica de línea sin librería** (`apps/web/src/lib/linechart.ts`), mismo enfoque que `donut.ts` (SVG server-rendered, sin JS cliente).
+- **Resumen (`[locale]/app/index.astro`)**: tarjeta nueva con la evolución del patrimonio neto (oculta si el modo privacidad está activo, o si hay menos de 2 puntos) y enlace a la página de detalle.
+- **Página nueva `[locale]/app/history.astro`**: tres gráficas (patrimonio neto, total activos, total pasivos) con la misma cabecera/nav que el resto del área privada.
+- **i18n**: `wealth.dashboard.evolutionTitle/viewEvolutionLink/noEvolutionData` y el bloque `wealth.history` completo, en los 7 idiomas; verificado con `tsc --noEmit` contra el tipo `Dictionary`.
+- **Verificado en Docker**: `pnpm --filter @inverdocs/wealth run test` (31/31) y `astro check` de `apps/web` (148 ficheros, 0 errores).
+- **No verificado visualmente en navegador** (sin Chrome conectado en esta sesión).
+
+### Simplificaciones (a tener en cuenta si se pide ampliar)
+
+- La titularidad (`ownershipPermille`) **no está historizada**: si el usuario cambia el porcentaje de titularidad hoy, la evolución pasada se recalcula con el porcentaje nuevo, no con el que tenía en cada momento. Si se quiere exactitud retroactiva ahí, haría falta historizar también la titularidad (cambio de modelo de datos, no solo de cálculo).
+- Los **movimientos no generan valoración automática**: el histórico depende de que el usuario registre valoraciones de sus activos/pasivos a lo largo del tiempo (como ya hacía antes); un movimiento (ingreso, gasto, transferencia) no mueve por sí solo la gráfica de patrimonio.
+- El eje de fechas usa únicamente las fechas que ya tienen alguna valoración (no interpola entre huecos ni añade puntos mensuales automáticos).
+
+### Pendiente
+
+Verificación visual en navegador cuando esté disponible. No se ha hecho push de este cambio.
+
+### Próxima tarea
+
+A la espera de que el propietario confirme que el push de este cambio se puede hacer (igual que con el resto de encargos recientes de esta sesión).

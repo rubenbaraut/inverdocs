@@ -310,3 +310,7 @@ una decisión explícita y nueva del propietario.
 ## Marca "InverDocs": disponibilidad no verificada
 
 No se ha comprobado registro de marca (OEPM/EUIPO) ni colisión con marcas de terceros para el nombre "InverDocs" ni para el monograma. Esto es una decisión de negocio/legal del propietario, fuera del alcance del checkpoint de diseño de Fase 2 — no afirmar en ningún sitio que la marca está "libre" o "comprobada".
+
+## Evolución del patrimonio: titularidad no historizada
+
+La gráfica de evolución del patrimonio (`[locale]/app/history.astro`, tarjeta en el resumen) recalcula `computeNetWorth` en cada fecha con valoración registrada, pero usa el `ownershipPermille` ACTUAL de cada activo/pasivo, no el que tenía en esa fecha pasada. Si el usuario cambia su porcentaje de titularidad, toda la evolución pasada se recalcula retroactivamente con el nuevo porcentaje, en vez de reflejar el que tenía entonces. Los movimientos (ingresos, gastos, transferencias) tampoco generan una valoración automática: el histórico depende de que el usuario siga registrando valoraciones a lo largo del tiempo, igual que antes de esta funcionalidad. 

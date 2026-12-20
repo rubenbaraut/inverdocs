@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeNetWorth, type AssetSnapshot, type LiabilitySnapshot } from './net-worth';
+import { computeNetWorth, computeNetWorthHistory, collectHistoryDates, type AssetSnapshot, type HistoricalItem, type LiabilitySnapshot } from './net-worth';
 
 describe('computeNetWorth — titularidad y deuda', () => {
   it('un activo y un pasivo al 100% se restan directamente', () => {
@@ -51,5 +51,68 @@ describe('computeNetWorth — titularidad y deuda', () => {
     const liabilities: LiabilitySnapshot[] = [{ id: 'l1', type: 'prestamo', ownershipPermille: 1000, valueCents: 2_500 }];
     const result = computeNetWorth(assets, liabilities);
     expect(result.debtRatioPermille).toBe(250); // 25.0%
+  });
+});
+
+describe('computeNetWorthHistory — evolución del patrimonio', () => {
+  it('recalcula el patrimonio en cada fecha con valoración, usando la última vigente', () => {
+    const assets: HistoricalItem[] = [
+      {
+        id: 'a1',
+        type: 'cuenta',
+        ownershipPermille: 1000,
+        archivedAt: null,
+        valuations: [
+          { valueCents: 10_000, asOfDate: '2026-01-01', enteredAt: 1 },
+          { valueCents: 15_000, asOfDate: '2026-06-01', enteredAt: 2 },
+        ],
+      },
+    ];
+    const dates = collectHistoryDates(assets);
+    expect(dates).toEqual(['2026-01-01', '2026-06-01']);
+
+    const history = computeNetWorthHistory(dates, assets, []);
+    expect(history).toEqual([
+      { date: '2026-01-01', totalAssetsCents: 10_000, totalLiabilitiesCents: 0, netWorthCents: 10_000 },
+      { date: '2026-06-01', totalAssetsCents: 15_000, totalLiabilitiesCents: 0, netWorthCents: 15_000 },
+    ]);
+  });
+
+  it('un activo archivado deja de contar a partir de su archivedAt, pero contó antes', () => {
+    const assets: HistoricalItem[] = [
+      {
+        id: 'a1',
+        type: 'cuenta',
+        ownershipPermille: 1000,
+        archivedAt: '2026-03-01',
+        valuations: [{ valueCents: 10_000, asOfDate: '2026-01-01', enteredAt: 1 }],
+      },
+    ];
+    const history = computeNetWorthHistory(['2026-01-01', '2026-03-01', '2026-06-01'], assets, []);
+    expect(history.map((p) => p.totalAssetsCents)).toEqual([10_000, 0, 0]);
+  });
+
+  it('combina activos y pasivos con fechas de valoración distintas, resolviendo cada uno a la última vigente', () => {
+    const assets: HistoricalItem[] = [
+      { id: 'a1', type: 'inmueble', ownershipPermille: 1000, archivedAt: null, valuations: [{ valueCents: 30_000_000, asOfDate: '2026-01-01', enteredAt: 1 }] },
+    ];
+    const liabilities: HistoricalItem[] = [
+      {
+        id: 'l1',
+        type: 'hipoteca',
+        ownershipPermille: 1000,
+        archivedAt: null,
+        valuations: [
+          { valueCents: 20_000_000, asOfDate: '2026-01-01', enteredAt: 1 },
+          { valueCents: 19_000_000, asOfDate: '2026-02-01', enteredAt: 2 },
+        ],
+      },
+    ];
+    const dates = collectHistoryDates([...assets, ...liabilities]);
+    const history = computeNetWorthHistory(dates, assets, liabilities);
+    expect(history).toEqual([
+      { date: '2026-01-01', totalAssetsCents: 30_000_000, totalLiabilitiesCents: 20_000_000, netWorthCents: 10_000_000 },
+      { date: '2026-02-01', totalAssetsCents: 30_000_000, totalLiabilitiesCents: 19_000_000, netWorthCents: 11_000_000 },
+    ]);
   });
 });

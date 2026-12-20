@@ -13,13 +13,22 @@ import {
   calendarSeries,
   calendarOccurrences,
 } from '@inverdocs/database';
-import { computeNetWorth, currentValue, type AssetSnapshot, type LiabilitySnapshot } from '@inverdocs/wealth';
+import {
+  computeNetWorth,
+  computeNetWorthHistory,
+  collectHistoryDates,
+  currentValue,
+  type AssetSnapshot,
+  type HistoricalItem,
+  type LiabilitySnapshot,
+} from '@inverdocs/wealth';
 import { effectiveStatus, type OccurrenceStatus } from '@inverdocs/calendar';
-import { and, eq, isNull, desc, gte, lte } from 'drizzle-orm';
+import { and, eq, desc, gte, lte } from 'drizzle-orm';
 import { env } from 'cloudflare:workers';
 import { localePath, dictionaries, isLocale, type Locale } from '@inverdocs/i18n';
 import { getCurrentSession } from '../../../lib/auth';
 import { renderDonutChart, CHART_COLORS_ASSETS, CHART_COLORS_LIABILITIES } from '../../../lib/donut';
+import { renderLineChart } from '../../../lib/linechart';
 import { todayISO } from '../../../lib/calendar';
 
 // Área privada: nunca estática (depende de la cookie de sesión).
@@ -66,25 +75,35 @@ if (!seenOnboarding) {
   return Astro.redirect(`/${locale}/app/onboarding`, 302);
 }
 
-const assetRows = await db
-  .select()
-  .from(assets)
-  .where(and(eq(assets.userId, session.userId), isNull(assets.archivedAt)));
-const liabilityRows = await db
-  .select()
-  .from(liabilities)
-  .where(and(eq(liabilities.userId, session.userId), isNull(liabilities.archivedAt)));
+// Se consultan TODOS los activos/pasivos (también archivados): los
+// archivados ya no aparecen en el resumen actual, pero sí contaron para el
+// patrimonio mientras existieron, así que su histórico de valoraciones se
+// necesita para la evolución (ver computeNetWorthHistory en @inverdocs/wealth).
+const allAssetRows = await db.select().from(assets).where(eq(assets.userId, session.userId));
+const allLiabilityRows = await db.select().from(liabilities).where(eq(liabilities.userId, session.userId));
+const assetRows = allAssetRows.filter((a) => !a.archivedAt);
+const liabilityRows = allLiabilityRows.filter((l) => !l.archivedAt);
 
 type DetailRow = { id: string; name: string; type: string; ownershipPermille: number; valueCents: number | null };
 
 const assetSnapshots: AssetSnapshot[] = [];
 const assetDetails: DetailRow[] = [];
-for (const asset of assetRows) {
+const assetHistoryItems: HistoricalItem[] = [];
+for (const asset of allAssetRows) {
   const valuationRows = await db
     .select({ valueCents: assetValuations.valueCents, asOfDate: assetValuations.asOfDate, enteredAt: assetValuations.enteredAt })
     .from(assetValuations)
     .where(eq(assetValuations.assetId, asset.id));
-  const value = currentValue(valuationRows.map((v) => ({ ...v, enteredAt: v.enteredAt.getTime() })));
+  const valuations = valuationRows.map((v) => ({ ...v, enteredAt: v.enteredAt.getTime() }));
+  assetHistoryItems.push({
+    id: asset.id,
+    type: asset.type as AssetSnapshot['type'],
+    ownershipPermille: asset.ownershipPermille,
+    archivedAt: asset.archivedAt ? asset.archivedAt.toISOString().slice(0, 10) : null,
+    valuations,
+  });
+  if (asset.archivedAt) continue;
+  const value = currentValue(valuations);
   assetDetails.push({ id: asset.id, name: asset.name, type: asset.type, ownershipPermille: asset.ownershipPermille, valueCents: value });
   if (value !== null) {
     assetSnapshots.push({ id: asset.id, type: asset.type as AssetSnapshot['type'], ownershipPermille: asset.ownershipPermille, valueCents: value });
@@ -93,12 +112,22 @@ for (const asset of assetRows) {
 
 const liabilitySnapshots: LiabilitySnapshot[] = [];
 const liabilityDetails: DetailRow[] = [];
-for (const liability of liabilityRows) {
+const liabilityHistoryItems: HistoricalItem[] = [];
+for (const liability of allLiabilityRows) {
   const valuationRows = await db
     .select({ valueCents: liabilityValuations.valueCents, asOfDate: liabilityValuations.asOfDate, enteredAt: liabilityValuations.enteredAt })
     .from(liabilityValuations)
     .where(eq(liabilityValuations.liabilityId, liability.id));
-  const value = currentValue(valuationRows.map((v) => ({ ...v, enteredAt: v.enteredAt.getTime() })));
+  const valuations = valuationRows.map((v) => ({ ...v, enteredAt: v.enteredAt.getTime() }));
+  liabilityHistoryItems.push({
+    id: liability.id,
+    type: liability.type as LiabilitySnapshot['type'],
+    ownershipPermille: liability.ownershipPermille,
+    archivedAt: liability.archivedAt ? liability.archivedAt.toISOString().slice(0, 10) : null,
+    valuations,
+  });
+  if (liability.archivedAt) continue;
+  const value = currentValue(valuations);
   liabilityDetails.push({ id: liability.id, name: liability.name, type: liability.type, ownershipPermille: liability.ownershipPermille, valueCents: value });
   if (value !== null) {
     liabilitySnapshots.push({ id: liability.id, type: liability.type as LiabilitySnapshot['type'], ownershipPermille: liability.ownershipPermille, valueCents: value });
@@ -107,6 +136,10 @@ for (const liability of liabilityRows) {
 
 const netWorth = computeNetWorth(assetSnapshots, liabilitySnapshots);
 const debtRatioPct = netWorth.totalAssetsCents > 0 ? Math.round((netWorth.totalLiabilitiesCents / netWorth.totalAssetsCents) * 100) : 0;
+
+const historyDates = collectHistoryDates([...assetHistoryItems, ...liabilityHistoryItems]);
+const netWorthHistory = computeNetWorthHistory(historyDates, assetHistoryItems, liabilityHistoryItems);
+const netWorthChartPoints = netWorthHistory.map((p) => ({ date: p.date, valueCents: p.netWorthCents }));
 
 // Últims moviments (Fase 3) i pròxims esdeveniments del calendari (Fase 4),
 // perquè es puguin veure junts amb el patrimoni en una sola pantalla.
@@ -234,6 +267,21 @@ const liabilitySegments = Object.entries(netWorth.liabilitiesByType).map(([type,
           <div class="bg-white p-4 text-center">
             <p class="text-3xl font-bold text-[#1f2937]">{privacyMode ? '••%' : `${debtRatioPct}%`}</p>
           </div>
+        </div>
+      </div>
+
+      {/* Evolució del patrimoni net: gràfica resumida enllaçada a /app/history */}
+      <div class="mt-6 overflow-hidden rounded-lg border border-[#d5d8dc]">
+        <div class="flex items-center justify-between bg-white p-4">
+          <p class="text-sm font-semibold text-[#374151]">{w.dashboard.evolutionTitle}</p>
+          <a href={`/${locale}/app/history`} class="link-accent text-xs">{w.dashboard.viewEvolutionLink}</a>
+        </div>
+        <div class="border-t border-[#e5e7eb] bg-white p-4">
+          {netWorthChartPoints.length >= 2 && !privacyMode ? (
+            <div set:html={renderLineChart(netWorthChartPoints, { color: '#16a34a', width: 1040, height: 100 })} />
+          ) : (
+            <p class="text-sm text-[#9ca3af]">{privacyMode ? w.common.hiddenValue : w.dashboard.noEvolutionData}</p>
+          )}
         </div>
       </div>
 
