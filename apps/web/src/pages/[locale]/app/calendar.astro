@@ -35,24 +35,31 @@ if (session.role === 'owner') {
   }
 }
 
+type CalendarView = 'day' | 'week' | 'month' | 'year' | 'agenda' | 'timeline';
+const VIEWS: readonly CalendarView[] = ['day', 'week', 'month', 'year', 'agenda', 'timeline'];
+
 const url = new URL(Astro.request.url);
-const view = (url.searchParams.get('view') as 'month' | 'week' | 'year' | 'agenda' | 'timeline' | null) ?? 'agenda';
+const requestedView = url.searchParams.get('view');
+const view: CalendarView = (VIEWS as readonly string[]).includes(requestedView ?? '') ? (requestedView as CalendarView) : 'month';
 const filterAsset = url.searchParams.get('asset') ?? '';
 const filterCategory = url.searchParams.get('category') ?? '';
 const filterStatus = url.searchParams.get('status') ?? '';
 
 const today = todayISO();
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const requestedDate = url.searchParams.get('date');
+const refDate = requestedDate && DATE_RE.test(requestedDate) ? requestedDate : today;
 
 function addDays(iso: string, days: number): string {
-  const d = new Date(`${iso}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + days);
-  return d.toISOString().slice(0, 10);
+  const dt = new Date(`${iso}T00:00:00Z`);
+  dt.setUTCDate(dt.getUTCDate() + days);
+  return dt.toISOString().slice(0, 10);
 }
 function startOfWeek(iso: string): string {
-  const d = new Date(`${iso}T00:00:00Z`);
-  const dow = (d.getUTCDay() + 6) % 7; // lunes = 0
-  d.setUTCDate(d.getUTCDate() - dow);
-  return d.toISOString().slice(0, 10);
+  const dt = new Date(`${iso}T00:00:00Z`);
+  const dow = (dt.getUTCDay() + 6) % 7; // lunes = 0
+  dt.setUTCDate(dt.getUTCDate() - dow);
+  return dt.toISOString().slice(0, 10);
 }
 function startOfMonth(iso: string): string {
   return `${iso.slice(0, 7)}-01`;
@@ -61,20 +68,48 @@ function endOfMonth(iso: string): string {
   const [y, m] = iso.slice(0, 7).split('-').map(Number);
   return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
 }
+function addMonths(iso: string, delta: number): string {
+  let [y, m] = iso.slice(0, 7).split('-').map(Number);
+  m += delta;
+  while (m > 12) {
+    m -= 12;
+    y += 1;
+  }
+  while (m < 1) {
+    m += 12;
+    y -= 1;
+  }
+  return `${y}-${String(m).padStart(2, '0')}-01`;
+}
+function addYearsToDate(iso: string, delta: number): string {
+  return `${Number(iso.slice(0, 4)) + delta}-01-01`;
+}
+function toDateObj(iso: string): Date {
+  return new Date(`${iso}T00:00:00Z`);
+}
 
-// Rango de datos a cargar según la vista: agenda/timeline ven más adelante,
-// mes/semana se ciñen a su periodo, año abarca el año natural completo.
+// Rango de la cuadrícula mensual: desde el lunes de la semana del día 1 hasta
+// el domingo de la semana del último día del mes, para que el mes se vea
+// como semanas completas (igual que Google Calendar).
+const monthAnchor = startOfMonth(refDate);
+const monthGridStart = startOfWeek(monthAnchor);
+const monthGridEnd = addDays(startOfWeek(endOfMonth(monthAnchor)), 6);
+
 let rangeFrom: string;
 let rangeTo: string;
-if (view === 'month') {
-  rangeFrom = startOfMonth(today);
-  rangeTo = endOfMonth(today);
+if (view === 'day') {
+  rangeFrom = refDate;
+  rangeTo = refDate;
 } else if (view === 'week') {
-  rangeFrom = startOfWeek(today);
+  rangeFrom = startOfWeek(refDate);
   rangeTo = addDays(rangeFrom, 6);
+} else if (view === 'month') {
+  rangeFrom = monthGridStart;
+  rangeTo = monthGridEnd;
 } else if (view === 'year') {
-  rangeFrom = `${today.slice(0, 4)}-01-01`;
-  rangeTo = `${today.slice(0, 4)}-12-31`;
+  // +/-6 días para cubrir el desbordamiento de las cuadrículas de enero/diciembre.
+  rangeFrom = addDays(`${refDate.slice(0, 4)}-01-01`, -6);
+  rangeTo = addDays(`${refDate.slice(0, 4)}-12-31`, 6);
 } else {
   rangeFrom = addDays(today, -14);
   rangeTo = addDays(today, 90);
@@ -108,7 +143,9 @@ const occurrences = occurrenceRows
   .filter((o) => !filterStatus || o.effectiveStatus === filterStatus)
   .sort((x, y) => x.date.localeCompare(y.date));
 
-const byDate = new Map<string, typeof occurrences>();
+type Occurrence = (typeof occurrences)[number];
+
+const byDate = new Map<string, Occurrence[]>();
 for (const occ of occurrences) {
   if (!byDate.has(occ.date)) byDate.set(occ.date, []);
   byDate.get(occ.date)!.push(occ);
@@ -168,17 +205,107 @@ const prefs = prefsRows[0] ?? { timezone: 'Europe/Madrid', reminderDaysBefore: 3
 
 const formatEuro = (cents: number) => (cents / 100).toLocaleString(locale === 'en' ? 'en-GB' : locale, { style: 'currency', currency: 'EUR' });
 
-function viewHref(v: string): string {
+// --- Navegación: enlaces que preservan filtros y cambian view/date --------
+function withParams(params: Record<string, string | null>): string {
   const u = new URL(Astro.request.url);
-  u.searchParams.set('view', v);
+  for (const [k, v] of Object.entries(params)) {
+    if (v === null) u.searchParams.delete(k);
+    else u.searchParams.set(k, v);
+  }
   return u.pathname + u.search;
 }
+function viewHref(v: CalendarView): string {
+  return withParams({ view: v, date: v === 'agenda' || v === 'timeline' ? null : refDate });
+}
+const isDateNavigable = view === 'day' || view === 'week' || view === 'month' || view === 'year';
+let prevDate = refDate;
+let nextDate = refDate;
+if (view === 'day') {
+  prevDate = addDays(refDate, -1);
+  nextDate = addDays(refDate, 1);
+} else if (view === 'week') {
+  prevDate = addDays(refDate, -7);
+  nextDate = addDays(refDate, 7);
+} else if (view === 'month') {
+  prevDate = addMonths(refDate, -1);
+  nextDate = addMonths(refDate, 1);
+} else if (view === 'year') {
+  prevDate = addYearsToDate(refDate, -1);
+  nextDate = addYearsToDate(refDate, 1);
+}
+const prevHref = withParams({ date: prevDate });
+const nextHref = withParams({ date: nextDate });
+const todayHref = withParams({ date: today });
 
-// Vista mensual/anual: solo recuentos por día, lectura (fases/04-calendario.md
-// se cubre en profundidad con la vista "agenda"; mes/semana/año/línea de
-// tiempo son resúmenes de solo lectura — ver docs/known-issues.md).
-const countsByDate = new Map<string, number>();
-for (const occ of occurrences) countsByDate.set(occ.date, (countsByDate.get(occ.date) ?? 0) + 1);
+// --- Formateadores localizados (sin tocar los diccionarios de idioma) -----
+const monthYearFormatter = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' });
+const dayTitleFormatter = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const weekdayShortFormatter = new Intl.DateTimeFormat(locale, { weekday: 'short' });
+const monthShortFormatter = new Intl.DateTimeFormat(locale, { month: 'short' });
+const dayNumberFormatter = new Intl.DateTimeFormat(locale, { day: 'numeric' });
+
+// 2024-01-01 es lunes: sirve de referencia para los nombres de los días de la semana.
+const weekdayHeaders = Array.from({ length: 7 }, (_, i) => weekdayShortFormatter.format(toDateObj(addDays('2024-01-01', i))));
+
+let periodTitle = '';
+if (view === 'day') periodTitle = dayTitleFormatter.format(toDateObj(refDate));
+else if (view === 'week') {
+  const ws = startOfWeek(refDate);
+  const we = addDays(ws, 6);
+  periodTitle = `${dayNumberFormatter.format(toDateObj(ws))} – ${dayNumberFormatter.format(toDateObj(we))} ${monthYearFormatter.format(toDateObj(we))}`;
+}
+else if (view === 'month') periodTitle = monthYearFormatter.format(toDateObj(monthAnchor));
+else if (view === 'year') periodTitle = refDate.slice(0, 4);
+
+interface DayCell {
+  date: string;
+  inCurrentPeriod: boolean;
+  isToday: boolean;
+  items: Occurrence[];
+}
+function buildDayCells(startIso: string, endIso: string, currentPeriodPrefix: string | null): DayCell[] {
+  const cells: DayCell[] = [];
+  let cur = startIso;
+  while (cur <= endIso) {
+    cells.push({
+      date: cur,
+      inCurrentPeriod: currentPeriodPrefix === null || cur.startsWith(currentPeriodPrefix),
+      isToday: cur === today,
+      items: byDate.get(cur) ?? [],
+    });
+    cur = addDays(cur, 1);
+  }
+  return cells;
+}
+
+const monthCells = view === 'month' ? buildDayCells(monthGridStart, monthGridEnd, monthAnchor.slice(0, 7)) : [];
+const weekCells = view === 'week' ? buildDayCells(startOfWeek(refDate), addDays(startOfWeek(refDate), 6), null) : [];
+const dayItems = view === 'day' ? byDate.get(refDate) ?? [] : [];
+
+interface MonthBlock {
+  monthIso: string;
+  label: string;
+  days: DayCell[];
+}
+const yearMonths: MonthBlock[] = [];
+if (view === 'year') {
+  for (let mo = 1; mo <= 12; mo++) {
+    const monthIso = `${refDate.slice(0, 4)}-${String(mo).padStart(2, '0')}-01`;
+    const gStart = startOfWeek(monthIso);
+    const gEnd = addDays(startOfWeek(endOfMonth(monthIso)), 6);
+    yearMonths.push({ monthIso, label: monthShortFormatter.format(toDateObj(monthIso)), days: buildDayCells(gStart, gEnd, monthIso.slice(0, 7)) });
+  }
+}
+
+const MAX_MONTH_CHIPS = 3;
+const moreLabel = (n: number) => c.moreLabel.replace('{n}', String(n));
+
+function categoryDotClass(status: Occurrence['effectiveStatus']): string {
+  if (status === 'vencido') return 'bg-error';
+  if (status === 'cancelado') return 'bg-text-muted';
+  if (status === 'completado' || status === 'confirmado') return 'bg-accent';
+  return 'bg-border-strong';
+}
 ---
 
 <html lang={locale}>
@@ -194,22 +321,37 @@ for (const occ of occurrences) countsByDate.set(occ.date, (countsByDate.get(occ.
   <body class="min-h-screen bg-warm text-text">
     <AppHeader locale={locale} dict={dict} active="calendar" />
 
-    <main class="mx-auto max-w-4xl px-6 py-12">
-      <h1 class="text-section-title">{c.title}</h1>
-      <p class="mt-2 text-sm text-text-muted">{c.intro}</p>
+    <main class="mx-auto max-w-6xl px-6 py-12">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 class="text-section-title">{c.title}</h1>
+          <p class="mt-1 text-sm text-text-muted">{c.intro}</p>
+        </div>
 
-      <nav class="mt-6 flex gap-2 text-sm" aria-label="vistas">
-        {(['month', 'week', 'agenda', 'year', 'timeline'] as const).map((v) => (
-          <a href={viewHref(v)} class={`rounded-full px-3 py-1 ${view === v ? 'bg-ink text-white' : 'border border-border text-text-muted hover:text-text'}`}>
-            {c.views[v]}
-          </a>
-        ))}
-      </nav>
+        <nav class="flex gap-1 rounded-full border border-border bg-surface p-1 text-sm" aria-label="vistas">
+          {(['day', 'week', 'month', 'year', 'agenda', 'timeline'] as const).map((v) => (
+            <a href={viewHref(v)} class={`rounded-full px-3 py-1 ${view === v ? 'bg-ink text-white' : 'text-text-muted hover:text-text'}`}>
+              {c.views[v]}
+            </a>
+          ))}
+        </nav>
+      </div>
 
-      {/* Filtros: solo afectan a la vista agenda/línea de tiempo (listados detallados). */}
-      {(view === 'agenda' || view === 'timeline') && (
-        <form method="get" class="mt-4 flex flex-wrap items-end gap-3 text-sm">
+      <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          {isDateNavigable && (
+            <>
+              <a href={prevHref} class="btn btn-secondary btn-sm" aria-label={c.prevButton}>‹</a>
+              <a href={todayHref} class="btn btn-secondary btn-sm">{c.todayButton}</a>
+              <a href={nextHref} class="btn btn-secondary btn-sm" aria-label={c.nextButton}>›</a>
+            </>
+          )}
+          {periodTitle && <h2 class="ml-2 text-lg font-semibold capitalize">{periodTitle}</h2>}
+        </div>
+
+        <form method="get" class="flex flex-wrap items-end gap-3 text-sm">
           <input type="hidden" name="view" value={view} />
+          {isDateNavigable && <input type="hidden" name="date" value={refDate} />}
           <div>
             <label class="block text-xs text-text-muted" for="f-asset">{c.filters.asset}</label>
             <select id="f-asset" name="asset" class="rounded-md border border-border-strong bg-surface px-2 py-1">
@@ -239,26 +381,118 @@ for (const occ of occurrences) countsByDate.set(occ.date, (countsByDate.get(occ.
           </div>
           <button type="submit" class="btn btn-secondary">{c.filters.all}</button>
         </form>
-      )}
+      </div>
 
-      {/* Vista mes/semana/año: recuento de eventos por día, solo lectura. */}
-      {(view === 'month' || view === 'week' || view === 'year') && (
-        <div class="mt-6 grid grid-cols-7 gap-2 text-center text-xs">
-          {Array.from(countsByDate.entries())
-            .sort((x, y) => x[0].localeCompare(y[0]))
-            .map(([date, count]) => (
-              <a href={`${viewHref('agenda')}&status=`} class="rounded-md border border-border bg-surface p-2 hover:border-accent">
-                <p class="font-semibold">{date.slice(8, 10)}/{date.slice(5, 7)}</p>
-                <p class="text-text-muted">{count}</p>
+      {/* Vista mes: cuadrícula de semanas completas, como Google Calendar. */}
+      {view === 'month' && (
+        <div class="mt-4 overflow-hidden rounded-lg border border-border">
+          <div class="grid grid-cols-7 bg-surface text-center text-xs font-semibold uppercase text-text-muted">
+            {weekdayHeaders.map((label) => <div class="border-b border-border p-2">{label}</div>)}
+          </div>
+          <div class="grid grid-cols-7">
+            {monthCells.map((cell) => (
+              <a
+                href={withParams({ view: 'day', date: cell.date })}
+                class={`flex min-h-[6.5rem] flex-col gap-1 border-b border-r border-border p-1.5 text-left text-xs last:border-r-0 ${cell.inCurrentPeriod ? 'bg-surface' : 'bg-warm text-text-muted/60'} hover:bg-accent/5`}
+              >
+                <span class={`inline-flex h-6 w-6 items-center justify-center rounded-full ${cell.isToday ? 'bg-ink font-semibold text-white' : ''}`}>
+                  {dayNumberFormatter.format(toDateObj(cell.date))}
+                </span>
+                <div class="flex flex-col gap-0.5">
+                  {cell.items.slice(0, MAX_MONTH_CHIPS).map((occ) => (
+                    <span class="flex items-center gap-1 truncate rounded bg-[color-mix(in_srgb,var(--color-accent)_12%,transparent)] px-1 py-0.5">
+                      <span class={`h-1.5 w-1.5 shrink-0 rounded-full ${categoryDotClass(occ.effectiveStatus)}`}></span>
+                      <span class="truncate">{occ.title}</span>
+                    </span>
+                  ))}
+                  {cell.items.length > MAX_MONTH_CHIPS && <span class="text-text-muted">{moreLabel(cell.items.length - MAX_MONTH_CHIPS)}</span>}
+                </div>
               </a>
             ))}
-          {countsByDate.size === 0 && <p class="col-span-7 text-text-muted">{c.emptyState}</p>}
+          </div>
         </div>
+      )}
+
+      {/* Vista semana: 7 columnas con el listado completo de cada día. */}
+      {view === 'week' && (
+        <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-7">
+          {weekCells.map((cell) => (
+            <a href={withParams({ view: 'day', date: cell.date })} class="flex flex-col gap-2 rounded-lg border border-border bg-surface p-3 text-sm hover:border-accent">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase text-text-muted">{weekdayShortFormatter.format(toDateObj(cell.date))}</span>
+                <span class={`inline-flex h-6 w-6 items-center justify-center rounded-full text-xs ${cell.isToday ? 'bg-ink font-semibold text-white' : ''}`}>
+                  {dayNumberFormatter.format(toDateObj(cell.date))}
+                </span>
+              </div>
+              <div class="flex flex-col gap-1">
+                {cell.items.map((occ) => (
+                  <span class="flex items-center gap-1 truncate rounded bg-[color-mix(in_srgb,var(--color-accent)_12%,transparent)] px-1.5 py-1 text-xs">
+                    <span class={`h-1.5 w-1.5 shrink-0 rounded-full ${categoryDotClass(occ.effectiveStatus)}`}></span>
+                    <span class="truncate">{occ.title}</span>
+                  </span>
+                ))}
+                {cell.items.length === 0 && <span class="text-xs text-text-muted">—</span>}
+              </div>
+            </a>
+          ))}
+        </div>
+      )}
+
+      {/* Vista año: 12 minicalendarios, como la vista "Año" de Google Calendar. */}
+      {view === 'year' && (
+        <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {yearMonths.map((month) => (
+            <a href={withParams({ view: 'month', date: month.monthIso })} class="rounded-lg border border-border bg-surface p-3 hover:border-accent">
+              <h3 class="text-center text-sm font-semibold capitalize">{month.label}</h3>
+              <div class="mt-2 grid grid-cols-7 gap-0.5 text-center text-[0.65rem] text-text-muted">
+                {weekdayHeaders.map((label) => <span>{label.slice(0, 1)}</span>)}
+              </div>
+              <div class="mt-1 grid grid-cols-7 gap-0.5 text-center text-[0.65rem]">
+                {month.days.map((cell) => (
+                  <span
+                    class={`flex h-5 items-center justify-center rounded-full ${cell.isToday ? 'bg-ink font-semibold text-white' : ''} ${!cell.inCurrentPeriod ? 'text-text-muted/40' : cell.items.length > 0 ? 'font-semibold text-accent' : ''}`}
+                  >
+                    {dayNumberFormatter.format(toDateObj(cell.date))}
+                  </span>
+                ))}
+              </div>
+            </a>
+          ))}
+        </div>
+      )}
+
+      {/* Vista día: listado detallado de un único día, con acciones. */}
+      {view === 'day' && (
+        <ul class="mt-4 flex flex-col gap-2">
+          {dayItems.map((occ) => (
+            <li class="flex items-center justify-between rounded-lg border border-border bg-surface p-3 text-sm" data-occurrence-id={occ.id}>
+              <div>
+                <p class="font-medium">
+                  {occ.title} <span class="text-xs text-text-muted">· {c.category[occ.category as keyof typeof c.category]}</span>
+                </p>
+                <p class="text-xs text-text-muted">
+                  {c.status[occ.effectiveStatus as keyof typeof c.status]}
+                  {occ.amountCents != null || occ.defaultAmountCents != null ? ` · ${formatEuro(occ.amountCents ?? occ.defaultAmountCents ?? 0)}` : ''}
+                  {!occ.amountCertain ? ` (${c.form.amountUncertain})` : ''}
+                </p>
+              </div>
+              <div class="flex gap-2">
+                {!occ.movementId && occ.effectiveStatus !== 'cancelado' && occ.cashflowKind !== 'none' && (
+                  <button type="button" class="btn btn-secondary confirm-occ" data-id={occ.id}>{c.occurrence.confirmButton}</button>
+                )}
+                {occ.effectiveStatus !== 'cancelado' && occ.effectiveStatus !== 'completado' && (
+                  <button type="button" class="btn btn-secondary cancel-occ" data-id={occ.id}>{c.occurrence.cancelButton}</button>
+                )}
+              </div>
+            </li>
+          ))}
+          {dayItems.length === 0 && <p class="text-sm text-text-muted">{c.emptyState}</p>}
+        </ul>
       )}
 
       {/* Vista agenda/línea de tiempo: listado completo agrupado por fecha, con acciones. */}
       {(view === 'agenda' || view === 'timeline') && (
-        <div class="mt-6 flex flex-col gap-6">
+        <div class="mt-4 flex flex-col gap-6">
           {Array.from(byDate.entries()).map(([date, items]) => (
             <div>
               <h3 class="text-xs font-semibold uppercase text-text-muted">{date}</h3>

@@ -1,5 +1,20 @@
 # Progreso
 
+## 2026-12-26 — Calendario: rediseño como cuadrícula real (día/semana/mes/año), mes por defecto
+
+- **Motivo:** el propietario reportó que la vista del calendario ("Es horrorosa y no tiene nada que ver con lo que quiero") no se parecía a un calendario tradicional — la implementación anterior solo mostraba, en las vistas "mes/semana/año", un listado plano de recuentos por día (sin alinear con los días de la semana, sin navegación entre periodos), y la vista por defecto era "agenda" (un listado), no "mes".
+- **Qué se construyó** en `apps/web/src/pages/[locale]/app/calendar.astro`:
+  - Vista **mes** (ahora por defecto): cuadrícula real de semanas completas (lunes-domingo), con cabecera de días de la semana, día de hoy resaltado, hasta 3 eventos por celda como "chips" con punto de color según estado y "+N más" si hay más (enlaza a la vista día de esa fecha).
+  - Vista **semana**: 7 columnas (una por día) con el listado de eventos de cada uno.
+  - Vista **día** (nueva): listado detallado de un único día, con los mismos botones de confirmar/cancelar que antes tenía solo la vista "agenda".
+  - Vista **año**: 12 minicalendarios (como la vista "Año" de Google Calendar), cada uno con los días del mes y un indicador visual en los días con eventos; clic en un día lleva a la vista día, clic en el mes lleva a la vista mes.
+  - Vistas **agenda** y **línea de tiempo**: se conservan tal cual (listados orientados a previsión, no pedían cambio).
+  - **Navegación real entre periodos:** botones "‹ Hoy ›" que avanzan/retroceden un día/semana/mes/año según la vista activa, mediante un parámetro `date` en la URL (antes el calendario solo podía mostrar el periodo que contenía la fecha de hoy, sin poder navegar).
+  - Los filtros (activo/categoría/estado) pasan a aplicarse a todas las vistas, no solo a agenda/línea de tiempo (ya se calculaban así internamente; solo faltaba mostrar el formulario).
+- **i18n:** añadidas las claves `calendar.views.day`, `calendar.todayButton`, `calendar.prevButton`, `calendar.nextButton`, `calendar.moreLabel` en los 7 idiomas (`ca`, `de`, `en`, `es`, `fr`, `it`, `pt`) y en `packages/i18n/src/types.ts`. Los nombres de meses/días de la semana usan `Intl.DateTimeFormat` con el locale activo (sin añadir claves nuevas por idioma para esto).
+- **Verificado:** `astro check` en Docker (151 archivos, 0 errores, 0 warnings) y `pnpm --filter @inverdocs/web build` completo (build estático + servidor, sin errores) en Docker. Sin verificación visual en navegador real en esta sesión (sin Chrome conectado).
+- **Pendiente (no pedido en este turno, anotado para el futuro):** vista semana/mes no muestran hora (los eventos del calendario son financieros, sin hora propia, así que no aplica salvo que se añada ese dato); year view no pagina a años anteriores/futuros más allá de navegar de uno en uno.
+
 ## 2026-12-12 — Incidente: `inverdocs.com` seguía sirviendo la web antigua (CI rota desde la fase 6)
 
 - **Reportado por el propietario:** "yo no veo nada en inverdocs sigue habiendo la página antigua" tras el push y despliegue de las fases 1–9 y el panel de admin.

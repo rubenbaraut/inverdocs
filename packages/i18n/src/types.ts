@@ -445,10 +445,14 @@ export interface Dictionary {
     nav: string; // enlace en la navegación privada
     title: string;
     intro: string;
-    views: { month: string; week: string; agenda: string; year: string; timeline: string };
+    views: { day: string; month: string; week: string; agenda: string; year: string; timeline: string };
     filters: { all: string; asset: string; category: string; status: string };
     addButton: string;
     emptyState: string;
+    todayButton: string;
+    prevButton: string;
+    nextButton: string;
+    moreLabel: string; // '{n}' se sustituye por el número de eventos ocultos en una celda del mes/año
     form: {
       titleLabel: string;
       categoryLabel: string;
