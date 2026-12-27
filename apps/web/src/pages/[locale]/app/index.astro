@@ -18,6 +18,7 @@ import {
   ICON_OPTIONS,
   MOVEMENT_TYPES,
   CALENDAR_CATEGORIES,
+  DOCUMENT_CATEGORIES,
 } from '@inverdocs/database';
 import {
   computeNetWorth,
@@ -741,6 +742,20 @@ const liabilitySegmentsWithPct = withPercentage(liabilitySegments);
           </div>
         </div>
 
+        <div class="mt-5 border-t border-border pt-4">
+          <p class="text-sm font-semibold">{d.uploadButton}</p>
+          <div class="mt-2 flex flex-col gap-2">
+            <input id="edit-doc-file" type="file" accept="application/pdf,image/png,image/jpeg,image/webp,text/csv,application/json" class="rounded-md border border-border-strong bg-surface px-3 py-2 text-sm" />
+            <input id="edit-doc-filename" placeholder={d.form.filenameLabel} class="rounded-md border border-border-strong bg-surface px-3 py-2 text-sm" />
+            <select id="edit-doc-category" class="rounded-md border border-border-strong bg-surface px-3 py-2 text-sm">
+              {DOCUMENT_CATEGORIES.map((cat) => <option value={cat}>{d.category[cat]}</option>)}
+            </select>
+            <input id="edit-doc-folder" placeholder={d.form.folderLabel} class="rounded-md border border-border-strong bg-surface px-3 py-2 text-sm" />
+            <button type="button" id="edit-doc-save" class="btn btn-secondary self-start">{d.form.save}</button>
+            <p id="edit-doc-error" class="hidden text-xs text-error"></p>
+          </div>
+        </div>
+
         <p id="edit-form-error" class="mt-2 hidden text-sm text-error"></p>
 
         <div class="mt-5 flex justify-end gap-2">
@@ -763,6 +778,8 @@ const liabilitySegmentsWithPct = withPercentage(liabilitySegments);
         editLiabilityTitle: w.dashboard.editLiabilityTitle,
         todayISO: today,
         archiveConfirm: w.common.archiveConfirm,
+        errorUnsupportedType: d.errorUnsupportedType,
+        errorTooLarge: d.errorTooLarge,
       }}>
       document.querySelectorAll('.logout-btn').forEach((btn) => {
         btn.addEventListener('click', async () => {
@@ -943,6 +960,11 @@ const liabilitySegmentsWithPct = withPercentage(liabilitySegments);
           document.getElementById('edit-event-date').value = todayISO;
           document.getElementById('edit-event-error').hidden = true;
 
+          document.getElementById('edit-doc-file').value = '';
+          document.getElementById('edit-doc-filename').value = '';
+          document.getElementById('edit-doc-folder').value = '';
+          document.getElementById('edit-doc-error').hidden = true;
+
           editModal.classList.remove('hidden');
           editModal.classList.add('flex');
         });
@@ -1101,6 +1123,44 @@ const liabilitySegmentsWithPct = withPercentage(liabilitySegments);
         } catch {
           eventErrorEl.textContent = errorGeneric;
           eventErrorEl.hidden = false;
+        }
+      });
+
+      document.getElementById('edit-doc-save')?.addEventListener('click', async () => {
+        if (!editTarget) return;
+        const docErrorEl = document.getElementById('edit-doc-error');
+        docErrorEl.hidden = true;
+        const fileInput = document.getElementById('edit-doc-file');
+        const file = fileInput.files?.[0];
+        if (!file) {
+          docErrorEl.textContent = errorGeneric;
+          docErrorEl.hidden = false;
+          return;
+        }
+        const filenameInput = document.getElementById('edit-doc-filename');
+        const meta = {
+          filename: filenameInput.value.trim() || file.name,
+          category: document.getElementById('edit-doc-category').value,
+          folder: document.getElementById('edit-doc-folder').value.trim() || undefined,
+        };
+        meta[editTarget.kind === 'assets' ? 'assetId' : 'liabilityId'] = editTarget.id;
+
+        const formData = new FormData();
+        formData.set('file', file);
+        formData.set('meta', JSON.stringify(meta));
+
+        try {
+          const res = await fetch('/api/v1/documents', { method: 'POST', body: formData });
+          const data = await res.json();
+          if (data.ok) {
+            window.location.reload();
+          } else {
+            docErrorEl.textContent = data.error === 'unsupported_type' ? errorUnsupportedType : data.error === 'file_too_large' ? errorTooLarge : errorGeneric;
+            docErrorEl.hidden = false;
+          }
+        } catch {
+          docErrorEl.textContent = errorGeneric;
+          docErrorEl.hidden = false;
         }
       });
 

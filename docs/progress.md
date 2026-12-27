@@ -1,5 +1,14 @@
 # Progreso
 
+## 2026-12-28 — Subir documentos directamente desde la edición de un activo/pasivo
+
+- **Motivo:** fase 3 del cambio pedido por el propietario (ver fases 1 y 2 en entradas anteriores). Quería poder adjuntar documentos a un activo/pasivo directamente desde su edición, sin ir a la página de Documentos — "ahora mismo es todo súper pobre".
+- **Qué se cambió** en el modal de editar de `index.astro`: una tercera sección nueva ("Subir documento"), con su propio botón de guardar, bajo las de movimiento y evento de calendario. Campos: archivo, nombre, categoría, carpeta. Llama a `POST /api/v1/documents` (multipart, mismo endpoint que la página de Documentos) con `assetId`/`liabilityId` ya fijado al activo/pasivo que se está editando — no hace falta elegirlo, a diferencia del formulario de la página de Documentos.
+- Solo sube (como las dos secciones anteriores); no muestra la lista de documentos ya adjuntos — esa vista completa se mantiene en la página de Documentos, que se seguirá pudiendo abrir por URL directa aunque se oculte del menú (fase pendiente 2 de abajo).
+- **i18n:** ninguna clave nueva; reutiliza `documents.uploadButton`, `documents.form.*` y `documents.category.*` ya existentes.
+- **Verificado:** `astro check` en Docker (151 archivos, 0 errores) y build completo de `@inverdocs/web` en Docker sin errores. Sin verificación visual en navegador real en esta sesión.
+- **Pendiente (fase siguiente):** ocultar (no eliminar) del menú las pestañas "Activos", "Pasivos" y "Documentos" ahora que el resumen cubre edición, movimientos, eventos de calendario y documentos de cada ficha — manteniendo "Calendario" visible, porque no todos sus eventos están ligados a un activo/pasivo.
+
 ## 2026-12-28 — Movimientos y eventos de calendario directos desde la edición de un activo/pasivo
 
 - **Motivo:** fase 2 del cambio de arquitectura pedido por el propietario (fase 1: icono y ficha de inmueble, ver entradas anteriores). Pidió poder añadir movimientos y eventos de calendario de un activo/pasivo concreto directamente desde su edición, sin ir a las páginas de Movimientos/Calendario.
