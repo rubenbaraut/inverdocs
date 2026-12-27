@@ -713,6 +713,7 @@ export default {
         notaryCostLabel: 'Notary fees (purchase)',
         registryCostLabel: 'Land registry fees (purchase)',
         communityFeeLabel: 'Community fee (monthly)',
+        mapLinkLabel: 'View on map',
       },
     },
     liabilities: {

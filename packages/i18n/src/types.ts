@@ -399,6 +399,7 @@ export interface Dictionary {
         notaryCostLabel: string;
         registryCostLabel: string;
         communityFeeLabel: string;
+        mapLinkLabel: string;
       };
     };
     liabilities: {

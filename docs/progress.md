@@ -1,5 +1,12 @@
 # Progreso
 
+## 2026-12-28 — Enlace a Google Maps en la ficha de inmueble
+
+- **Motivo:** el propietario pidió poder ubicar sus inmuebles en un mapa, con un enlace a Google Maps.
+- **Qué se cambió:** en `app/assets/[id].astro`, junto a la dirección del inmueble (si existe), un enlace "Ver en el mapa" que abre `https://www.google.com/maps/search/?api=1&query=<dirección codificada>` en una pestaña nueva. No requiere clave de API ni dependencia nueva — es un enlace de búsqueda de Google Maps, sin geocodificación propia.
+- **i18n:** una clave nueva, `wealth.assets.property.mapLinkLabel`, añadida a `types.ts` y a los 7 diccionarios.
+- **Verificado:** `astro check` en Docker (155 archivos, 0 errores).
+
 ## 2026-12-28 — Crear/editar activo y pasivo como página propia tipo dashboard (sustituye los modales de las fases 1-4)
 
 - **Motivo:** tras construir las fases 1-4 con modales (ver entrada siguiente), el propietario corrigió el enfoque: "ha de ser una pagina nova, no un popup... en un popu no es veu res" — en un modal no cabe ver bien todo lo relacionado con un activo/pasivo (documentos, movimientos, eventos). Pidió además que cada página de edición sea "com un dashboard d'aquell propi actiu o passiu, amb tots els detalls, molt agradable visualment".

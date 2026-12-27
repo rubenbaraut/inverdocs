@@ -714,6 +714,7 @@ export default {
         notaryCostLabel: 'Notário (compra)',
         registryCostLabel: 'Registo predial (compra)',
         communityFeeLabel: 'Condomínio (mensal)',
+        mapLinkLabel: 'Ver no mapa',
       },
     },
     liabilities: {

@@ -714,6 +714,7 @@ export default {
         notaryCostLabel: 'Notarkosten (Kauf)',
         registryCostLabel: 'Grundbuchkosten (Kauf)',
         communityFeeLabel: 'Gemeinschaftskosten (monatlich)',
+        mapLinkLabel: 'Auf der Karte ansehen',
       },
     },
     liabilities: {

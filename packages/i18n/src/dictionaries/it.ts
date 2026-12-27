@@ -713,6 +713,7 @@ export default {
         notaryCostLabel: 'Notaio (acquisto)',
         registryCostLabel: 'Registro della proprietà (acquisto)',
         communityFeeLabel: 'Condominio (mensile)',
+        mapLinkLabel: 'Vedi sulla mappa',
       },
     },
     liabilities: {

@@ -714,6 +714,7 @@ export default {
         notaryCostLabel: 'Frais de notaire (achat)',
         registryCostLabel: 'Frais de registre foncier (achat)',
         communityFeeLabel: 'Charges de copropriété (mensuel)',
+        mapLinkLabel: 'Voir sur la carte',
       },
     },
     liabilities: {

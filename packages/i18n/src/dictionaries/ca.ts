@@ -713,6 +713,7 @@ export default {
         notaryCostLabel: 'Notaria (compra)',
         registryCostLabel: 'Registre de la propietat (compra)',
         communityFeeLabel: 'Comunitat (mensual)',
+        mapLinkLabel: 'Veure al mapa',
       },
     },
     liabilities: {
