@@ -633,6 +633,7 @@ export default {
       errorInvalidAmount: 'Gib einen gültigen Betrag ein.',
       today: 'heute',
       totalLabel: 'Gesamt',
+      archiveConfirm: 'Dieses Element archivieren? Es zählt nicht mehr zum aktuellen Vermögen, behält aber seine Historie.',
     },
     dashboard: {
       title: 'Dein Vermögen',

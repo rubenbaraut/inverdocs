@@ -633,6 +633,7 @@ export default {
       errorInvalidAmount: 'Saisissez un montant valide.',
       today: "aujourd'hui",
       totalLabel: 'Total',
+      archiveConfirm: 'Archiver cet élément ? Il sort de votre patrimoine actuel mais conserve son historique.',
     },
     dashboard: {
       title: 'Votre patrimoine',

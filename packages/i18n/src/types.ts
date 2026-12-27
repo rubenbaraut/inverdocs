@@ -327,6 +327,7 @@ export interface Dictionary {
       errorInvalidAmount: string;
       today: string;
       totalLabel: string; // centro del donut de activos/pasivos
+      archiveConfirm: string; // antes de archivar un activo/pasivo desde el dashboard
     };
     dashboard: {
       title: string;

@@ -1,5 +1,18 @@
 # Progreso
 
+## 2026-12-27 — Dashboard: edición inline del valor, confirmación al archivar y más ancho (como Invertools)
+
+- **Motivo:** el propietario comparó de nuevo con Invertools — allí el valor de cada activo/pasivo se edita directamente en un campo de la propia fila, sin abrir ningún modal; además pidió un botón de borrar con confirmación junto al de editar, y una página más ancha.
+- **Qué se cambió** en `apps/web/src/pages/[locale]/app/index.astro`:
+  - El valor de cada fila (activos y pasivos) pasa de texto fijo a un `<input>` editable en la propia lista: al perder el foco (o pulsar Enter) con un valor distinto, guarda una nueva valoración (`POST .../valuations`, fecha de hoy) y recarga la página para refrescar todos los totales, gráficas y leyenda. Pulsar Escape descarta el cambio sin guardar.
+  - El icono de lápiz (editar) se mantiene aparte y sigue abriendo el modal con **todos** los campos editables (nombre, % de titularidad, valor y fecha) — el propietario pidió explícitamente no quitar ningún campo del modal; el valor se puede cambiar por los dos caminos (inline o modal), ambos llaman al mismo endpoint.
+  - Un pasivo en modo automático sigue sin poder editar su valor manualmente (ni inline ni en el modal): el campo inline queda deshabilitado con un tooltip explicando que se calcula solo.
+  - Nuevo botón de papelera junto al de editar (antes el botón de "Archivar" era solo texto): pide confirmación (`window.confirm`) antes de archivar — siempre ha sido un archivado (conserva histórico), nunca un borrado real; ver `apps/web/src/pages/api/v1/wealth/assets/[id].ts`. No se tocó esa decisión de arquitectura, solo se añadió el paso de confirmación que faltaba.
+  - El modo privacidad (ocultar importes) ahora distingue entre `<span>` (textContent) e `<input>` (value + disabled) para poder enmascarar también los nuevos campos editables sin perder la capacidad de deshabilitarlos.
+  - Contenedor principal de la página: `max-w-6xl` (1152px) → `max-w-[1600px]`, para aprovechar más el ancho de pantalla como hacía Invertools. Solo se tocó esta página, no el resto de `/app/*`.
+- **i18n:** añadida `wealth.common.archiveConfirm` en los 7 idiomas y en `packages/i18n/src/types.ts`.
+- **Verificado:** `astro check` en Docker (151 archivos, 0 errores) y build completo de `@inverdocs/web` en Docker, sin errores. Sin verificación visual en navegador real en esta sesión.
+
 ## 2026-12-27 — Gráficas de activos/pasivos del dashboard: más grandes, centradas y con % en la leyenda (como Invertools)
 
 - **Motivo:** el propietario comparó la gráfica de activos/pasivos del dashboard con la de Invertools y la encontró peor — más pequeña, no centrada, sin etiqueta de total en el centro ni porcentajes en la leyenda.

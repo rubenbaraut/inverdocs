@@ -633,6 +633,7 @@ export default {
       errorInvalidAmount: 'Introduz um valor válido.',
       today: 'hoje',
       totalLabel: 'Total',
+      archiveConfirm: 'Arquivar este elemento? Fica fora do património atual, mas mantém o seu histórico.',
     },
     dashboard: {
       title: 'O teu património',

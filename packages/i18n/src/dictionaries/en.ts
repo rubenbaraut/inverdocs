@@ -632,6 +632,7 @@ export default {
       errorInvalidAmount: 'Enter a valid amount.',
       today: 'today',
       totalLabel: 'Total',
+      archiveConfirm: 'Archive this item? It stays out of your current net worth but keeps its history.',
     },
     dashboard: {
       title: 'Your net worth',

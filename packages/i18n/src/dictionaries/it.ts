@@ -632,6 +632,7 @@ export default {
       errorInvalidAmount: 'Inserisci un importo valido.',
       today: 'oggi',
       totalLabel: 'Totale',
+      archiveConfirm: 'Archiviare questo elemento? Esce dal patrimonio attuale ma mantiene la sua cronologia.',
     },
     dashboard: {
       title: 'Il tuo patrimonio',

@@ -632,6 +632,7 @@ export default {
       errorInvalidAmount: 'Introdueix un import vàlid.',
       today: 'avui',
       totalLabel: 'Total',
+      archiveConfirm: 'Vols arxivar aquest element? Es manté fora del patrimoni actual, però conserva el seu històric.',
     },
     dashboard: {
       title: 'El teu patrimoni',
