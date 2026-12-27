@@ -32,14 +32,17 @@ interface Props {
 const { locale, dict, active } = Astro.props;
 const w = dict.wealth;
 
+// "Activos", "Pasivos" y "Documentos" se ocultan del menú (decisión del
+// propietario): el resumen ya cubre crear/editar/archivar activos y
+// pasivos, y adjuntar documentos, desde la misma ficha. Las páginas NO se
+// eliminan, siguen accesibles por URL directa (enlace propio, depuración).
+// "Calendario" se mantiene visible porque no todos sus eventos están
+// ligados a un activo/pasivo.
 const links: { key: AppNavKey; href: string; label: string }[] = [
   { key: 'dashboard', href: `/${locale}/app`, label: w.nav.dashboard },
-  { key: 'assets', href: `/${locale}/app/assets`, label: w.nav.assets },
-  { key: 'liabilities', href: `/${locale}/app/liabilities`, label: w.nav.liabilities },
   { key: 'movements', href: `/${locale}/app/movements`, label: w.nav.movements },
   { key: 'calendar', href: `/${locale}/app/calendar`, label: dict.calendar.nav },
   { key: 'goals', href: `/${locale}/app/goals`, label: dict.goals.nav },
-  { key: 'documents', href: `/${locale}/app/documents`, label: dict.documents.nav },
   { key: 'assistant', href: `/${locale}/app/assistant`, label: dict.ai.nav },
   { key: 'collaborators', href: `/${locale}/app/collaborators`, label: dict.collaborators.nav },
   { key: 'security', href: `/${locale}/app/security`, label: dict.auth.app.securityLink },

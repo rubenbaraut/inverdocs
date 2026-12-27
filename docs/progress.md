@@ -1,5 +1,14 @@
 # Progreso
 
+## 2026-12-28 — Crear activo/pasivo desde el resumen y ocultar del menú Activos/Pasivos/Documentos
+
+- **Motivo:** última fase del cambio pedido por el propietario (ver fases 1-3 en entradas anteriores). Con la edición, movimientos, eventos de calendario y documentos ya gestionables desde el modal del resumen, pidió quitar del menú las pestañas que ya no aportan nada aparte ("Activos", "Pasivos", "Documentos"), siempre que el resumen permita también **crear** un activo o pasivo (si no, no habría forma de añadir uno nuevo).
+- **Qué se cambió:**
+  - `index.astro`: botón "+ Añadir activo"/"+ Añadir pasivo" junto al título de cada bloque de detalle, que abre un modal de creación nuevo (`#create-asset-modal`, `#create-liability-modal`) con los mismos campos que los formularios de `assets.astro`/`liabilities.astro` (incluido el modo manual/automático del pasivo con sus condiciones de préstamo) y que llama a los mismos endpoints (`POST /api/v1/wealth/assets`, `POST /api/v1/wealth/liabilities`).
+  - `AppHeader.astro`: se quitan del array de enlaces "Activos", "Pasivos" y "Documentos" — decisión explícita del propietario de **ocultar, no eliminar**: las páginas siguen existiendo y accesibles por URL directa, solo dejan de aparecer en el menú. "Calendario" se mantiene visible a propósito, porque no todos sus eventos están ligados a un activo/pasivo (el propietario lo pidió explícitamente).
+- **i18n:** ninguna clave nueva; reutiliza `wealth.assets.*`/`wealth.liabilities.*` ya existentes (mismas etiquetas que los formularios de las páginas ocultas).
+- **Verificado:** `astro check` en Docker (151 archivos, 0 errores) y build completo de `@inverdocs/web` en Docker sin errores. Sin verificación visual en navegador real en esta sesión — antes de dar esta fase por completamente cerrada convendría probar en el navegador que los dos modales de creación funcionan igual que los formularios originales.
+
 ## 2026-12-28 — Subir documentos directamente desde la edición de un activo/pasivo
 
 - **Motivo:** fase 3 del cambio pedido por el propietario (ver fases 1 y 2 en entradas anteriores). Quería poder adjuntar documentos a un activo/pasivo directamente desde su edición, sin ir a la página de Documentos — "ahora mismo es todo súper pobre".
