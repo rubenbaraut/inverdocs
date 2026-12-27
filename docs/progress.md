@@ -1,5 +1,17 @@
 # Progreso
 
+## 2026-12-28 — Movimientos y eventos de calendario directos desde la edición de un activo/pasivo
+
+- **Motivo:** fase 2 del cambio de arquitectura pedido por el propietario (fase 1: icono y ficha de inmueble, ver entradas anteriores). Pidió poder añadir movimientos y eventos de calendario de un activo/pasivo concreto directamente desde su edición, sin ir a las páginas de Movimientos/Calendario.
+- **Qué se cambió** en el modal de editar de `index.astro`: dos secciones nuevas bajo los campos existentes (ficha de inmueble incluida), cada una con su propio botón "Guardar" independiente del envío principal del formulario:
+  - **Movimiento:** tipo, importe, fecha, categoría, nota; con los mismos campos condicionales que la página de Movimientos (desglose amortización/interés para `mortgage_payment`, activo de destino para `transfer` — oculto si se edita un pasivo, porque no tiene sentido un segundo activo). Llama a `POST /api/v1/wealth/movements` con `assetId`/`liabilityId` ya fijado al activo/pasivo que se está editando.
+  - **Evento de calendario:** título, categoría, tipo de flujo, importe opcional, fecha; siempre como evento puntual (`freq: 'none'`) — si se quiere una serie recurrente, se sigue haciendo desde la página de Calendario. Llama a `POST /api/v1/calendar/series` con el mismo `assetId`/`liabilityId` fijado.
+  - Ambas reutilizan las etiquetas i18n ya existentes de `wealth.movements`/`wealth.movementTypes` y `calendar.form`/`calendar.category`/`calendar.forecast` — no se añadió ninguna clave nueva.
+- **Verificado:** `astro check` en Docker (151 archivos, 0 errores) y build completo de `@inverdocs/web` en Docker sin errores. Sin verificación visual en navegador real en esta sesión.
+- **Pendiente (fases siguientes):**
+  1. Añadir documentos directamente desde la edición de un activo/pasivo.
+  2. Ocultar (no eliminar) del menú las pestañas "Activos", "Pasivos" y "Documentos" una vez el resumen cubra toda su funcionalidad — el propietario pidió explícitamente mantener la pestaña "Calendario" visible, porque no todos los eventos están ligados a un activo/pasivo.
+
 ## 2026-12-27 — Ficha de inmueble: dirección, m², habitaciones, ascensor, año, reforma, IBI, notaría, registro, comunidad
 
 - **Motivo:** el propietario pidió que los activos de tipo inmueble puedan guardar todos los datos que ya controla en Invertools (herramienta de cálculo de rentabilidad): dirección, metros cuadrados, número de habitaciones, si tiene ascensor, año de construcción, coste de reforma, IBI anual, notaría y registro de la compra, y cuota de comunidad mensual. Primera fase de un cambio más amplio (ver pendientes más abajo); el resto se hace en fases siguientes, revisadas una a una.

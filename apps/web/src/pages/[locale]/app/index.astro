@@ -16,6 +16,8 @@ import {
   ASSET_TYPE_ICONS,
   LIABILITY_TYPE_ICONS,
   ICON_OPTIONS,
+  MOVEMENT_TYPES,
+  CALENDAR_CATEGORIES,
 } from '@inverdocs/database';
 import {
   computeNetWorth,
@@ -692,6 +694,53 @@ const liabilitySegmentsWithPct = withPercentage(liabilitySegments);
           </div>
         </div>
 
+        <div class="mt-5 border-t border-border pt-4">
+          <p class="text-sm font-semibold">{w.movements.addButton}</p>
+          <div class="mt-2 flex flex-col gap-2">
+            <select id="edit-movement-type" class="rounded-md border border-border-strong bg-surface px-3 py-2 text-sm">
+              {MOVEMENT_TYPES.map((t) => (
+                <option value={t}>{w.movementTypes[t as keyof typeof w.movementTypes]}</option>
+              ))}
+            </select>
+            <input id="edit-movement-amount" type="number" min="0" step="0.01" placeholder={w.movements.amountLabel} class="rounded-md border border-border-strong bg-surface px-3 py-2 text-sm" />
+            <div id="edit-movement-mortgage-fields" class="hidden flex-col gap-2">
+              <input id="edit-movement-principal" type="number" min="0" step="0.01" placeholder={w.movements.principalLabel} class="rounded-md border border-border-strong bg-surface px-3 py-2 text-sm" />
+              <input id="edit-movement-interest" type="number" min="0" step="0.01" placeholder={w.movements.interestLabel} class="rounded-md border border-border-strong bg-surface px-3 py-2 text-sm" />
+            </div>
+            <div id="edit-movement-transfer-field" class="hidden flex-col gap-2">
+              <select id="edit-movement-transfer-target" class="rounded-md border border-border-strong bg-surface px-3 py-2 text-sm">
+                <option value="">{w.movements.assetNone}</option>
+                {assetDetails.map((row) => <option value={row.id}>{row.name}</option>)}
+              </select>
+            </div>
+            <input id="edit-movement-date" type="date" value={today} max={today} class="rounded-md border border-border-strong bg-surface px-3 py-2 text-sm" />
+            <input id="edit-movement-category" placeholder={w.movements.categoryLabel} class="rounded-md border border-border-strong bg-surface px-3 py-2 text-sm" />
+            <input id="edit-movement-note" placeholder={w.movements.noteLabel} class="rounded-md border border-border-strong bg-surface px-3 py-2 text-sm" />
+            <button type="button" id="edit-movement-save" class="btn btn-secondary self-start">{w.common.save}</button>
+            <p id="edit-movement-error" class="hidden text-xs text-error"></p>
+          </div>
+        </div>
+
+        <div class="mt-5 border-t border-border pt-4">
+          <p class="text-sm font-semibold">{c.addButton}</p>
+          <div class="mt-2 flex flex-col gap-2">
+            <input id="edit-event-title" placeholder={c.form.titleLabel} class="rounded-md border border-border-strong bg-surface px-3 py-2 text-sm" />
+            <select id="edit-event-category" class="rounded-md border border-border-strong bg-surface px-3 py-2 text-sm">
+              {CALENDAR_CATEGORIES.map((cat) => <option value={cat}>{c.category[cat]}</option>)}
+            </select>
+            <select id="edit-event-cashflow" class="rounded-md border border-border-strong bg-surface px-3 py-2 text-sm">
+              <option value="expense">{c.forecast.expense}</option>
+              <option value="income">{c.forecast.income}</option>
+              <option value="contribution">{c.forecast.contribution}</option>
+              <option value="none">—</option>
+            </select>
+            <input id="edit-event-amount" type="number" min="0" step="0.01" placeholder={c.form.amountLabel} class="rounded-md border border-border-strong bg-surface px-3 py-2 text-sm" />
+            <input id="edit-event-date" type="date" value={today} class="rounded-md border border-border-strong bg-surface px-3 py-2 text-sm" />
+            <button type="button" id="edit-event-save" class="btn btn-secondary self-start">{w.common.save}</button>
+            <p id="edit-event-error" class="hidden text-xs text-error"></p>
+          </div>
+        </div>
+
         <p id="edit-form-error" class="mt-2 hidden text-sm text-error"></p>
 
         <div class="mt-5 flex justify-end gap-2">
@@ -873,6 +922,27 @@ const liabilitySegmentsWithPct = withPercentage(liabilitySegments);
           editPropertyRegistry.value = p.registryCostCents != null ? (p.registryCostCents / 100).toString() : '';
           editPropertyCommunity.value = p.communityFeeCents != null ? (p.communityFeeCents / 100).toString() : '';
 
+          // 'transfer' es un movimiento entre dos activos propios: no tiene
+          // sentido al editar un pasivo, donde no hay un segundo activo que elegir.
+          const transferOption = movementTypeSelect.querySelector('option[value="transfer"]');
+          if (transferOption) transferOption.hidden = kind === 'liabilities';
+          movementTypeSelect.value = 'expense';
+          document.getElementById('edit-movement-amount').value = '';
+          document.getElementById('edit-movement-principal').value = '';
+          document.getElementById('edit-movement-interest').value = '';
+          document.getElementById('edit-movement-transfer-target').value = '';
+          document.getElementById('edit-movement-date').value = todayISO;
+          document.getElementById('edit-movement-category').value = '';
+          document.getElementById('edit-movement-note').value = '';
+          document.getElementById('edit-movement-error').hidden = true;
+          syncMovementFieldsVisibility();
+
+          document.getElementById('edit-event-title').value = '';
+          document.getElementById('edit-event-cashflow').value = 'expense';
+          document.getElementById('edit-event-amount').value = '';
+          document.getElementById('edit-event-date').value = todayISO;
+          document.getElementById('edit-event-error').hidden = true;
+
           editModal.classList.remove('hidden');
           editModal.classList.add('flex');
         });
@@ -937,6 +1007,100 @@ const liabilitySegmentsWithPct = withPercentage(liabilitySegments);
         } catch {
           editErrorEl.textContent = errorGeneric;
           editErrorEl.hidden = false;
+        }
+      });
+
+      const movementTypeSelect = document.getElementById('edit-movement-type');
+      const movementMortgageFields = document.getElementById('edit-movement-mortgage-fields');
+      const movementTransferField = document.getElementById('edit-movement-transfer-field');
+      const syncMovementFieldsVisibility = () => {
+        const isMortgage = movementTypeSelect.value === 'mortgage_payment';
+        const isTransfer = movementTypeSelect.value === 'transfer';
+        movementMortgageFields.classList.toggle('hidden', !isMortgage);
+        movementMortgageFields.classList.toggle('flex', isMortgage);
+        movementTransferField.classList.toggle('hidden', !isTransfer);
+        movementTransferField.classList.toggle('flex', isTransfer);
+      };
+      movementTypeSelect?.addEventListener('change', syncMovementFieldsVisibility);
+      syncMovementFieldsVisibility();
+
+      document.getElementById('edit-movement-save')?.addEventListener('click', async () => {
+        if (!editTarget) return;
+        const movementErrorEl = document.getElementById('edit-movement-error');
+        movementErrorEl.hidden = true;
+        const type = movementTypeSelect.value;
+        const amountEuros = parseFloat(document.getElementById('edit-movement-amount').value || '0');
+        const amountCents = Math.round(amountEuros * 100);
+        const date = document.getElementById('edit-movement-date').value;
+        const category = document.getElementById('edit-movement-category').value.trim() || undefined;
+        const note = document.getElementById('edit-movement-note').value.trim() || undefined;
+
+        const body = { type, amountCents, date, category, note };
+        body[editTarget.kind === 'assets' ? 'assetId' : 'liabilityId'] = editTarget.id;
+        if (type === 'transfer') {
+          body.transferToAssetId = document.getElementById('edit-movement-transfer-target').value || undefined;
+        }
+        if (type === 'mortgage_payment') {
+          const principalEuros = parseFloat(document.getElementById('edit-movement-principal').value || '0');
+          const interestEuros = parseFloat(document.getElementById('edit-movement-interest').value || '0');
+          body.principalCents = Math.round(principalEuros * 100);
+          body.interestCents = Math.round(interestEuros * 100);
+        }
+
+        try {
+          const res = await fetch('/api/v1/wealth/movements', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+          });
+          const data = await res.json();
+          if (data.ok) {
+            window.location.reload();
+          } else {
+            movementErrorEl.textContent = errorGeneric;
+            movementErrorEl.hidden = false;
+          }
+        } catch {
+          movementErrorEl.textContent = errorGeneric;
+          movementErrorEl.hidden = false;
+        }
+      });
+
+      document.getElementById('edit-event-save')?.addEventListener('click', async () => {
+        if (!editTarget) return;
+        const eventErrorEl = document.getElementById('edit-event-error');
+        eventErrorEl.hidden = true;
+        const title = document.getElementById('edit-event-title').value.trim();
+        if (!title) {
+          eventErrorEl.textContent = errorGeneric;
+          eventErrorEl.hidden = false;
+          return;
+        }
+        const category = document.getElementById('edit-event-category').value;
+        const cashflowKind = document.getElementById('edit-event-cashflow').value;
+        const amountEuros = document.getElementById('edit-event-amount').value;
+        const startDate = document.getElementById('edit-event-date').value;
+
+        const body = { title, category, cashflowKind, startDate, freq: 'none' };
+        if (amountEuros) body.amountCents = Math.round(parseFloat(amountEuros) * 100);
+        body[editTarget.kind === 'assets' ? 'assetId' : 'liabilityId'] = editTarget.id;
+
+        try {
+          const res = await fetch('/api/v1/calendar/series', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+          });
+          const data = await res.json();
+          if (data.ok) {
+            window.location.reload();
+          } else {
+            eventErrorEl.textContent = errorGeneric;
+            eventErrorEl.hidden = false;
+          }
+        } catch {
+          eventErrorEl.textContent = errorGeneric;
+          eventErrorEl.hidden = false;
         }
       });
 
