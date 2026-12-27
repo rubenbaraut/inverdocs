@@ -1,5 +1,11 @@
 # Progreso
 
+## 2026-12-28 — Botones "+ Añadir activo"/"+ Añadir pasivo" más visibles
+
+- **Motivo:** el propietario pidió que estos enlaces fueran más visibles, en forma de botón, con los mismos colores que la cabecera de su sección (verde `#4caf50` para activos, gris `#4b5563` para pasivos).
+- **Qué se cambió:** en `index.astro`, los cuatro enlaces (uno junto al título de cada bloque, otro bajo la lista) pasan de texto subrayado a un botón de fondo sólido con el color de su sección y texto blanco.
+- **Verificado:** `astro check` en Docker (155 archivos, 0 errores).
+
 ## 2026-12-28 — Enlace a Google Maps en la ficha de inmueble
 
 - **Motivo:** el propietario pidió poder ubicar sus inmuebles en un mapa, con un enlace a Google Maps.
