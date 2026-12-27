@@ -632,6 +632,7 @@ export default {
       errorGeneric: 'Une erreur est survenue. Réessayez.',
       errorInvalidAmount: 'Saisissez un montant valide.',
       today: "aujourd'hui",
+      totalLabel: 'Total',
     },
     dashboard: {
       title: 'Votre patrimoine',

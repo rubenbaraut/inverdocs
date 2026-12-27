@@ -631,6 +631,7 @@ export default {
       errorGeneric: 'Qualcosa è andato storto. Riprova.',
       errorInvalidAmount: 'Inserisci un importo valido.',
       today: 'oggi',
+      totalLabel: 'Totale',
     },
     dashboard: {
       title: 'Il tuo patrimonio',

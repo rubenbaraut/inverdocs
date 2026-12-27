@@ -1,5 +1,26 @@
 # Progreso
 
+## 2026-12-27 — Gráficas de activos/pasivos del dashboard: más grandes, centradas y con % en la leyenda (como Invertools)
+
+- **Motivo:** el propietario comparó la gráfica de activos/pasivos del dashboard con la de Invertools y la encontró peor — más pequeña, no centrada, sin etiqueta de total en el centro ni porcentajes en la leyenda.
+- **Qué se cambió** en `apps/web/src/pages/[locale]/app/index.astro` (ambas gráficas, activos y pasivos): el donut pasa de 160px a 200px y de 24px a 30px de grosor de anillo; se centra en su tarjeta (antes quedaba pegado a la izquierda); se le superpone una etiqueta central con "Total" + el importe (como el centro del donut de ApexCharts en Invertools); la leyenda, antes solo con el nombre, ahora muestra también el porcentaje de cada categoría, y queda al lado del donut en vez de debajo.
+- **i18n:** añadida la clave `wealth.common.totalLabel` ("Total"/"Gesamt" en alemán) en los 7 idiomas y en `packages/i18n/src/types.ts` — es el texto que aparece en el centro del donut.
+- **Sin cambios en `apps/web/src/lib/donut.ts`** más allá de los parámetros de tamaño pasados desde la página: sigue siendo un SVG renderizado en servidor, sin librería de gráficas ni JS de cliente (decisión de arquitectura ya tomada antes, no se revisó aquí).
+- **Verificado:** `astro check` en Docker (151 archivos, 0 errores) y `pnpm --filter @inverdocs/web build` completo en Docker, sin errores. Sin verificación visual en navegador real en esta sesión.
+
+## 2026-12-27 — Importación puntual del histórico de patrimonio desde Invertools (producción)
+
+- **Qué se pidió:** el propietario quería traer a InverDocs todo el histórico de patrimonio neto que ya tenía en "Invertools" (el proyecto `flat-profitabillity`, con base de datos en Supabase), que guarda cada captura como un blob JSON (`net_worth_snapshots.data`) por fecha, con activos/pasivos sueltos sin identidad persistente entre capturas.
+- **No es un importador reutilizable:** es una migración de datos puntual de la cuenta del propio propietario, ejecutada una sola vez con SQL directo contra D1 de producción — no se ha añadido ningún endpoint ni UI de importación a InverDocs.
+- **Acceso a los datos de origen:** el propietario autorizó explícitamente facilitar la `service_role key` de su proyecto Supabase para esta migración; el classificador de Auto Mode bloqueó cualquier uso de esa clave por mi parte (API admin de usuarios), así que el propietario exportó él mismo, desde el SQL Editor de Supabase Studio, las 5 filas de `net_worth_snapshots` de su cuenta y me las pasó como CSV.
+- **Transformación:** activos/pasivos de Invertools se identifican entre capturas por `propertyId` (inmuebles importados) o por (nombre, categoría) en minúsculas; cada captura se convierte en una fila de `asset_valuations`/`liability_valuations` con `source = 'snapshot'` (ese valor del enum ya existía en el esquema, anticipando justo este caso). Categorías de Invertools mapeadas a `ASSET_TYPES`/`LIABILITY_TYPES` de InverDocs (p.ej. "Roboadvisor"/"Fondo de inversión" → `fondo`, "Crowdlending"/"Bonos" → `otro`).
+- **Decisiones explícitas del propietario antes de escribir nada:**
+  - Los 5 activos que ya existían en producción con una valoración única de prueba (Pis Tortosa, Pis Lleida, Pis Petrer, Pis Leon, ING) se reutilizan (mismo id) tras borrar esa valoración de prueba, y se les añade el histórico real de Invertools.
+  - "Pis Tortosa" estaba archivado en InverDocs pero sigue activo en Invertools: se desarchivó.
+  - Escritura directa en remoto/producción (no en local primero), con autorización explícita.
+- **Resultado (verificado con consultas reales tras aplicar):** 25 activos (5 reutilizados + 20 nuevos), 119 valoraciones de activos, 5 pasivos nuevos (hipotecas), 21 valoraciones de pasivos, 0 activos archivados. Aplicado con `wrangler d1 execute inverdocs --remote --file=...` (171 sentencias, 641 filas escritas); el fichero SQL temporal (con datos financieros reales) se generó y se borró del directorio scratchpad de la sesión, nunca se guardó en el repositorio.
+- **Pendiente/limitación conocida:** una cuenta de "traderepublic" cambió de categoría entre capturas ("Cuenta Bancaria Ahorro" → "Cuenta bancaria") en la última captura de Invertools; se trató como la misma entidad (incluido su valor final) para no crear una ficha nueva con un solo punto. Las categorías personalizadas de Invertools sin usar ("test"/"test2") no se importaron.
+
 ## 2026-12-26 — Calendario: rediseño como cuadrícula real (día/semana/mes/año), mes por defecto
 
 - **Motivo:** el propietario reportó que la vista del calendario ("Es horrorosa y no tiene nada que ver con lo que quiero") no se parecía a un calendario tradicional — la implementación anterior solo mostraba, en las vistas "mes/semana/año", un listado plano de recuentos por día (sin alinear con los días de la semana, sin navegación entre periodos), y la vista por defecto era "agenda" (un listado), no "mes".

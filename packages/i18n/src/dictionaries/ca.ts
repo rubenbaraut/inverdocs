@@ -631,6 +631,7 @@ export default {
       errorGeneric: "No s'ha pogut completar l'acció. Torna-ho a provar.",
       errorInvalidAmount: 'Introdueix un import vàlid.',
       today: 'avui',
+      totalLabel: 'Total',
     },
     dashboard: {
       title: 'El teu patrimoni',

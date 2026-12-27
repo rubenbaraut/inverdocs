@@ -632,6 +632,7 @@ export default {
       errorGeneric: 'Etwas ist schiefgelaufen. Bitte versuche es erneut.',
       errorInvalidAmount: 'Gib einen gültigen Betrag ein.',
       today: 'heute',
+      totalLabel: 'Gesamt',
     },
     dashboard: {
       title: 'Dein Vermögen',

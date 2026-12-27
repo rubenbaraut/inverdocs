@@ -632,6 +632,7 @@ export default {
       errorGeneric: 'Algo correu mal. Tenta novamente.',
       errorInvalidAmount: 'Introduz um valor válido.',
       today: 'hoje',
+      totalLabel: 'Total',
     },
     dashboard: {
       title: 'O teu património',

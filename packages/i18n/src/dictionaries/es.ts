@@ -631,6 +631,7 @@ export default {
       errorGeneric: 'No se ha podido completar la acción. Inténtalo de nuevo.',
       errorInvalidAmount: 'Introduce un importe válido.',
       today: 'hoy',
+      totalLabel: 'Total',
     },
     dashboard: {
       title: 'Tu patrimonio',

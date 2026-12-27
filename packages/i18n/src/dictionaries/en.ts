@@ -631,6 +631,7 @@ export default {
       errorGeneric: 'Something went wrong. Please try again.',
       errorInvalidAmount: 'Enter a valid amount.',
       today: 'today',
+      totalLabel: 'Total',
     },
     dashboard: {
       title: 'Your net worth',

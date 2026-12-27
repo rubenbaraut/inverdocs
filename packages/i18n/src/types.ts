@@ -326,6 +326,7 @@ export interface Dictionary {
       errorGeneric: string;
       errorInvalidAmount: string;
       today: string;
+      totalLabel: string; // centro del donut de activos/pasivos
     };
     dashboard: {
       title: string;
