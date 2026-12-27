@@ -8,11 +8,14 @@
 - **UI:** en el modal de editar de `index.astro`, una sección "Datos del inmueble" que solo aparece cuando el activo editado es de tipo inmueble (mirando `data-type` en el botón de editar), con los 10 campos; se guarda con el resto del formulario en el mismo `PATCH`.
 - **i18n:** añadido `wealth.assets.property.*` (13 claves) en los 7 idiomas y en `types.ts`.
 - **Verificado:** `astro check` en Docker (151 archivos, 0 errores), build completo de `@inverdocs/web` en Docker sin errores, migración aplicada en D1 local. Sin verificación visual en navegador real en esta sesión.
+- **Importación de datos reales desde Invertools (completada, producción):** el propietario exportó con dos consultas SQL en Supabase Studio (tabla `properties` y tabla `flat_rentabilities`, filtrando por su `user_id` en Invertools `5db16d6e-09ff-4a59-9234-2a68b3ca1790`) y pegó el resultado. Se aplicaron las migraciones 0012 y 0013 en D1 remoto (producción) y se escribieron los datos reales de los 4 inmuebles existentes (Tortosa, Lleida, Petrer, León): reforma, IBI anual, notaría+registro (ver nota) y comunidad mensual; dirección real solo disponible para Tortosa y Lleida.
+  - **Nota:** Invertools no separa notaría de registro (un solo campo conjunto `gastosNotariaRegistro`/`gastosCompraventa`); todo el importe se guardó en "Notaría" y "Registro" se dejó vacío, decisión acordada explícitamente con el propietario en vez de inventar un reparto.
+  - **No disponibles en ningún sitio de Invertools** (quedan vacíos, a rellenar manualmente): metros cuadrados, habitaciones, ascensor, año de construcción; tampoco dirección de Petrer/León (Invertools solo tenía el nombre de la ciudad, no una dirección real).
+  - El fichero SQL temporal con los datos reales se generó y ejecutó desde el directorio de scratchpad de la sesión y se borró justo después de aplicarlo; no se ha commiteado a git en ningún momento.
 - **Pendiente (fases siguientes, acordadas con el propietario antes de tocar nada):**
-  1. Importar los datos reales de estos campos desde Invertools para los inmuebles existentes — el propietario volverá a exportar con una consulta SQL en Supabase Studio y pegará el resultado (mismo proceso que la importación del histórico de patrimonio); pendiente de identificar la tabla exacta de Invertools que tiene estos datos rellenados (la tabla `properties` usada para el histórico de patrimonio solo tiene `id`, `address`, `purchase_price`; la calculadora de rentabilidad tiene reforma/IBI/comunidad pero no dirección/m²/habitaciones/ascensor/año de construcción en el mismo sitio).
-  2. Añadir movimientos y eventos de calendario directamente desde la edición de un activo/pasivo.
-  3. Añadir documentos directamente desde la edición de un activo/pasivo.
-  4. Ocultar (no eliminar) del menú las pestañas "Activos", "Pasivos" y "Documentos" una vez el resumen cubra toda su funcionalidad — las páginas se mantienen accesibles por URL directa.
+  1. Añadir movimientos y eventos de calendario directamente desde la edición de un activo/pasivo.
+  2. Añadir documentos directamente desde la edición de un activo/pasivo.
+  3. Ocultar (no eliminar) del menú las pestañas "Activos", "Pasivos" y "Documentos" una vez el resumen cubra toda su funcionalidad — las páginas se mantienen accesibles por URL directa.
 
 ## 2026-12-27 — Icono por tipo de activo/pasivo, personalizable por ficha
 
