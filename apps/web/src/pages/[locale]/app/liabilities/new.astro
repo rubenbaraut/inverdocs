@@ -1,0 +1,200 @@
+---
+import '../../../../styles/global.css';
+import { createDb, users, LIABILITY_TYPES, INTEREST_RATE_TYPES } from '@inverdocs/database';
+import { eq } from 'drizzle-orm';
+import { env } from 'cloudflare:workers';
+import { localePath, dictionaries, isLocale, type Locale } from '@inverdocs/i18n';
+import { getCurrentSession } from '../../../../lib/auth';
+import AppHeader from '../../../../components/AppHeader.astro';
+import { todayISO } from '../../../../lib/calendar';
+
+export const prerender = false;
+
+const { locale: rawLocale } = Astro.params as { locale: string };
+const locale: Locale = isLocale(rawLocale) ? rawLocale : 'ca';
+const dict = dictionaries[locale];
+const w = dict.wealth;
+const h = dict.wealth.history;
+
+const session = await getCurrentSession(Astro.request);
+if (!session) {
+  return Astro.redirect(`/${locale}/login`, 302);
+}
+
+const db = createDb(env.DB);
+if (session.role === 'owner') {
+  const rows = await db.select({ mfaEnabledAt: users.mfaEnabledAt }).from(users).where(eq(users.id, session.userId)).limit(1);
+  if (!rows[0]?.mfaEnabledAt) {
+    return Astro.redirect(`/${locale}/app/security?required=1`, 302);
+  }
+}
+
+const today = todayISO();
+---
+
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#12372A" />
+    <title>inverdocs — {w.liabilities.addButton}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body class="min-h-screen bg-warm text-text">
+    <AppHeader locale={locale} dict={dict} active="dashboard" />
+
+    <main class="mx-auto max-w-xl px-4 py-10 sm:px-6">
+      <a href={`/${locale}/app`} class="text-xs font-medium text-[#6b7280] hover:text-[#12372A]">← {h.backToDashboardLink}</a>
+
+      <section class="mt-4 rounded-2xl border border-[#e5e7eb] bg-white p-6 shadow-sm">
+        <h1 class="text-xl font-semibold text-[#1f2937]">{w.liabilities.addButton}</h1>
+        <form id="create-liability-form" class="mt-4 flex flex-col gap-3">
+          <div>
+            <label class="text-xs font-medium text-[#6b7280]" for="create-liability-name">{w.liabilities.nameLabel}</label>
+            <input id="create-liability-name" required class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="text-xs font-medium text-[#6b7280]" for="create-liability-type">{w.liabilities.typeLabel}</label>
+            <select id="create-liability-type" class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm">
+              {LIABILITY_TYPES.map((t) => (
+                <option value={t}>{w.liabilityTypes[t as keyof typeof w.liabilityTypes]}</option>
+              ))}
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs font-medium text-[#6b7280]" for="create-liability-ownership">{w.liabilities.ownershipLabel}</label>
+              <input id="create-liability-ownership" type="number" min="0" max="100" step="0.1" value="100" class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="text-xs font-medium text-[#6b7280]" for="create-liability-bank">{w.liabilities.bankLabel}</label>
+              <input id="create-liability-bank" class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+            </div>
+          </div>
+
+          <fieldset class="mt-1 rounded-md border border-[#e5e7eb] p-3">
+            <legend class="px-1 text-xs font-semibold text-[#374151]">{w.liabilities.trackingModeLabel}</legend>
+            <label class="flex items-center gap-2 text-sm">
+              <input type="radio" name="create-liability-tracking-mode" value="manual" checked />
+              {w.liabilities.trackingModeManualLabel}
+            </label>
+            <label class="mt-1 flex items-center gap-2 text-sm">
+              <input type="radio" name="create-liability-tracking-mode" value="auto" />
+              {w.liabilities.trackingModeAutoLabel}
+            </label>
+            <p class="mt-2 text-xs text-[#9ca3af]">{w.liabilities.trackingModeNotice}</p>
+          </fieldset>
+
+          <div id="create-liability-manual-fields" class="flex flex-col gap-3">
+            <div>
+              <label class="text-xs font-medium text-[#6b7280]" for="create-liability-value">{w.liabilities.valueLabel}</label>
+              <input id="create-liability-value" type="number" min="0" step="0.01" class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="text-xs font-medium text-[#6b7280]" for="create-liability-date">{w.liabilities.valueDateLabel}</label>
+              <input id="create-liability-date" type="date" value={today} max={today} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+            </div>
+          </div>
+
+          <div id="create-liability-auto-fields" class="hidden flex-col gap-3">
+            <p class="text-xs font-semibold text-[#374151]">{w.liabilities.conditionsTitle}</p>
+            <select id="create-liability-interest-rate-type" class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm">
+              {INTEREST_RATE_TYPES.map((t) => (
+                <option value={t}>{w.interestRateTypes[t as keyof typeof w.interestRateTypes]}</option>
+              ))}
+            </select>
+            <input id="create-liability-rate" type="number" min="0" step="0.01" placeholder={w.liabilities.interestRateLabel} class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+            <input id="create-liability-reference-index" placeholder={w.liabilities.referenceIndexPlaceholder} class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+            <input id="create-liability-spread" type="number" min="0" step="0.01" placeholder={w.liabilities.spreadLabel} class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+            <input id="create-liability-original-amount" type="number" min="0" step="0.01" placeholder={w.liabilities.originalAmountLabel} class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+            <input id="create-liability-term-years" type="number" min="1" step="1" placeholder={w.liabilities.termYearsLabel} class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+            <input id="create-liability-start-date" type="date" max={today} placeholder={w.liabilities.startDateLabel} class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+          </div>
+
+          <div class="mt-2 flex justify-end gap-2">
+            <a href={`/${locale}/app`} class="btn btn-secondary">{w.common.cancel}</a>
+            <button type="submit" class="btn btn-primary">{w.common.save}</button>
+          </div>
+          <p id="create-liability-error" class="hidden text-sm text-error"></p>
+        </form>
+      </section>
+    </main>
+
+    <script
+      define:vars={{
+        loginHref: localePath(locale, 'login'),
+        errorGeneric: w.common.errorGeneric,
+        dashboardHref: `/${locale}/app`,
+      }}
+    >
+      document.querySelectorAll('.logout-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          try {
+            await fetch('/api/v1/auth/logout', { method: 'POST' });
+          } finally {
+            window.location.href = loginHref;
+          }
+        });
+      });
+
+      document.querySelectorAll('input[name="create-liability-tracking-mode"]').forEach((radio) => {
+        radio.addEventListener('change', () => {
+          const mode = document.querySelector('input[name="create-liability-tracking-mode"]:checked').value;
+          document.getElementById('create-liability-manual-fields').classList.toggle('hidden', mode !== 'manual');
+          document.getElementById('create-liability-auto-fields').classList.toggle('hidden', mode !== 'auto');
+          document.getElementById('create-liability-auto-fields').classList.toggle('flex', mode === 'auto');
+        });
+      });
+
+      document.getElementById('create-liability-form')?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const errorEl = document.getElementById('create-liability-error');
+        errorEl.hidden = true;
+        const name = document.getElementById('create-liability-name').value;
+        const type = document.getElementById('create-liability-type').value;
+        const ownershipPct = parseFloat(document.getElementById('create-liability-ownership').value || '100');
+        const bank = document.getElementById('create-liability-bank').value || undefined;
+        const trackingMode = document.querySelector('input[name="create-liability-tracking-mode"]:checked').value;
+
+        const body = { name, type, ownershipPermille: Math.round(ownershipPct * 10), bank, trackingMode };
+
+        if (trackingMode === 'manual') {
+          const valueEuros = parseFloat(document.getElementById('create-liability-value').value || '0');
+          body.initialValueCents = Math.round(valueEuros * 100);
+          body.asOfDate = document.getElementById('create-liability-date').value;
+        } else {
+          body.interestRateType = document.getElementById('create-liability-interest-rate-type').value;
+          body.interestRateBasisPoints = Math.round(parseFloat(document.getElementById('create-liability-rate').value || '0') * 100);
+          const referenceIndexName = document.getElementById('create-liability-reference-index').value;
+          if (referenceIndexName) body.referenceIndexName = referenceIndexName;
+          const spreadPct = document.getElementById('create-liability-spread').value;
+          if (spreadPct) body.spreadBasisPoints = Math.round(parseFloat(spreadPct) * 100);
+          body.originalAmountCents = Math.round(parseFloat(document.getElementById('create-liability-original-amount').value || '0') * 100);
+          body.termYears = parseInt(document.getElementById('create-liability-term-years').value || '0', 10);
+          body.startDate = document.getElementById('create-liability-start-date').value;
+        }
+
+        try {
+          const res = await fetch('/api/v1/wealth/liabilities', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+          });
+          const data = await res.json();
+          if (data.ok) {
+            window.location.href = `${dashboardHref}/liabilities/${data.id}`;
+          } else {
+            errorEl.textContent = errorGeneric;
+            errorEl.hidden = false;
+          }
+        } catch {
+          errorEl.textContent = errorGeneric;
+          errorEl.hidden = false;
+        }
+      });
+    </script>
+    <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');</script>
+  </body>
+</html>

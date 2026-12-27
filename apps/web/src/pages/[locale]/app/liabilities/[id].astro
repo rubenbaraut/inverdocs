@@ -1,0 +1,659 @@
+---
+import '../../../../styles/global.css';
+import {
+  createDb,
+  users,
+  liabilities,
+  liabilityValuations,
+  liabilityBonifications,
+  documents,
+  movements,
+  calendarSeries,
+  LIABILITY_TYPE_ICONS,
+  ICON_OPTIONS,
+  INTEREST_RATE_TYPES,
+  MOVEMENT_TYPES,
+  CALENDAR_CATEGORIES,
+  DOCUMENT_CATEGORIES,
+} from '@inverdocs/database';
+import { liabilityBalanceAsOf } from '@inverdocs/wealth';
+import { and, eq, isNull, desc } from 'drizzle-orm';
+import { env } from 'cloudflare:workers';
+import { localePath, dictionaries, isLocale, type Locale } from '@inverdocs/i18n';
+import { getCurrentSession } from '../../../../lib/auth';
+import AppHeader from '../../../../components/AppHeader.astro';
+import { renderLineChart } from '../../../../lib/linechart';
+import { todayISO } from '../../../../lib/calendar';
+
+export const prerender = false;
+
+const { locale: rawLocale, id } = Astro.params as { locale: string; id: string };
+const locale: Locale = isLocale(rawLocale) ? rawLocale : 'ca';
+const dict = dictionaries[locale];
+const w = dict.wealth;
+const h = dict.wealth.history;
+const c = dict.calendar;
+const dd = dict.documents;
+
+const session = await getCurrentSession(Astro.request);
+if (!session) {
+  return Astro.redirect(`/${locale}/login`, 302);
+}
+
+const db = createDb(env.DB);
+if (session.role === 'owner') {
+  const rows = await db.select({ mfaEnabledAt: users.mfaEnabledAt }).from(users).where(eq(users.id, session.userId)).limit(1);
+  if (!rows[0]?.mfaEnabledAt) {
+    return Astro.redirect(`/${locale}/app/security?required=1`, 302);
+  }
+}
+
+const liabilityRows = await db.select().from(liabilities).where(and(eq(liabilities.id, id), eq(liabilities.userId, session.userId))).limit(1);
+const liability = liabilityRows[0];
+if (!liability) {
+  return Astro.redirect(`/${locale}/app`, 302);
+}
+
+const today = todayISO();
+const isAuto = liability.trackingMode === 'auto';
+
+const valuationRows = await db
+  .select({ valueCents: liabilityValuations.valueCents, asOfDate: liabilityValuations.asOfDate, enteredAt: liabilityValuations.enteredAt })
+  .from(liabilityValuations)
+  .where(eq(liabilityValuations.liabilityId, id));
+const bonificationRows = await db.select().from(liabilityBonifications).where(eq(liabilityBonifications.liabilityId, id));
+const valueCents = liabilityBalanceAsOf(liability, valuationRows.map((v) => ({ ...v, enteredAt: v.enteredAt.getTime() })), bonificationRows, today);
+
+const chartPointsByDate = new Map<string, { asOfDate: string; valueCents: number; enteredAt: number }>();
+for (const v of valuationRows) {
+  const existing = chartPointsByDate.get(v.asOfDate);
+  if (!existing || v.enteredAt.getTime() >= existing.enteredAt) {
+    chartPointsByDate.set(v.asOfDate, { asOfDate: v.asOfDate, valueCents: v.valueCents, enteredAt: v.enteredAt.getTime() });
+  }
+}
+const chartPoints = [...chartPointsByDate.values()].sort((a, b) => a.asOfDate.localeCompare(b.asOfDate)).map((p) => ({ date: p.asOfDate, valueCents: p.valueCents }));
+
+const docRows = await db
+  .select({ id: documents.id, filename: documents.filename, category: documents.category, sizeBytes: documents.sizeBytes })
+  .from(documents)
+  .where(and(eq(documents.liabilityId, id), eq(documents.userId, session.userId), isNull(documents.archivedAt)));
+
+const movementRows = await db
+  .select()
+  .from(movements)
+  .where(and(eq(movements.liabilityId, id), eq(movements.userId, session.userId)))
+  .orderBy(desc(movements.date))
+  .limit(50);
+
+const seriesRows = await db
+  .select()
+  .from(calendarSeries)
+  .where(and(eq(calendarSeries.liabilityId, id), eq(calendarSeries.userId, session.userId), isNull(calendarSeries.archivedAt)));
+
+const icon = liability.icon ?? LIABILITY_TYPE_ICONS[liability.type as keyof typeof LIABILITY_TYPE_ICONS] ?? LIABILITY_TYPE_ICONS.otro;
+const formatEuro = (cents: number) => (cents / 100).toLocaleString(locale === 'en' ? 'en-GB' : locale, { style: 'currency', currency: 'EUR' });
+const formatPct = (basisPoints: number) => (basisPoints / 100).toFixed(2);
+const formatSize = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.round(bytes / 1024)} KB` : `${(bytes / (1024 * 1024)).toFixed(1)} MB`);
+const chartSvg = renderLineChart(chartPoints, { width: 360, height: 90, color: '#12372A' });
+---
+
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#12372A" />
+    <title>inverdocs — {liability.name}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body class="min-h-screen bg-warm text-text">
+    <AppHeader locale={locale} dict={dict} active="dashboard" />
+
+    <main class="mx-auto max-w-5xl px-4 py-10 sm:px-6">
+      <a href={`/${locale}/app`} class="text-xs font-medium text-[#6b7280] hover:text-[#12372A]">← {h.backToDashboardLink}</a>
+
+      <div class="mt-4 flex flex-col gap-6 rounded-2xl border border-[#e5e7eb] bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex items-center gap-4">
+          <span class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[#f1f2f4] text-3xl" aria-hidden="true">{icon}</span>
+          <div class="min-w-0">
+            <h1 class="truncate text-2xl font-semibold text-[#1f2937]">{liability.name}</h1>
+            <p class="mt-0.5 text-sm text-[#6b7280]">
+              {w.liabilityTypes[liability.type as keyof typeof w.liabilityTypes] ?? liability.type} · {(liability.ownershipPermille / 10).toFixed(1)}% {w.liabilities.ownershipLabel.toLowerCase()}
+            </p>
+            {isAuto && <p class="mt-0.5 text-xs text-[#9ca3af]">{w.liabilities.autoCalculatedNote}</p>}
+          </div>
+        </div>
+        <div class="flex flex-col items-start gap-1 sm:items-end">
+          <span class="text-xs uppercase tracking-wide text-[#9ca3af]">{w.liabilities.currentValueLabel}</span>
+          <span class="text-3xl font-bold text-[#1f2937]">{valueCents !== null ? formatEuro(valueCents) : '—'}</span>
+          {chartPoints.length > 1 && <div set:html={chartSvg} />}
+        </div>
+      </div>
+
+      {(liability.bank || liability.interestRateType) && (
+        <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+          {liability.bank && (
+            <div class="rounded-xl border border-[#e5e7eb] bg-white p-3">
+              <p class="text-lg leading-none" aria-hidden="true">🏦</p>
+              <p class="mt-1.5 text-[11px] uppercase tracking-wide text-[#9ca3af]">{w.liabilities.bankLabel}</p>
+              <p class="mt-0.5 truncate text-sm font-semibold text-[#1f2937]">{liability.bank}</p>
+            </div>
+          )}
+          {liability.interestRateType && (
+            <div class="rounded-xl border border-[#e5e7eb] bg-white p-3">
+              <p class="text-lg leading-none" aria-hidden="true">📈</p>
+              <p class="mt-1.5 text-[11px] uppercase tracking-wide text-[#9ca3af]">{w.liabilities.interestRateTypeLabel}</p>
+              <p class="mt-0.5 truncate text-sm font-semibold text-[#1f2937]">
+                {w.interestRateTypes[liability.interestRateType as keyof typeof w.interestRateTypes]}
+                {liability.interestRateBasisPoints !== null && ` · ${formatPct(liability.interestRateBasisPoints)}%`}
+              </p>
+            </div>
+          )}
+          {liability.originalAmountCents !== null && (
+            <div class="rounded-xl border border-[#e5e7eb] bg-white p-3">
+              <p class="text-lg leading-none" aria-hidden="true">💰</p>
+              <p class="mt-1.5 text-[11px] uppercase tracking-wide text-[#9ca3af]">{w.liabilities.originalAmountLabel}</p>
+              <p class="mt-0.5 truncate text-sm font-semibold text-[#1f2937]">{formatEuro(liability.originalAmountCents)}</p>
+            </div>
+          )}
+          {liability.termYears !== null && (
+            <div class="rounded-xl border border-[#e5e7eb] bg-white p-3">
+              <p class="text-lg leading-none" aria-hidden="true">📅</p>
+              <p class="mt-1.5 text-[11px] uppercase tracking-wide text-[#9ca3af]">{w.liabilities.termYearsLabel}</p>
+              <p class="mt-0.5 truncate text-sm font-semibold text-[#1f2937]">{liability.termYears}</p>
+            </div>
+          )}
+        </div>
+      )}
+
+      <div class="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <section class="rounded-xl border border-[#e5e7eb] bg-white p-5 shadow-sm">
+          <h2 class="text-sm font-semibold text-[#374151]">✏️ {w.common.edit}</h2>
+          <form id="edit-liability-form" class="mt-3 flex flex-col gap-3">
+            <div>
+              <label class="text-xs font-medium text-[#6b7280]" for="edit-name">{w.liabilities.nameLabel}</label>
+              <input id="edit-name" required value={liability.name} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="text-xs font-medium text-[#6b7280]" for="edit-icon">{w.assets.iconLabel}</label>
+                <select id="edit-icon" class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm">
+                  <option value="">{w.assets.iconDefaultOption}</option>
+                  {ICON_OPTIONS.map((opt) => (
+                    <option value={opt} selected={liability.icon === opt}>{opt}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label class="text-xs font-medium text-[#6b7280]" for="edit-ownership">{w.liabilities.ownershipLabel}</label>
+                <input id="edit-ownership" type="number" min="0" max="100" step="0.1" value={(liability.ownershipPermille / 10).toString()} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="text-xs font-medium text-[#6b7280]" for="edit-bank">{w.liabilities.bankLabel}</label>
+              <input id="edit-bank" value={liability.bank ?? ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+            </div>
+
+            {!isAuto && (
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="text-xs font-medium text-[#6b7280]" for="edit-value">{w.liabilities.valueLabel}</label>
+                  <input id="edit-value" type="number" min="0" step="0.01" value={valueCents !== null ? (valueCents / 100).toString() : ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label class="text-xs font-medium text-[#6b7280]" for="edit-date">{w.liabilities.valueDateLabel}</label>
+                  <input id="edit-date" type="date" value={today} max={today} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                </div>
+              </div>
+            )}
+
+            <div class="mt-2 border-t border-[#f1f2f4] pt-3">
+              <p class="text-xs font-semibold text-[#374151]">{w.liabilities.conditionsTitle}</p>
+              <div class="mt-2 grid grid-cols-2 gap-3">
+                <select id="edit-interest-rate-type" class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm">
+                  {INTEREST_RATE_TYPES.map((t) => (
+                    <option value={t} selected={liability.interestRateType === t}>{w.interestRateTypes[t as keyof typeof w.interestRateTypes]}</option>
+                  ))}
+                </select>
+                <input id="edit-rate" type="number" min="0" step="0.01" placeholder={w.liabilities.interestRateLabel} value={liability.interestRateBasisPoints !== null ? formatPct(liability.interestRateBasisPoints) : ''} class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                <input id="edit-reference-index" placeholder={w.liabilities.referenceIndexPlaceholder} value={liability.referenceIndexName ?? ''} class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                <input id="edit-spread" type="number" min="0" step="0.01" placeholder={w.liabilities.spreadLabel} value={liability.spreadBasisPoints !== null ? formatPct(liability.spreadBasisPoints) : ''} class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                <input id="edit-original-amount" type="number" min="0" step="0.01" placeholder={w.liabilities.originalAmountLabel} value={liability.originalAmountCents !== null ? liability.originalAmountCents / 100 : ''} class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                <input id="edit-term-years" type="number" min="1" step="1" placeholder={w.liabilities.termYearsLabel} value={liability.termYears ?? ''} class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                <input id="edit-start-date" type="date" max={today} value={liability.startDate ?? ''} placeholder={w.liabilities.startDateLabel} class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+              </div>
+            </div>
+
+            <div class="mt-2 border-t border-[#f1f2f4] pt-3">
+              <p class="text-xs font-semibold text-[#374151]">{w.liabilities.bonificationsTitle}</p>
+              <ul class="bonification-list mt-2 flex flex-col gap-1">
+                {bonificationRows.map((b) => (
+                  <li class="flex items-center justify-between gap-2 rounded border border-[#e5e7eb] px-2 py-1 text-sm" data-bonification-id={b.id}>
+                    <span>{b.label} (-{formatPct(b.discountBasisPoints)}%){b.notes ? ` · ${b.notes}` : ''}</span>
+                    <span class="flex items-center gap-2 text-xs">
+                      <label class="flex items-center gap-1">
+                        <input type="checkbox" class="bonification-active-toggle" checked={b.active} />
+                        {w.liabilities.bonificationActiveLabel}
+                      </label>
+                      <button type="button" class="bonification-remove-btn text-[#b91c1c] hover:underline">{w.liabilities.removeBonificationButton}</button>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              {bonificationRows.length === 0 && <p class="mt-1 text-xs text-[#9ca3af]">{w.liabilities.bonificationsEmptyState}</p>}
+              <form id="bonification-form" class="mt-2 flex flex-wrap items-end gap-2">
+                <input required placeholder={w.liabilities.bonificationLabelPlaceholder} id="bonification-label-input" class="w-32 rounded border border-[#d1d5db] bg-white px-2 py-1 text-xs" />
+                <input required type="number" min="0" step="0.01" placeholder={w.liabilities.bonificationDiscountLabel} id="bonification-discount-input" class="w-20 rounded border border-[#d1d5db] bg-white px-2 py-1 text-xs" />
+                <input placeholder={w.liabilities.bonificationNotesLabel} id="bonification-notes-input" class="w-28 rounded border border-[#d1d5db] bg-white px-2 py-1 text-xs" />
+                <button type="submit" class="btn btn-secondary text-xs">{w.liabilities.addBonificationButton}</button>
+              </form>
+            </div>
+
+            <div class="mt-1 flex items-center justify-between">
+              <button type="submit" class="btn btn-primary">{w.common.save}</button>
+              <button type="button" id="archive-liability-btn" class="text-xs font-medium text-[#b91c1c] hover:underline">{w.common.archive}</button>
+            </div>
+            <p id="edit-liability-error" class="hidden text-sm text-error"></p>
+          </form>
+        </section>
+
+        <div class="flex flex-col gap-4">
+          <section class="rounded-xl border border-[#e5e7eb] bg-white p-5 shadow-sm">
+            <h2 class="text-sm font-semibold text-[#374151]">💸 {w.movements.title}</h2>
+            <ul class="mt-3 flex flex-col divide-y divide-[#f1f2f4]">
+              {movementRows.map((m) => (
+                <li class="flex items-center justify-between gap-2 py-2 text-sm">
+                  <div class="min-w-0">
+                    <p class="truncate font-medium text-[#1f2937]">{w.movementTypes[m.type as keyof typeof w.movementTypes] ?? m.type}</p>
+                    <p class="text-xs text-[#9ca3af]">{m.date} {m.category ? `· ${m.category}` : ''}</p>
+                  </div>
+                  <p class="shrink-0 font-semibold text-[#1f2937]">{formatEuro(m.amountCents)}</p>
+                </li>
+              ))}
+            </ul>
+            {movementRows.length === 0 && <p class="mt-2 text-sm text-[#9ca3af]">{w.movements.emptyState}</p>}
+
+            <details class="mt-4 border-t border-[#f1f2f4] pt-3">
+              <summary class="cursor-pointer select-none text-xs font-semibold text-[#374151]">+ {w.movements.addButton}</summary>
+              <div class="mt-3 flex flex-col gap-2">
+                <select id="movement-type" class="rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm">
+                  {MOVEMENT_TYPES.filter((t) => t !== 'transfer').map((t) => (
+                    <option value={t} selected={t === 'mortgage_payment'}>{w.movementTypes[t as keyof typeof w.movementTypes]}</option>
+                  ))}
+                </select>
+                <input id="movement-amount" type="number" min="0" step="0.01" placeholder={w.movements.amountLabel} class="rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                <div id="movement-mortgage-fields" class="flex flex-col gap-2">
+                  <input id="movement-principal" type="number" min="0" step="0.01" placeholder={w.movements.principalLabel} class="rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                  <input id="movement-interest" type="number" min="0" step="0.01" placeholder={w.movements.interestLabel} class="rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                </div>
+                <input id="movement-date" type="date" value={today} max={today} class="rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                <input id="movement-category" placeholder={w.movements.categoryLabel} class="rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                <input id="movement-note" placeholder={w.movements.noteLabel} class="rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                <button type="button" id="movement-save" class="btn btn-secondary self-start">{w.common.save}</button>
+                <p id="movement-error" class="hidden text-xs text-error"></p>
+              </div>
+            </details>
+          </section>
+
+          <section class="rounded-xl border border-[#e5e7eb] bg-white p-5 shadow-sm">
+            <h2 class="text-sm font-semibold text-[#374151]">📅 {c.nav}</h2>
+            <ul class="mt-3 flex flex-col divide-y divide-[#f1f2f4]">
+              {seriesRows.map((s) => (
+                <li class="flex items-center justify-between gap-2 py-2 text-sm" data-series-id={s.id}>
+                  <div class="min-w-0">
+                    <p class="truncate font-medium text-[#1f2937]">{s.title}</p>
+                    <p class="text-xs text-[#9ca3af]">{c.category[s.category as keyof typeof c.category]} · {s.startDate} · {c.freq[s.freq as keyof typeof c.freq]}</p>
+                  </div>
+                  <button type="button" class="archive-series-btn shrink-0 text-xs font-medium text-[#b91c1c] hover:underline" data-id={s.id}>{w.common.archive}</button>
+                </li>
+              ))}
+            </ul>
+            {seriesRows.length === 0 && <p class="mt-2 text-sm text-[#9ca3af]">{c.suggestions.emptyState}</p>}
+
+            <details class="mt-4 border-t border-[#f1f2f4] pt-3">
+              <summary class="cursor-pointer select-none text-xs font-semibold text-[#374151]">+ {c.addButton}</summary>
+              <div class="mt-3 flex flex-col gap-2">
+                <input id="event-title" placeholder={c.form.titleLabel} class="rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                <select id="event-category" class="rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm">
+                  {CALENDAR_CATEGORIES.map((cat) => <option value={cat}>{c.category[cat]}</option>)}
+                </select>
+                <select id="event-cashflow" class="rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm">
+                  <option value="expense">{c.forecast.expense}</option>
+                  <option value="income">{c.forecast.income}</option>
+                  <option value="contribution">{c.forecast.contribution}</option>
+                  <option value="none">—</option>
+                </select>
+                <input id="event-amount" type="number" min="0" step="0.01" placeholder={c.form.amountLabel} class="rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                <input id="event-date" type="date" value={today} class="rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                <button type="button" id="event-save" class="btn btn-secondary self-start">{w.common.save}</button>
+                <p id="event-error" class="hidden text-xs text-error"></p>
+              </div>
+            </details>
+          </section>
+
+          <section class="rounded-xl border border-[#e5e7eb] bg-white p-5 shadow-sm">
+            <h2 class="text-sm font-semibold text-[#374151]">📎 {dd.title}</h2>
+            <ul class="mt-3 flex flex-col divide-y divide-[#f1f2f4]">
+              {docRows.map((doc) => (
+                <li class="flex items-center justify-between gap-2 py-2 text-sm" data-doc-id={doc.id}>
+                  <div class="min-w-0">
+                    <p class="truncate font-medium text-[#1f2937]">{doc.filename}</p>
+                    <p class="text-xs text-[#9ca3af]">{dd.category[doc.category as keyof typeof dd.category]} · {formatSize(doc.sizeBytes)}</p>
+                  </div>
+                  <div class="flex shrink-0 items-center gap-3 text-xs font-medium">
+                    <a href={`/api/v1/documents/${doc.id}`} class="text-[#12372A] hover:underline">{dd.downloadButton}</a>
+                    <button type="button" class="delete-doc text-[#b91c1c] hover:underline" data-id={doc.id}>{dd.deleteButton}</button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            {docRows.length === 0 && <p class="mt-2 text-sm text-[#9ca3af]">{dd.emptyState}</p>}
+
+            <details class="mt-4 border-t border-[#f1f2f4] pt-3">
+              <summary class="cursor-pointer select-none text-xs font-semibold text-[#374151]">+ {dd.uploadButton}</summary>
+              <div class="mt-3 flex flex-col gap-2">
+                <input id="doc-file" type="file" accept="application/pdf,image/png,image/jpeg,image/webp,text/csv,application/json" class="rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                <input id="doc-filename" placeholder={dd.form.filenameLabel} class="rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                <select id="doc-category" class="rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm">
+                  {DOCUMENT_CATEGORIES.map((cat) => <option value={cat}>{dd.category[cat]}</option>)}
+                </select>
+                <input id="doc-folder" placeholder={dd.form.folderLabel} class="rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                <button type="button" id="doc-save" class="btn btn-secondary self-start">{dd.form.save}</button>
+                <p id="doc-error" class="hidden text-xs text-error"></p>
+              </div>
+            </details>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <script
+      define:vars={{
+        loginHref: localePath(locale, 'login'),
+        errorGeneric: w.common.errorGeneric,
+        archiveConfirm: w.common.archiveConfirm,
+        dashboardHref: `/${locale}/app`,
+        liabilityId: id,
+        isAuto,
+        errorUnsupportedType: dd.errorUnsupportedType,
+        errorTooLarge: dd.errorTooLarge,
+        deleteConfirm: dd.deleteConfirm,
+        errorMortgageSplit: w.movements.errorMortgageSplit,
+      }}
+    >
+      document.querySelectorAll('.logout-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          try {
+            await fetch('/api/v1/auth/logout', { method: 'POST' });
+          } finally {
+            window.location.href = loginHref;
+          }
+        });
+      });
+
+      document.getElementById('edit-liability-form')?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const errorEl = document.getElementById('edit-liability-error');
+        errorEl.hidden = true;
+        const name = document.getElementById('edit-name').value.trim();
+        const icon = document.getElementById('edit-icon').value || null;
+        const ownershipPct = parseFloat(document.getElementById('edit-ownership').value || '0');
+        const bank = document.getElementById('edit-bank').value.trim() || undefined;
+
+        const patchBody = { name, icon, ownershipPermille: Math.round(ownershipPct * 10), bank };
+
+        const rateType = document.getElementById('edit-interest-rate-type').value;
+        if (rateType) patchBody.interestRateType = rateType;
+        const rate = document.getElementById('edit-rate').value;
+        if (rate) patchBody.interestRateBasisPoints = Math.round(parseFloat(rate) * 100);
+        const refIndex = document.getElementById('edit-reference-index').value.trim();
+        if (refIndex) patchBody.referenceIndexName = refIndex;
+        const spread = document.getElementById('edit-spread').value;
+        if (spread) patchBody.spreadBasisPoints = Math.round(parseFloat(spread) * 100);
+        const originalAmount = document.getElementById('edit-original-amount').value;
+        if (originalAmount) patchBody.originalAmountCents = Math.round(parseFloat(originalAmount) * 100);
+        const termYears = document.getElementById('edit-term-years').value;
+        if (termYears) patchBody.termYears = parseInt(termYears, 10);
+        const startDate = document.getElementById('edit-start-date').value;
+        if (startDate) patchBody.startDate = startDate;
+
+        try {
+          const patchRes = await fetch(`/api/v1/wealth/liabilities/${liabilityId}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(patchBody),
+          });
+          const patchData = await patchRes.json();
+          if (!patchData.ok) throw new Error('patch_failed');
+
+          const valueInput = document.getElementById('edit-value');
+          if (!isAuto && valueInput && valueInput.value) {
+            const valueEuros = parseFloat(valueInput.value);
+            const asOfDate = document.getElementById('edit-date').value;
+            const valRes = await fetch(`/api/v1/wealth/liabilities/${liabilityId}/valuations`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ valueCents: Math.round(valueEuros * 100), asOfDate }),
+            });
+            const valData = await valRes.json();
+            if (!valData.ok) throw new Error('valuation_failed');
+          }
+
+          window.location.reload();
+        } catch {
+          errorEl.textContent = errorGeneric;
+          errorEl.hidden = false;
+        }
+      });
+
+      document.getElementById('archive-liability-btn')?.addEventListener('click', async () => {
+        if (!window.confirm(archiveConfirm)) return;
+        try {
+          const res = await fetch(`/api/v1/wealth/liabilities/${liabilityId}`, { method: 'DELETE' });
+          const data = await res.json();
+          if (data.ok) window.location.href = dashboardHref;
+        } catch {
+          // noop: el usuario puede reintentar
+        }
+      });
+
+      document.getElementById('bonification-form')?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const label = document.getElementById('bonification-label-input').value;
+        const discountPct = parseFloat(document.getElementById('bonification-discount-input').value || '0');
+        const notes = document.getElementById('bonification-notes-input').value || undefined;
+        try {
+          const res = await fetch(`/api/v1/wealth/liabilities/${liabilityId}/bonifications`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ label, discountBasisPoints: Math.round(discountPct * 100), notes }),
+          });
+          const data = await res.json();
+          if (data.ok) window.location.reload();
+        } catch {
+          // noop: el usuario puede reintentar
+        }
+      });
+
+      document.querySelectorAll('.bonification-active-toggle').forEach((checkbox) => {
+        checkbox.addEventListener('change', async () => {
+          const bonifId = checkbox.closest('[data-bonification-id]').dataset.bonificationId;
+          try {
+            await fetch(`/api/v1/wealth/liability-bonifications/${bonifId}`, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ active: checkbox.checked }),
+            });
+            window.location.reload();
+          } catch {
+            // noop: el usuario puede reintentar
+          }
+        });
+      });
+
+      document.querySelectorAll('.bonification-remove-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const bonifId = btn.closest('[data-bonification-id]').dataset.bonificationId;
+          try {
+            const res = await fetch(`/api/v1/wealth/liability-bonifications/${bonifId}`, { method: 'DELETE' });
+            const data = await res.json();
+            if (data.ok) window.location.reload();
+          } catch {
+            // noop: el usuario puede reintentar
+          }
+        });
+      });
+
+      const movementTypeSelect = document.getElementById('movement-type');
+      const movementMortgageFields = document.getElementById('movement-mortgage-fields');
+      movementTypeSelect?.addEventListener('change', () => {
+        const isMortgage = movementTypeSelect.value === 'mortgage_payment';
+        movementMortgageFields.classList.toggle('hidden', !isMortgage);
+        movementMortgageFields.classList.toggle('flex', isMortgage);
+      });
+
+      document.getElementById('movement-save')?.addEventListener('click', async () => {
+        const errorEl = document.getElementById('movement-error');
+        errorEl.hidden = true;
+        const type = movementTypeSelect.value;
+        const amountEuros = parseFloat(document.getElementById('movement-amount').value || '0');
+        const amountCents = Math.round(amountEuros * 100);
+        const body = {
+          type,
+          amountCents,
+          date: document.getElementById('movement-date').value,
+          category: document.getElementById('movement-category').value.trim() || undefined,
+          note: document.getElementById('movement-note').value.trim() || undefined,
+          liabilityId,
+        };
+        if (type === 'mortgage_payment') {
+          const principalEuros = parseFloat(document.getElementById('movement-principal').value || '0');
+          const interestEuros = parseFloat(document.getElementById('movement-interest').value || '0');
+          body.principalCents = Math.round(principalEuros * 100);
+          body.interestCents = Math.round(interestEuros * 100);
+          if (body.principalCents + body.interestCents !== amountCents) {
+            errorEl.textContent = errorMortgageSplit;
+            errorEl.hidden = false;
+            return;
+          }
+        }
+        try {
+          const res = await fetch('/api/v1/wealth/movements', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+          });
+          const data = await res.json();
+          if (data.ok) window.location.reload();
+          else {
+            errorEl.textContent = errorGeneric;
+            errorEl.hidden = false;
+          }
+        } catch {
+          errorEl.textContent = errorGeneric;
+          errorEl.hidden = false;
+        }
+      });
+
+      document.getElementById('event-save')?.addEventListener('click', async () => {
+        const errorEl = document.getElementById('event-error');
+        errorEl.hidden = true;
+        const title = document.getElementById('event-title').value.trim();
+        if (!title) {
+          errorEl.textContent = errorGeneric;
+          errorEl.hidden = false;
+          return;
+        }
+        const amountEuros = document.getElementById('event-amount').value;
+        const body = {
+          title,
+          category: document.getElementById('event-category').value,
+          cashflowKind: document.getElementById('event-cashflow').value,
+          startDate: document.getElementById('event-date').value,
+          freq: 'none',
+          liabilityId,
+        };
+        if (amountEuros) body.amountCents = Math.round(parseFloat(amountEuros) * 100);
+        try {
+          const res = await fetch('/api/v1/calendar/series', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+          });
+          const data = await res.json();
+          if (data.ok) window.location.reload();
+          else {
+            errorEl.textContent = errorGeneric;
+            errorEl.hidden = false;
+          }
+        } catch {
+          errorEl.textContent = errorGeneric;
+          errorEl.hidden = false;
+        }
+      });
+
+      document.querySelectorAll('.archive-series-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const seriesId = btn.dataset.id;
+          try {
+            const res = await fetch(`/api/v1/calendar/series/${seriesId}`, { method: 'DELETE' });
+            const data = await res.json();
+            if (data.ok) window.location.reload();
+          } catch {
+            // noop
+          }
+        });
+      });
+
+      document.getElementById('doc-save')?.addEventListener('click', async () => {
+        const errorEl = document.getElementById('doc-error');
+        errorEl.hidden = true;
+        const fileInput = document.getElementById('doc-file');
+        const file = fileInput.files?.[0];
+        if (!file) {
+          errorEl.textContent = errorGeneric;
+          errorEl.hidden = false;
+          return;
+        }
+        const filenameInput = document.getElementById('doc-filename');
+        const meta = {
+          filename: filenameInput.value.trim() || file.name,
+          category: document.getElementById('doc-category').value,
+          folder: document.getElementById('doc-folder').value.trim() || undefined,
+          liabilityId,
+        };
+        const formData = new FormData();
+        formData.set('file', file);
+        formData.set('meta', JSON.stringify(meta));
+        try {
+          const res = await fetch('/api/v1/documents', { method: 'POST', body: formData });
+          const data = await res.json();
+          if (data.ok) window.location.reload();
+          else {
+            errorEl.textContent = data.error === 'unsupported_type' ? errorUnsupportedType : data.error === 'file_too_large' ? errorTooLarge : errorGeneric;
+            errorEl.hidden = false;
+          }
+        } catch {
+          errorEl.textContent = errorGeneric;
+          errorEl.hidden = false;
+        }
+      });
+
+      document.querySelectorAll('.delete-doc').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          if (!window.confirm(deleteConfirm)) return;
+          const docId = btn.dataset.id;
+          try {
+            const res = await fetch(`/api/v1/documents/${docId}`, { method: 'DELETE' });
+            const data = await res.json();
+            if (data.ok) window.location.reload();
+          } catch {
+            // noop
+          }
+        });
+      });
+    </script>
+    <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');</script>
+  </body>
+</html>

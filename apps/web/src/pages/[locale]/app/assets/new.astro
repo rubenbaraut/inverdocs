@@ -1,0 +1,143 @@
+---
+import '../../../../styles/global.css';
+import { createDb, users, ASSET_TYPES } from '@inverdocs/database';
+import { eq } from 'drizzle-orm';
+import { env } from 'cloudflare:workers';
+import { localePath, dictionaries, isLocale, type Locale } from '@inverdocs/i18n';
+import { getCurrentSession } from '../../../../lib/auth';
+import AppHeader from '../../../../components/AppHeader.astro';
+import { todayISO } from '../../../../lib/calendar';
+
+export const prerender = false;
+
+const { locale: rawLocale } = Astro.params as { locale: string };
+const locale: Locale = isLocale(rawLocale) ? rawLocale : 'ca';
+const dict = dictionaries[locale];
+const w = dict.wealth;
+const h = dict.wealth.history;
+
+const session = await getCurrentSession(Astro.request);
+if (!session) {
+  return Astro.redirect(`/${locale}/login`, 302);
+}
+
+const db = createDb(env.DB);
+if (session.role === 'owner') {
+  const rows = await db.select({ mfaEnabledAt: users.mfaEnabledAt }).from(users).where(eq(users.id, session.userId)).limit(1);
+  if (!rows[0]?.mfaEnabledAt) {
+    return Astro.redirect(`/${locale}/app/security?required=1`, 302);
+  }
+}
+
+const today = todayISO();
+---
+
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#12372A" />
+    <title>inverdocs — {w.assets.addButton}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body class="min-h-screen bg-warm text-text">
+    <AppHeader locale={locale} dict={dict} active="dashboard" />
+
+    <main class="mx-auto max-w-xl px-4 py-10 sm:px-6">
+      <a href={`/${locale}/app`} class="text-xs font-medium text-[#6b7280] hover:text-[#12372A]">← {h.backToDashboardLink}</a>
+
+      <section class="mt-4 rounded-2xl border border-[#e5e7eb] bg-white p-6 shadow-sm">
+        <h1 class="text-xl font-semibold text-[#1f2937]">{w.assets.addButton}</h1>
+        <form id="create-asset-form" class="mt-4 flex flex-col gap-3">
+          <div>
+            <label class="text-xs font-medium text-[#6b7280]" for="create-asset-name">{w.assets.nameLabel}</label>
+            <input id="create-asset-name" required class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="text-xs font-medium text-[#6b7280]" for="create-asset-type">{w.assets.typeLabel}</label>
+            <select id="create-asset-type" class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm">
+              {ASSET_TYPES.map((t) => (
+                <option value={t}>{w.assetTypes[t as keyof typeof w.assetTypes]}</option>
+              ))}
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs font-medium text-[#6b7280]" for="create-asset-ownership">{w.assets.ownershipLabel}</label>
+              <input id="create-asset-ownership" type="number" min="0" max="100" step="0.1" value="100" class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="text-xs font-medium text-[#6b7280]" for="create-asset-value">{w.assets.valueLabel}</label>
+              <input id="create-asset-value" type="number" min="0" step="0.01" required class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="text-xs font-medium text-[#6b7280]" for="create-asset-date">{w.assets.valueDateLabel}</label>
+            <input id="create-asset-date" type="date" value={today} max={today} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+          </div>
+          <div class="mt-2 flex justify-end gap-2">
+            <a href={`/${locale}/app`} class="btn btn-secondary">{w.common.cancel}</a>
+            <button type="submit" class="btn btn-primary">{w.common.save}</button>
+          </div>
+          <p id="create-asset-error" class="hidden text-sm text-error"></p>
+        </form>
+      </section>
+    </main>
+
+    <script
+      define:vars={{
+        loginHref: localePath(locale, 'login'),
+        errorGeneric: w.common.errorGeneric,
+        dashboardHref: `/${locale}/app`,
+      }}
+    >
+      document.querySelectorAll('.logout-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          try {
+            await fetch('/api/v1/auth/logout', { method: 'POST' });
+          } finally {
+            window.location.href = loginHref;
+          }
+        });
+      });
+
+      document.getElementById('create-asset-form')?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const errorEl = document.getElementById('create-asset-error');
+        errorEl.hidden = true;
+        const name = document.getElementById('create-asset-name').value;
+        const type = document.getElementById('create-asset-type').value;
+        const ownershipPct = parseFloat(document.getElementById('create-asset-ownership').value || '100');
+        const valueEuros = parseFloat(document.getElementById('create-asset-value').value || '0');
+        const asOfDate = document.getElementById('create-asset-date').value;
+
+        try {
+          const res = await fetch('/api/v1/wealth/assets', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name,
+              type,
+              ownershipPermille: Math.round(ownershipPct * 10),
+              initialValueCents: Math.round(valueEuros * 100),
+              asOfDate,
+            }),
+          });
+          const data = await res.json();
+          if (data.ok) {
+            window.location.href = `${dashboardHref}/assets/${data.id}`;
+          } else {
+            errorEl.textContent = errorGeneric;
+            errorEl.hidden = false;
+          }
+        } catch {
+          errorEl.textContent = errorGeneric;
+          errorEl.hidden = false;
+        }
+      });
+    </script>
+    <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');</script>
+  </body>
+</html>
