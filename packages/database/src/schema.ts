@@ -331,6 +331,68 @@ export type AssetType = (typeof ASSET_TYPES)[number];
 export const LIABILITY_TYPES = ['hipoteca', 'prestamo', 'otro'] as const;
 export type LiabilityType = (typeof LIABILITY_TYPES)[number];
 
+// Icono por defecto de cada tipo (emoji: sin librería de iconos ni fuente
+// nueva, coherente con el resto del stack — SVG servido desde el servidor,
+// sin dependencias de cliente). El usuario puede sustituirlo por ficha
+// individual (columna `icon`, nullable: null = usar el de su tipo), p.ej.
+// dos inmuebles con el mismo tipo pero iconos distintos (🏖️ playa, ⛰️ montaña).
+export const ASSET_TYPE_ICONS: Record<AssetType, string> = {
+  inmueble: '🏠',
+  cuenta: '🏦',
+  efectivo: '💵',
+  fondo: '📊',
+  etf: '📈',
+  acciones: '💹',
+  cripto: '₿',
+  deposito: '🏛️',
+  pension: '🧓',
+  participacion_empresarial: '🏢',
+  otro: '📦',
+};
+
+export const LIABILITY_TYPE_ICONS: Record<LiabilityType, string> = {
+  hipoteca: '🏠',
+  prestamo: '💳',
+  otro: '📄',
+};
+
+// Selección curada que se ofrece en el selector de icono personalizado —
+// incluye los por defecto más algunas variantes útiles (p.ej. para distinguir
+// inmuebles entre sí). Lista cerrada a propósito: evita guardar cualquier
+// texto/emoji arbitrario que el usuario pueda escribir.
+export const ICON_OPTIONS = [
+  '🏠',
+  '🏡',
+  '🏖️',
+  '⛰️',
+  '🏔️',
+  '🏢',
+  '🏦',
+  '🏛️',
+  '🏚️',
+  '💵',
+  '💰',
+  '📈',
+  '📉',
+  '📊',
+  '💹',
+  '🪙',
+  '₿',
+  '💎',
+  '🚗',
+  '🛥️',
+  '✈️',
+  '🧓',
+  '📦',
+  '💳',
+  '📄',
+  '🧾',
+  '🌍',
+  '🎨',
+  '🔑',
+] as const;
+export type IconOption = (typeof ICON_OPTIONS)[number];
+
 export const assets = sqliteTable(
   'assets',
   {
@@ -343,6 +405,7 @@ export const assets = sqliteTable(
     // Titularidad en milésimas (0-1000 = 0-100.0%), entero para precisión
     // exacta; evita el problema de doble cómputo de valor/deuda del PLAN.md.
     ownershipPermille: integer('ownership_permille').notNull().default(1000),
+    icon: text('icon'), // ver ICON_OPTIONS; null = usar ASSET_TYPE_ICONS[type]
     notes: text('notes'),
     archivedAt: integer('archived_at', { mode: 'timestamp_ms' }),
     createdAt: integer('created_at', { mode: 'timestamp_ms' })
@@ -406,6 +469,7 @@ export const liabilities = sqliteTable(
     type: text('type').notNull(), // ver LIABILITY_TYPES
     ownershipPermille: integer('ownership_permille').notNull().default(1000),
     linkedAssetId: text('linked_asset_id').references(() => assets.id, { onDelete: 'set null' }), // ej. hipoteca de un inmueble
+    icon: text('icon'), // ver ICON_OPTIONS; null = usar LIABILITY_TYPE_ICONS[type]
     notes: text('notes'),
     trackingMode: text('tracking_mode').notNull().default('manual'), // ver LIABILITY_TRACKING_MODES
     // Condiciones del préstamo, todas opcionales ('otro' normalmente no las

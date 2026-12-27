@@ -698,6 +698,8 @@ export default {
       archiveConfirm: 'Diesen Vermögenswert archivieren? Er zählt dann nicht mehr zum Vermögen, aber der Verlauf bleibt erhalten.',
       updateValueButton: 'Wert aktualisieren',
       valueDateLabel: 'Datum des Werts',
+      iconLabel: 'Symbol',
+      iconDefaultOption: 'Standard (je nach Typ)',
     },
     liabilities: {
       title: 'Verbindlichkeiten',

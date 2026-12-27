@@ -13,6 +13,9 @@ import {
   movements,
   calendarSeries,
   calendarOccurrences,
+  ASSET_TYPE_ICONS,
+  LIABILITY_TYPE_ICONS,
+  ICON_OPTIONS,
 } from '@inverdocs/database';
 import {
   computeNetWorth,
@@ -88,7 +91,16 @@ const allLiabilityRows = await db.select().from(liabilities).where(eq(liabilitie
 const assetRows = allAssetRows.filter((a) => !a.archivedAt);
 const liabilityRows = allLiabilityRows.filter((l) => !l.archivedAt);
 
-type DetailRow = { id: string; name: string; type: string; ownershipPermille: number; valueCents: number | null; isAutoLiability?: boolean };
+type DetailRow = {
+  id: string;
+  name: string;
+  type: string;
+  icon: string; // resuelto: el propio o el del tipo, para pintar la lista
+  customIcon: string; // crudo ('' si no tiene uno propio), para preseleccionar el modal
+  ownershipPermille: number;
+  valueCents: number | null;
+  isAutoLiability?: boolean;
+};
 
 const assetSnapshots: AssetSnapshot[] = [];
 const assetDetails: DetailRow[] = [];
@@ -108,7 +120,15 @@ for (const asset of allAssetRows) {
   });
   if (asset.archivedAt) continue;
   const value = currentValue(valuations);
-  assetDetails.push({ id: asset.id, name: asset.name, type: asset.type, ownershipPermille: asset.ownershipPermille, valueCents: value });
+  assetDetails.push({
+    id: asset.id,
+    name: asset.name,
+    type: asset.type,
+    icon: asset.icon ?? ASSET_TYPE_ICONS[asset.type as keyof typeof ASSET_TYPE_ICONS] ?? ASSET_TYPE_ICONS.otro,
+    customIcon: asset.icon ?? '',
+    ownershipPermille: asset.ownershipPermille,
+    valueCents: value,
+  });
   if (value !== null) {
     assetSnapshots.push({ id: asset.id, type: asset.type as AssetSnapshot['type'], ownershipPermille: asset.ownershipPermille, valueCents: value });
   }
@@ -144,6 +164,8 @@ for (const liability of allLiabilityRows) {
     id: liability.id,
     name: liability.name,
     type: liability.type,
+    icon: liability.icon ?? LIABILITY_TYPE_ICONS[liability.type as keyof typeof LIABILITY_TYPE_ICONS] ?? LIABILITY_TYPE_ICONS.otro,
+    customIcon: liability.icon ?? '',
     ownershipPermille: liability.ownershipPermille,
     valueCents: value,
     isAutoLiability: liability.trackingMode === 'auto',
@@ -330,9 +352,12 @@ const liabilitySegmentsWithPct = withPercentage(liabilitySegments);
             <ul id="asset-detail-list" class="flex flex-col divide-y divide-[#f1f2f4]">
               {assetDetails.map((row) => (
                 <li class="flex items-center justify-between gap-2 py-2 text-sm" data-asset-id={row.id}>
-                  <div class="min-w-0">
-                    <p class="truncate font-medium text-[#1f2937]">{row.name}</p>
-                    <p class="text-xs text-[#9ca3af]">{w.assetTypes[row.type as keyof typeof w.assetTypes] ?? row.type}</p>
+                  <div class="flex min-w-0 items-center gap-2">
+                    <span class="text-lg leading-none" aria-hidden="true">{row.icon}</span>
+                    <div class="min-w-0">
+                      <p class="truncate font-medium text-[#1f2937]">{row.name}</p>
+                      <p class="text-xs text-[#9ca3af]">{w.assetTypes[row.type as keyof typeof w.assetTypes] ?? row.type}</p>
+                    </div>
                   </div>
                   <div class="flex items-center gap-2 whitespace-nowrap">
                     <input
@@ -354,6 +379,7 @@ const liabilitySegmentsWithPct = withPercentage(liabilitySegments);
                       data-name={row.name}
                       data-ownership={row.ownershipPermille}
                       data-value-cents={row.valueCents ?? ''}
+                      data-icon={row.customIcon}
                       aria-label={w.common.edit}
                       title={w.common.edit}
                     >
@@ -423,9 +449,12 @@ const liabilitySegmentsWithPct = withPercentage(liabilitySegments);
             <ul id="liability-detail-list" class="flex flex-col divide-y divide-[#f1f2f4]">
               {liabilityDetails.map((row) => (
                 <li class="flex items-center justify-between gap-2 py-2 text-sm" data-liability-id={row.id}>
-                  <div class="min-w-0">
-                    <p class="truncate font-medium text-[#1f2937]">{row.name}</p>
-                    <p class="text-xs text-[#9ca3af]">{w.liabilityTypes[row.type as keyof typeof w.liabilityTypes] ?? row.type}</p>
+                  <div class="flex min-w-0 items-center gap-2">
+                    <span class="text-lg leading-none" aria-hidden="true">{row.icon}</span>
+                    <div class="min-w-0">
+                      <p class="truncate font-medium text-[#1f2937]">{row.name}</p>
+                      <p class="text-xs text-[#9ca3af]">{w.liabilityTypes[row.type as keyof typeof w.liabilityTypes] ?? row.type}</p>
+                    </div>
                   </div>
                   <div class="flex items-center gap-2 whitespace-nowrap">
                     <input
@@ -449,6 +478,7 @@ const liabilitySegmentsWithPct = withPercentage(liabilitySegments);
                       data-name={row.name}
                       data-ownership={row.ownershipPermille}
                       data-value-cents={row.valueCents ?? ''}
+                      data-icon={row.customIcon}
                       data-auto={row.isAutoLiability ? 'true' : 'false'}
                       aria-label={w.common.edit}
                       title={w.common.edit}
@@ -562,6 +592,14 @@ const liabilitySegmentsWithPct = withPercentage(liabilitySegments);
 
         <label class="mt-4 block text-sm" for="edit-name">{w.assets.nameLabel}</label>
         <input id="edit-name" required class="mt-1 w-full rounded-md border border-border-strong bg-surface px-3 py-2" />
+
+        <label class="mt-3 block text-sm" for="edit-icon">{w.assets.iconLabel}</label>
+        <select id="edit-icon" class="mt-1 w-full rounded-md border border-border-strong bg-surface px-3 py-2">
+          <option value="">{w.assets.iconDefaultOption}</option>
+          {ICON_OPTIONS.map((icon) => (
+            <option value={icon}>{icon}</option>
+          ))}
+        </select>
 
         <label class="mt-3 block text-sm" for="edit-ownership">{w.assets.ownershipLabel}</label>
         <input id="edit-ownership" type="number" min="0" max="100" step="0.1" class="mt-1 w-full rounded-md border border-border-strong bg-surface px-3 py-2" />
@@ -701,6 +739,7 @@ const liabilitySegmentsWithPct = withPercentage(liabilitySegments);
       const editForm = document.getElementById('edit-form');
       const editTitle = document.getElementById('edit-modal-title');
       const editNameInput = document.getElementById('edit-name');
+      const editIconSelect = document.getElementById('edit-icon');
       const editOwnershipInput = document.getElementById('edit-ownership');
       const editValueInput = document.getElementById('edit-value');
       const editDateInput = document.getElementById('edit-date');
@@ -717,11 +756,12 @@ const liabilitySegmentsWithPct = withPercentage(liabilitySegments);
 
       document.querySelectorAll('.edit-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
-          const { kind, id, name, ownership, valueCents, auto } = btn.dataset;
+          const { kind, id, name, ownership, valueCents, auto, icon } = btn.dataset;
           const isAuto = auto === 'true';
           editTarget = { kind, id, isAuto };
           editTitle.textContent = kind === 'assets' ? editAssetTitle : editLiabilityTitle;
           editNameInput.value = name ?? '';
+          editIconSelect.value = icon ?? '';
           editOwnershipInput.value = ownership ? (Number(ownership) / 10).toString() : '';
           editValueInput.value = valueCents ? (Number(valueCents) / 100).toString() : '';
           editDateInput.value = todayISO;
@@ -744,6 +784,7 @@ const liabilitySegmentsWithPct = withPercentage(liabilitySegments);
         editErrorEl.hidden = true;
         const { kind, id, isAuto } = editTarget;
         const name = editNameInput.value.trim();
+        const icon = editIconSelect.value || null;
         const ownershipPct = parseFloat(editOwnershipInput.value || '0');
         const valueEuros = editValueInput.value ? parseFloat(editValueInput.value) : null;
         const asOfDate = editDateInput.value;
@@ -752,7 +793,7 @@ const liabilitySegmentsWithPct = withPercentage(liabilitySegments);
           const patchRes = await fetch(`/api/v1/wealth/${kind}/${id}`, {
             method: 'PATCH',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name, ownershipPermille: Math.round(ownershipPct * 10) }),
+            body: JSON.stringify({ name, icon, ownershipPermille: Math.round(ownershipPct * 10) }),
           });
           const patchData = await patchRes.json();
           if (!patchData.ok) throw new Error('patch_failed');

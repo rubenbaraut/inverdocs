@@ -697,6 +697,8 @@ export default {
       archiveConfirm: '¿Quieres archivar este activo? Dejará de contar en el patrimonio, pero el histórico se conserva.',
       updateValueButton: 'Actualizar valor',
       valueDateLabel: 'Fecha del valor',
+      iconLabel: 'Icono',
+      iconDefaultOption: 'Por defecto (según el tipo)',
     },
     liabilities: {
       title: 'Pasivos',

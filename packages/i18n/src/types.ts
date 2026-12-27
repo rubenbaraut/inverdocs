@@ -383,6 +383,8 @@ export interface Dictionary {
       archiveConfirm: string;
       updateValueButton: string;
       valueDateLabel: string;
+      iconLabel: string; // modal de editar, compartido con pasivos
+      iconDefaultOption: string; // opción "usar el icono del tipo" en el selector
     };
     liabilities: {
       title: string;

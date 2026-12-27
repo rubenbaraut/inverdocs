@@ -1,5 +1,16 @@
 # Progreso
 
+## 2026-12-27 — Icono por tipo de activo/pasivo, personalizable por ficha
+
+- **Motivo:** el propietario pidió que cada tipo de activo/pasivo tenga un icono por defecto (p.ej. 🏠 para inmueble), y que además se pueda personalizar por ficha individual — su ejemplo: dos inmuebles con el icono genérico de casa por defecto, pero poder poner 🏖️ a la casa de la costa y ⛰️ a la de la montaña.
+- **Esquema** (`packages/database/src/schema.ts`): nueva columna `icon` (texto, nullable) en `assets` y `liabilities` — `null` significa "usa el icono del tipo". Migración `0012_open_avengers.sql`, puramente aditiva (`ALTER TABLE ... ADD icon text`), aplicada en local D1; **pendiente aplicarla en D1 remoto (producción)** — el intento de ejecutarla en remoto fue bloqueado por el clasificador de Auto Mode de Claude Code como acción sobre producción, así que queda pendiente de que el propietario la autorice y la ejecute (o la autorice explícitamente en una próxima sesión): `cd apps/web && npx wrangler d1 migrations apply inverdocs --remote`.
+- **Iconos por defecto** (`ASSET_TYPE_ICONS`, `LIABILITY_TYPE_ICONS` en `schema.ts`): un emoji por tipo (p.ej. inmueble 🏠, cuenta 🏦, fondo 📊, cripto ₿, hipoteca 🏠, préstamo 💳...). Selección cerrada de 29 iconos (`ICON_OPTIONS`) ofrecida en el selector — nunca se guarda un emoji/texto arbitrario escrito a mano, solo uno de los disponibles en la lista (reforzado también en Zod, `packages/validation/src/wealth.ts`, con `z.enum(ICON_OPTIONS)`).
+- **UI:**
+  - Dashboard (`index.astro`) y las páginas `assets.astro`/`liabilities.astro`: el icono (propio si lo tiene, si no el del tipo) se muestra junto al nombre en cada fila.
+  - El icono solo se edita desde el modal de editar (icono de lápiz) — ahí se añadió un selector con la opción "Por defecto (según el tipo)" más los 29 iconos curados; se guarda con el resto de campos vía el mismo `PATCH /api/v1/wealth/{assets|liabilities}/{id}`.
+- **i18n:** añadidas `wealth.assets.iconLabel` y `wealth.assets.iconDefaultOption` en los 7 idiomas y en `types.ts` (reutilizadas también para pasivos, como ya hacían `nameLabel`/`ownershipLabel` en el mismo modal compartido).
+- **Verificado:** `astro check` en Docker (151 archivos, 0 errores) y build completo de `@inverdocs/web` en Docker, sin errores. Migración aplicada y comprobada en D1 local. Sin verificación visual en navegador real en esta sesión.
+
 ## 2026-12-27 — Dashboard: edición inline del valor, confirmación al archivar y más ancho (como Invertools)
 
 - **Motivo:** el propietario comparó de nuevo con Invertools — allí el valor de cada activo/pasivo se edita directamente en un campo de la propia fila, sin abrir ningún modal; además pidió un botón de borrar con confirmación junto al de editar, y una página más ancha.

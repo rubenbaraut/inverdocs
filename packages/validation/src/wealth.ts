@@ -1,16 +1,20 @@
 import { z } from 'zod';
-import { ASSET_TYPES, LIABILITY_TYPES, INTEREST_RATE_TYPES, LIABILITY_TRACKING_MODES, MOVEMENT_TYPES } from '@inverdocs/database';
+import { ASSET_TYPES, LIABILITY_TYPES, INTEREST_RATE_TYPES, LIABILITY_TRACKING_MODES, MOVEMENT_TYPES, ICON_OPTIONS } from '@inverdocs/database';
 
 const DATE = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Fecha inválida (se espera YYYY-MM-DD)');
 const OWNERSHIP_PERMILLE = z.number().int().min(0).max(1000);
 const CENTS = z.number().int().min(0).max(1_000_000_000_00); // tope defensivo: 1.000M€
 const BASIS_POINTS = z.number().int().min(0).max(100_00); // tope defensivo: 100% en puntos básicos
 const TERM_YEARS = z.number().int().min(1).max(100);
+// Lista cerrada (ver ICON_OPTIONS): nunca se guarda un emoji/texto arbitrario
+// escrito a mano, solo uno de los ofrecidos en el selector.
+const ICON = z.enum(ICON_OPTIONS);
 
 export const createAssetSchema = z.object({
   name: z.string().trim().min(1).max(200),
   type: z.enum(ASSET_TYPES),
   ownershipPermille: OWNERSHIP_PERMILLE.default(1000),
+  icon: ICON.optional(),
   notes: z.string().trim().max(2000).optional(),
   initialValueCents: CENTS,
   asOfDate: DATE,
@@ -20,6 +24,7 @@ export type CreateAssetInput = z.infer<typeof createAssetSchema>;
 export const updateAssetSchema = z.object({
   name: z.string().trim().min(1).max(200).optional(),
   ownershipPermille: OWNERSHIP_PERMILLE.optional(),
+  icon: ICON.nullable().optional(),
   notes: z.string().trim().max(2000).optional(),
 });
 export type UpdateAssetInput = z.infer<typeof updateAssetSchema>;
@@ -54,6 +59,7 @@ export const createLiabilitySchema = z
     type: z.enum(LIABILITY_TYPES),
     ownershipPermille: OWNERSHIP_PERMILLE.default(1000),
     linkedAssetId: z.string().trim().min(1).max(100).optional(),
+    icon: ICON.optional(),
     notes: z.string().trim().max(2000).optional(),
     trackingMode: z.enum(LIABILITY_TRACKING_MODES).default('manual'),
     ...loanTermsShape,
@@ -75,6 +81,7 @@ export type CreateLiabilityInput = z.infer<typeof createLiabilitySchema>;
 export const updateLiabilitySchema = z.object({
   name: z.string().trim().min(1).max(200).optional(),
   ownershipPermille: OWNERSHIP_PERMILLE.optional(),
+  icon: ICON.nullable().optional(),
   notes: z.string().trim().max(2000).optional(),
   trackingMode: z.enum(LIABILITY_TRACKING_MODES).optional(),
   ...loanTermsShape,

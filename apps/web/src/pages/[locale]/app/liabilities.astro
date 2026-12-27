@@ -1,6 +1,6 @@
 ---
 import '../../../styles/global.css';
-import { createDb, users, liabilities, liabilityValuations, liabilityBonifications, LIABILITY_TYPES, INTEREST_RATE_TYPES } from '@inverdocs/database';
+import { createDb, users, liabilities, liabilityValuations, liabilityBonifications, LIABILITY_TYPES, INTEREST_RATE_TYPES, LIABILITY_TYPE_ICONS } from '@inverdocs/database';
 import { liabilityBalanceAsOf } from '@inverdocs/wealth';
 import { and, eq, isNull } from 'drizzle-orm';
 import { env } from 'cloudflare:workers';
@@ -84,11 +84,16 @@ const formatPct = (basisPoints: number) => (basisPoints / 100).toFixed(2);
           liabilityList.map((liability) => (
             <li class="rounded-lg border border-border bg-surface p-4" data-liability-id={liability.id}>
               <div class="flex items-center justify-between">
-                <div>
-                  <p class="font-semibold">{liability.name}</p>
-                  <p class="text-xs text-text-muted">
-                    {w.liabilityTypes[liability.type as keyof typeof w.liabilityTypes] ?? liability.type} · {(liability.ownershipPermille / 10).toFixed(1)}%
-                  </p>
+                <div class="flex items-center gap-3">
+                  <span class="text-xl leading-none" aria-hidden="true">
+                    {liability.icon ?? LIABILITY_TYPE_ICONS[liability.type as keyof typeof LIABILITY_TYPE_ICONS] ?? LIABILITY_TYPE_ICONS.otro}
+                  </span>
+                  <div>
+                    <p class="font-semibold">{liability.name}</p>
+                    <p class="text-xs text-text-muted">
+                      {w.liabilityTypes[liability.type as keyof typeof w.liabilityTypes] ?? liability.type} · {(liability.ownershipPermille / 10).toFixed(1)}%
+                    </p>
+                  </div>
                 </div>
                 <div class="text-right">
                   <p class="font-semibold">{liability.currentValueCents !== null ? formatEuro(liability.currentValueCents) : '—'}</p>

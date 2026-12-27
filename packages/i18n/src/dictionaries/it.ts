@@ -697,6 +697,8 @@ export default {
       archiveConfirm: 'Vuoi archiviare questa attività? Non conterà più nel patrimonio, ma lo storico resta conservato.',
       updateValueButton: 'Aggiorna valore',
       valueDateLabel: 'Data del valore',
+      iconLabel: 'Icona',
+      iconDefaultOption: 'Predefinita (secondo il tipo)',
     },
     liabilities: {
       title: 'Passività',

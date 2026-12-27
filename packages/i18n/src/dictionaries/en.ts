@@ -697,6 +697,8 @@ export default {
       archiveConfirm: "Archive this asset? It will stop counting toward your net worth, but its history is kept.",
       updateValueButton: 'Update value',
       valueDateLabel: 'Value date',
+      iconLabel: 'Icon',
+      iconDefaultOption: 'Default (based on type)',
     },
     liabilities: {
       title: 'Liabilities',

@@ -697,6 +697,8 @@ export default {
       archiveConfirm: "Vols arxivar aquest actiu? Deixarà de comptar en el patrimoni, però l'històric es conserva.",
       updateValueButton: 'Actualitza el valor',
       valueDateLabel: 'Data del valor',
+      iconLabel: 'Icona',
+      iconDefaultOption: 'Per defecte (segons el tipus)',
     },
     liabilities: {
       title: 'Passius',

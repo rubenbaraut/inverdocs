@@ -698,6 +698,8 @@ export default {
       archiveConfirm: 'Queres arquivar este ativo? Deixará de contar no património, mas o histórico mantém-se.',
       updateValueButton: 'Atualizar valor',
       valueDateLabel: 'Data do valor',
+      iconLabel: 'Ícone',
+      iconDefaultOption: 'Padrão (conforme o tipo)',
     },
     liabilities: {
       title: 'Passivos',

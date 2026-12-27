@@ -85,6 +85,13 @@
       "when": 1797801420342,
       "tag": "0011_burly_carmella_unuscione",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1798410805230,
+      "tag": "0012_open_avengers",
+      "breakpoints": true
     }
   ]
 }
