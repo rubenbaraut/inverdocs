@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { integer, sqliteTable, text, index, uniqueIndex } from 'drizzle-orm/sqlite-core';
+import { integer, real, sqliteTable, text, index, uniqueIndex } from 'drizzle-orm/sqlite-core';
 
 // Esquema D1 (Fase 5). Solo se declaran aquí las tablas que ya tienen lógica
 // real detrás (captación de leads + verificación de email): el resto de
@@ -407,6 +407,20 @@ export const assets = sqliteTable(
     ownershipPermille: integer('ownership_permille').notNull().default(1000),
     icon: text('icon'), // ver ICON_OPTIONS; null = usar ASSET_TYPE_ICONS[type]
     notes: text('notes'),
+    // Ficha de inmueble (solo type='inmueble'; null en el resto de tipos,
+    // igual que las condiciones de préstamo de liabilities). El propietario
+    // pidió estos datos explícitamente: dirección, características físicas
+    // y los costes de compra/mantenimiento que ya controla en Invertools.
+    propertyAddress: text('property_address'),
+    propertySizeM2: real('property_size_m2'),
+    propertyRooms: integer('property_rooms'),
+    propertyHasElevator: integer('property_has_elevator', { mode: 'boolean' }),
+    propertyYearBuilt: integer('property_year_built'),
+    propertyRenovationCostCents: integer('property_renovation_cost_cents'), // reforma, coste total histórico
+    propertyIbiCents: integer('property_ibi_cents'), // IBI anual
+    propertyNotaryCostCents: integer('property_notary_cost_cents'), // notaría en la compra
+    propertyRegistryCostCents: integer('property_registry_cost_cents'), // registro de la propiedad en la compra
+    propertyCommunityFeeCents: integer('property_community_fee_cents'), // comunidad de propietarios, mensual
     archivedAt: integer('archived_at', { mode: 'timestamp_ms' }),
     createdAt: integer('created_at', { mode: 'timestamp_ms' })
       .notNull()

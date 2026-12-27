@@ -385,6 +385,21 @@ export interface Dictionary {
       valueDateLabel: string;
       iconLabel: string; // modal de editar, compartido con pasivos
       iconDefaultOption: string; // opción "usar el icono del tipo" en el selector
+      property: {
+        sectionTitle: string;
+        addressLabel: string;
+        sizeM2Label: string;
+        roomsLabel: string;
+        elevatorLabel: string;
+        elevatorYes: string;
+        elevatorNo: string;
+        yearBuiltLabel: string;
+        renovationCostLabel: string;
+        ibiLabel: string;
+        notaryCostLabel: string;
+        registryCostLabel: string;
+        communityFeeLabel: string;
+      };
     };
     liabilities: {
       title: string;

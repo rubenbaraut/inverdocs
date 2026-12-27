@@ -1,5 +1,19 @@
 # Progreso
 
+## 2026-12-27 — Ficha de inmueble: dirección, m², habitaciones, ascensor, año, reforma, IBI, notaría, registro, comunidad
+
+- **Motivo:** el propietario pidió que los activos de tipo inmueble puedan guardar todos los datos que ya controla en Invertools (herramienta de cálculo de rentabilidad): dirección, metros cuadrados, número de habitaciones, si tiene ascensor, año de construcción, coste de reforma, IBI anual, notaría y registro de la compra, y cuota de comunidad mensual. Primera fase de un cambio más amplio (ver pendientes más abajo); el resto se hace en fases siguientes, revisadas una a una.
+- **Esquema** (`packages/database/src/schema.ts`): 10 columnas nuevas en `assets` (`property_address`, `property_size_m2`, `property_rooms`, `property_has_elevator`, `property_year_built`, `property_renovation_cost_cents`, `property_ibi_cents`, `property_notary_cost_cents`, `property_registry_cost_cents`, `property_community_fee_cents`), todas nullable y solo usadas cuando `type='inmueble'` — mismo patrón que las condiciones de préstamo de `liabilities`, en vez de una tabla aparte. Migración `0013_grey_lilith.sql`, puramente aditiva.
+- **Validación** (`packages/validation/src/wealth.ts`): nuevos campos opcionales en `createAssetSchema`/`updateAssetSchema`; en la actualización también aceptan `null` explícito (el modal reenvía siempre el valor actual, así que un campo vacío significa "bórralo").
+- **UI:** en el modal de editar de `index.astro`, una sección "Datos del inmueble" que solo aparece cuando el activo editado es de tipo inmueble (mirando `data-type` en el botón de editar), con los 10 campos; se guarda con el resto del formulario en el mismo `PATCH`.
+- **i18n:** añadido `wealth.assets.property.*` (13 claves) en los 7 idiomas y en `types.ts`.
+- **Verificado:** `astro check` en Docker (151 archivos, 0 errores), build completo de `@inverdocs/web` en Docker sin errores, migración aplicada en D1 local. Sin verificación visual en navegador real en esta sesión.
+- **Pendiente (fases siguientes, acordadas con el propietario antes de tocar nada):**
+  1. Importar los datos reales de estos campos desde Invertools para los inmuebles existentes — el propietario volverá a exportar con una consulta SQL en Supabase Studio y pegará el resultado (mismo proceso que la importación del histórico de patrimonio); pendiente de identificar la tabla exacta de Invertools que tiene estos datos rellenados (la tabla `properties` usada para el histórico de patrimonio solo tiene `id`, `address`, `purchase_price`; la calculadora de rentabilidad tiene reforma/IBI/comunidad pero no dirección/m²/habitaciones/ascensor/año de construcción en el mismo sitio).
+  2. Añadir movimientos y eventos de calendario directamente desde la edición de un activo/pasivo.
+  3. Añadir documentos directamente desde la edición de un activo/pasivo.
+  4. Ocultar (no eliminar) del menú las pestañas "Activos", "Pasivos" y "Documentos" una vez el resumen cubra toda su funcionalidad — las páginas se mantienen accesibles por URL directa.
+
 ## 2026-12-27 — Icono por tipo de activo/pasivo, personalizable por ficha
 
 - **Motivo:** el propietario pidió que cada tipo de activo/pasivo tenga un icono por defecto (p.ej. 🏠 para inmueble), y que además se pueda personalizar por ficha individual — su ejemplo: dos inmuebles con el icono genérico de casa por defecto, pero poder poner 🏖️ a la casa de la costa y ⛰️ a la de la montaña.

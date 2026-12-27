@@ -100,6 +100,18 @@ type DetailRow = {
   ownershipPermille: number;
   valueCents: number | null;
   isAutoLiability?: boolean;
+  property?: {
+    address: string | null;
+    sizeM2: number | null;
+    rooms: number | null;
+    hasElevator: boolean | null;
+    yearBuilt: number | null;
+    renovationCostCents: number | null;
+    ibiCents: number | null;
+    notaryCostCents: number | null;
+    registryCostCents: number | null;
+    communityFeeCents: number | null;
+  };
 };
 
 const assetSnapshots: AssetSnapshot[] = [];
@@ -128,6 +140,21 @@ for (const asset of allAssetRows) {
     customIcon: asset.icon ?? '',
     ownershipPermille: asset.ownershipPermille,
     valueCents: value,
+    property:
+      asset.type === 'inmueble'
+        ? {
+            address: asset.propertyAddress,
+            sizeM2: asset.propertySizeM2,
+            rooms: asset.propertyRooms,
+            hasElevator: asset.propertyHasElevator,
+            yearBuilt: asset.propertyYearBuilt,
+            renovationCostCents: asset.propertyRenovationCostCents,
+            ibiCents: asset.propertyIbiCents,
+            notaryCostCents: asset.propertyNotaryCostCents,
+            registryCostCents: asset.propertyRegistryCostCents,
+            communityFeeCents: asset.propertyCommunityFeeCents,
+          }
+        : undefined,
   });
   if (value !== null) {
     assetSnapshots.push({ id: asset.id, type: asset.type as AssetSnapshot['type'], ownershipPermille: asset.ownershipPermille, valueCents: value });
@@ -377,9 +404,11 @@ const liabilitySegmentsWithPct = withPercentage(liabilitySegments);
                       data-kind="assets"
                       data-id={row.id}
                       data-name={row.name}
+                      data-type={row.type}
                       data-ownership={row.ownershipPermille}
                       data-value-cents={row.valueCents ?? ''}
                       data-icon={row.customIcon}
+                      data-property={row.property ? JSON.stringify(row.property) : ''}
                       aria-label={w.common.edit}
                       title={w.common.edit}
                     >
@@ -613,6 +642,56 @@ const liabilitySegmentsWithPct = withPercentage(liabilitySegments);
         </div>
         <p id="edit-auto-note" class="mt-3 hidden text-xs text-text-muted">{w.liabilities.autoCalculatedNote} {w.liabilities.trackingModeNotice}</p>
 
+        <div id="edit-property-fields" class="hidden">
+          <p class="mt-4 text-sm font-semibold">{w.assets.property.sectionTitle}</p>
+
+          <label class="mt-3 block text-sm" for="edit-property-address">{w.assets.property.addressLabel}</label>
+          <input id="edit-property-address" class="mt-1 w-full rounded-md border border-border-strong bg-surface px-3 py-2" />
+
+          <div class="mt-3 grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-sm" for="edit-property-size">{w.assets.property.sizeM2Label}</label>
+              <input id="edit-property-size" type="number" min="0" step="0.1" class="mt-1 w-full rounded-md border border-border-strong bg-surface px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-sm" for="edit-property-rooms">{w.assets.property.roomsLabel}</label>
+              <input id="edit-property-rooms" type="number" min="0" step="1" class="mt-1 w-full rounded-md border border-border-strong bg-surface px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-sm" for="edit-property-elevator">{w.assets.property.elevatorLabel}</label>
+              <select id="edit-property-elevator" class="mt-1 w-full rounded-md border border-border-strong bg-surface px-3 py-2">
+                <option value="">—</option>
+                <option value="yes">{w.assets.property.elevatorYes}</option>
+                <option value="no">{w.assets.property.elevatorNo}</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm" for="edit-property-year">{w.assets.property.yearBuiltLabel}</label>
+              <input id="edit-property-year" type="number" min="1800" max="2100" step="1" class="mt-1 w-full rounded-md border border-border-strong bg-surface px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-sm" for="edit-property-renovation">{w.assets.property.renovationCostLabel}</label>
+              <input id="edit-property-renovation" type="number" min="0" step="0.01" class="mt-1 w-full rounded-md border border-border-strong bg-surface px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-sm" for="edit-property-ibi">{w.assets.property.ibiLabel}</label>
+              <input id="edit-property-ibi" type="number" min="0" step="0.01" class="mt-1 w-full rounded-md border border-border-strong bg-surface px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-sm" for="edit-property-notary">{w.assets.property.notaryCostLabel}</label>
+              <input id="edit-property-notary" type="number" min="0" step="0.01" class="mt-1 w-full rounded-md border border-border-strong bg-surface px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-sm" for="edit-property-registry">{w.assets.property.registryCostLabel}</label>
+              <input id="edit-property-registry" type="number" min="0" step="0.01" class="mt-1 w-full rounded-md border border-border-strong bg-surface px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-sm" for="edit-property-community">{w.assets.property.communityFeeLabel}</label>
+              <input id="edit-property-community" type="number" min="0" step="0.01" class="mt-1 w-full rounded-md border border-border-strong bg-surface px-3 py-2" />
+            </div>
+          </div>
+        </div>
+
         <p id="edit-form-error" class="mt-2 hidden text-sm text-error"></p>
 
         <div class="mt-5 flex justify-end gap-2">
@@ -746,6 +825,17 @@ const liabilitySegmentsWithPct = withPercentage(liabilitySegments);
       const editErrorEl = document.getElementById('edit-form-error');
       const editValueFields = document.getElementById('edit-value-fields');
       const editAutoNote = document.getElementById('edit-auto-note');
+      const editPropertyFields = document.getElementById('edit-property-fields');
+      const editPropertyAddress = document.getElementById('edit-property-address');
+      const editPropertySize = document.getElementById('edit-property-size');
+      const editPropertyRooms = document.getElementById('edit-property-rooms');
+      const editPropertyElevator = document.getElementById('edit-property-elevator');
+      const editPropertyYear = document.getElementById('edit-property-year');
+      const editPropertyRenovation = document.getElementById('edit-property-renovation');
+      const editPropertyIbi = document.getElementById('edit-property-ibi');
+      const editPropertyNotary = document.getElementById('edit-property-notary');
+      const editPropertyRegistry = document.getElementById('edit-property-registry');
+      const editPropertyCommunity = document.getElementById('edit-property-community');
       let editTarget = null;
 
       function closeEditModal() {
@@ -756,9 +846,10 @@ const liabilitySegmentsWithPct = withPercentage(liabilitySegments);
 
       document.querySelectorAll('.edit-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
-          const { kind, id, name, ownership, valueCents, auto, icon } = btn.dataset;
+          const { kind, id, name, type, ownership, valueCents, auto, icon, property } = btn.dataset;
           const isAuto = auto === 'true';
-          editTarget = { kind, id, isAuto };
+          const isProperty = kind === 'assets' && type === 'inmueble';
+          editTarget = { kind, id, isAuto, isProperty };
           editTitle.textContent = kind === 'assets' ? editAssetTitle : editLiabilityTitle;
           editNameInput.value = name ?? '';
           editIconSelect.value = icon ?? '';
@@ -768,6 +859,20 @@ const liabilitySegmentsWithPct = withPercentage(liabilitySegments);
           editErrorEl.hidden = true;
           editValueFields.classList.toggle('hidden', isAuto);
           editAutoNote.classList.toggle('hidden', !isAuto);
+
+          editPropertyFields.classList.toggle('hidden', !isProperty);
+          const p = property ? JSON.parse(property) : {};
+          editPropertyAddress.value = p.address ?? '';
+          editPropertySize.value = p.sizeM2 ?? '';
+          editPropertyRooms.value = p.rooms ?? '';
+          editPropertyElevator.value = p.hasElevator === true ? 'yes' : p.hasElevator === false ? 'no' : '';
+          editPropertyYear.value = p.yearBuilt ?? '';
+          editPropertyRenovation.value = p.renovationCostCents != null ? (p.renovationCostCents / 100).toString() : '';
+          editPropertyIbi.value = p.ibiCents != null ? (p.ibiCents / 100).toString() : '';
+          editPropertyNotary.value = p.notaryCostCents != null ? (p.notaryCostCents / 100).toString() : '';
+          editPropertyRegistry.value = p.registryCostCents != null ? (p.registryCostCents / 100).toString() : '';
+          editPropertyCommunity.value = p.communityFeeCents != null ? (p.communityFeeCents / 100).toString() : '';
+
           editModal.classList.remove('hidden');
           editModal.classList.add('flex');
         });
@@ -782,18 +887,36 @@ const liabilitySegmentsWithPct = withPercentage(liabilitySegments);
         event.preventDefault();
         if (!editTarget) return;
         editErrorEl.hidden = true;
-        const { kind, id, isAuto } = editTarget;
+        const { kind, id, isAuto, isProperty } = editTarget;
         const name = editNameInput.value.trim();
         const icon = editIconSelect.value || null;
         const ownershipPct = parseFloat(editOwnershipInput.value || '0');
         const valueEuros = editValueInput.value ? parseFloat(editValueInput.value) : null;
         const asOfDate = editDateInput.value;
 
+        const patchBody = { name, icon, ownershipPermille: Math.round(ownershipPct * 10) };
+        if (isProperty) {
+          const euros = (input) => (input.value.trim() === '' ? null : Math.round(parseFloat(input.value) * 100));
+          const num = (input) => (input.value.trim() === '' ? null : Number(input.value));
+          Object.assign(patchBody, {
+            propertyAddress: editPropertyAddress.value.trim() || null,
+            propertySizeM2: num(editPropertySize),
+            propertyRooms: num(editPropertyRooms),
+            propertyHasElevator: editPropertyElevator.value === 'yes' ? true : editPropertyElevator.value === 'no' ? false : null,
+            propertyYearBuilt: num(editPropertyYear),
+            propertyRenovationCostCents: euros(editPropertyRenovation),
+            propertyIbiCents: euros(editPropertyIbi),
+            propertyNotaryCostCents: euros(editPropertyNotary),
+            propertyRegistryCostCents: euros(editPropertyRegistry),
+            propertyCommunityFeeCents: euros(editPropertyCommunity),
+          });
+        }
+
         try {
           const patchRes = await fetch(`/api/v1/wealth/${kind}/${id}`, {
             method: 'PATCH',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name, icon, ownershipPermille: Math.round(ownershipPct * 10) }),
+            body: JSON.stringify(patchBody),
           });
           const patchData = await patchRes.json();
           if (!patchData.ok) throw new Error('patch_failed');

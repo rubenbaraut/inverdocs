@@ -10,6 +10,37 @@ const TERM_YEARS = z.number().int().min(1).max(100);
 // escrito a mano, solo uno de los ofrecidos en el selector.
 const ICON = z.enum(ICON_OPTIONS);
 
+// Ficha de inmueble (solo aplica a type='inmueble'; opcional a nivel de Zod
+// porque el usuario puede ir rellenándola poco a poco).
+const propertyDetailsShape = {
+  propertyAddress: z.string().trim().max(300).optional(),
+  propertySizeM2: z.number().positive().max(100_000).optional(),
+  propertyRooms: z.number().int().min(0).max(100).optional(),
+  propertyHasElevator: z.boolean().optional(),
+  propertyYearBuilt: z.number().int().min(1800).max(2100).optional(),
+  propertyRenovationCostCents: CENTS.optional(),
+  propertyIbiCents: CENTS.optional(),
+  propertyNotaryCostCents: CENTS.optional(),
+  propertyRegistryCostCents: CENTS.optional(),
+  propertyCommunityFeeCents: CENTS.optional(),
+};
+
+// En la edición, el modal reenvía siempre el valor actual de cada campo:
+// vacío significa "bórralo" (null), no "no toques esto" — por eso aquí,
+// a diferencia de la creación, cada campo también acepta null.
+const propertyDetailsUpdateShape = {
+  propertyAddress: z.string().trim().max(300).nullable().optional(),
+  propertySizeM2: z.number().positive().max(100_000).nullable().optional(),
+  propertyRooms: z.number().int().min(0).max(100).nullable().optional(),
+  propertyHasElevator: z.boolean().nullable().optional(),
+  propertyYearBuilt: z.number().int().min(1800).max(2100).nullable().optional(),
+  propertyRenovationCostCents: CENTS.nullable().optional(),
+  propertyIbiCents: CENTS.nullable().optional(),
+  propertyNotaryCostCents: CENTS.nullable().optional(),
+  propertyRegistryCostCents: CENTS.nullable().optional(),
+  propertyCommunityFeeCents: CENTS.nullable().optional(),
+};
+
 export const createAssetSchema = z.object({
   name: z.string().trim().min(1).max(200),
   type: z.enum(ASSET_TYPES),
@@ -18,6 +49,7 @@ export const createAssetSchema = z.object({
   notes: z.string().trim().max(2000).optional(),
   initialValueCents: CENTS,
   asOfDate: DATE,
+  ...propertyDetailsShape,
 });
 export type CreateAssetInput = z.infer<typeof createAssetSchema>;
 
@@ -26,6 +58,7 @@ export const updateAssetSchema = z.object({
   ownershipPermille: OWNERSHIP_PERMILLE.optional(),
   icon: ICON.nullable().optional(),
   notes: z.string().trim().max(2000).optional(),
+  ...propertyDetailsUpdateShape,
 });
 export type UpdateAssetInput = z.infer<typeof updateAssetSchema>;
 
