@@ -19,6 +19,7 @@ export type AppNavKey =
   | 'assistant'
   | 'collaborators'
   | 'security'
+  | 'preferences'
   // No tiene enlace propio en el nav (se llega desde la tarjeta del
   // resumen): solo sirve para que AppHeader no marque ningún enlace activo.
   | 'history';
@@ -45,6 +46,14 @@ const links: { key: AppNavKey; href: string; label: string }[] = [
   { key: 'goals', href: `/${locale}/app/goals`, label: dict.goals.nav },
   { key: 'assistant', href: `/${locale}/app/assistant`, label: dict.ai.nav },
   { key: 'collaborators', href: `/${locale}/app/collaborators`, label: dict.collaborators.nav },
+];
+
+// "Preferencias" y "Seguridad de la cuenta" ya no van en el nav principal
+// (propietario, 2026-12-28): viven en el desplegable de usuario de arriba a
+// la derecha, junto con cerrar sesión. Las páginas siguen accesibles por
+// URL directa.
+const userLinks: { key: AppNavKey; href: string; label: string }[] = [
+  { key: 'preferences', href: `/${locale}/app/preferences`, label: dict.preferences.nav },
   { key: 'security', href: `/${locale}/app/security`, label: dict.auth.app.securityLink },
 ];
 ---
@@ -68,7 +77,25 @@ const links: { key: AppNavKey; href: string; label: string }[] = [
         </a>
       ))}
     </nav>
-    <button type="button" class="logout-btn btn btn-secondary hidden md:inline-flex">{dict.auth.app.logout}</button>
+    {/* Desplegable de usuario (escritorio): preferencias, seguridad y cerrar sesión. */}
+    <details class="group relative hidden md:block">
+      <summary
+        aria-label={dict.nav.userMenuLabel}
+        class="flex list-none items-center rounded-full border border-border-strong p-2 text-text-muted hover:bg-ink/5 hover:text-text [&::-webkit-details-marker]:hidden"
+      >
+        <Icon name="user" class="h-5 w-5" />
+      </summary>
+      <nav aria-label={dict.nav.userMenuLabel} class="absolute right-0 z-30 mt-1 min-w-48 overflow-hidden rounded-lg border border-border bg-surface py-1 shadow-lg">
+        {userLinks.map((link) => (
+          <a href={link.href} class={`block px-3 py-2 text-sm ${link.key === active ? 'font-medium text-text' : 'text-text-muted hover:bg-ink/5 hover:text-text'}`}>
+            {link.label}
+          </a>
+        ))}
+        <button type="button" class="logout-btn block w-full px-3 py-2 text-left text-sm text-text-muted hover:bg-ink/5 hover:text-text">
+          {dict.auth.app.logout}
+        </button>
+      </nav>
+    </details>
 
     <details class="group relative md:hidden">
       <summary
@@ -79,6 +106,12 @@ const links: { key: AppNavKey; href: string; label: string }[] = [
       </summary>
       <nav aria-label={dict.nav.menuLabel} class="absolute right-0 z-30 mt-1 min-w-48 overflow-hidden rounded-lg border border-border bg-surface py-1 shadow-lg">
         {links.map((link) => (
+          <a href={link.href} class={`block px-3 py-2 text-sm ${link.key === active ? 'font-medium text-text' : 'text-text-muted hover:bg-ink/5 hover:text-text'}`}>
+            {link.label}
+          </a>
+        ))}
+        <div class="my-1 border-t border-border" />
+        {userLinks.map((link) => (
           <a href={link.href} class={`block px-3 py-2 text-sm ${link.key === active ? 'font-medium text-text' : 'text-text-muted hover:bg-ink/5 hover:text-text'}`}>
             {link.label}
           </a>

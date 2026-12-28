@@ -31,7 +31,8 @@ export type IconName =
   | 'copy'
   | 'external-link'
   | 'paperclip'
-  | 'menu';
+  | 'menu'
+  | 'user';
 
 // Mapeos reutilizados por varias páginas (home, temas, patrimonio...), para
 // no repetir la misma asociación icono↔contenido en cada componente.
@@ -85,6 +86,7 @@ const paths: Record<IconName, string> = {
   'external-link': '<path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6"/>',
   paperclip: '<path d="M8 13.5 15 6.5a3 3 0 0 1 4.24 4.24L11 19a5 5 0 0 1-7-7l8-8"/>',
   menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/>',
 };
 ---
 

@@ -38,6 +38,7 @@ export interface Dictionary {
     demo: string;
     earlyAccess: string;
     menuLabel: string;
+    userMenuLabel: string;
   };
 
   footerNav: {
@@ -628,6 +629,13 @@ export interface Dictionary {
       eventType: Record<'rental_contract_end' | 'rental_price_review' | 'ibi_payment' | 'insurance_renewal', string>;
       scopeValue: Record<'inmueble' | 'hogar' | 'vida' | 'coche' | 'salud' | 'decesos' | 'otro', string>;
     };
+  };
+
+  preferences: {
+    nav: string; // enlace "Preferencias" en el desplegable de usuario
+    title: string;
+    intro: string;
+    tabs: { reminders: string; security: string };
   };
 
   goals: {

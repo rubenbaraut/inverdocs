@@ -1,13 +1,13 @@
 ---
 import '../../../styles/global.css';
-import { createDb, users, assets, liabilities, calendarSeries, calendarOccurrences, calendarPreferences, reminderTemplates, movements, CALENDAR_CATEGORIES } from '@inverdocs/database';
+import { createDb, users, assets, liabilities, calendarSeries, calendarOccurrences, movements, CALENDAR_CATEGORIES } from '@inverdocs/database';
 import { and, eq, gte, lte, isNull } from 'drizzle-orm';
 import { env } from 'cloudflare:workers';
 import { localePath, dictionaries, isLocale, type Locale } from '@inverdocs/i18n';
 import { getCurrentSession } from '../../../lib/auth';
 import AppHeader from '../../../components/AppHeader.astro';
 import { effectiveStatus, computeForecastWindows, type ForecastOccurrence, type ForecastMovement, type OccurrenceStatus } from '@inverdocs/calendar';
-import { todayISO, ensureDefaultReminderTemplates } from '../../../lib/calendar';
+import { todayISO } from '../../../lib/calendar';
 
 export const prerender = false;
 
@@ -234,14 +234,6 @@ const suggestions: Suggestion[] = liabilityTypes
     intervalCount: 1,
     endMode: 'never' as const,
   }));
-
-const prefsRows = await db.select().from(calendarPreferences).where(eq(calendarPreferences.userId, session.userId)).limit(1);
-const prefs = prefsRows[0] ?? { timezone: 'Europe/Madrid', reminderDaysBefore: 3, emailRemindersEnabled: true, weeklySummaryEnabled: false, monthlySummaryEnabled: true };
-
-// Plantillas de aviso (propietario, 2026-12-28): se crean perezosamente las que falten por defecto
-// (ver DEFAULT_REMINDER_TEMPLATES) antes de listarlas, para que el usuario pueda ajustarlas.
-await ensureDefaultReminderTemplates(db, session.userId);
-const reminderTemplateRows = await db.select().from(reminderTemplates).where(eq(reminderTemplates.userId, session.userId));
 
 const formatEuro = (cents: number) => (cents / 100).toLocaleString(locale === 'en' ? 'en-GB' : locale, { style: 'currency', currency: 'EUR' });
 
@@ -660,44 +652,6 @@ function categoryDotClass(status: Occurrence['effectiveStatus']): string {
         <button type="submit" class="btn btn-primary">{c.form.save}</button>
         <p id="series-form-error" class="hidden text-sm text-error"></p>
       </form>
-
-      {/* Preferencias de recordatorios */}
-      <form id="prefs-form" class="mt-6 flex flex-col gap-3 rounded-lg border border-border bg-surface p-6">
-        <h2 class="text-sm font-semibold">{c.preferences.title}</h2>
-        <label class="text-sm" for="p-timezone">{c.preferences.timezoneLabel}</label>
-        <input id="p-timezone" value={prefs.timezone} class="rounded-md border border-border-strong bg-surface px-3 py-2" />
-        <label class="text-sm" for="p-days">{c.preferences.reminderDaysLabel}</label>
-        <input id="p-days" type="number" min="0" max="60" value={prefs.reminderDaysBefore} class="rounded-md border border-border-strong bg-surface px-3 py-2" />
-        <label class="flex items-center gap-2 text-sm"><input id="p-email" type="checkbox" checked={prefs.emailRemindersEnabled} /> {c.preferences.emailRemindersLabel}</label>
-        <label class="flex items-center gap-2 text-sm"><input id="p-weekly" type="checkbox" checked={prefs.weeklySummaryEnabled} /> {c.preferences.weeklySummaryLabel}</label>
-        <label class="flex items-center gap-2 text-sm"><input id="p-monthly" type="checkbox" checked={prefs.monthlySummaryEnabled} /> {c.preferences.monthlySummaryLabel}</label>
-        <button type="submit" class="btn btn-secondary">{c.preferences.save}</button>
-      </form>
-
-      {/* Plantillas de aviso: cuántos días antes avisar por defecto para cada tipo de activo/categoría de póliza */}
-      <section class="mt-6 flex flex-col gap-3 rounded-lg border border-border bg-surface p-6">
-        <h2 class="text-sm font-semibold">{c.reminderTemplates.title}</h2>
-        <p class="text-xs text-text-muted">{c.reminderTemplates.intro}</p>
-        <ul class="mt-2 flex flex-col divide-y divide-border">
-          {reminderTemplateRows.map((t) => (
-            <li class="reminder-template-row flex flex-wrap items-center gap-3 py-3 text-sm" data-id={t.id}>
-              <div class="min-w-[220px] flex-1">
-                <p class="font-medium text-text">{c.reminderTemplates.eventType[t.eventType as keyof typeof c.reminderTemplates.eventType]}</p>
-                <p class="text-xs text-text-muted">{c.reminderTemplates.scopeValue[t.scopeValue as keyof typeof c.reminderTemplates.scopeValue]}</p>
-              </div>
-              <label class="flex items-center gap-2 text-xs">
-                {c.reminderTemplates.leadDaysLabel}
-                <input type="number" min="0" max="365" value={t.leadDays} class="rt-lead-days w-20 rounded-md border border-border-strong bg-surface px-2 py-1" />
-              </label>
-              <label class="flex items-center gap-2 text-xs">
-                <input type="checkbox" class="rt-active" checked={t.active} /> {c.reminderTemplates.activeLabel}
-              </label>
-              <button type="button" class="rt-save btn btn-secondary">{c.reminderTemplates.save}</button>
-              <span class="rt-saved hidden text-xs text-success">{c.reminderTemplates.saved}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
     </main>
 
     <script define:vars={{ loginHref: localePath(locale, 'login'), errorGeneric: w.common.errorGeneric, confirmModalBody: c.occurrence.confirmModalBody, archiveSeriesConfirm: c.occurrence.archiveSeriesConfirm }}>
@@ -804,36 +758,6 @@ function categoryDotClass(status: Occurrence['effectiveStatus']): string {
         });
       });
 
-      document.getElementById('prefs-form')?.addEventListener('submit', async (event) => {
-        event.preventDefault();
-        const body = {
-          timezone: document.getElementById('p-timezone').value,
-          reminderDaysBefore: Number(document.getElementById('p-days').value || '3'),
-          emailRemindersEnabled: document.getElementById('p-email').checked,
-          weeklySummaryEnabled: document.getElementById('p-weekly').checked,
-          monthlySummaryEnabled: document.getElementById('p-monthly').checked,
-        };
-        await fetch('/api/v1/calendar/preferences', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-        window.location.reload();
-      });
-
-      document.querySelectorAll('.reminder-template-row').forEach((row) => {
-        const id = row.dataset.id;
-        row.querySelector('.rt-save')?.addEventListener('click', async () => {
-          const leadDays = Number(row.querySelector('.rt-lead-days').value || '0');
-          const active = row.querySelector('.rt-active').checked;
-          const res = await fetch(`/api/v1/calendar/reminder-templates/${id}`, {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ leadDays, active }),
-          });
-          if (res.ok) {
-            const savedEl = row.querySelector('.rt-saved');
-            savedEl.hidden = false;
-            setTimeout(() => { savedEl.hidden = true; }, 2000);
-          }
-        });
-      });
     </script>
     <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');</script>
   </body>

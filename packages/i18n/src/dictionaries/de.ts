@@ -13,6 +13,7 @@ export default {
     demo: 'Demo',
     earlyAccess: 'Privater Zugang',
     menuLabel: 'Menü öffnen',
+    userMenuLabel: 'Benutzermenü öffnen',
   },
 
   footerNav: {
@@ -982,6 +983,13 @@ export default {
     },
   },
 
+
+  preferences: {
+    nav: 'Einstellungen',
+    title: 'Einstellungen',
+    intro: 'Richte deine Erinnerungen und die Kontosicherheit ein.',
+    tabs: { reminders: 'Erinnerungen', security: 'Kontosicherheit' },
+  },
 
   goals: {
     nav: 'Ziele',
