@@ -114,6 +114,12 @@ type DetailRow = {
 };
 
 const assetSnapshots: AssetSnapshot[] = [];
+// Variante "estimada": usa estimatedValueCents (introducido a mano en la
+// ficha, ver DECISIONES de esta fase) en vez del valor oficial cuando existe
+// — permite ver el patrimonio con una valoración orientativa de inmuebles
+// sin sustituir el histórico real, que sigue basado solo en valoraciones.
+const estimatedAssetSnapshots: AssetSnapshot[] = [];
+let hasAnyEstimatedValue = false;
 const assetDetails: DetailRow[] = [];
 const assetHistoryItems: HistoricalItem[] = [];
 for (const asset of allAssetRows) {
@@ -155,6 +161,11 @@ for (const asset of allAssetRows) {
           }
         : undefined,
   });
+  if (asset.estimatedValueCents !== null) hasAnyEstimatedValue = true;
+  const estimatedValue = asset.estimatedValueCents ?? value;
+  if (estimatedValue !== null) {
+    estimatedAssetSnapshots.push({ id: asset.id, type: asset.type as AssetSnapshot['type'], ownershipPermille: asset.ownershipPermille, valueCents: estimatedValue });
+  }
   if (value !== null) {
     assetSnapshots.push({ id: asset.id, type: asset.type as AssetSnapshot['type'], ownershipPermille: asset.ownershipPermille, valueCents: value });
   }
@@ -202,6 +213,7 @@ for (const liability of allLiabilityRows) {
 }
 
 const netWorth = computeNetWorth(assetSnapshots, liabilitySnapshots);
+const estimatedNetWorth = hasAnyEstimatedValue ? computeNetWorth(estimatedAssetSnapshots, liabilitySnapshots) : null;
 const debtRatioPct = netWorth.totalAssetsCents > 0 ? Math.round((netWorth.totalLiabilitiesCents / netWorth.totalAssetsCents) * 100) : 0;
 
 const historyDates = collectHistoryDates([...assetHistoryItems, ...liabilityHistoryItems], liabilityAutoDates);
@@ -310,6 +322,11 @@ const liabilitySegmentsWithPct = withPercentage(liabilitySegments);
             <p class="text-3xl font-bold text-[#16a34a]" data-amount data-value={netWorth.netWorthCents}>
               {privacyMode ? w.common.hiddenValue : formatEuro(netWorth.netWorthCents)}
             </p>
+            {estimatedNetWorth !== null && (
+              <p class="mt-1 text-xs text-[#9ca3af]">
+                {w.dashboard.estimatedNetWorthLabel}: <span class="font-medium text-[#374151]">{privacyMode ? w.common.hiddenValue : formatEuro(estimatedNetWorth.netWorthCents)}</span>
+              </p>
+            )}
           </div>
         </div>
         <div class="overflow-hidden rounded-lg border border-[#d5d8dc]">

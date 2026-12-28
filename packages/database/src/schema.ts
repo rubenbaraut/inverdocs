@@ -407,6 +407,16 @@ export const assets = sqliteTable(
     ownershipPermille: integer('ownership_permille').notNull().default(1000),
     icon: text('icon'), // ver ICON_OPTIONS; null = usar ASSET_TYPE_ICONS[type]
     notes: text('notes'),
+    // Valor de compra vs. valor actual: permite mostrar la ganancia/pérdida
+    // del activo. Genérico para cualquier tipo de activo, no solo inmuebles.
+    purchasePriceCents: integer('purchase_price_cents'),
+    purchaseDate: text('purchase_date'), // 'YYYY-MM-DD'
+    // Valor actual estimado, introducido manualmente por el propietario (p.ej.
+    // a partir de comparables de Idealista o precios de registro/notaría para
+    // un inmueble): NO se obtiene de ninguna integración automática — ver
+    // DECISIONES de esta fase, no hay API gratuita/legal de Idealista.
+    estimatedValueCents: integer('estimated_value_cents'),
+    estimatedValueDate: text('estimated_value_date'), // 'YYYY-MM-DD'
     // Ficha de inmueble (solo type='inmueble'; null en el resto de tipos,
     // igual que las condiciones de préstamo de liabilities). El propietario
     // pidió estos datos explícitamente: dirección, características físicas
@@ -421,6 +431,12 @@ export const assets = sqliteTable(
     propertyNotaryCostCents: integer('property_notary_cost_cents'), // notaría en la compra
     propertyRegistryCostCents: integer('property_registry_cost_cents'), // registro de la propiedad en la compra
     propertyCommunityFeeCents: integer('property_community_fee_cents'), // comunidad de propietarios, mensual
+    // Costes de adquisición adicionales, para calcular la rentabilidad
+    // (inversión total) igual que la calculadora de Invertools.
+    propertyPurchaseTaxCents: integer('property_purchase_tax_cents'), // ITP/IVA de la compra
+    propertyAgencyFeeCents: integer('property_agency_fee_cents'), // comisión inmobiliaria/PSI
+    propertyMortgageFeesCents: integer('property_mortgage_fees_cents'), // gastos de hipoteca/broker
+    propertyFurnitureCents: integer('property_furniture_cents'), // mobiliario
     archivedAt: integer('archived_at', { mode: 'timestamp_ms' }),
     createdAt: integer('created_at', { mode: 'timestamp_ms' })
       .notNull()

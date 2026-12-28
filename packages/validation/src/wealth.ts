@@ -23,6 +23,10 @@ const propertyDetailsShape = {
   propertyNotaryCostCents: CENTS.optional(),
   propertyRegistryCostCents: CENTS.optional(),
   propertyCommunityFeeCents: CENTS.optional(),
+  propertyPurchaseTaxCents: CENTS.optional(),
+  propertyAgencyFeeCents: CENTS.optional(),
+  propertyMortgageFeesCents: CENTS.optional(),
+  propertyFurnitureCents: CENTS.optional(),
 };
 
 // En la edición, el modal reenvía siempre el valor actual de cada campo:
@@ -39,6 +43,10 @@ const propertyDetailsUpdateShape = {
   propertyNotaryCostCents: CENTS.nullable().optional(),
   propertyRegistryCostCents: CENTS.nullable().optional(),
   propertyCommunityFeeCents: CENTS.nullable().optional(),
+  propertyPurchaseTaxCents: CENTS.nullable().optional(),
+  propertyAgencyFeeCents: CENTS.nullable().optional(),
+  propertyMortgageFeesCents: CENTS.nullable().optional(),
+  propertyFurnitureCents: CENTS.nullable().optional(),
 };
 
 export const createAssetSchema = z.object({
@@ -49,6 +57,8 @@ export const createAssetSchema = z.object({
   notes: z.string().trim().max(2000).optional(),
   initialValueCents: CENTS,
   asOfDate: DATE,
+  purchasePriceCents: CENTS.optional(),
+  purchaseDate: DATE.optional(),
   ...propertyDetailsShape,
 });
 export type CreateAssetInput = z.infer<typeof createAssetSchema>;
@@ -58,6 +68,10 @@ export const updateAssetSchema = z.object({
   ownershipPermille: OWNERSHIP_PERMILLE.optional(),
   icon: ICON.nullable().optional(),
   notes: z.string().trim().max(2000).optional(),
+  purchasePriceCents: CENTS.nullable().optional(),
+  purchaseDate: DATE.nullable().optional(),
+  estimatedValueCents: CENTS.nullable().optional(),
+  estimatedValueDate: DATE.nullable().optional(),
   ...propertyDetailsUpdateShape,
 });
 export type UpdateAssetInput = z.infer<typeof updateAssetSchema>;

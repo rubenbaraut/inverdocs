@@ -332,6 +332,7 @@ export interface Dictionary {
     dashboard: {
       title: string;
       netWorthLabel: string;
+      estimatedNetWorthLabel: string;
       totalAssetsLabel: string;
       totalLiabilitiesLabel: string;
       debtRatioLabel: string;
@@ -385,6 +386,9 @@ export interface Dictionary {
       valueDateLabel: string;
       iconLabel: string; // modal de editar, compartido con pasivos
       iconDefaultOption: string; // opción "usar el icono del tipo" en el selector
+      purchasePriceLabel: string;
+      purchaseDateLabel: string;
+      gainLabel: string;
       property: {
         sectionTitle: string;
         addressLabel: string;
@@ -400,6 +404,28 @@ export interface Dictionary {
         registryCostLabel: string;
         communityFeeLabel: string;
         mapLinkLabel: string;
+        purchaseTaxLabel: string;
+        agencyFeeLabel: string;
+        mortgageFeesLabel: string;
+        furnitureLabel: string;
+        estimatedValueLabel: string;
+        estimatedValueDateLabel: string;
+        estimatedValueNote: string;
+      };
+      profitability: {
+        sectionTitle: string;
+        totalInvestmentLabel: string;
+        financedCapitalLabel: string;
+        equityLabel: string;
+        annualIncomeLabel: string;
+        annualExpensesLabel: string;
+        annualInterestLabel: string;
+        annualCashflowLabel: string;
+        grossYieldLabel: string;
+        netYieldBeforeFinancingLabel: string;
+        netYieldAfterFinancingLabel: string;
+        roceLabel: string;
+        noDataNote: string;
       };
     };
     liabilities: {
