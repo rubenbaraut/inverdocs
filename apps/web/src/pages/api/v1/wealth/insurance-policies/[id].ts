@@ -4,6 +4,7 @@ import { and, eq } from 'drizzle-orm';
 import { createDb, insurancePolicies } from '@inverdocs/database';
 import { updateInsurancePolicySchema } from '@inverdocs/validation';
 import { requireSession, isSession, jsonResponse } from '../../../../../lib/api';
+import { archiveInsuranceCalendarEntries } from '../../../../../lib/calendar';
 
 export const prerender = false;
 
@@ -54,5 +55,6 @@ export const DELETE: APIRoute = async ({ request, params }) => {
   if (result.length === 0) {
     return jsonResponse({ ok: false, error: 'not_found' }, 404);
   }
+  await archiveInsuranceCalendarEntries(db, session.userId, id);
   return jsonResponse({ ok: true }, 200);
 };

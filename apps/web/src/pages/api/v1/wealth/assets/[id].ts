@@ -4,6 +4,7 @@ import { and, eq } from 'drizzle-orm';
 import { createDb, assets } from '@inverdocs/database';
 import { updateAssetSchema } from '@inverdocs/validation';
 import { requireSession, isSession, jsonResponse } from '../../../../../lib/api';
+import { syncRentalCalendarEntries } from '../../../../../lib/calendar';
 
 export const prerender = false;
 
@@ -30,11 +31,28 @@ export const PATCH: APIRoute = async ({ request, params }) => {
     .update(assets)
     .set({ ...parsed.data, updatedAt: new Date() })
     .where(and(eq(assets.id, id), eq(assets.userId, session.userId)))
-    .returning({ id: assets.id });
+    .returning();
 
   if (result.length === 0) {
     return jsonResponse({ ok: false, error: 'not_found' }, 404);
   }
+
+  // Alquiler: al guardar un inmueble como alquilado, el propietario pidió que
+  // las entradas de calendario (cobro mensual + renovación del contrato) se
+  // creen directamente, no como sugerencia aparte a confirmar.
+  const updated = result[0];
+  if (updated.type === 'inmueble') {
+    await syncRentalCalendarEntries(db, session.userId, {
+      id: updated.id,
+      name: updated.name,
+      propertyIsRented: updated.propertyIsRented,
+      propertyRentAmountCents: updated.propertyRentAmountCents,
+      propertyRentCollectionDay: updated.propertyRentCollectionDay,
+      propertyRentalContractDate: updated.propertyRentalContractDate,
+      propertyRentalRenewalMonths: updated.propertyRentalRenewalMonths,
+    });
+  }
+
   return jsonResponse({ ok: true }, 200);
 };
 

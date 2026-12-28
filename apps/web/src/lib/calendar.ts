@@ -1,4 +1,4 @@
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray, isNull } from 'drizzle-orm';
 import { createDb, calendarOccurrences, calendarSeries, type CalendarFrequency, type CalendarSource } from '@inverdocs/database';
 import { generateOccurrenceDates, planRegeneration, parseISODate, toISODate, addMonthsFromAnchor, compareYMD, daysInMonth, type ExistingOccurrence, type RecurrenceRule } from '@inverdocs/calendar';
 
@@ -155,4 +155,150 @@ export async function regenerateSeriesOccurrences(
       amountCents: defaultAmountCents,
     })),
   );
+}
+
+/** Archiva (nunca borra) cualquier serie activa con esa templateKey, p.ej. al desactivar un alquiler o archivar una póliza. */
+async function archiveSeriesByTemplateKey(db: Db, userId: string, templateKey: string): Promise<void> {
+  await db
+    .update(calendarSeries)
+    .set({ archivedAt: new Date() })
+    .where(and(eq(calendarSeries.userId, userId), eq(calendarSeries.templateKey, templateKey), isNull(calendarSeries.archivedAt)));
+}
+
+async function createSeriesIfMissing(
+  db: Db,
+  userId: string,
+  series: Parameters<typeof createSeriesWithOccurrences>[2],
+): Promise<void> {
+  const existing = await db
+    .select({ id: calendarSeries.id })
+    .from(calendarSeries)
+    .where(and(eq(calendarSeries.userId, userId), eq(calendarSeries.templateKey, series.templateKey!), isNull(calendarSeries.archivedAt)))
+    .limit(1);
+  if (existing.length > 0) return; // ya existe (idempotente): no se duplica ni se actualiza aquí, ver docs/known-issues.md
+  await createSeriesWithOccurrences(db, userId, series);
+}
+
+/**
+ * Al guardar un inmueble como alquilado (con los datos suficientes), crea
+ * directamente las entradas de calendario del cobro mensual y de la
+ * renovación del contrato — a diferencia de la hipoteca, el propietario pidió
+ * que esto se cree solo, sin tener que confirmarlo aparte en Calendario. Si
+ * se desactiva el alquiler, se archivan (nunca se borran).
+ */
+export async function syncRentalCalendarEntries(
+  db: Db,
+  userId: string,
+  asset: {
+    id: string;
+    name: string;
+    propertyIsRented: boolean;
+    propertyRentAmountCents: number | null;
+    propertyRentCollectionDay: number | null;
+    propertyRentalContractDate: string | null;
+    propertyRentalRenewalMonths: number | null;
+  },
+): Promise<void> {
+  const rentKey = `alquiler_cobro_${asset.id}`;
+  const renewalKey = `alquiler_contrato_${asset.id}`;
+  const today = todayISO();
+
+  if (asset.propertyIsRented && asset.propertyRentAmountCents != null && asset.propertyRentCollectionDay != null) {
+    await createSeriesIfMissing(db, userId, {
+      title: `Cobro del alquiler de ${asset.name}`,
+      category: 'alquiler',
+      cashflowKind: 'income',
+      assetId: asset.id,
+      amountCents: asset.propertyRentAmountCents,
+      amountCertain: true,
+      dateCertain: true,
+      startDate: nextMonthlyDayOnOrAfter(today, asset.propertyRentCollectionDay),
+      freq: 'monthly',
+      intervalCount: 1,
+      endMode: 'never',
+      source: 'suggested',
+      templateKey: rentKey,
+    });
+  } else {
+    await archiveSeriesByTemplateKey(db, userId, rentKey);
+  }
+
+  if (asset.propertyIsRented && asset.propertyRentalContractDate && asset.propertyRentalRenewalMonths) {
+    await createSeriesIfMissing(db, userId, {
+      title: `Renovación del contrato de alquiler de ${asset.name}`,
+      category: 'contrato',
+      cashflowKind: 'none',
+      assetId: asset.id,
+      amountCertain: false,
+      dateCertain: true,
+      startDate: nextRecurrenceOnOrAfter(asset.propertyRentalContractDate, asset.propertyRentalRenewalMonths, today),
+      freq: 'monthly',
+      intervalCount: asset.propertyRentalRenewalMonths,
+      endMode: 'never',
+      source: 'suggested',
+      templateKey: renewalKey,
+    });
+  } else {
+    await archiveSeriesByTemplateKey(db, userId, renewalKey);
+  }
+}
+
+/**
+ * Al crear una póliza de seguro, crea directamente las entradas de
+ * calendario del pago de la prima y del vencimiento/renovación — igual que
+ * el alquiler, sin sugerencia aparte que haya que confirmar.
+ */
+export async function createInsuranceCalendarEntries(
+  db: Db,
+  userId: string,
+  policy: {
+    id: string;
+    name: string;
+    assetId: string | null;
+    liabilityId: string | null;
+    premiumCents: number;
+    paymentFrequency: string;
+    renewalDate: string;
+    autoRenews: boolean;
+  },
+): Promise<void> {
+  await createSeriesIfMissing(db, userId, {
+    title: `Pago de la prima de ${policy.name}`,
+    category: 'seguro',
+    cashflowKind: 'expense',
+    assetId: policy.assetId ?? undefined,
+    liabilityId: policy.liabilityId ?? undefined,
+    amountCents: policy.premiumCents,
+    amountCertain: true,
+    dateCertain: true,
+    startDate: policy.renewalDate,
+    freq: policy.paymentFrequency === 'monthly' ? 'monthly' : 'yearly',
+    intervalCount: 1,
+    endMode: policy.autoRenews ? 'never' : 'count',
+    endCount: policy.autoRenews ? undefined : 1,
+    source: 'suggested',
+    templateKey: `seguro_prima_${policy.id}`,
+  });
+
+  await createSeriesIfMissing(db, userId, {
+    title: `Vencimiento de ${policy.name}`,
+    category: 'vencimiento',
+    cashflowKind: 'none',
+    assetId: policy.assetId ?? undefined,
+    liabilityId: policy.liabilityId ?? undefined,
+    amountCertain: false,
+    dateCertain: true,
+    startDate: policy.renewalDate,
+    freq: policy.autoRenews ? 'yearly' : 'none',
+    intervalCount: 1,
+    endMode: 'never',
+    source: 'suggested',
+    templateKey: `seguro_vencimiento_${policy.id}`,
+  });
+}
+
+/** Al archivar una póliza, archiva también sus entradas de calendario asociadas (nunca se borran). */
+export async function archiveInsuranceCalendarEntries(db: Db, userId: string, policyId: string): Promise<void> {
+  await archiveSeriesByTemplateKey(db, userId, `seguro_prima_${policyId}`);
+  await archiveSeriesByTemplateKey(db, userId, `seguro_vencimiento_${policyId}`);
 }

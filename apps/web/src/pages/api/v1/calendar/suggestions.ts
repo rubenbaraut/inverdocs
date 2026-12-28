@@ -1,10 +1,10 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { and, eq, isNull } from 'drizzle-orm';
-import { createDb, assets, liabilities, insurancePolicies, calendarSeries } from '@inverdocs/database';
+import { createDb, assets, liabilities, calendarSeries } from '@inverdocs/database';
 import { acceptCalendarSuggestionSchema } from '@inverdocs/validation';
 import { requireSession, isSession, jsonResponse } from '../../../../lib/api';
-import { createSeriesWithOccurrences, todayISO, nextMonthlyDayOnOrAfter, nextRecurrenceOnOrAfter } from '../../../../lib/calendar';
+import { createSeriesWithOccurrences, todayISO } from '../../../../lib/calendar';
 
 export const prerender = false;
 
@@ -26,11 +26,14 @@ type Suggestion = {
 
 /**
  * Sugerencias automáticas editables (fases/04-calendario.md): por cada
- * hipoteca/préstamo, inmueble alquilado o póliza de seguro sin una serie de
- * calendario ya creada para ese concepto, se propone una entrada. Nunca
- * inventa importes: usa siempre el propio activo/pasivo/póliza como única
- * fuente, y el usuario debe confirmar (crear) o descartar explícitamente —
- * nunca se crea nada en el calendario sin esa confirmación.
+ * hipoteca/préstamo sin una serie de calendario ya enlazada, se propone una
+ * cuota mensual. Nunca inventa importes: usa siempre el propio pasivo como
+ * única fuente, y el usuario debe confirmar (crear) o descartar
+ * explícitamente. El alquiler de un inmueble y las pólizas de seguro NO usan
+ * este mecanismo: sus entradas de calendario se crean directamente al
+ * guardarlos (ver syncRentalCalendarEntries/createInsuranceCalendarEntries
+ * en lib/calendar.ts) porque el propietario pidió que no hiciera falta
+ * confirmarlas aparte.
  */
 export const GET: APIRoute = async ({ request }) => {
   const session = await requireSession(request);
@@ -39,15 +42,9 @@ export const GET: APIRoute = async ({ request }) => {
   const db = createDb(env.DB);
   const today = todayISO();
 
-  const existingSeries = await db
-    .select({ templateKey: calendarSeries.templateKey })
-    .from(calendarSeries)
-    .where(and(eq(calendarSeries.userId, session.userId), isNull(calendarSeries.archivedAt)));
-  const existingKeys = new Set(existingSeries.map((s) => s.templateKey).filter((v): v is string => Boolean(v)));
-
   const suggestions: Suggestion[] = [];
 
-  // Hipotecas/préstamos: cuota mensual (dedup histórico por liabilityId enlazado, no por templateKey).
+  // Hipotecas/préstamos: cuota mensual (dedup por liabilityId enlazado).
   const linked = await db
     .select({ liabilityId: calendarSeries.liabilityId })
     .from(calendarSeries)
@@ -69,98 +66,6 @@ export const GET: APIRoute = async ({ request }) => {
         dateCertain: true,
         startDate: today,
         freq: 'monthly',
-        intervalCount: 1,
-        endMode: 'never',
-      });
-    }
-  }
-
-  // Inmuebles alquilados: cobro mensual del alquiler + renovación del contrato.
-  const rentedProperties = await db
-    .select({
-      id: assets.id,
-      name: assets.name,
-      propertyIsRented: assets.propertyIsRented,
-      propertyRentAmountCents: assets.propertyRentAmountCents,
-      propertyRentCollectionDay: assets.propertyRentCollectionDay,
-      propertyRentalContractDate: assets.propertyRentalContractDate,
-      propertyRentalRenewalMonths: assets.propertyRentalRenewalMonths,
-    })
-    .from(assets)
-    .where(and(eq(assets.userId, session.userId), eq(assets.type, 'inmueble'), eq(assets.propertyIsRented, true), isNull(assets.archivedAt)));
-  for (const p of rentedProperties) {
-    const rentKey = `alquiler_cobro_${p.id}`;
-    if (p.propertyRentAmountCents != null && p.propertyRentCollectionDay != null && !existingKeys.has(rentKey)) {
-      suggestions.push({
-        templateKey: rentKey,
-        assetId: p.id,
-        category: 'alquiler',
-        title: `Cobro del alquiler de ${p.name}`,
-        cashflowKind: 'income',
-        amountCents: p.propertyRentAmountCents,
-        amountCertain: true,
-        dateCertain: true,
-        startDate: nextMonthlyDayOnOrAfter(today, p.propertyRentCollectionDay),
-        freq: 'monthly',
-        intervalCount: 1,
-        endMode: 'never',
-      });
-    }
-    const renewalKey = `alquiler_contrato_${p.id}`;
-    if (p.propertyRentalContractDate && p.propertyRentalRenewalMonths && !existingKeys.has(renewalKey)) {
-      suggestions.push({
-        templateKey: renewalKey,
-        assetId: p.id,
-        category: 'contrato',
-        title: `Renovación del contrato de alquiler de ${p.name}`,
-        cashflowKind: 'none',
-        amountCertain: false,
-        dateCertain: true,
-        startDate: nextRecurrenceOnOrAfter(p.propertyRentalContractDate, p.propertyRentalRenewalMonths, today),
-        freq: 'monthly',
-        intervalCount: p.propertyRentalRenewalMonths,
-        endMode: 'never',
-      });
-    }
-  }
-
-  // Pólizas de seguro: pago de la prima (recurrente) + vencimiento/renovación.
-  const activePolicies = await db
-    .select()
-    .from(insurancePolicies)
-    .where(and(eq(insurancePolicies.userId, session.userId), isNull(insurancePolicies.archivedAt)));
-  for (const policy of activePolicies) {
-    const premiumKey = `seguro_prima_${policy.id}`;
-    if (!existingKeys.has(premiumKey)) {
-      suggestions.push({
-        templateKey: premiumKey,
-        assetId: policy.assetId ?? undefined,
-        liabilityId: policy.liabilityId ?? undefined,
-        category: 'seguro',
-        title: `Pago de la prima de ${policy.name}`,
-        cashflowKind: 'expense',
-        amountCents: policy.premiumCents,
-        amountCertain: true,
-        dateCertain: true,
-        startDate: policy.renewalDate,
-        freq: policy.paymentFrequency === 'monthly' ? 'monthly' : 'yearly',
-        intervalCount: 1,
-        endMode: policy.autoRenews ? 'never' : 'count',
-      });
-    }
-    const renewalKey = `seguro_vencimiento_${policy.id}`;
-    if (!existingKeys.has(renewalKey)) {
-      suggestions.push({
-        templateKey: renewalKey,
-        assetId: policy.assetId ?? undefined,
-        liabilityId: policy.liabilityId ?? undefined,
-        category: 'vencimiento',
-        title: `Vencimiento de ${policy.name}`,
-        cashflowKind: 'none',
-        amountCertain: false,
-        dateCertain: true,
-        startDate: policy.renewalDate,
-        freq: policy.autoRenews ? 'yearly' : 'none',
         intervalCount: 1,
         endMode: 'never',
       });

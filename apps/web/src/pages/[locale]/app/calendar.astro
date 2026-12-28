@@ -1,13 +1,13 @@
 ---
 import '../../../styles/global.css';
-import { createDb, users, assets, liabilities, insurancePolicies, calendarSeries, calendarOccurrences, calendarPreferences, movements, CALENDAR_CATEGORIES } from '@inverdocs/database';
+import { createDb, users, assets, liabilities, calendarSeries, calendarOccurrences, calendarPreferences, movements, CALENDAR_CATEGORIES } from '@inverdocs/database';
 import { and, eq, gte, lte, isNull } from 'drizzle-orm';
 import { env } from 'cloudflare:workers';
 import { localePath, dictionaries, isLocale, type Locale } from '@inverdocs/i18n';
 import { getCurrentSession } from '../../../lib/auth';
 import AppHeader from '../../../components/AppHeader.astro';
 import { effectiveStatus, computeForecastWindows, type ForecastOccurrence, type ForecastMovement, type OccurrenceStatus } from '@inverdocs/calendar';
-import { todayISO, nextMonthlyDayOnOrAfter, nextRecurrenceOnOrAfter } from '../../../lib/calendar';
+import { todayISO } from '../../../lib/calendar';
 
 export const prerender = false;
 
@@ -190,14 +190,14 @@ const liabilityOptions = await db
 
 // Sugerencias automáticas editables (ver /api/v1/calendar/suggestions, misma
 // lógica replicada aquí para no hacer una llamada HTTP interna desde SSR):
-// hipotecas/préstamos sin cuota enlazada, inmuebles alquilados sin cobro/
-// renovación de contrato, pólizas de seguro sin prima/vencimiento.
+// solo hipotecas/préstamos sin cuota enlazada. El alquiler de un inmueble y
+// las pólizas de seguro NO pasan por aquí: sus entradas se crean
+// directamente al guardarlos (ver lib/calendar.ts), sin confirmación aparte.
 const linkedSeries = await db
-  .select({ liabilityId: calendarSeries.liabilityId, templateKey: calendarSeries.templateKey })
+  .select({ liabilityId: calendarSeries.liabilityId })
   .from(calendarSeries)
   .where(and(eq(calendarSeries.userId, session.userId), isNull(calendarSeries.archivedAt)));
 const linkedLiabilityIds = new Set(linkedSeries.map((l) => l.liabilityId).filter((v): v is string => Boolean(v)));
-const existingTemplateKeys = new Set(linkedSeries.map((l) => l.templateKey).filter((v): v is string => Boolean(v)));
 const liabilityTypes = await db
   .select({ id: liabilities.id, name: liabilities.name, type: liabilities.type })
   .from(liabilities)
@@ -234,95 +234,6 @@ const suggestions: Suggestion[] = liabilityTypes
     intervalCount: 1,
     endMode: 'never' as const,
   }));
-
-const rentedProperties = await db
-  .select({
-    id: assets.id,
-    name: assets.name,
-    propertyRentAmountCents: assets.propertyRentAmountCents,
-    propertyRentCollectionDay: assets.propertyRentCollectionDay,
-    propertyRentalContractDate: assets.propertyRentalContractDate,
-    propertyRentalRenewalMonths: assets.propertyRentalRenewalMonths,
-  })
-  .from(assets)
-  .where(and(eq(assets.userId, session.userId), eq(assets.type, 'inmueble'), eq(assets.propertyIsRented, true), isNull(assets.archivedAt)));
-for (const p of rentedProperties) {
-  const rentKey = `alquiler_cobro_${p.id}`;
-  if (p.propertyRentAmountCents != null && p.propertyRentCollectionDay != null && !existingTemplateKeys.has(rentKey)) {
-    suggestions.push({
-      templateKey: rentKey,
-      assetId: p.id,
-      category: 'alquiler',
-      title: `Cobro del alquiler de ${p.name}`,
-      cashflowKind: 'income',
-      amountCents: p.propertyRentAmountCents,
-      amountCertain: true,
-      dateCertain: true,
-      startDate: nextMonthlyDayOnOrAfter(today, p.propertyRentCollectionDay),
-      freq: 'monthly',
-      intervalCount: 1,
-      endMode: 'never',
-    });
-  }
-  const renewalKey = `alquiler_contrato_${p.id}`;
-  if (p.propertyRentalContractDate && p.propertyRentalRenewalMonths && !existingTemplateKeys.has(renewalKey)) {
-    suggestions.push({
-      templateKey: renewalKey,
-      assetId: p.id,
-      category: 'contrato',
-      title: `Renovación del contrato de alquiler de ${p.name}`,
-      cashflowKind: 'none',
-      amountCertain: false,
-      dateCertain: true,
-      startDate: nextRecurrenceOnOrAfter(p.propertyRentalContractDate, p.propertyRentalRenewalMonths, today),
-      freq: 'monthly',
-      intervalCount: p.propertyRentalRenewalMonths,
-      endMode: 'never',
-    });
-  }
-}
-
-const activePolicies = await db
-  .select()
-  .from(insurancePolicies)
-  .where(and(eq(insurancePolicies.userId, session.userId), isNull(insurancePolicies.archivedAt)));
-for (const policy of activePolicies) {
-  const premiumKey = `seguro_prima_${policy.id}`;
-  if (!existingTemplateKeys.has(premiumKey)) {
-    suggestions.push({
-      templateKey: premiumKey,
-      assetId: policy.assetId ?? undefined,
-      liabilityId: policy.liabilityId ?? undefined,
-      category: 'seguro',
-      title: `Pago de la prima de ${policy.name}`,
-      cashflowKind: 'expense',
-      amountCents: policy.premiumCents,
-      amountCertain: true,
-      dateCertain: true,
-      startDate: policy.renewalDate,
-      freq: policy.paymentFrequency === 'monthly' ? 'monthly' : 'yearly',
-      intervalCount: 1,
-      endMode: policy.autoRenews ? 'never' : 'count',
-    });
-  }
-  const renewalKey = `seguro_vencimiento_${policy.id}`;
-  if (!existingTemplateKeys.has(renewalKey)) {
-    suggestions.push({
-      templateKey: renewalKey,
-      assetId: policy.assetId ?? undefined,
-      liabilityId: policy.liabilityId ?? undefined,
-      category: 'vencimiento',
-      title: `Vencimiento de ${policy.name}`,
-      cashflowKind: 'none',
-      amountCertain: false,
-      dateCertain: true,
-      startDate: policy.renewalDate,
-      freq: policy.autoRenews ? 'yearly' : 'none',
-      intervalCount: 1,
-      endMode: 'never',
-    });
-  }
-}
 
 const prefsRows = await db.select().from(calendarPreferences).where(eq(calendarPreferences.userId, session.userId)).limit(1);
 const prefs = prefsRows[0] ?? { timezone: 'Europe/Madrid', reminderDaysBefore: 3, emailRemindersEnabled: true, weeklySummaryEnabled: false, monthlySummaryEnabled: true };

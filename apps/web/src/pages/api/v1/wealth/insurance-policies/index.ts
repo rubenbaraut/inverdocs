@@ -4,6 +4,7 @@ import { and, eq, isNull } from 'drizzle-orm';
 import { createDb, assets, liabilities, insurancePolicies } from '@inverdocs/database';
 import { createInsurancePolicySchema } from '@inverdocs/validation';
 import { requireSession, isSession, jsonResponse } from '../../../../../lib/api';
+import { createInsuranceCalendarEntries } from '../../../../../lib/calendar';
 
 export const prerender = false;
 
@@ -59,6 +60,19 @@ export const POST: APIRoute = async ({ request }) => {
 
   const id = crypto.randomUUID();
   await db.insert(insurancePolicies).values({ id, userId: session.userId, ...parsed.data });
+
+  // El propietario pidió que esto cree directamente las entradas de
+  // calendario (prima + vencimiento), sin sugerencia aparte a confirmar.
+  await createInsuranceCalendarEntries(db, session.userId, {
+    id,
+    name: parsed.data.name,
+    assetId: parsed.data.assetId ?? null,
+    liabilityId: parsed.data.liabilityId ?? null,
+    premiumCents: parsed.data.premiumCents,
+    paymentFrequency: parsed.data.paymentFrequency,
+    renewalDate: parsed.data.renewalDate,
+    autoRenews: parsed.data.autoRenews,
+  });
 
   return jsonResponse({ ok: true, id }, 201);
 };
