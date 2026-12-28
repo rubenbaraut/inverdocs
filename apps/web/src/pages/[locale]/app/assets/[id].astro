@@ -6,21 +6,19 @@ import {
   assets,
   assetValuations,
   documents,
-  movements,
   calendarSeries,
   liabilities,
   liabilityBonifications,
   insurancePolicies,
   ASSET_TYPE_ICONS,
   ICON_OPTIONS,
-  MOVEMENT_TYPES,
   CALENDAR_CATEGORIES,
   DOCUMENT_CATEGORIES,
   INSURANCE_PAYMENT_FREQUENCIES,
   INSURANCE_CATEGORIES,
 } from '@inverdocs/database';
-import { currentValue, summarizeCashflow, computePropertyProfitability, estimateTrailingYearMortgageSplit, effectiveRateBasisPoints, type MovementRow } from '@inverdocs/wealth';
-import { and, eq, isNull, desc, gte, or } from 'drizzle-orm';
+import { currentValue, computePropertyProfitability, estimateTrailingYearMortgageSplit, effectiveRateBasisPoints } from '@inverdocs/wealth';
+import { and, eq, isNull, desc } from 'drizzle-orm';
 import { env } from 'cloudflare:workers';
 import { localePath, dictionaries, isLocale, type Locale } from '@inverdocs/i18n';
 import { getCurrentSession } from '../../../../lib/auth';
@@ -101,13 +99,6 @@ const isMedia = (mimeType: string) => mimeType.startsWith('image/') || mimeType.
 const mediaRows = isInmueble ? allDocRows.filter((d) => isMedia(d.mimeType)) : [];
 const docRows = isInmueble ? allDocRows.filter((d) => !isMedia(d.mimeType)) : allDocRows;
 
-const movementRows = await db
-  .select()
-  .from(movements)
-  .where(and(eq(movements.assetId, id), eq(movements.userId, session.userId)))
-  .orderBy(desc(movements.date))
-  .limit(50);
-
 const seriesRows = await db
   .select()
   .from(calendarSeries)
@@ -143,33 +134,24 @@ const policyRows = await db
   .from(insurancePolicies)
   .where(and(eq(insurancePolicies.assetId, id), eq(insurancePolicies.userId, session.userId), isNull(insurancePolicies.archivedAt)));
 
-// Rentabilidad de inmueble: inversión real a partir de la ficha + ingresos y
-// gastos reales (movimientos de los últimos 12 meses) + hipoteca vinculada
-// (ver linkedAssetId), nunca datos inventados (ver DECISIONES de esta fase).
+// Rentabilidad de inmueble: inversión real a partir de la ficha + ingreso de
+// alquiler teórico (precio de alquiler configurado × 12, escenario "todo va
+// bien", no lo que se haya cobrado de verdad) + gastos estructurados
+// (IBI/comunidad de la ficha + seguros ligados a este activo) + hipoteca
+// vinculada (ver linkedAssetId), nunca datos inventados (ver DECISIONES de
+// esta fase). No usa movimientos: la app no hace control de ingresos/gastos.
 let profitability: ReturnType<typeof computePropertyProfitability> | null = null;
 let mortgageEstimated = false;
 if (isInmueble && asset.purchasePriceCents !== null) {
   const linkedBonifications = linkedLiability ? await db.select().from(liabilityBonifications).where(eq(liabilityBonifications.liabilityId, linkedLiability.id)) : [];
 
-  const yearAgoDate = new Date(`${today}T00:00:00Z`);
-  yearAgoDate.setUTCDate(yearAgoDate.getUTCDate() - 365);
-  const oneYearAgo = yearAgoDate.toISOString().slice(0, 10);
-
-  const trailingWhere = linkedLiability ? or(eq(movements.assetId, id), eq(movements.liabilityId, linkedLiability.id)) : eq(movements.assetId, id);
-  const trailingMovements = await db
-    .select()
-    .from(movements)
-    .where(and(eq(movements.userId, session.userId), gte(movements.date, oneYearAgo), trailingWhere));
-
-  const cashflow = summarizeCashflow(trailingMovements as MovementRow[]);
-  let mortgageInterestCents = cashflow.mortgageInterestCents;
-  let mortgagePrincipalCents = cashflow.mortgagePrincipalCents;
+  let mortgageInterestCents = 0;
+  let mortgagePrincipalCents = 0;
   let capitalFinanciadoCents = 0;
 
   if (linkedLiability) {
     capitalFinanciadoCents = linkedLiability.originalAmountCents ?? 0;
-    const hasRecordedPayments = mortgageInterestCents > 0 || mortgagePrincipalCents > 0;
-    if (!hasRecordedPayments && linkedLiability.trackingMode === 'auto' && linkedLiability.interestRateBasisPoints !== null && linkedLiability.originalAmountCents !== null && linkedLiability.termYears !== null && linkedLiability.startDate !== null) {
+    if (linkedLiability.trackingMode === 'auto' && linkedLiability.interestRateBasisPoints !== null && linkedLiability.originalAmountCents !== null && linkedLiability.termYears !== null && linkedLiability.startDate !== null) {
       const rate = effectiveRateBasisPoints(linkedLiability.interestRateBasisPoints, linkedBonifications);
       const est = estimateTrailingYearMortgageSplit({ originalAmountCents: linkedLiability.originalAmountCents, annualRateBasisPoints: rate, termYears: linkedLiability.termYears, startDate: linkedLiability.startDate }, today);
       mortgageInterestCents = est.interestCents;
@@ -179,12 +161,14 @@ if (isInmueble && asset.purchasePriceCents !== null) {
   }
 
   const fixedAnnualCostsCents = (asset.propertyIbiCents ?? 0) + (asset.propertyCommunityFeeCents ?? 0) * 12;
+  const rentalIncomeCents = asset.propertyIsRented ? (asset.propertyRentAmountCents ?? 0) * 12 : 0;
+  const insuranceExpenseCents = policyRows.reduce((sum, p) => sum + (p.paymentFrequency === 'monthly' ? p.premiumCents * 12 : p.premiumCents), 0);
 
   profitability = computePropertyProfitability({
     acquisition: asset,
     fixedAnnualCostsCents,
-    rentalIncomeCents: cashflow.incomeCents,
-    recordedExpenseCents: cashflow.expenseCents,
+    rentalIncomeCents,
+    recordedExpenseCents: insuranceExpenseCents,
     mortgageInterestCents,
     mortgagePrincipalCents,
     capitalFinanciadoCents,
@@ -461,43 +445,6 @@ const pf = w.assets.profitability;
 
         <div class="flex flex-col gap-4">
           <section class="rounded-xl border border-[#e5e7eb] bg-white p-5 shadow-sm">
-            <h2 class="text-sm font-semibold text-[#374151]">💸 {w.movements.title}</h2>
-            <ul class="mt-3 flex flex-col divide-y divide-[#f1f2f4]">
-              {movementRows.map((m) => (
-                <li class="flex items-center justify-between gap-2 py-2 text-sm">
-                  <div class="min-w-0">
-                    <p class="truncate font-medium text-[#1f2937]">{w.movementTypes[m.type as keyof typeof w.movementTypes] ?? m.type}</p>
-                    <p class="text-xs text-[#9ca3af]">{m.date} {m.category ? `· ${m.category}` : ''}</p>
-                  </div>
-                  <p class="shrink-0 font-semibold text-[#1f2937]">{formatEuro(m.amountCents)}</p>
-                </li>
-              ))}
-            </ul>
-            {movementRows.length === 0 && <p class="mt-2 text-sm text-[#9ca3af]">{w.movements.emptyState}</p>}
-
-            <details class="mt-4 border-t border-[#f1f2f4] pt-3">
-              <summary class="cursor-pointer select-none text-xs font-semibold text-[#374151]">+ {w.movements.addButton}</summary>
-              <div class="mt-3 flex flex-col gap-2">
-                <select id="movement-type" class="rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm">
-                  {MOVEMENT_TYPES.filter((t) => t !== 'transfer').map((t) => (
-                    <option value={t}>{w.movementTypes[t as keyof typeof w.movementTypes]}</option>
-                  ))}
-                </select>
-                <input id="movement-amount" type="number" min="0" step="0.01" placeholder={w.movements.amountLabel} class="rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
-                <div id="movement-mortgage-fields" class="hidden flex-col gap-2">
-                  <input id="movement-principal" type="number" min="0" step="0.01" placeholder={w.movements.principalLabel} class="rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
-                  <input id="movement-interest" type="number" min="0" step="0.01" placeholder={w.movements.interestLabel} class="rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
-                </div>
-                <input id="movement-date" type="date" value={today} max={today} class="rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
-                <input id="movement-category" placeholder={w.movements.categoryLabel} class="rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
-                <input id="movement-note" placeholder={w.movements.noteLabel} class="rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
-                <button type="button" id="movement-save" class="btn btn-secondary self-start">{w.common.save}</button>
-                <p id="movement-error" class="hidden text-xs text-error"></p>
-              </div>
-            </details>
-          </section>
-
-          <section class="rounded-xl border border-[#e5e7eb] bg-white p-5 shadow-sm">
             <h2 class="text-sm font-semibold text-[#374151]">📅 {c.nav}</h2>
             <ul class="mt-3 flex flex-col divide-y divide-[#f1f2f4]">
               {seriesRows.map((s) => (
@@ -700,7 +647,6 @@ const pf = w.assets.profitability;
         errorUnsupportedType: dd.errorUnsupportedType,
         errorTooLarge: dd.errorTooLarge,
         deleteConfirm: dd.deleteConfirm,
-        errorMortgageSplit: w.movements.errorMortgageSplit,
       }}
     >
       document.querySelectorAll('.logout-btn').forEach((btn) => {
@@ -819,57 +765,6 @@ const pf = w.assets.profitability;
 
       document.getElementById('edit-rental-is-rented')?.addEventListener('change', (event) => {
         document.getElementById('edit-rental-fields')?.classList.toggle('hidden', !event.target.checked);
-      });
-
-      const movementTypeSelect = document.getElementById('movement-type');
-      const movementMortgageFields = document.getElementById('movement-mortgage-fields');
-      movementTypeSelect?.addEventListener('change', () => {
-        const isMortgage = movementTypeSelect.value === 'mortgage_payment';
-        movementMortgageFields.classList.toggle('hidden', !isMortgage);
-        movementMortgageFields.classList.toggle('flex', isMortgage);
-      });
-
-      document.getElementById('movement-save')?.addEventListener('click', async () => {
-        const errorEl = document.getElementById('movement-error');
-        errorEl.hidden = true;
-        const type = movementTypeSelect.value;
-        const amountEuros = parseFloat(document.getElementById('movement-amount').value || '0');
-        const amountCents = Math.round(amountEuros * 100);
-        const body = {
-          type,
-          amountCents,
-          date: document.getElementById('movement-date').value,
-          category: document.getElementById('movement-category').value.trim() || undefined,
-          note: document.getElementById('movement-note').value.trim() || undefined,
-          assetId,
-        };
-        if (type === 'mortgage_payment') {
-          const principalEuros = parseFloat(document.getElementById('movement-principal').value || '0');
-          const interestEuros = parseFloat(document.getElementById('movement-interest').value || '0');
-          body.principalCents = Math.round(principalEuros * 100);
-          body.interestCents = Math.round(interestEuros * 100);
-          if (body.principalCents + body.interestCents !== amountCents) {
-            errorEl.textContent = errorMortgageSplit;
-            errorEl.hidden = false;
-            return;
-          }
-        }
-        try {
-          const res = await fetch('/api/v1/wealth/movements', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(body),
-          });
-          const data = await res.json();
-          if (data.ok) window.location.reload();
-          else {
-            errorEl.textContent = errorGeneric;
-            errorEl.hidden = false;
-          }
-        } catch {
-          errorEl.textContent = errorGeneric;
-          errorEl.hidden = false;
-        }
       });
 
       document.getElementById('event-save')?.addEventListener('click', async () => {
