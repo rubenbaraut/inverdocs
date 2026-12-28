@@ -22,7 +22,6 @@ import { env } from 'cloudflare:workers';
 import { localePath, dictionaries, isLocale, type Locale } from '@inverdocs/i18n';
 import { getCurrentSession } from '../../../../lib/auth';
 import AppHeader from '../../../../components/AppHeader.astro';
-import { renderLineChart } from '../../../../lib/linechart';
 import { todayISO } from '../../../../lib/calendar';
 
 export const prerender = false;
@@ -55,22 +54,17 @@ if (!asset) {
 }
 const isInmueble = asset.type === 'inmueble';
 
-const valuationRows = await db
-  .select({ valueCents: assetValuations.valueCents, asOfDate: assetValuations.asOfDate, enteredAt: assetValuations.enteredAt })
-  .from(assetValuations)
-  .where(eq(assetValuations.assetId, id));
-const valueCents = currentValue(valuationRows.map((v) => ({ ...v, enteredAt: v.enteredAt.getTime() })));
-
-// Un punto por fecha (si hay varias valoraciones el mismo día, la última
-// introducida gana — mismo criterio que currentValue en @inverdocs/wealth).
-const chartPointsByDate = new Map<string, { asOfDate: string; valueCents: number; enteredAt: number }>();
-for (const v of valuationRows) {
-  const existing = chartPointsByDate.get(v.asOfDate);
-  if (!existing || v.enteredAt.getTime() >= existing.enteredAt) {
-    chartPointsByDate.set(v.asOfDate, { asOfDate: v.asOfDate, valueCents: v.valueCents, enteredAt: v.enteredAt.getTime() });
-  }
-}
-const chartPoints = [...chartPointsByDate.values()].sort((a, b) => a.asOfDate.localeCompare(b.asOfDate)).map((p) => ({ date: p.asOfDate, valueCents: p.valueCents }));
+// En inmuebles no existe "Valor" (histórico de valoraciones manuales): el
+// valor actual se calcula solo con precio de compra / valor estimado (ver
+// DECISIONES de esta fase); en el resto de tipos sigue el histórico real.
+const valueCents = isInmueble ? (asset.estimatedValueCents ?? asset.purchasePriceCents) : currentValue(
+  (
+    await db
+      .select({ valueCents: assetValuations.valueCents, asOfDate: assetValuations.asOfDate, enteredAt: assetValuations.enteredAt })
+      .from(assetValuations)
+      .where(eq(assetValuations.assetId, id))
+  ).map((v) => ({ ...v, enteredAt: v.enteredAt.getTime() })),
+);
 
 const allDocRows = await db
   .select({ id: documents.id, filename: documents.filename, category: documents.category, sizeBytes: documents.sizeBytes, mimeType: documents.mimeType })
@@ -100,21 +94,6 @@ const icon = asset.icon ?? ASSET_TYPE_ICONS[asset.type as keyof typeof ASSET_TYP
 const formatEuro = (cents: number) => (cents / 100).toLocaleString(locale === 'en' ? 'en-GB' : locale, { style: 'currency', currency: 'EUR' });
 const formatSize = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.round(bytes / 1024)} KB` : `${(bytes / (1024 * 1024)).toFixed(1)} MB`);
 const today = todayISO();
-const chartSvg = renderLineChart(chartPoints, { width: 360, height: 90, color: '#12372A' });
-
-const propertyStats: { icon: string; label: string; value: string }[] = isInmueble
-  ? [
-      { icon: '📐', label: w.assets.property.sizeM2Label, value: asset.propertySizeM2 !== null ? `${asset.propertySizeM2} m²` : '—' },
-      { icon: '🛏️', label: w.assets.property.roomsLabel, value: asset.propertyRooms !== null ? String(asset.propertyRooms) : '—' },
-      { icon: '🛗', label: w.assets.property.elevatorLabel, value: asset.propertyHasElevator === null ? '—' : asset.propertyHasElevator ? w.assets.property.elevatorYes : w.assets.property.elevatorNo },
-      { icon: '📅', label: w.assets.property.yearBuiltLabel, value: asset.propertyYearBuilt !== null ? String(asset.propertyYearBuilt) : '—' },
-      { icon: '🧱', label: w.assets.property.renovationCostLabel, value: asset.propertyRenovationCostCents !== null ? formatEuro(asset.propertyRenovationCostCents) : '—' },
-      { icon: '🧾', label: w.assets.property.ibiLabel, value: asset.propertyIbiCents !== null ? formatEuro(asset.propertyIbiCents) : '—' },
-      { icon: '📝', label: w.assets.property.notaryCostLabel, value: asset.propertyNotaryCostCents !== null ? formatEuro(asset.propertyNotaryCostCents) : '—' },
-      { icon: '🏛️', label: w.assets.property.registryCostLabel, value: asset.propertyRegistryCostCents !== null ? formatEuro(asset.propertyRegistryCostCents) : '—' },
-      { icon: '🏘️', label: w.assets.property.communityFeeLabel, value: asset.propertyCommunityFeeCents !== null ? formatEuro(asset.propertyCommunityFeeCents) : '—' },
-    ]
-  : [];
 
 // Ganancia/pérdida: valor de compra vs. valor actual (o el estimado
 // manualmente, si existe y es más reciente que la última valoración oficial).
@@ -199,67 +178,18 @@ const pf = w.assets.profitability;
     <main class="mx-auto max-w-5xl px-4 py-10 sm:px-6">
       <a href={`/${locale}/app`} class="text-xs font-medium text-[#6b7280] hover:text-[#12372A]">← {h.backToDashboardLink}</a>
 
-      <!-- Hero: resumen tipo dashboard de esta ficha -->
-      <div class="mt-4 flex flex-col gap-6 rounded-2xl border border-[#e5e7eb] bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-        <div class="flex items-center gap-4">
-          <span class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[#f1f2f4] text-3xl" aria-hidden="true">{icon}</span>
-          <div class="min-w-0">
-            <h1 class="truncate text-2xl font-semibold text-[#1f2937]">{asset.name}</h1>
-            <p class="mt-0.5 text-sm text-[#6b7280]">
-              {w.assetTypes[asset.type as keyof typeof w.assetTypes] ?? asset.type} · {(asset.ownershipPermille / 10).toFixed(1)}% {w.assets.ownershipLabel.toLowerCase()}
-            </p>
-            {linkedLiability && (
-              <p class="mt-0.5 text-sm">
-                <a href={`/${locale}/app/liabilities/${linkedLiability.id}`} class="font-medium text-[#12372A] hover:underline">
-                  🔗 {w.assets.linkedLiabilityLabel} {linkedLiability.name}
-                </a>
-              </p>
-            )}
-            {isInmueble && asset.propertyAddress && (
-              <p class="mt-0.5 text-sm text-[#9ca3af]">
-                📍 {asset.propertyAddress}
-                {' · '}
-                <a
-                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(asset.propertyAddress)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="font-medium text-[#12372A] hover:underline"
-                >
-                  {w.assets.property.mapLinkLabel}
-                </a>
-              </p>
-            )}
-          </div>
+      <!-- Cabecera simple: todo lo editable vive en el formulario de abajo, nada aquí se repite sin poderse modificar. -->
+      <div class="mt-4 flex items-center justify-between gap-3">
+        <div class="flex min-w-0 items-center gap-2">
+          <span class="text-2xl leading-none" aria-hidden="true">{icon}</span>
+          <h1 class="truncate text-xl font-semibold text-[#1f2937]">{asset.name}</h1>
         </div>
-        <div class="flex flex-col items-start gap-1 sm:items-end">
-          <span class="text-xs uppercase tracking-wide text-[#9ca3af]">{w.assets.currentValueLabel}</span>
-          <span class="text-3xl font-bold text-[#1f2937]">{valueCents !== null ? formatEuro(valueCents) : '—'}</span>
-          {gainCents !== null && (
-            <span class={`text-sm font-semibold ${gainCents >= 0 ? 'text-[#2e7d32]' : 'text-[#b91c1c]'}`}>
-              {gainCents >= 0 ? '+' : ''}{formatEuro(gainCents)} ({gainPct !== null ? `${gainPct >= 0 ? '+' : ''}${gainPct.toFixed(1)}%` : '—'}) {w.assets.gainLabel.toLowerCase()}
-            </span>
-          )}
-          {chartPoints.length > 1 && <div set:html={chartSvg} />}
-          {isInmueble && asset.estimatedValueCents !== null && (
-            <p class="mt-1 text-xs text-[#9ca3af]">
-              {w.assets.property.estimatedValueLabel}: <span class="font-medium text-[#374151]">{formatEuro(asset.estimatedValueCents)}</span>
-              {asset.estimatedValueDate ? ` (${asset.estimatedValueDate})` : ''}
-            </p>
-          )}
-        </div>
+        {linkedLiability && (
+          <a href={`/${locale}/app/liabilities/${linkedLiability.id}`} class="shrink-0 whitespace-nowrap text-xs font-medium text-[#12372A] hover:underline">
+            🔗 {w.assets.linkedLiabilityLabel} {linkedLiability.name}
+          </a>
+        )}
       </div>
-
-      {isInmueble && (
-        <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
-          {propertyStats.map((s) => (
-            <div class="rounded-xl border border-[#e5e7eb] bg-white p-3">
-              <p class="text-lg leading-none" aria-hidden="true">{s.icon}</p>
-              <p class="mt-1.5 text-[11px] uppercase tracking-wide text-[#9ca3af]">{s.label}</p>
-              <p class="mt-0.5 truncate text-sm font-semibold text-[#1f2937]">{s.value}</p>
-            </div>
-          ))}
-        </div>
-      )}
 
       {isInmueble && (
         <section class="mt-4 rounded-xl border border-[#e5e7eb] bg-white p-5 shadow-sm">
@@ -308,6 +238,7 @@ const pf = w.assets.profitability;
             <div>
               <label class="text-xs font-medium text-[#6b7280]" for="edit-name">{w.assets.nameLabel}</label>
               <input id="edit-name" required value={asset.name} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+              <p class="mt-1 text-xs text-[#9ca3af]">{w.assetTypes[asset.type as keyof typeof w.assetTypes] ?? asset.type}</p>
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div>
@@ -324,16 +255,18 @@ const pf = w.assets.profitability;
                 <input id="edit-ownership" type="number" min="0" max="100" step="0.1" value={(asset.ownershipPermille / 10).toString()} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
               </div>
             </div>
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="text-xs font-medium text-[#6b7280]" for="edit-value">{w.assets.valueLabel}</label>
-                <input id="edit-value" type="number" min="0" step="0.01" value={valueCents !== null ? (valueCents / 100).toString() : ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+            {!isInmueble && (
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="text-xs font-medium text-[#6b7280]" for="edit-value">{w.assets.valueLabel}</label>
+                  <input id="edit-value" type="number" min="0" step="0.01" value={valueCents !== null ? (valueCents / 100).toString() : ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label class="text-xs font-medium text-[#6b7280]" for="edit-date">{w.assets.valueDateLabel}</label>
+                  <input id="edit-date" type="date" value={today} max={today} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                </div>
               </div>
-              <div>
-                <label class="text-xs font-medium text-[#6b7280]" for="edit-date">{w.assets.valueDateLabel}</label>
-                <input id="edit-date" type="date" value={today} max={today} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
-              </div>
-            </div>
+            )}
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="text-xs font-medium text-[#6b7280]" for="edit-purchase-price">{w.assets.purchasePriceLabel}</label>
@@ -344,12 +277,27 @@ const pf = w.assets.profitability;
                 <input id="edit-purchase-date" type="date" max={today} value={asset.purchaseDate ?? ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
               </div>
             </div>
+            {gainCents !== null && (
+              <p class={`-mt-1 text-xs font-semibold ${gainCents >= 0 ? 'text-[#2e7d32]' : 'text-[#b91c1c]'}`}>
+                {w.assets.gainLabel}: {gainCents >= 0 ? '+' : ''}{formatEuro(gainCents)} ({gainPct !== null ? `${gainPct >= 0 ? '+' : ''}${gainPct.toFixed(1)}%` : '—'})
+              </p>
+            )}
 
             {isInmueble && (
               <div class="mt-2 border-t border-[#f1f2f4] pt-3">
                 <p class="text-xs font-semibold text-[#374151]">{w.assets.property.sectionTitle}</p>
                 <div class="mt-2 flex flex-col gap-3">
                   <input id="edit-property-address" placeholder={w.assets.property.addressLabel} value={asset.propertyAddress ?? ''} class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                  {asset.propertyAddress && (
+                    <a
+                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(asset.propertyAddress)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="-mt-2 self-start text-xs font-medium text-[#12372A] hover:underline"
+                    >
+                      📍 {w.assets.property.mapLinkLabel}
+                    </a>
+                  )}
                   <div class="grid grid-cols-2 gap-3">
                     <input id="edit-property-size" type="number" min="0" step="0.1" placeholder={w.assets.property.sizeM2Label} value={asset.propertySizeM2 ?? ''} class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
                     <input id="edit-property-rooms" type="number" min="0" step="1" placeholder={w.assets.property.roomsLabel} value={asset.propertyRooms ?? ''} class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
@@ -590,8 +538,9 @@ const pf = w.assets.profitability;
         const name = document.getElementById('edit-name').value.trim();
         const icon = document.getElementById('edit-icon').value || null;
         const ownershipPct = parseFloat(document.getElementById('edit-ownership').value || '0');
-        const valueEuros = document.getElementById('edit-value').value ? parseFloat(document.getElementById('edit-value').value) : null;
-        const asOfDate = document.getElementById('edit-date').value;
+        const valueInput = document.getElementById('edit-value');
+        const valueEuros = valueInput?.value ? parseFloat(valueInput.value) : null;
+        const asOfDate = document.getElementById('edit-date')?.value;
 
         const euros = (elId) => {
           const v = document.getElementById(elId).value.trim();

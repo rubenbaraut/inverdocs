@@ -1,5 +1,15 @@
 # Progreso
 
+## 2026-12-28 — Inmuebles: sin campo "Valor", todo se calcula con precio de compra / valor estimado; rediseño de la ficha de activo
+
+- **Motivo:** el propietario señaló que el campo "Valor" de la ficha de un inmueble era confuso (no sabía para qué servía, lo confundía con el precio de compra) y pidió que, para inmuebles, todo se calculase solo con precio de compra y valor estimado actual — no con un histórico de valoraciones manuales. Aclarado que esto es un cambio de arquitectura (afecta a cómo se calcula el patrimonio neto, no solo a la UI), se confirmó que es deliberado y limitado a inmuebles (el resto de tipos de activo sigue usando "Valor"/histórico de valoraciones como siempre). Además, pidió quitar la cabecera tipo "hero" de la ficha de activo (iconos, cifras y chart no editables, que duplicaban campos ya editables en el formulario de abajo) y mostrar todo directamente en el formulario con campos más claros.
+- **Qué se cambió:**
+  - **Modelo de datos (sin migración):** para activos de tipo inmueble, el valor "oficial" usado en patrimonio neto/histórico pasa a ser `purchasePriceCents` (constante desde `purchaseDate`) en vez de `currentValue()` sobre `asset_valuations`; el valor "estimado" sigue siendo `estimatedValueCents ?? purchasePriceCents`. Aplicado en `app/index.astro`, `app/history.astro` y `app/assets/[id].astro`. No se borra nada de `asset_valuations` (no destructivo): simplemente se deja de leer/escribir esa tabla para inmuebles.
+  - **Creación de inmuebles:** `createAssetSchema` ya no exige `initialValueCents`/`asOfDate` para inmuebles (exige en su lugar `purchasePriceCents`/`purchaseDate`); el resto de tipos sigue exigiendo el valor inicial como antes. El formulario `assets/new.astro` cambia los campos mostrados según el tipo elegido.
+  - **Ficha de activo (`assets/[id].astro`):** se elimina la cabecera "hero" (icono grande, cifra de valor actual, ganancia, chart, grid de estadísticas del inmueble) por ser de solo lectura y duplicar campos del formulario. En su lugar: cabecera mínima (icono + nombre + enlace a la hipoteca vinculada) y todo editable directamente en el formulario — el campo "Valor"/fecha solo aparece para activos que no son inmueble; la ganancia se muestra en línea bajo precio de compra; el enlace a Google Maps se muestra junto al campo de dirección en vez de en la cabecera.
+  - En el resumen, el campo de valor en línea de la lista de activos queda deshabilitado para inmuebles (ya no tiene sentido editarlo ahí); el valor estimado editable en línea (de la sesión anterior) sigue funcionando igual.
+- **Verificado:** `astro check` (155 archivos, 0 errores), build completo de `@inverdocs/web`, tests de `@inverdocs/validation` (22/22) y `@inverdocs/wealth` (60/60) en Docker.
+
 ## 2026-12-28 — Galería dedicada de fotos y vídeos para inmuebles
 
 - **Motivo:** el propietario pidió que la subida de fotos/vídeos de un inmueble tenga su propio apartado en forma de galería, en vez de aparecer mezclada en la lista genérica de documentos — pero guardando los archivos en el mismo sitio que ya existía (tabla `documents` + R2, categorías `foto`/`video` añadidas en la sesión anterior).

@@ -63,19 +63,29 @@ const today = todayISO();
               ))}
             </select>
           </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="text-xs font-medium text-[#6b7280]" for="create-asset-ownership">{w.assets.ownershipLabel}</label>
-              <input id="create-asset-ownership" type="number" min="0" max="100" step="0.1" value="100" class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
-            </div>
+          <div>
+            <label class="text-xs font-medium text-[#6b7280]" for="create-asset-ownership">{w.assets.ownershipLabel}</label>
+            <input id="create-asset-ownership" type="number" min="0" max="100" step="0.1" value="100" class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+          </div>
+          <div id="create-asset-value-fields" class="grid grid-cols-2 gap-3">
             <div>
               <label class="text-xs font-medium text-[#6b7280]" for="create-asset-value">{w.assets.valueLabel}</label>
-              <input id="create-asset-value" type="number" min="0" step="0.01" required class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+              <input id="create-asset-value" type="number" min="0" step="0.01" class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="text-xs font-medium text-[#6b7280]" for="create-asset-date">{w.assets.valueDateLabel}</label>
+              <input id="create-asset-date" type="date" value={today} max={today} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
             </div>
           </div>
-          <div>
-            <label class="text-xs font-medium text-[#6b7280]" for="create-asset-date">{w.assets.valueDateLabel}</label>
-            <input id="create-asset-date" type="date" value={today} max={today} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+          <div id="create-asset-purchase-fields" class="hidden grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs font-medium text-[#6b7280]" for="create-asset-purchase-price">{w.assets.purchasePriceLabel}</label>
+              <input id="create-asset-purchase-price" type="number" min="0" step="0.01" class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="text-xs font-medium text-[#6b7280]" for="create-asset-purchase-date">{w.assets.purchaseDateLabel}</label>
+              <input id="create-asset-purchase-date" type="date" value={today} max={today} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+            </div>
           </div>
           <div class="mt-2 flex justify-end gap-2">
             <a href={`/${locale}/app`} class="btn btn-secondary">{w.common.cancel}</a>
@@ -103,27 +113,43 @@ const today = todayISO();
         });
       });
 
+      const typeSelect = document.getElementById('create-asset-type');
+      const valueFields = document.getElementById('create-asset-value-fields');
+      const purchaseFields = document.getElementById('create-asset-purchase-fields');
+      const toggleFieldsForType = () => {
+        const isInmueble = typeSelect.value === 'inmueble';
+        valueFields.classList.toggle('hidden', isInmueble);
+        purchaseFields.classList.toggle('hidden', !isInmueble);
+        purchaseFields.classList.toggle('grid', isInmueble);
+      };
+      typeSelect?.addEventListener('change', toggleFieldsForType);
+      toggleFieldsForType();
+
       document.getElementById('create-asset-form')?.addEventListener('submit', async (event) => {
         event.preventDefault();
         const errorEl = document.getElementById('create-asset-error');
         errorEl.hidden = true;
         const name = document.getElementById('create-asset-name').value;
-        const type = document.getElementById('create-asset-type').value;
+        const type = typeSelect.value;
         const ownershipPct = parseFloat(document.getElementById('create-asset-ownership').value || '100');
-        const valueEuros = parseFloat(document.getElementById('create-asset-value').value || '0');
-        const asOfDate = document.getElementById('create-asset-date').value;
+        const isInmueble = type === 'inmueble';
+
+        const body = { name, type, ownershipPermille: Math.round(ownershipPct * 10) };
+        if (isInmueble) {
+          const purchaseEuros = parseFloat(document.getElementById('create-asset-purchase-price').value || '0');
+          body.purchasePriceCents = Math.round(purchaseEuros * 100);
+          body.purchaseDate = document.getElementById('create-asset-purchase-date').value;
+        } else {
+          const valueEuros = parseFloat(document.getElementById('create-asset-value').value || '0');
+          body.initialValueCents = Math.round(valueEuros * 100);
+          body.asOfDate = document.getElementById('create-asset-date').value;
+        }
 
         try {
           const res = await fetch('/api/v1/wealth/assets', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              name,
-              type,
-              ownershipPermille: Math.round(ownershipPct * 10),
-              initialValueCents: Math.round(valueEuros * 100),
-              asOfDate,
-            }),
+            body: JSON.stringify(body),
           });
           const data = await res.json();
           if (data.ok) {

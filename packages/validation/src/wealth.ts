@@ -49,18 +49,33 @@ const propertyDetailsUpdateShape = {
   propertyFurnitureCents: CENTS.nullable().optional(),
 };
 
-export const createAssetSchema = z.object({
-  name: z.string().trim().min(1).max(200),
-  type: z.enum(ASSET_TYPES),
-  ownershipPermille: OWNERSHIP_PERMILLE.default(1000),
-  icon: ICON.optional(),
-  notes: z.string().trim().max(2000).optional(),
-  initialValueCents: CENTS,
-  asOfDate: DATE,
-  purchasePriceCents: CENTS.optional(),
-  purchaseDate: DATE.optional(),
-  ...propertyDetailsShape,
-});
+// Los inmuebles no tienen "Valor" (histórico manual de valoraciones): su
+// valor oficial es siempre el precio de compra, así que no se les exige
+// initialValueCents/asOfDate al crearlos, a cambio de purchasePriceCents y
+// purchaseDate (ver DECISIONES de esta fase). El resto de tipos sigue
+// exigiendo el valor inicial, como siempre.
+export const createAssetSchema = z
+  .object({
+    name: z.string().trim().min(1).max(200),
+    type: z.enum(ASSET_TYPES),
+    ownershipPermille: OWNERSHIP_PERMILLE.default(1000),
+    icon: ICON.optional(),
+    notes: z.string().trim().max(2000).optional(),
+    initialValueCents: CENTS.optional(),
+    asOfDate: DATE.optional(),
+    purchasePriceCents: CENTS.optional(),
+    purchaseDate: DATE.optional(),
+    ...propertyDetailsShape,
+  })
+  .superRefine((data, ctx) => {
+    if (data.type === 'inmueble') {
+      if (data.purchasePriceCents === undefined || data.purchaseDate === undefined) {
+        ctx.addIssue({ code: 'custom', path: ['purchasePriceCents'], message: 'Los inmuebles requieren precio de compra y fecha de compra.' });
+      }
+    } else if (data.initialValueCents === undefined || data.asOfDate === undefined) {
+      ctx.addIssue({ code: 'custom', path: ['initialValueCents'], message: 'Se requiere el valor inicial y su fecha.' });
+    }
+  });
 export type CreateAssetInput = z.infer<typeof createAssetSchema>;
 
 export const updateAssetSchema = z.object({

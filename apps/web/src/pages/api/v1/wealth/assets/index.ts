@@ -46,12 +46,15 @@ export const POST: APIRoute = async ({ request }) => {
   if (!parsed.success) {
     return jsonResponse({ ok: false, error: 'invalid_body' }, 400);
   }
-  const { name, type, ownershipPermille, notes, initialValueCents, asOfDate } = parsed.data;
+  const { name, type, ownershipPermille, notes, initialValueCents, asOfDate, purchasePriceCents, purchaseDate } = parsed.data;
 
   const db = createDb(env.DB);
   const assetId = crypto.randomUUID();
-  await db.insert(assets).values({ id: assetId, userId: session.userId, name, type, ownershipPermille, notes });
-  await db.insert(assetValuations).values({ id: crypto.randomUUID(), assetId, valueCents: initialValueCents, asOfDate, source: 'manual' });
+  await db.insert(assets).values({ id: assetId, userId: session.userId, name, type, ownershipPermille, notes, purchasePriceCents, purchaseDate });
+  // Los inmuebles no tienen "Valor": su valor oficial es purchasePriceCents, no una valoración manual.
+  if (initialValueCents !== undefined && asOfDate !== undefined) {
+    await db.insert(assetValuations).values({ id: crypto.randomUUID(), assetId, valueCents: initialValueCents, asOfDate, source: 'manual' });
+  }
 
   return jsonResponse({ ok: true, id: assetId }, 201);
 };

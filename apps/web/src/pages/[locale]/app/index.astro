@@ -124,11 +124,20 @@ let hasAnyEstimatedValue = false;
 const assetDetails: DetailRow[] = [];
 const assetHistoryItems: HistoricalItem[] = [];
 for (const asset of allAssetRows) {
-  const valuationRows = await db
-    .select({ valueCents: assetValuations.valueCents, asOfDate: assetValuations.asOfDate, enteredAt: assetValuations.enteredAt })
-    .from(assetValuations)
-    .where(eq(assetValuations.assetId, asset.id));
-  const valuations = valuationRows.map((v) => ({ ...v, enteredAt: v.enteredAt.getTime() }));
+  // En inmuebles no hay "Valor" (histórico manual): el valor oficial es el
+  // precio de compra (constante desde la fecha de compra); el resto de
+  // tipos sigue el histórico real de valoraciones.
+  const isAssetInmueble = asset.type === 'inmueble';
+  const valuations = isAssetInmueble
+    ? asset.purchasePriceCents !== null && asset.purchaseDate !== null
+      ? [{ valueCents: asset.purchasePriceCents, asOfDate: asset.purchaseDate, enteredAt: 0 }]
+      : []
+    : (
+        await db
+          .select({ valueCents: assetValuations.valueCents, asOfDate: assetValuations.asOfDate, enteredAt: assetValuations.enteredAt })
+          .from(assetValuations)
+          .where(eq(assetValuations.assetId, asset.id))
+      ).map((v) => ({ ...v, enteredAt: v.enteredAt.getTime() }));
   assetHistoryItems.push({
     id: asset.id,
     type: asset.type as AssetSnapshot['type'],
@@ -137,7 +146,7 @@ for (const asset of allAssetRows) {
     valuations,
   });
   if (asset.archivedAt) continue;
-  const value = currentValue(valuations);
+  const value = isAssetInmueble ? asset.purchasePriceCents : currentValue(valuations);
   assetDetails.push({
     id: asset.id,
     name: asset.name,
@@ -430,7 +439,8 @@ const liabilitySegmentsWithPct = withPercentage(liabilitySegments);
                       data-kind="assets"
                       data-id={row.id}
                       value={privacyMode ? w.common.hiddenValue : row.valueCents !== null ? (row.valueCents / 100).toFixed(2) : ''}
-                      disabled={privacyMode}
+                      disabled={privacyMode || row.type === 'inmueble'}
+                      title={row.type === 'inmueble' ? w.assets.purchasePriceLabel : undefined}
                       aria-label={w.common.edit}
                     />
                     {row.type === 'inmueble' && (
