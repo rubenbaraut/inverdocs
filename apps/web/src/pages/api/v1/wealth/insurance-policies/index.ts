@@ -66,6 +66,7 @@ export const POST: APIRoute = async ({ request }) => {
   await createInsuranceCalendarEntries(db, session.userId, {
     id,
     name: parsed.data.name,
+    category: parsed.data.category ?? null,
     assetId: parsed.data.assetId ?? null,
     liabilityId: parsed.data.liabilityId ?? null,
     premiumCents: parsed.data.premiumCents,

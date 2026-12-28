@@ -403,6 +403,7 @@ export interface Dictionary {
         yearBuiltLabel: string;
         renovationCostLabel: string;
         ibiLabel: string;
+        ibiPaymentDateLabel: string;
         notaryCostLabel: string;
         registryCostLabel: string;
         communityFeeLabel: string;
@@ -450,6 +451,9 @@ export interface Dictionary {
         addButton: string;
         emptyState: string;
         nameLabel: string;
+        categoryLabel: string;
+        categoryNone: string;
+        categories: Record<'hogar' | 'vida' | 'coche' | 'salud' | 'decesos' | 'otro', string>;
         insurerLabel: string;
         policyNumberLabel: string;
         premiumLabel: string;
@@ -613,6 +617,16 @@ export interface Dictionary {
       weeklySummaryLabel: string;
       monthlySummaryLabel: string;
       save: string;
+    };
+    reminderTemplates: {
+      title: string;
+      intro: string;
+      leadDaysLabel: string;
+      activeLabel: string;
+      save: string;
+      saved: string;
+      eventType: Record<'rental_contract_end' | 'rental_price_review' | 'ibi_payment' | 'insurance_renewal', string>;
+      scopeValue: Record<'inmueble' | 'hogar' | 'vida' | 'coche' | 'salud' | 'decesos' | 'otro', string>;
     };
   };
 

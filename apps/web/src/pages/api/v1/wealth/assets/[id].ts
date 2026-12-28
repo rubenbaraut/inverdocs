@@ -4,7 +4,7 @@ import { and, eq } from 'drizzle-orm';
 import { createDb, assets } from '@inverdocs/database';
 import { updateAssetSchema } from '@inverdocs/validation';
 import { requireSession, isSession, jsonResponse } from '../../../../../lib/api';
-import { syncRentalCalendarEntries } from '../../../../../lib/calendar';
+import { syncRentalCalendarEntries, syncPropertyIbiCalendarEntries } from '../../../../../lib/calendar';
 
 export const prerender = false;
 
@@ -50,6 +50,11 @@ export const PATCH: APIRoute = async ({ request, params }) => {
       propertyRentCollectionDay: updated.propertyRentCollectionDay,
       propertyRentalContractDate: updated.propertyRentalContractDate,
       propertyRentalRenewalMonths: updated.propertyRentalRenewalMonths,
+    });
+    await syncPropertyIbiCalendarEntries(db, session.userId, {
+      id: updated.id,
+      name: updated.name,
+      propertyIbiPaymentDate: updated.propertyIbiPaymentDate,
     });
   }
 

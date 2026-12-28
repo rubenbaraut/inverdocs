@@ -1,5 +1,13 @@
 import { and, eq, inArray, isNull } from 'drizzle-orm';
-import { createDb, calendarOccurrences, calendarSeries, type CalendarFrequency, type CalendarSource } from '@inverdocs/database';
+import {
+  createDb,
+  calendarOccurrences,
+  calendarSeries,
+  reminderTemplates,
+  type CalendarFrequency,
+  type CalendarSource,
+  type ReminderTemplateScope,
+} from '@inverdocs/database';
 import { generateOccurrenceDates, planRegeneration, parseISODate, toISODate, addMonthsFromAnchor, compareYMD, daysInMonth, type ExistingOccurrence, type RecurrenceRule } from '@inverdocs/calendar';
 
 /** Horizonte de materialización: hasta 2 años vista, para no generar ocurrencias sin límite para una serie "never". */
@@ -45,6 +53,57 @@ export function todayInTimezone(timezone: string): string {
 type Db = ReturnType<typeof createDb>;
 
 /**
+ * Valores por defecto pedidos por el propietario (2026-12-28): se crean para
+ * cada usuario la primera vez que hacen falta (ensureDefaultReminderTemplates),
+ * nunca al vuelo en el schema, para que cada usuario pueda editar o desactivar
+ * los suyos sin afectar a los demás.
+ */
+const DEFAULT_REMINDER_TEMPLATES: {
+  scope: ReminderTemplateScope;
+  scopeValue: string;
+  eventType: string;
+  label: string;
+  leadDays: number;
+}[] = [
+  { scope: 'asset_type', scopeValue: 'inmueble', eventType: 'rental_contract_end', label: 'Fin del contrato de alquiler', leadDays: 60 },
+  { scope: 'asset_type', scopeValue: 'inmueble', eventType: 'rental_price_review', label: 'Revisar el precio del alquiler', leadDays: 60 },
+  { scope: 'asset_type', scopeValue: 'inmueble', eventType: 'ibi_payment', label: 'Pago del IBI', leadDays: 7 },
+  { scope: 'insurance_category', scopeValue: 'hogar', eventType: 'insurance_renewal', label: 'Renovación del seguro de hogar', leadDays: 45 },
+  { scope: 'insurance_category', scopeValue: 'vida', eventType: 'insurance_renewal', label: 'Renovación del seguro de vida', leadDays: 45 },
+];
+
+/** Crea las plantillas por defecto que aún le falten al usuario (idempotente, nunca sobrescribe las que ya editó). */
+export async function ensureDefaultReminderTemplates(db: Db, userId: string): Promise<void> {
+  const existing = await db.select({ scope: reminderTemplates.scope, scopeValue: reminderTemplates.scopeValue, eventType: reminderTemplates.eventType }).from(reminderTemplates).where(eq(reminderTemplates.userId, userId));
+  const existingKeys = new Set(existing.map((r) => `${r.scope}:${r.scopeValue}:${r.eventType}`));
+  const missing = DEFAULT_REMINDER_TEMPLATES.filter((t) => !existingKeys.has(`${t.scope}:${t.scopeValue}:${t.eventType}`));
+  if (missing.length === 0) return;
+  await db.insert(reminderTemplates).values(
+    missing.map((t) => ({
+      id: crypto.randomUUID(),
+      userId,
+      scope: t.scope,
+      scopeValue: t.scopeValue,
+      eventType: t.eventType,
+      label: t.label,
+      leadDays: t.leadDays,
+    })),
+  );
+}
+
+/** Busca la plantilla de aviso activa del usuario para este evento, si existe. */
+async function findReminderLeadDays(db: Db, userId: string, scope: ReminderTemplateScope, scopeValue: string, eventType: string): Promise<number | null> {
+  const rows = await db
+    .select({ leadDays: reminderTemplates.leadDays, active: reminderTemplates.active })
+    .from(reminderTemplates)
+    .where(and(eq(reminderTemplates.userId, userId), eq(reminderTemplates.scope, scope), eq(reminderTemplates.scopeValue, scopeValue), eq(reminderTemplates.eventType, eventType)))
+    .limit(1);
+  const row = rows[0];
+  if (!row || !row.active) return null;
+  return row.leadDays;
+}
+
+/**
  * D1 limita a 100 variables ligadas por sentencia: una serie "never"
  * generando 2 años de ocurrencias diarias/semanales fácilmente supera eso en
  * un único INSERT ... VALUES. Se trocea en lotes seguros en vez de insertar
@@ -83,6 +142,7 @@ export async function createSeriesWithOccurrences(
     notes?: string;
     source?: CalendarSource;
     templateKey?: string;
+    reminderLeadDays?: number | null;
   },
 ): Promise<string> {
   const seriesId = crypto.randomUUID();
@@ -199,8 +259,10 @@ export async function syncRentalCalendarEntries(
     propertyRentalRenewalMonths: number | null;
   },
 ): Promise<void> {
+  await ensureDefaultReminderTemplates(db, userId);
   const rentKey = `alquiler_cobro_${asset.id}`;
   const renewalKey = `alquiler_contrato_${asset.id}`;
+  const priceReviewKey = `alquiler_revision_precio_${asset.id}`;
   const today = todayISO();
 
   if (asset.propertyIsRented && asset.propertyRentAmountCents != null && asset.propertyRentCollectionDay != null) {
@@ -224,6 +286,8 @@ export async function syncRentalCalendarEntries(
   }
 
   if (asset.propertyIsRented && asset.propertyRentalContractDate && asset.propertyRentalRenewalMonths) {
+    const renewalStart = nextRecurrenceOnOrAfter(asset.propertyRentalContractDate, asset.propertyRentalRenewalMonths, today);
+    const contractLeadDays = await findReminderLeadDays(db, userId, 'asset_type', 'inmueble', 'rental_contract_end');
     await createSeriesIfMissing(db, userId, {
       title: `Renovación del contrato de alquiler de ${asset.name}`,
       category: 'contrato',
@@ -231,15 +295,68 @@ export async function syncRentalCalendarEntries(
       assetId: asset.id,
       amountCertain: false,
       dateCertain: true,
-      startDate: nextRecurrenceOnOrAfter(asset.propertyRentalContractDate, asset.propertyRentalRenewalMonths, today),
+      startDate: renewalStart,
       freq: 'monthly',
       intervalCount: asset.propertyRentalRenewalMonths,
       endMode: 'never',
       source: 'suggested',
       templateKey: renewalKey,
+      reminderLeadDays: contractLeadDays,
+    });
+
+    const priceReviewLeadDays = await findReminderLeadDays(db, userId, 'asset_type', 'inmueble', 'rental_price_review');
+    await createSeriesIfMissing(db, userId, {
+      title: `Revisar el precio del alquiler de ${asset.name}`,
+      category: 'preaviso',
+      cashflowKind: 'none',
+      assetId: asset.id,
+      amountCertain: false,
+      dateCertain: true,
+      startDate: renewalStart,
+      freq: 'monthly',
+      intervalCount: asset.propertyRentalRenewalMonths,
+      endMode: 'never',
+      source: 'suggested',
+      templateKey: priceReviewKey,
+      reminderLeadDays: priceReviewLeadDays,
     });
   } else {
     await archiveSeriesByTemplateKey(db, userId, renewalKey);
+    await archiveSeriesByTemplateKey(db, userId, priceReviewKey);
+  }
+}
+
+/**
+ * Al guardar la fecha de pago del IBI de un inmueble, crea directamente la
+ * serie anual correspondiente (independiente de si está alquilado). Si se
+ * borra la fecha, se archiva.
+ */
+export async function syncPropertyIbiCalendarEntries(
+  db: Db,
+  userId: string,
+  asset: { id: string; name: string; propertyIbiPaymentDate: string | null },
+): Promise<void> {
+  await ensureDefaultReminderTemplates(db, userId);
+  const ibiKey = `ibi_pago_${asset.id}`;
+  if (asset.propertyIbiPaymentDate) {
+    const leadDays = await findReminderLeadDays(db, userId, 'asset_type', 'inmueble', 'ibi_payment');
+    await createSeriesIfMissing(db, userId, {
+      title: `Pago del IBI de ${asset.name}`,
+      category: 'ibi',
+      cashflowKind: 'expense',
+      assetId: asset.id,
+      amountCertain: false,
+      dateCertain: true,
+      startDate: nextRecurrenceOnOrAfter(asset.propertyIbiPaymentDate, 12, todayISO()),
+      freq: 'monthly',
+      intervalCount: 12,
+      endMode: 'never',
+      source: 'suggested',
+      templateKey: ibiKey,
+      reminderLeadDays: leadDays,
+    });
+  } else {
+    await archiveSeriesByTemplateKey(db, userId, ibiKey);
   }
 }
 
@@ -254,6 +371,7 @@ export async function createInsuranceCalendarEntries(
   policy: {
     id: string;
     name: string;
+    category: string | null;
     assetId: string | null;
     liabilityId: string | null;
     premiumCents: number;
@@ -262,6 +380,9 @@ export async function createInsuranceCalendarEntries(
     autoRenews: boolean;
   },
 ): Promise<void> {
+  await ensureDefaultReminderTemplates(db, userId);
+  const renewalLeadDays = policy.category ? await findReminderLeadDays(db, userId, 'insurance_category', policy.category, 'insurance_renewal') : null;
+
   await createSeriesIfMissing(db, userId, {
     title: `Pago de la prima de ${policy.name}`,
     category: 'seguro',
@@ -294,6 +415,7 @@ export async function createInsuranceCalendarEntries(
     endMode: 'never',
     source: 'suggested',
     templateKey: `seguro_vencimiento_${policy.id}`,
+    reminderLeadDays: renewalLeadDays,
   });
 }
 

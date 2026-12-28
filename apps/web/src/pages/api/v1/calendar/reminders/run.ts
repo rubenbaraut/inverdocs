@@ -82,14 +82,16 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   if (prefs.emailRemindersEnabled) {
-    // 60 días cubre el máximo de anticipación configurable (ver validación de calendarPreferencesSchema).
-    const horizon = addDaysISO(today, 60);
+    // 365 días cubre de sobra tanto el máximo global (calendarPreferencesSchema, 60)
+    // como el de una plantilla de aviso por serie (updateReminderTemplateSchema, 365).
+    const horizon = addDaysISO(today, 365);
     const candidates = await db
       .select({
         id: calendarOccurrences.id,
         date: calendarOccurrences.date,
         status: calendarOccurrences.status,
         title: calendarSeries.title,
+        reminderLeadDays: calendarSeries.reminderLeadDays,
       })
       .from(calendarOccurrences)
       .innerJoin(calendarSeries, eq(calendarOccurrences.seriesId, calendarSeries.id))
@@ -98,7 +100,8 @@ export const POST: APIRoute = async ({ request }) => {
     for (const occ of candidates) {
       const status = effectiveStatus(occ.status as OccurrenceStatus, occ.date, today);
       if (status === 'completado' || status === 'cancelado') continue;
-      if (!isOccurrenceReminderDue(occ.date, today, prefs.reminderDaysBefore)) continue;
+      const leadDays = occ.reminderLeadDays ?? prefs.reminderDaysBefore;
+      if (!isOccurrenceReminderDue(occ.date, today, leadDays)) continue;
       await attemptSend('occurrence', occ.id, occ.date, [{ title: occ.title, date: occ.date }]);
     }
   }

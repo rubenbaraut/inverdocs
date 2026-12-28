@@ -103,6 +103,15 @@ export const acceptCalendarSuggestionSchema = z.object({
 });
 export type AcceptCalendarSuggestionInput = z.infer<typeof acceptCalendarSuggestionSchema>;
 
+/** Ajuste del usuario a una plantilla de aviso (ver reminderTemplates): solo days/active, el resto es fijo por evento. */
+export const updateReminderTemplateSchema = z
+  .object({
+    leadDays: z.number().int().min(0).max(365).optional(),
+    active: z.boolean().optional(),
+  })
+  .refine((data) => Object.keys(data).length > 0, { message: 'nada que actualizar' });
+export type UpdateReminderTemplateInput = z.infer<typeof updateReminderTemplateSchema>;
+
 export const calendarPreferencesSchema = z.object({
   timezone: z.string().trim().min(1).max(100).optional(),
   reminderDaysBefore: z.number().int().min(0).max(60).optional(),

@@ -8,6 +8,7 @@ import {
   ICON_OPTIONS,
   PROPERTY_RENTAL_TYPES,
   INSURANCE_PAYMENT_FREQUENCIES,
+  INSURANCE_CATEGORIES,
 } from '@inverdocs/database';
 
 const DATE = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Fecha inválida (se espera YYYY-MM-DD)');
@@ -62,6 +63,7 @@ const propertyDetailsUpdateShape = {
   propertyRentCollectionDay: z.number().int().min(1).max(28).nullable().optional(),
   propertyRentalContractDate: DATE.nullable().optional(),
   propertyRentalRenewalMonths: z.number().int().min(1).max(120).nullable().optional(),
+  propertyIbiPaymentDate: DATE.nullable().optional(),
 };
 
 // Los inmuebles no tienen "Valor" (histórico manual de valoraciones): su
@@ -228,6 +230,7 @@ export const createInsurancePolicySchema = z
     assetId: z.string().trim().min(1).max(100).optional(),
     liabilityId: z.string().trim().min(1).max(100).optional(),
     name: z.string().trim().min(1).max(200),
+    category: z.enum(INSURANCE_CATEGORIES).optional(),
     insurer: z.string().trim().max(200).optional(),
     policyNumber: z.string().trim().max(100).optional(),
     premiumCents: CENTS,
@@ -246,6 +249,7 @@ export type CreateInsurancePolicyInput = z.infer<typeof createInsurancePolicySch
 
 export const updateInsurancePolicySchema = z.object({
   name: z.string().trim().min(1).max(200).optional(),
+  category: z.enum(INSURANCE_CATEGORIES).nullable().optional(),
   insurer: z.string().trim().max(200).nullable().optional(),
   policyNumber: z.string().trim().max(100).nullable().optional(),
   premiumCents: CENTS.optional(),

@@ -451,6 +451,10 @@ export const assets = sqliteTable(
     propertyRentCollectionDay: integer('property_rent_collection_day'), // día del mes en que se suele cobrar (1-28)
     propertyRentalContractDate: text('property_rental_contract_date'), // 'YYYY-MM-DD', firma del contrato
     propertyRentalRenewalMonths: integer('property_rental_renewal_months'), // cada cuántos meses se renueva (12 = anual)
+    // Próxima fecha en que toca pagar el IBI (independiente de si está
+    // alquilado): ancla de una serie anual de calendario, con aviso previo
+    // configurable vía reminder_templates (evento 'ibi_payment').
+    propertyIbiPaymentDate: text('property_ibi_payment_date'), // 'YYYY-MM-DD'
     archivedAt: integer('archived_at', { mode: 'timestamp_ms' }),
     createdAt: integer('created_at', { mode: 'timestamp_ms' })
       .notNull()
@@ -565,12 +569,17 @@ export const liabilityBonifications = sqliteTable(
 
 // Pólizas de seguro: sección propia dentro de la ficha de un activo (o de un
 // pasivo, p.ej. seguro de vida exigido por la hipoteca), varias por activo,
-// por eso es tabla propia (igual que liabilityBonifications). Alimenta el
-// calendario con sugerencias editables (pago de la prima + vencimiento/
-// renovación) — nunca crea las entradas directamente, el usuario confirma
-// cada una, igual que ya pasa con la cuota de una hipoteca.
+// por eso es tabla propia (igual que liabilityBonifications). Alimenta
+// directamente el calendario (pago de la prima + vencimiento/renovación) al
+// crearla, sin sugerencia aparte que haya que confirmar — ver
+// apps/web/src/lib/calendar.ts createInsuranceCalendarEntries.
 export const INSURANCE_PAYMENT_FREQUENCIES = ['monthly', 'yearly'] as const;
 export type InsurancePaymentFrequency = (typeof INSURANCE_PAYMENT_FREQUENCIES)[number];
+
+// Categoría de la póliza: determina qué plantilla de aviso de renovación
+// (reminder_templates, scope='insurance_category') se le aplica por defecto.
+export const INSURANCE_CATEGORIES = ['hogar', 'vida', 'coche', 'salud', 'decesos', 'otro'] as const;
+export type InsuranceCategory = (typeof INSURANCE_CATEGORIES)[number];
 
 export const insurancePolicies = sqliteTable(
   'insurance_policies',
@@ -582,6 +591,7 @@ export const insurancePolicies = sqliteTable(
     assetId: text('asset_id').references(() => assets.id, { onDelete: 'cascade' }),
     liabilityId: text('liability_id').references(() => liabilities.id, { onDelete: 'cascade' }),
     name: text('name').notNull(), // ej. "Seguro de hogar", "Seguro de vida"
+    category: text('category'), // ver INSURANCE_CATEGORIES; null = sin plantilla de aviso automática
     insurer: text('insurer'), // compañía aseguradora
     policyNumber: text('policy_number'),
     premiumCents: integer('premium_cents').notNull(),
@@ -747,6 +757,12 @@ export const calendarSeries = sqliteTable(
     endUntil: text('end_until'), // 'YYYY-MM-DD'
     source: text('source').notNull().default('manual'), // ver CALENDAR_SOURCES
     templateKey: text('template_key'), // referencia a la sugerencia que la originó, si aplica
+    // Anticipación del aviso (email) específica de esta serie, en días;
+    // null = usar el valor global de calendarPreferences.reminderDaysBefore.
+    // Se rellena al crear la serie a partir de reminderTemplates (ver
+    // apps/web/src/lib/calendar.ts), y el propio usuario puede ajustarla allí
+    // después sin afectar al resto de series.
+    reminderLeadDays: integer('reminder_lead_days'),
     notes: text('notes'),
     archivedAt: integer('archived_at', { mode: 'timestamp_ms' }), // cancelar la serie completa: nunca se borra, conserva ocurrencias
     createdAt: integer('created_at', { mode: 'timestamp_ms' })
@@ -807,6 +823,48 @@ export const calendarOccurrences = sqliteTable(
     // Unicidad transaccional: una ocurrencia solo puede conciliarse con un
     // movimiento real una vez (evita duplicar al confirmar dos veces).
     uniqueIndex('calendar_occurrences_movement_id_unique').on(table.movementId),
+  ],
+);
+
+// Plantillas de aviso (propietario, 2026-12-28): en vez de una única
+// anticipación global, el usuario define cuántos días antes avisar para un
+// tipo de evento, por tipo de activo ('asset_type', p.ej. 'inmueble') o por
+// categoría de póliza de seguro ('insurance_category', p.ej. 'hogar'). Al
+// crear la serie de calendario correspondiente (ver
+// apps/web/src/lib/calendar.ts) se busca la plantilla activa que encaje y se
+// copia su leadDays a calendarSeries.reminderLeadDays. Cada usuario tiene sus
+// propias filas (creadas perezosamente con los valores por defecto del
+// propietario la primera vez que hacen falta — ensureDefaultReminderTemplates)
+// para que pueda editarlas sin afectar a otros usuarios.
+export const REMINDER_TEMPLATE_SCOPES = ['asset_type', 'insurance_category'] as const;
+export type ReminderTemplateScope = (typeof REMINDER_TEMPLATE_SCOPES)[number];
+
+export const REMINDER_EVENT_TYPES = ['rental_contract_end', 'rental_price_review', 'ibi_payment', 'insurance_renewal'] as const;
+export type ReminderEventType = (typeof REMINDER_EVENT_TYPES)[number];
+
+export const reminderTemplates = sqliteTable(
+  'reminder_templates',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    scope: text('scope').notNull(), // ver REMINDER_TEMPLATE_SCOPES
+    scopeValue: text('scope_value').notNull(), // ver ASSET_TYPES o INSURANCE_CATEGORIES según scope
+    eventType: text('event_type').notNull(), // ver REMINDER_EVENT_TYPES
+    label: text('label').notNull(),
+    leadDays: integer('lead_days').notNull(),
+    active: integer('active', { mode: 'boolean' }).notNull().default(true),
+    createdAt: integer('created_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+    updatedAt: integer('updated_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+  },
+  (table) => [
+    index('reminder_templates_user_id_idx').on(table.userId),
+    uniqueIndex('reminder_templates_unique').on(table.userId, table.scope, table.scopeValue, table.eventType),
   ],
 );
 

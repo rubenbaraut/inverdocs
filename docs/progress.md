@@ -1,5 +1,18 @@
 # Progreso
 
+## 2026-12-28 (cont.) — Plantillas de aviso configurables por tipo de activo/categoría de póliza
+
+Encargo del propietario, el mismo día: en vez de una única anticipación global, poder fijar cuántos días antes avisar por tipo de evento (fin de contrato de alquiler, revisión del precio, pago del IBI, renovación de un seguro), por tipo de activo o categoría de póliza — con valores por defecto ya creados para todos los usuarios, y ajustables después desde Calendario.
+
+- **Migración `0016_round_baron_zemo.sql`**: tabla nueva `reminder_templates`, columna `reminder_lead_days` en `calendar_series`, columna `category` en `insurance_policies`, columna `property_ibi_payment_date` en `assets`. No destructiva. Aplicada en D1 local.
+- Valores por defecto (creados perezosamente por usuario, nunca de golpe vía migración — así cada uno los edita sin tocar los de los demás): inmueble → fin de contrato de alquiler (60 días), revisar precio del alquiler (60 días), pago del IBI (7 días); seguro de hogar/vida → renovación (45 días).
+- Nueva serie de calendario "revisar el precio del alquiler" (antes solo existía la de renovación del contrato). Nueva serie anual del pago del IBI, anclada a la nueva fecha `propertyIbiPaymentDate` (sin esa fecha no había forma de avisar, solo se guardaba el importe anual).
+- Nueva sección en Calendario → Preferencias ("Plantillas de aviso") para editar `leadDays`/activo de cada plantilla. Nuevo selector de categoría en el alta de una póliza de seguro.
+- Nuevos endpoints: `GET /api/v1/calendar/reminder-templates`, `PATCH /api/v1/calendar/reminder-templates/:id`.
+- El job de recordatorios (`/api/v1/calendar/reminders/run`) usa `calendarSeries.reminderLeadDays` si la serie lo tiene (copiado de la plantilla al crearla); si no, sigue usando la preferencia global `reminderDaysBefore` como antes.
+- Traducciones añadidas en los 7 idiomas. **Verificado**: `astro check` (159 archivos, 0 errores), build completo, y los tests de `@inverdocs/validation` (22/22), `@inverdocs/calendar` (37/37) y `@inverdocs/wealth` (60/60).
+- Ver docs/known-issues.md ("Plantillas de aviso") para las limitaciones conocidas: ajustar una plantilla no regenera series ya creadas, y no hay UI para crear plantillas nuevas más allá de las 5 por defecto.
+
 ## 2026-12-28 — Alquiler de inmuebles y pólizas de seguro, con sugerencias automáticas de calendario
 
 Encargo del propietario (dejado como objetivo para completar de forma autónoma durante la noche): que un inmueble alquilado tuviera su propia sección con los datos del alquiler, y que las pólizas de seguro también tuvieran sección propia dentro del activo — ambas generando las entradas de calendario necesarias (cobro/pago + aviso de vencimiento/renovación, antes de la fecha), para no olvidar renovar un contrato o buscar alternativas antes de que caduque una póliza.
