@@ -16,6 +16,7 @@ import {
   DOCUMENT_CATEGORIES,
   INSURANCE_PAYMENT_FREQUENCIES,
   INSURANCE_CATEGORIES,
+  RENTAL_RENEWAL_UNITS,
 } from '@inverdocs/database';
 import { currentValue, computePropertyProfitability, estimateTrailingYearMortgageSplit, effectiveRateBasisPoints } from '@inverdocs/wealth';
 import { and, eq, isNull, desc } from 'drizzle-orm';
@@ -427,8 +428,15 @@ const pf = w.assets.profitability;
                       <input id="edit-rental-contract-date" type="date" max={today} value={asset.propertyRentalContractDate ?? ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
                     </div>
                     <div>
-                      <label class="text-xs font-medium text-[#6b7280]" for="edit-rental-renewal-months">{w.assets.rental.renewalMonthsLabel}</label>
-                      <input id="edit-rental-renewal-months" type="number" min="1" max="120" value={asset.propertyRentalRenewalMonths ?? 12} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                      <label class="text-xs font-medium text-[#6b7280]" for="edit-rental-renewal-months">{w.assets.rental.renewalLabel}</label>
+                      <div class="mt-1 flex gap-2">
+                        <input id="edit-rental-renewal-months" type="number" min="1" max="3650" value={asset.propertyRentalRenewalMonths ?? 12} class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                        <select id="edit-rental-renewal-unit" class="rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm">
+                          {RENTAL_RENEWAL_UNITS.map((u) => (
+                            <option value={u} selected={(asset.propertyRentalRenewalUnit ?? 'months') === u}>{w.assets.rental.renewalUnit[u]}</option>
+                          ))}
+                        </select>
+                      </div>
                     </div>
                   </div>
                   <p class="text-xs text-[#9ca3af]">{w.assets.rental.calendarNote}</p>
@@ -736,6 +744,7 @@ const pf = w.assets.profitability;
             propertyRentCollectionDay: int('edit-rental-collection-day'),
             propertyRentalContractDate: dateOrNull('edit-rental-contract-date'),
             propertyRentalRenewalMonths: int('edit-rental-renewal-months'),
+            propertyRentalRenewalUnit: document.getElementById('edit-rental-renewal-unit').value || null,
           });
         }
 

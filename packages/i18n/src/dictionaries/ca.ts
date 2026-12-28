@@ -758,7 +758,8 @@ export default {
         amountLabel: 'Import mensual',
         collectionDayLabel: 'Dia de cobrament',
         contractDateLabel: 'Data de firma del contracte',
-        renewalMonthsLabel: 'Es renova cada (mesos)',
+        renewalLabel: 'Es renova cada',
+        renewalUnit: { days: 'dies', weeks: 'setmanes', months: 'mesos', years: 'anys' },
         calendarNote: "En guardar, es creen directament al calendari el cobrament mensual i la renovació del contracte.",
       },
       insurance: {

@@ -444,7 +444,8 @@ export interface Dictionary {
         amountLabel: string;
         collectionDayLabel: string;
         contractDateLabel: string;
-        renewalMonthsLabel: string;
+        renewalLabel: string;
+        renewalUnit: Record<'days' | 'weeks' | 'months' | 'years', string>;
         calendarNote: string;
       };
       insurance: {

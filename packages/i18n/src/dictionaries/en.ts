@@ -758,7 +758,8 @@ export default {
         amountLabel: 'Monthly rent',
         collectionDayLabel: 'Collection day',
         contractDateLabel: 'Contract signing date',
-        renewalMonthsLabel: 'Renews every (months)',
+        renewalLabel: 'Renews every',
+        renewalUnit: { days: 'days', weeks: 'weeks', months: 'months', years: 'years' },
         calendarNote: 'When saved, the monthly rent collection and contract renewal are created directly on the calendar.',
       },
       insurance: {

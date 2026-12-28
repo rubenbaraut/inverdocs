@@ -758,7 +758,8 @@ export default {
         amountLabel: 'Importe mensual',
         collectionDayLabel: 'Día de cobro',
         contractDateLabel: 'Fecha de firma del contrato',
-        renewalMonthsLabel: 'Se renueva cada (meses)',
+        renewalLabel: 'Se renueva cada',
+        renewalUnit: { days: 'días', weeks: 'semanas', months: 'meses', years: 'años' },
         calendarNote: 'Al guardar, se crean directamente en el calendario el cobro mensual y la renovación del contrato.',
       },
       insurance: {

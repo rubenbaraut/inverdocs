@@ -759,7 +759,8 @@ export default {
         amountLabel: 'Renda mensal',
         collectionDayLabel: 'Dia de cobrança',
         contractDateLabel: 'Data de assinatura do contrato',
-        renewalMonthsLabel: 'Renova-se a cada (meses)',
+        renewalLabel: 'Renova-se a cada',
+        renewalUnit: { days: 'dias', weeks: 'semanas', months: 'meses', years: 'anos' },
         calendarNote: 'Ao guardar, a cobrança mensal e a renovação do contrato são criadas diretamente no calendário.',
       },
       insurance: {

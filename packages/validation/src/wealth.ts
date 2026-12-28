@@ -9,6 +9,7 @@ import {
   PROPERTY_RENTAL_TYPES,
   INSURANCE_PAYMENT_FREQUENCIES,
   INSURANCE_CATEGORIES,
+  RENTAL_RENEWAL_UNITS,
 } from '@inverdocs/database';
 
 const DATE = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Fecha inválida (se espera YYYY-MM-DD)');
@@ -62,7 +63,8 @@ const propertyDetailsUpdateShape = {
   propertyRentAmountCents: CENTS.nullable().optional(),
   propertyRentCollectionDay: z.number().int().min(1).max(28).nullable().optional(),
   propertyRentalContractDate: DATE.nullable().optional(),
-  propertyRentalRenewalMonths: z.number().int().min(1).max(120).nullable().optional(),
+  propertyRentalRenewalMonths: z.number().int().min(1).max(3650).nullable().optional(),
+  propertyRentalRenewalUnit: z.enum(RENTAL_RENEWAL_UNITS).nullable().optional(),
   propertyIbiPaymentDate: DATE.nullable().optional(),
 };
 

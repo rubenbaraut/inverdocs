@@ -50,6 +50,7 @@ export const PATCH: APIRoute = async ({ request, params }) => {
       propertyRentCollectionDay: updated.propertyRentCollectionDay,
       propertyRentalContractDate: updated.propertyRentalContractDate,
       propertyRentalRenewalMonths: updated.propertyRentalRenewalMonths,
+      propertyRentalRenewalUnit: updated.propertyRentalRenewalUnit,
     });
     await syncPropertyIbiCalendarEntries(db, session.userId, {
       id: updated.id,

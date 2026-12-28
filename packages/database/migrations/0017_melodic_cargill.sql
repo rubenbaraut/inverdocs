@@ -1,0 +1,1 @@
+ALTER TABLE `assets` ADD `property_rental_renewal_unit` text;

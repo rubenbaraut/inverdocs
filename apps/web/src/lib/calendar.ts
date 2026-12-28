@@ -7,8 +7,29 @@ import {
   type CalendarFrequency,
   type CalendarSource,
   type ReminderTemplateScope,
+  type RentalRenewalUnit,
 } from '@inverdocs/database';
-import { generateOccurrenceDates, planRegeneration, parseISODate, toISODate, addMonthsFromAnchor, compareYMD, daysInMonth, type ExistingOccurrence, type RecurrenceRule } from '@inverdocs/calendar';
+import {
+  generateOccurrenceDates,
+  planRegeneration,
+  parseISODate,
+  toISODate,
+  addDays,
+  addMonthsFromAnchor,
+  addYearsFromAnchor,
+  compareYMD,
+  daysInMonth,
+  type ExistingOccurrence,
+  type RecurrenceRule,
+} from '@inverdocs/calendar';
+
+/** Mapea la unidad elegida por el usuario para "se renueva cada ___" a la frecuencia de la serie de calendario. */
+const RENTAL_RENEWAL_UNIT_TO_FREQ: Record<RentalRenewalUnit, CalendarFrequency> = {
+  days: 'daily',
+  weeks: 'weekly',
+  months: 'monthly',
+  years: 'yearly',
+};
 
 /** Horizonte de materialización: hasta 2 años vista, para no generar ocurrencias sin límite para una serie "never". */
 export function horizonEnd(todayISO: string): string {
@@ -37,6 +58,36 @@ export function nextRecurrenceOnOrAfter(anchorDate: string, intervalMonths: numb
   while (compareYMD(candidate, t) < 0) {
     n += 1;
     candidate = addMonthsFromAnchor(anchor.year, anchor.month, anchor.day, n * intervalMonths);
+  }
+  return toISODate(candidate);
+}
+
+/**
+ * Igual que `nextRecurrenceOnOrAfter`, pero para cualquier frecuencia
+ * (días/semanas/meses/años), no solo meses — necesaria desde que la
+ * renovación del alquiler admite elegir la unidad (ver RENTAL_RENEWAL_UNITS).
+ */
+export function nextRecurrenceOnOrAfterByFreq(anchorDate: string, freq: CalendarFrequency, intervalCount: number, today: string): string {
+  const anchor = parseISODate(anchorDate);
+  const t = parseISODate(today);
+  const at = (n: number) => {
+    switch (freq) {
+      case 'daily':
+        return addDays(anchor, n * intervalCount);
+      case 'weekly':
+        return addDays(anchor, n * intervalCount * 7);
+      case 'yearly':
+        return addYearsFromAnchor(anchor.year, anchor.month, anchor.day, n * intervalCount);
+      case 'monthly':
+      default:
+        return addMonthsFromAnchor(anchor.year, anchor.month, anchor.day, n * intervalCount);
+    }
+  };
+  let n = 0;
+  let candidate = at(0);
+  while (compareYMD(candidate, t) < 0) {
+    n += 1;
+    candidate = at(n);
   }
   return toISODate(candidate);
 }
@@ -257,6 +308,7 @@ export async function syncRentalCalendarEntries(
     propertyRentCollectionDay: number | null;
     propertyRentalContractDate: string | null;
     propertyRentalRenewalMonths: number | null;
+    propertyRentalRenewalUnit: string | null;
   },
 ): Promise<void> {
   await ensureDefaultReminderTemplates(db, userId);
@@ -286,12 +338,13 @@ export async function syncRentalCalendarEntries(
   }
 
   if (asset.propertyIsRented && asset.propertyRentalContractDate && asset.propertyRentalRenewalMonths) {
-    const renewalStart = nextRecurrenceOnOrAfter(asset.propertyRentalContractDate, asset.propertyRentalRenewalMonths, today);
-    // La renovación se expresa en meses en la ficha, pero si son múltiplos de
-    // 12 se guarda como "cada N años" (freq 'yearly') para que la etiqueta de
-    // repetición sea correcta en vez de mostrar siempre "mensual".
-    const renewalFreq: CalendarFrequency = asset.propertyRentalRenewalMonths % 12 === 0 ? 'yearly' : 'monthly';
-    const renewalInterval = asset.propertyRentalRenewalMonths % 12 === 0 ? asset.propertyRentalRenewalMonths / 12 : asset.propertyRentalRenewalMonths;
+    // La unidad elegida por el usuario (días/semanas/meses/años) se mapea
+    // directamente a la frecuencia de la serie; sin unidad (datos previos a
+    // este campo) se asume 'months', como siempre se había guardado.
+    const renewalUnit = (asset.propertyRentalRenewalUnit ?? 'months') as RentalRenewalUnit;
+    const renewalFreq: CalendarFrequency = RENTAL_RENEWAL_UNIT_TO_FREQ[renewalUnit];
+    const renewalInterval = asset.propertyRentalRenewalMonths;
+    const renewalStart = nextRecurrenceOnOrAfterByFreq(asset.propertyRentalContractDate, renewalFreq, renewalInterval, today);
     const contractLeadDays = await findReminderLeadDays(db, userId, 'asset_type', 'inmueble', 'rental_contract_end');
     await createSeriesIfMissing(db, userId, {
       title: `Renovación del contrato de alquiler de ${asset.name}`,

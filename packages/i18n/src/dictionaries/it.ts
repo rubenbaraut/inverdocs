@@ -758,7 +758,8 @@ export default {
         amountLabel: 'Canone mensile',
         collectionDayLabel: 'Giorno di incasso',
         contractDateLabel: 'Data di firma del contratto',
-        renewalMonthsLabel: 'Si rinnova ogni (mesi)',
+        renewalLabel: 'Si rinnova ogni',
+        renewalUnit: { days: 'giorni', weeks: 'settimane', months: 'mesi', years: 'anni' },
         calendarNote: "Al salvataggio, l'incasso mensile e il rinnovo del contratto vengono creati direttamente nel calendario.",
       },
       insurance: {

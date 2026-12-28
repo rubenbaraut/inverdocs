@@ -759,7 +759,8 @@ export default {
         amountLabel: 'Monatliche Miete',
         collectionDayLabel: 'Zahlungstag',
         contractDateLabel: 'Datum der Vertragsunterzeichnung',
-        renewalMonthsLabel: 'Verlängert sich alle (Monate)',
+        renewalLabel: 'Verlängert sich alle',
+        renewalUnit: { days: 'Tage', weeks: 'Wochen', months: 'Monate', years: 'Jahre' },
         calendarNote: 'Beim Speichern werden der monatliche Mieteingang und die Vertragsverlängerung direkt im Kalender angelegt.',
       },
       insurance: {

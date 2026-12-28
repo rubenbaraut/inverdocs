@@ -759,7 +759,8 @@ export default {
         amountLabel: "Loyer mensuel",
         collectionDayLabel: "Jour d'encaissement",
         contractDateLabel: "Date de signature du contrat",
-        renewalMonthsLabel: "Se renouvelle tous les (mois)",
+        renewalLabel: 'Se renouvelle tous les',
+        renewalUnit: { days: 'jours', weeks: 'semaines', months: 'mois', years: 'ans' },
         calendarNote: "En enregistrant, l'encaissement mensuel et le renouvellement du contrat sont créés directement dans le calendrier.",
       },
       insurance: {

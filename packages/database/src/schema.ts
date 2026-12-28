@@ -334,6 +334,9 @@ export type LiabilityType = (typeof LIABILITY_TYPES)[number];
 export const PROPERTY_RENTAL_TYPES = ['habitaciones', 'larga_estancia'] as const;
 export type PropertyRentalType = (typeof PROPERTY_RENTAL_TYPES)[number];
 
+export const RENTAL_RENEWAL_UNITS = ['days', 'weeks', 'months', 'years'] as const;
+export type RentalRenewalUnit = (typeof RENTAL_RENEWAL_UNITS)[number];
+
 // Icono por defecto de cada tipo (emoji: sin librería de iconos ni fuente
 // nueva, coherente con el resto del stack — SVG servido desde el servidor,
 // sin dependencias de cliente). El usuario puede sustituirlo por ficha
@@ -450,7 +453,11 @@ export const assets = sqliteTable(
     propertyRentAmountCents: integer('property_rent_amount_cents'),
     propertyRentCollectionDay: integer('property_rent_collection_day'), // día del mes en que se suele cobrar (1-28)
     propertyRentalContractDate: text('property_rental_contract_date'), // 'YYYY-MM-DD', firma del contrato
-    propertyRentalRenewalMonths: integer('property_rental_renewal_months'), // cada cuántos meses se renueva (12 = anual)
+    // Cada cuánto se renueva el contrato: un valor (p. ej. 5) + una unidad
+    // (ver RENTAL_RENEWAL_UNITS). Si la unidad es null (datos previos a este
+    // campo), se interpreta como 'months' para no perder lo ya guardado.
+    propertyRentalRenewalMonths: integer('property_rental_renewal_months'),
+    propertyRentalRenewalUnit: text('property_rental_renewal_unit'),
     // Próxima fecha en que toca pagar el IBI (independiente de si está
     // alquilado): ancla de una serie anual de calendario, con aviso previo
     // configurable vía reminder_templates (evento 'ibi_payment').
