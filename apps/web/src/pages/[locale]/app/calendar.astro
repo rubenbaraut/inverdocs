@@ -1,13 +1,13 @@
 ---
 import '../../../styles/global.css';
-import { createDb, users, assets, liabilities, calendarSeries, calendarOccurrences, calendarPreferences, movements, CALENDAR_CATEGORIES } from '@inverdocs/database';
+import { createDb, users, assets, liabilities, insurancePolicies, calendarSeries, calendarOccurrences, calendarPreferences, movements, CALENDAR_CATEGORIES } from '@inverdocs/database';
 import { and, eq, gte, lte, isNull } from 'drizzle-orm';
 import { env } from 'cloudflare:workers';
 import { localePath, dictionaries, isLocale, type Locale } from '@inverdocs/i18n';
 import { getCurrentSession } from '../../../lib/auth';
 import AppHeader from '../../../components/AppHeader.astro';
 import { effectiveStatus, computeForecastWindows, type ForecastOccurrence, type ForecastMovement, type OccurrenceStatus } from '@inverdocs/calendar';
-import { todayISO } from '../../../lib/calendar';
+import { todayISO, nextMonthlyDayOnOrAfter, nextRecurrenceOnOrAfter } from '../../../lib/calendar';
 
 export const prerender = false;
 
@@ -188,17 +188,141 @@ const liabilityOptions = await db
   .from(liabilities)
   .where(and(eq(liabilities.userId, session.userId), isNull(liabilities.archivedAt)));
 
-// Sugerencias: hipotecas/préstamos activos sin una serie de calendario ya enlazada.
+// Sugerencias automáticas editables (ver /api/v1/calendar/suggestions, misma
+// lógica replicada aquí para no hacer una llamada HTTP interna desde SSR):
+// hipotecas/préstamos sin cuota enlazada, inmuebles alquilados sin cobro/
+// renovación de contrato, pólizas de seguro sin prima/vencimiento.
 const linkedSeries = await db
-  .select({ liabilityId: calendarSeries.liabilityId })
+  .select({ liabilityId: calendarSeries.liabilityId, templateKey: calendarSeries.templateKey })
   .from(calendarSeries)
   .where(and(eq(calendarSeries.userId, session.userId), isNull(calendarSeries.archivedAt)));
 const linkedLiabilityIds = new Set(linkedSeries.map((l) => l.liabilityId).filter((v): v is string => Boolean(v)));
+const existingTemplateKeys = new Set(linkedSeries.map((l) => l.templateKey).filter((v): v is string => Boolean(v)));
 const liabilityTypes = await db
   .select({ id: liabilities.id, name: liabilities.name, type: liabilities.type })
   .from(liabilities)
   .where(and(eq(liabilities.userId, session.userId), isNull(liabilities.archivedAt)));
-const suggestions = liabilityTypes.filter((l) => (l.type === 'hipoteca' || l.type === 'prestamo') && !linkedLiabilityIds.has(l.id));
+
+type Suggestion = {
+  templateKey: string;
+  category: string;
+  title: string;
+  cashflowKind: string;
+  assetId?: string;
+  liabilityId?: string;
+  amountCents?: number;
+  amountCertain: boolean;
+  dateCertain: boolean;
+  startDate: string;
+  freq: 'none' | 'daily' | 'weekly' | 'monthly' | 'yearly';
+  intervalCount: number;
+  endMode: 'never' | 'count' | 'until';
+};
+
+const suggestions: Suggestion[] = liabilityTypes
+  .filter((l) => (l.type === 'hipoteca' || l.type === 'prestamo') && !linkedLiabilityIds.has(l.id))
+  .map((l) => ({
+    templateKey: `cuota_recurrente_${l.id}`,
+    liabilityId: l.id,
+    category: 'hipoteca',
+    title: `Cuota de ${l.name}`,
+    cashflowKind: 'expense',
+    amountCertain: false,
+    dateCertain: true,
+    startDate: today,
+    freq: 'monthly' as const,
+    intervalCount: 1,
+    endMode: 'never' as const,
+  }));
+
+const rentedProperties = await db
+  .select({
+    id: assets.id,
+    name: assets.name,
+    propertyRentAmountCents: assets.propertyRentAmountCents,
+    propertyRentCollectionDay: assets.propertyRentCollectionDay,
+    propertyRentalContractDate: assets.propertyRentalContractDate,
+    propertyRentalRenewalMonths: assets.propertyRentalRenewalMonths,
+  })
+  .from(assets)
+  .where(and(eq(assets.userId, session.userId), eq(assets.type, 'inmueble'), eq(assets.propertyIsRented, true), isNull(assets.archivedAt)));
+for (const p of rentedProperties) {
+  const rentKey = `alquiler_cobro_${p.id}`;
+  if (p.propertyRentAmountCents != null && p.propertyRentCollectionDay != null && !existingTemplateKeys.has(rentKey)) {
+    suggestions.push({
+      templateKey: rentKey,
+      assetId: p.id,
+      category: 'alquiler',
+      title: `Cobro del alquiler de ${p.name}`,
+      cashflowKind: 'income',
+      amountCents: p.propertyRentAmountCents,
+      amountCertain: true,
+      dateCertain: true,
+      startDate: nextMonthlyDayOnOrAfter(today, p.propertyRentCollectionDay),
+      freq: 'monthly',
+      intervalCount: 1,
+      endMode: 'never',
+    });
+  }
+  const renewalKey = `alquiler_contrato_${p.id}`;
+  if (p.propertyRentalContractDate && p.propertyRentalRenewalMonths && !existingTemplateKeys.has(renewalKey)) {
+    suggestions.push({
+      templateKey: renewalKey,
+      assetId: p.id,
+      category: 'contrato',
+      title: `Renovación del contrato de alquiler de ${p.name}`,
+      cashflowKind: 'none',
+      amountCertain: false,
+      dateCertain: true,
+      startDate: nextRecurrenceOnOrAfter(p.propertyRentalContractDate, p.propertyRentalRenewalMonths, today),
+      freq: 'monthly',
+      intervalCount: p.propertyRentalRenewalMonths,
+      endMode: 'never',
+    });
+  }
+}
+
+const activePolicies = await db
+  .select()
+  .from(insurancePolicies)
+  .where(and(eq(insurancePolicies.userId, session.userId), isNull(insurancePolicies.archivedAt)));
+for (const policy of activePolicies) {
+  const premiumKey = `seguro_prima_${policy.id}`;
+  if (!existingTemplateKeys.has(premiumKey)) {
+    suggestions.push({
+      templateKey: premiumKey,
+      assetId: policy.assetId ?? undefined,
+      liabilityId: policy.liabilityId ?? undefined,
+      category: 'seguro',
+      title: `Pago de la prima de ${policy.name}`,
+      cashflowKind: 'expense',
+      amountCents: policy.premiumCents,
+      amountCertain: true,
+      dateCertain: true,
+      startDate: policy.renewalDate,
+      freq: policy.paymentFrequency === 'monthly' ? 'monthly' : 'yearly',
+      intervalCount: 1,
+      endMode: policy.autoRenews ? 'never' : 'count',
+    });
+  }
+  const renewalKey = `seguro_vencimiento_${policy.id}`;
+  if (!existingTemplateKeys.has(renewalKey)) {
+    suggestions.push({
+      templateKey: renewalKey,
+      assetId: policy.assetId ?? undefined,
+      liabilityId: policy.liabilityId ?? undefined,
+      category: 'vencimiento',
+      title: `Vencimiento de ${policy.name}`,
+      cashflowKind: 'none',
+      amountCertain: false,
+      dateCertain: true,
+      startDate: policy.renewalDate,
+      freq: policy.autoRenews ? 'yearly' : 'none',
+      intervalCount: 1,
+      endMode: 'never',
+    });
+  }
+}
 
 const prefsRows = await db.select().from(calendarPreferences).where(eq(calendarPreferences.userId, session.userId)).limit(1);
 const prefs = prefsRows[0] ?? { timezone: 'Europe/Madrid', reminderDaysBefore: 3, emailRemindersEnabled: true, weeklySummaryEnabled: false, monthlySummaryEnabled: true };
@@ -547,9 +671,9 @@ function categoryDotClass(status: Occurrence['effectiveStatus']): string {
         <p class="mt-1 text-xs text-text-muted">{c.suggestions.intro}</p>
         <ul class="mt-3 flex flex-col gap-2">
           {suggestions.map((s) => (
-            <li class="flex items-center justify-between rounded-md border border-border p-3 text-sm" data-liability-id={s.id}>
-              <span>{s.name}</span>
-              <button type="button" class="btn btn-secondary accept-suggestion" data-liability-id={s.id} data-liability-name={s.name}>
+            <li class="flex items-center justify-between rounded-md border border-border p-3 text-sm">
+              <span>{s.title}</span>
+              <button type="button" class="btn btn-secondary accept-suggestion" data-suggestion={JSON.stringify(s)}>
                 {c.suggestions.acceptButton}
               </button>
             </li>
@@ -717,16 +841,21 @@ function categoryDotClass(status: Occurrence['effectiveStatus']): string {
 
       document.querySelectorAll('.accept-suggestion').forEach((btn) => {
         btn.addEventListener('click', async () => {
-          const liabilityId = btn.getAttribute('data-liability-id');
-          const liabilityName = btn.getAttribute('data-liability-name');
-          const amountEuros = window.prompt(`${liabilityName}`);
-          if (!amountEuros) return;
-          const amountCents = Math.round(parseFloat(amountEuros) * 100);
-          if (!Number.isFinite(amountCents) || amountCents <= 0) return;
+          const suggestion = JSON.parse(btn.getAttribute('data-suggestion') || '{}');
+          let amountCents = suggestion.amountCents;
+          // Solo se pregunta el importe cuando la propia sugerencia no lo conoce
+          // (p.ej. la cuota de una hipoteca, que depende de condiciones que el
+          // usuario no ha rellenado): nunca se inventa un importe por defecto.
+          if (amountCents == null) {
+            const amountEuros = window.prompt(suggestion.title || '');
+            if (!amountEuros) return;
+            amountCents = Math.round(parseFloat(amountEuros) * 100);
+            if (!Number.isFinite(amountCents) || amountCents <= 0) return;
+          }
           const res = await fetch('/api/v1/calendar/suggestions', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ liabilityId, amountCents, startDate: new Date().toISOString().slice(0, 10) }),
+            body: JSON.stringify({ ...suggestion, amountCents }),
           });
           const data = await res.json();
           if (data.ok) window.location.reload();

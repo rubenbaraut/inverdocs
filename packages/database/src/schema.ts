@@ -331,6 +331,9 @@ export type AssetType = (typeof ASSET_TYPES)[number];
 export const LIABILITY_TYPES = ['hipoteca', 'prestamo', 'otro'] as const;
 export type LiabilityType = (typeof LIABILITY_TYPES)[number];
 
+export const PROPERTY_RENTAL_TYPES = ['habitaciones', 'larga_estancia'] as const;
+export type PropertyRentalType = (typeof PROPERTY_RENTAL_TYPES)[number];
+
 // Icono por defecto de cada tipo (emoji: sin librería de iconos ni fuente
 // nueva, coherente con el resto del stack — SVG servido desde el servidor,
 // sin dependencias de cliente). El usuario puede sustituirlo por ficha
@@ -437,6 +440,17 @@ export const assets = sqliteTable(
     propertyAgencyFeeCents: integer('property_agency_fee_cents'), // comisión inmobiliaria/PSI
     propertyMortgageFeesCents: integer('property_mortgage_fees_cents'), // gastos de hipoteca/broker
     propertyFurnitureCents: integer('property_furniture_cents'), // mobiliario
+    // Alquiler del inmueble (solo type='inmueble'): el propietario pidió poder
+    // registrar que está alquilado y que eso alimente el calendario (cobro
+    // mensual + renovación del contrato) como sugerencias editables, igual
+    // que ya pasa con la cuota de una hipoteca — ver CALENDAR_CATEGORIES
+    // 'alquiler'/'contrato' y /api/v1/calendar/suggestions.
+    propertyIsRented: integer('property_is_rented', { mode: 'boolean' }).notNull().default(false),
+    propertyRentalType: text('property_rental_type'), // ver PROPERTY_RENTAL_TYPES
+    propertyRentAmountCents: integer('property_rent_amount_cents'),
+    propertyRentCollectionDay: integer('property_rent_collection_day'), // día del mes en que se suele cobrar (1-28)
+    propertyRentalContractDate: text('property_rental_contract_date'), // 'YYYY-MM-DD', firma del contrato
+    propertyRentalRenewalMonths: integer('property_rental_renewal_months'), // cada cuántos meses se renueva (12 = anual)
     archivedAt: integer('archived_at', { mode: 'timestamp_ms' }),
     createdAt: integer('created_at', { mode: 'timestamp_ms' })
       .notNull()
@@ -547,6 +561,44 @@ export const liabilityBonifications = sqliteTable(
       .default(sql`(unixepoch('subsec') * 1000)`),
   },
   (table) => [index('liability_bonifications_liability_id_idx').on(table.liabilityId)],
+);
+
+// Pólizas de seguro: sección propia dentro de la ficha de un activo (o de un
+// pasivo, p.ej. seguro de vida exigido por la hipoteca), varias por activo,
+// por eso es tabla propia (igual que liabilityBonifications). Alimenta el
+// calendario con sugerencias editables (pago de la prima + vencimiento/
+// renovación) — nunca crea las entradas directamente, el usuario confirma
+// cada una, igual que ya pasa con la cuota de una hipoteca.
+export const INSURANCE_PAYMENT_FREQUENCIES = ['monthly', 'yearly'] as const;
+export type InsurancePaymentFrequency = (typeof INSURANCE_PAYMENT_FREQUENCIES)[number];
+
+export const insurancePolicies = sqliteTable(
+  'insurance_policies',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    assetId: text('asset_id').references(() => assets.id, { onDelete: 'cascade' }),
+    liabilityId: text('liability_id').references(() => liabilities.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(), // ej. "Seguro de hogar", "Seguro de vida"
+    insurer: text('insurer'), // compañía aseguradora
+    policyNumber: text('policy_number'),
+    premiumCents: integer('premium_cents').notNull(),
+    paymentFrequency: text('payment_frequency').notNull().default('yearly'), // ver INSURANCE_PAYMENT_FREQUENCIES
+    startDate: text('start_date'), // 'YYYY-MM-DD'
+    renewalDate: text('renewal_date').notNull(), // 'YYYY-MM-DD', próximo vencimiento/renovación
+    autoRenews: integer('auto_renews', { mode: 'boolean' }).notNull().default(true), // si no, es un vencimiento único (no recurrente)
+    notes: text('notes'),
+    archivedAt: integer('archived_at', { mode: 'timestamp_ms' }),
+    createdAt: integer('created_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+    updatedAt: integer('updated_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+  },
+  (table) => [index('insurance_policies_user_id_idx').on(table.userId), index('insurance_policies_asset_id_idx').on(table.assetId)],
 );
 
 export const liabilityValuations = sqliteTable(

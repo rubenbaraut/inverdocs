@@ -1,6 +1,6 @@
 import { and, eq, inArray } from 'drizzle-orm';
 import { createDb, calendarOccurrences, calendarSeries, type CalendarFrequency, type CalendarSource } from '@inverdocs/database';
-import { generateOccurrenceDates, planRegeneration, type ExistingOccurrence, type RecurrenceRule } from '@inverdocs/calendar';
+import { generateOccurrenceDates, planRegeneration, parseISODate, toISODate, addMonthsFromAnchor, compareYMD, daysInMonth, type ExistingOccurrence, type RecurrenceRule } from '@inverdocs/calendar';
 
 /** Horizonte de materialización: hasta 2 años vista, para no generar ocurrencias sin límite para una serie "never". */
 export function horizonEnd(todayISO: string): string {
@@ -10,6 +10,27 @@ export function horizonEnd(todayISO: string): string {
 
 export function todayISO(): string {
   return new Date().toISOString().slice(0, 10);
+}
+
+/** Próxima fecha (>= hoy) en que cae el día `day` del mes (recortado al último día del mes si no existe). */
+export function nextMonthlyDayOnOrAfter(today: string, day: number): string {
+  const t = parseISODate(today);
+  const thisMonth = { year: t.year, month: t.month, day: Math.min(day, daysInMonth(t.year, t.month)) };
+  if (compareYMD(thisMonth, t) >= 0) return toISODate(thisMonth);
+  return toISODate(addMonthsFromAnchor(t.year, t.month, day, 1));
+}
+
+/** Primera ocurrencia (>= hoy) de un ciclo que se repite cada `intervalMonths` meses desde `anchorDate`. */
+export function nextRecurrenceOnOrAfter(anchorDate: string, intervalMonths: number, today: string): string {
+  const anchor = parseISODate(anchorDate);
+  const t = parseISODate(today);
+  let n = 0;
+  let candidate = addMonthsFromAnchor(anchor.year, anchor.month, anchor.day, 0);
+  while (compareYMD(candidate, t) < 0) {
+    n += 1;
+    candidate = addMonthsFromAnchor(anchor.year, anchor.month, anchor.day, n * intervalMonths);
+  }
+  return toISODate(candidate);
 }
 
 /** "Hoy" en la zona horaria del usuario (no la del Worker), para recordatorios. */

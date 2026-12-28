@@ -1,5 +1,14 @@
 import { z } from 'zod';
-import { ASSET_TYPES, LIABILITY_TYPES, INTEREST_RATE_TYPES, LIABILITY_TRACKING_MODES, MOVEMENT_TYPES, ICON_OPTIONS } from '@inverdocs/database';
+import {
+  ASSET_TYPES,
+  LIABILITY_TYPES,
+  INTEREST_RATE_TYPES,
+  LIABILITY_TRACKING_MODES,
+  MOVEMENT_TYPES,
+  ICON_OPTIONS,
+  PROPERTY_RENTAL_TYPES,
+  INSURANCE_PAYMENT_FREQUENCIES,
+} from '@inverdocs/database';
 
 const DATE = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Fecha inválida (se espera YYYY-MM-DD)');
 const OWNERSHIP_PERMILLE = z.number().int().min(0).max(1000);
@@ -47,6 +56,12 @@ const propertyDetailsUpdateShape = {
   propertyAgencyFeeCents: CENTS.nullable().optional(),
   propertyMortgageFeesCents: CENTS.nullable().optional(),
   propertyFurnitureCents: CENTS.nullable().optional(),
+  propertyIsRented: z.boolean().optional(),
+  propertyRentalType: z.enum(PROPERTY_RENTAL_TYPES).nullable().optional(),
+  propertyRentAmountCents: CENTS.nullable().optional(),
+  propertyRentCollectionDay: z.number().int().min(1).max(28).nullable().optional(),
+  propertyRentalContractDate: DATE.nullable().optional(),
+  propertyRentalRenewalMonths: z.number().int().min(1).max(120).nullable().optional(),
 };
 
 // Los inmuebles no tienen "Valor" (histórico manual de valoraciones): su
@@ -204,3 +219,40 @@ export const dashboardPreferencesSchema = z.object({
   privacyMode: z.boolean(),
 });
 export type DashboardPreferencesInput = z.infer<typeof dashboardPreferencesSchema>;
+
+// Pólizas de seguro (sección propia de la ficha de un activo/pasivo, ver
+// insurancePolicies): requiere assetId o liabilityId (nunca ambos vacíos),
+// igual que un documento.
+export const createInsurancePolicySchema = z
+  .object({
+    assetId: z.string().trim().min(1).max(100).optional(),
+    liabilityId: z.string().trim().min(1).max(100).optional(),
+    name: z.string().trim().min(1).max(200),
+    insurer: z.string().trim().max(200).optional(),
+    policyNumber: z.string().trim().max(100).optional(),
+    premiumCents: CENTS,
+    paymentFrequency: z.enum(INSURANCE_PAYMENT_FREQUENCIES).default('yearly'),
+    startDate: DATE.optional(),
+    renewalDate: DATE,
+    autoRenews: z.boolean().default(true),
+    notes: z.string().trim().max(500).optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (!data.assetId && !data.liabilityId) {
+      ctx.addIssue({ code: 'custom', path: ['assetId'], message: 'Se requiere assetId o liabilityId.' });
+    }
+  });
+export type CreateInsurancePolicyInput = z.infer<typeof createInsurancePolicySchema>;
+
+export const updateInsurancePolicySchema = z.object({
+  name: z.string().trim().min(1).max(200).optional(),
+  insurer: z.string().trim().max(200).nullable().optional(),
+  policyNumber: z.string().trim().max(100).nullable().optional(),
+  premiumCents: CENTS.optional(),
+  paymentFrequency: z.enum(INSURANCE_PAYMENT_FREQUENCIES).optional(),
+  startDate: DATE.nullable().optional(),
+  renewalDate: DATE.optional(),
+  autoRenews: z.boolean().optional(),
+  notes: z.string().trim().max(500).nullable().optional(),
+});
+export type UpdateInsurancePolicyInput = z.infer<typeof updateInsurancePolicySchema>;

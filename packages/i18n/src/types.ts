@@ -434,6 +434,33 @@ export interface Dictionary {
         roceLabel: string;
         noDataNote: string;
       };
+      rental: {
+        isRentedLabel: string;
+        typeLabel: string;
+        typeHabitaciones: string;
+        typeLargaEstancia: string;
+        amountLabel: string;
+        collectionDayLabel: string;
+        contractDateLabel: string;
+        renewalMonthsLabel: string;
+        calendarNote: string;
+      };
+      insurance: {
+        title: string;
+        addButton: string;
+        emptyState: string;
+        nameLabel: string;
+        insurerLabel: string;
+        policyNumberLabel: string;
+        premiumLabel: string;
+        renewalDateLabel: string;
+        autoRenewsLabel: string;
+        noAutoRenewLabel: string;
+        frequency: {
+          monthly: string;
+          yearly: string;
+        };
+      };
     };
     liabilities: {
       title: string;

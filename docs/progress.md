@@ -1,5 +1,18 @@
 # Progreso
 
+## 2026-12-28 — Alquiler de inmuebles y pólizas de seguro, con sugerencias automáticas de calendario
+
+Encargo del propietario (dejado como objetivo para completar de forma autónoma durante la noche): que un inmueble alquilado tuviera su propia sección con los datos del alquiler, y que las pólizas de seguro también tuvieran sección propia dentro del activo — ambas generando las entradas de calendario necesarias (cobro/pago + aviso de vencimiento/renovación, antes de la fecha), para no olvidar renovar un contrato o buscar alternativas antes de que caduque una póliza.
+
+- **Migración `0015_aromatic_apocalypse.sql`** (generada y aplicada en D1 local): nueva tabla `insurance_policies` (una fila por póliza, varias por activo/pasivo) y 6 columnas nuevas en `assets` para el alquiler (`propertyIsRented`, `propertyRentalType`, `propertyRentAmountCents`, `propertyRentCollectionDay`, `propertyRentalContractDate`, `propertyRentalRenewalMonths`). No destructiva: solo añade.
+- **Ficha del inmueble**: nueva sección "Alquiler" (checkbox + tipo, importe, día de cobro, fecha de firma, cada cuántos meses se renueva). Nueva sección "Seguros" (lista + alta de pólizas), disponible para **cualquier** tipo de activo, no solo inmuebles.
+- **Calendario**: `/api/v1/calendar/suggestions` (GET/POST) generalizado — antes solo cubría la cuota de una hipoteca, ahora también sugiere el cobro mensual del alquiler, la renovación del contrato de alquiler, el pago de la prima de un seguro y su vencimiento/renovación. Sigue el mismo patrón ya existente de "sugerencia editable": **nunca se crea nada solo**, el usuario confirma o descarta cada una desde la pestaña Calendario. Deduplicación por `templateKey` (antes solo existía para la hipoteca, vía `liabilityId`; ahora es el mecanismo general).
+- El aviso de vencimiento usa la preferencia global ya existente `reminderDaysBefore` (Calendario → Preferencias), no un plazo configurable por póliza individual — ver docs/known-issues.md para el detalle de esta y otras simplificaciones.
+- Nuevos endpoints: `POST/GET /api/v1/wealth/insurance-policies`, `PATCH/DELETE /api/v1/wealth/insurance-policies/:id`.
+- Traducciones añadidas en los 7 idiomas (`packages/i18n`).
+- **Verificado**: `astro check` (157 archivos, 0 errores), build completo de `@inverdocs/web`, y los tests de `@inverdocs/validation` (22/22), `@inverdocs/calendar` (37/37) y `@inverdocs/wealth` (60/60) — ninguno roto por el cambio.
+- **Hecho de forma autónoma, sin confirmar cada paso con el propietario** (autorización explícita para trabajar hasta la mañana siguiente): revisar nombres de campos, textos y el comportamiento real en la app antes de darlo por definitivo. Ver docs/known-issues.md para las simplificaciones conocidas (edición de pólizas, antelación por póliza, enlace documento↔póliza).
+
 ## 2026-12-28 — Fix: precio de compra vacío en la ficha de inmueble cuando el resumen ya mostraba un valor
 
 - El propietario detectó que, para un inmueble sin `purchasePriceCents` relleno todavía, el campo "Precio de compra" de su ficha aparecía vacío, mientras que el resumen sí mostraba un valor (por el fallback al histórico real añadido en el fix anterior).

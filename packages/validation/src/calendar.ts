@@ -80,6 +80,29 @@ export const confirmCalendarOccurrenceSchema = z
   });
 export type ConfirmCalendarOccurrenceInput = z.infer<typeof confirmCalendarOccurrenceSchema>;
 
+/**
+ * Aceptar una sugerencia automática editable (alquiler, renovación de
+ * contrato, prima/vencimiento de seguro...): el usuario siempre confirma o
+ * descarta explícitamente, nunca se crea solo. `templateKey` identifica la
+ * sugerencia concreta para que no pueda duplicarse tras aceptarla una vez.
+ */
+export const acceptCalendarSuggestionSchema = z.object({
+  templateKey: z.string().trim().min(1).max(200),
+  title: z.string().trim().min(1).max(200),
+  category: z.enum(CALENDAR_CATEGORIES),
+  cashflowKind: z.enum(CALENDAR_CASHFLOW_KINDS).default('expense'),
+  assetId: z.string().trim().min(1).max(100).optional(),
+  liabilityId: z.string().trim().min(1).max(100).optional(),
+  amountCents: CENTS.optional(),
+  amountCertain: z.boolean().default(true),
+  dateCertain: z.boolean().default(true),
+  startDate: DATE,
+  freq: z.enum(['none', 'daily', 'weekly', 'monthly', 'yearly']).default('none'),
+  intervalCount: z.number().int().min(1).max(365).default(1),
+  endMode: z.enum(['never', 'count', 'until']).default('never'),
+});
+export type AcceptCalendarSuggestionInput = z.infer<typeof acceptCalendarSuggestionSchema>;
+
 export const calendarPreferencesSchema = z.object({
   timezone: z.string().trim().min(1).max(100).optional(),
   reminderDaysBefore: z.number().int().min(0).max(60).optional(),
