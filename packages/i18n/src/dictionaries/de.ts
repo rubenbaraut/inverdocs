@@ -639,6 +639,7 @@ export default {
       title: 'Dein Vermögen',
       netWorthLabel: 'Nettovermögen',
       estimatedNetWorthLabel: 'Nettovermögen (geschätzt)',
+      estimatedTotalAssetsLabel: 'Gesamtvermögen (geschätzt)',
       totalAssetsLabel: 'Vermögenswerte gesamt',
       totalLiabilitiesLabel: 'Verbindlichkeiten gesamt',
       debtRatioLabel: 'Verschuldungsgrad',

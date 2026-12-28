@@ -638,6 +638,7 @@ export default {
       title: 'Your net worth',
       netWorthLabel: 'Net worth',
       estimatedNetWorthLabel: 'Net worth (estimated)',
+      estimatedTotalAssetsLabel: 'Total assets (estimated)',
       totalAssetsLabel: 'Total assets',
       totalLiabilitiesLabel: 'Total liabilities',
       debtRatioLabel: 'Debt ratio',

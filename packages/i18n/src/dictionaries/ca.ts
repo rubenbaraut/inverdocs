@@ -638,6 +638,7 @@ export default {
       title: 'El teu patrimoni',
       netWorthLabel: 'Patrimoni net',
       estimatedNetWorthLabel: 'Patrimoni net (estimat)',
+      estimatedTotalAssetsLabel: 'Total actius (estimat)',
       totalAssetsLabel: 'Total actius',
       totalLiabilitiesLabel: 'Total passius',
       debtRatioLabel: 'Endeutament',

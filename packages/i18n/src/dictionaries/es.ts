@@ -638,6 +638,7 @@ export default {
       title: 'Tu patrimonio',
       netWorthLabel: 'Patrimonio neto',
       estimatedNetWorthLabel: 'Patrimonio neto (estimado)',
+      estimatedTotalAssetsLabel: 'Total activos (estimado)',
       totalAssetsLabel: 'Total activos',
       totalLiabilitiesLabel: 'Total pasivos',
       debtRatioLabel: 'Endeudamiento',

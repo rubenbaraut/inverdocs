@@ -333,6 +333,7 @@ export interface Dictionary {
       title: string;
       netWorthLabel: string;
       estimatedNetWorthLabel: string;
+      estimatedTotalAssetsLabel: string;
       totalAssetsLabel: string;
       totalLiabilitiesLabel: string;
       debtRatioLabel: string;

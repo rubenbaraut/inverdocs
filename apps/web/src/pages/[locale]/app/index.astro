@@ -372,6 +372,12 @@ const liabilitySegmentsWithPct = withPercentage(liabilitySegments);
             <p class="text-sm">
               {w.dashboard.totalAssetsLabel}: <span data-amount data-value={netWorth.totalAssetsCents}>{privacyMode ? w.common.hiddenValue : formatEuro(netWorth.totalAssetsCents)}</span>
             </p>
+            {estimatedNetWorth !== null && (
+              <p class="mt-0.5 flex items-center justify-center gap-1.5 text-xs text-white/80">
+                <span class="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#fde68a]" aria-hidden="true"></span>
+                {w.dashboard.estimatedTotalAssetsLabel}: {privacyMode ? w.common.hiddenValue : formatEuro(estimatedNetWorth.totalAssetsCents)}
+              </p>
+            )}
           </div>
 
           {assetSegments.length > 0 && (
