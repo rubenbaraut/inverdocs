@@ -704,6 +704,7 @@ export default {
       purchasePriceLabel: 'Purchase price',
       purchaseDateLabel: 'Purchase date',
       gainLabel: 'Gain',
+      linkedLiabilityLabel: 'Linked mortgage:',
       property: {
         sectionTitle: 'Property details',
         addressLabel: 'Address',
@@ -762,6 +763,7 @@ export default {
       trackingModeNotice:
         "In automatic mode, the outstanding balance is recalculated on every visit from the loan's principal, rate and term: as time passes you'll automatically have less debt and more net worth, with nothing to update yourself. In manual mode, you decide the balance and must record it every time it changes.",
       autoCalculatedNote: '(calculated automatically)',
+      linkedAssetLabel: 'Linked property:',
       bankLabel: 'Bank',
       interestRateTypeLabel: 'Interest rate type',
       interestRateLabel: 'Nominal rate (%)',

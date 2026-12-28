@@ -390,6 +390,7 @@ export interface Dictionary {
       purchasePriceLabel: string;
       purchaseDateLabel: string;
       gainLabel: string;
+      linkedLiabilityLabel: string;
       property: {
         sectionTitle: string;
         addressLabel: string;
@@ -447,6 +448,7 @@ export interface Dictionary {
       trackingModeManualLabel: string;
       trackingModeNotice: string;
       autoCalculatedNote: string;
+      linkedAssetLabel: string;
       bankLabel: string;
       interestRateTypeLabel: string;
       interestRateLabel: string;

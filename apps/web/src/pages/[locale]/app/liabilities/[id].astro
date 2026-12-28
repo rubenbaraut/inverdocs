@@ -4,6 +4,7 @@ import {
   createDb,
   users,
   liabilities,
+  assets,
   liabilityValuations,
   liabilityBonifications,
   documents,
@@ -56,6 +57,11 @@ if (!liability) {
 
 const today = todayISO();
 const isAuto = liability.trackingMode === 'auto';
+
+const linkedAssetRows = liability.linkedAssetId
+  ? await db.select({ id: assets.id, name: assets.name }).from(assets).where(and(eq(assets.id, liability.linkedAssetId), eq(assets.userId, session.userId))).limit(1)
+  : [];
+const linkedAsset = linkedAssetRows[0] ?? null;
 
 const valuationRows = await db
   .select({ valueCents: liabilityValuations.valueCents, asOfDate: liabilityValuations.asOfDate, enteredAt: liabilityValuations.enteredAt })
@@ -122,6 +128,13 @@ const chartSvg = renderLineChart(chartPoints, { width: 360, height: 90, color: '
               {w.liabilityTypes[liability.type as keyof typeof w.liabilityTypes] ?? liability.type} · {(liability.ownershipPermille / 10).toFixed(1)}% {w.liabilities.ownershipLabel.toLowerCase()}
             </p>
             {isAuto && <p class="mt-0.5 text-xs text-[#9ca3af]">{w.liabilities.autoCalculatedNote}</p>}
+            {linkedAsset && (
+              <p class="mt-0.5 text-sm">
+                <a href={`/${locale}/app/assets/${linkedAsset.id}`} class="font-medium text-[#12372A] hover:underline">
+                  🔗 {w.liabilities.linkedAssetLabel} {linkedAsset.name}
+                </a>
+              </p>
+            )}
           </div>
         </div>
         <div class="flex flex-col items-start gap-1 sm:items-end">
@@ -195,18 +208,31 @@ const chartSvg = renderLineChart(chartPoints, { width: 360, height: 90, color: '
               <input id="edit-bank" value={liability.bank ?? ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
             </div>
 
-            {!isAuto && (
-              <div class="grid grid-cols-2 gap-3">
-                <div>
-                  <label class="text-xs font-medium text-[#6b7280]" for="edit-value">{w.liabilities.valueLabel}</label>
-                  <input id="edit-value" type="number" min="0" step="0.01" value={valueCents !== null ? (valueCents / 100).toString() : ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
-                </div>
-                <div>
-                  <label class="text-xs font-medium text-[#6b7280]" for="edit-date">{w.liabilities.valueDateLabel}</label>
-                  <input id="edit-date" type="date" value={today} max={today} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
-                </div>
+            <fieldset class="rounded-md border border-[#e5e7eb] p-3">
+              <legend class="px-1 text-xs font-semibold text-[#374151]">{w.liabilities.trackingModeLabel}</legend>
+              <div class="flex flex-col gap-1.5 text-sm">
+                <label class="flex items-center gap-2">
+                  <input type="radio" name="edit-liability-tracking-mode" value="manual" checked={!isAuto} />
+                  {w.liabilities.trackingModeManualLabel}
+                </label>
+                <label class="flex items-center gap-2">
+                  <input type="radio" name="edit-liability-tracking-mode" value="auto" checked={isAuto} />
+                  {w.liabilities.trackingModeAutoLabel}
+                </label>
               </div>
-            )}
+              <p class="mt-2 text-xs text-[#9ca3af]">{w.liabilities.trackingModeNotice}</p>
+            </fieldset>
+
+            <div id="edit-manual-value-fields" class={`grid grid-cols-2 gap-3 ${isAuto ? 'hidden' : ''}`}>
+              <div>
+                <label class="text-xs font-medium text-[#6b7280]" for="edit-value">{w.liabilities.valueLabel}</label>
+                <input id="edit-value" type="number" min="0" step="0.01" value={valueCents !== null ? (valueCents / 100).toString() : ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="text-xs font-medium text-[#6b7280]" for="edit-date">{w.liabilities.valueDateLabel}</label>
+                <input id="edit-date" type="date" value={today} max={today} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+              </div>
+            </div>
 
             <div class="mt-2 border-t border-[#f1f2f4] pt-3">
               <p class="text-xs font-semibold text-[#374151]">{w.liabilities.conditionsTitle}</p>
@@ -392,6 +418,13 @@ const chartSvg = renderLineChart(chartPoints, { width: 360, height: 90, color: '
         });
       });
 
+      document.querySelectorAll('input[name="edit-liability-tracking-mode"]').forEach((radio) => {
+        radio.addEventListener('change', () => {
+          const mode = document.querySelector('input[name="edit-liability-tracking-mode"]:checked').value;
+          document.getElementById('edit-manual-value-fields').classList.toggle('hidden', mode !== 'manual');
+        });
+      });
+
       document.getElementById('edit-liability-form')?.addEventListener('submit', async (event) => {
         event.preventDefault();
         const errorEl = document.getElementById('edit-liability-error');
@@ -400,8 +433,9 @@ const chartSvg = renderLineChart(chartPoints, { width: 360, height: 90, color: '
         const icon = document.getElementById('edit-icon').value || null;
         const ownershipPct = parseFloat(document.getElementById('edit-ownership').value || '0');
         const bank = document.getElementById('edit-bank').value.trim() || undefined;
+        const trackingMode = document.querySelector('input[name="edit-liability-tracking-mode"]:checked').value;
 
-        const patchBody = { name, icon, ownershipPermille: Math.round(ownershipPct * 10), bank };
+        const patchBody = { name, icon, ownershipPermille: Math.round(ownershipPct * 10), bank, trackingMode };
 
         const rateType = document.getElementById('edit-interest-rate-type').value;
         if (rateType) patchBody.interestRateType = rateType;
@@ -428,7 +462,7 @@ const chartSvg = renderLineChart(chartPoints, { width: 360, height: 90, color: '
           if (!patchData.ok) throw new Error('patch_failed');
 
           const valueInput = document.getElementById('edit-value');
-          if (!isAuto && valueInput && valueInput.value) {
+          if (trackingMode === 'manual' && valueInput && valueInput.value) {
             const valueEuros = parseFloat(valueInput.value);
             const asOfDate = document.getElementById('edit-date').value;
             const valRes = await fetch(`/api/v1/wealth/liabilities/${liabilityId}/valuations`, {

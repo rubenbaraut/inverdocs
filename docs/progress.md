@@ -1,5 +1,14 @@
 # Progreso
 
+## 2026-12-28 — Recupera el selector manual/automático del pasivo y enlaza activo↔pasivo
+
+- **Motivo:** al convertir la edición de pasivo al formato dashboard (ficha propia), se perdió el control para elegir si el saldo se actualiza manualmente o automáticamente por amortización (sí existía en el formulario de creación, pero no en el de edición tras crearlo) — regresión señalada por el propietario. Aprovechando el cambio, también pidió poder navegar de un inmueble a su hipoteca vinculada y viceversa.
+- **Qué se cambió:**
+  - `app/liabilities/[id].astro`: el formulario de edición añade de nuevo el selector manual/automático (mismas etiquetas que en la creación). Cambiar el modo ahora se envía en el PATCH (`trackingMode`); el campo de valor+fecha manual se muestra/oculta según la opción marcada, no según el valor fijo con el que se cargó la página. El endpoint ya aceptaba `trackingMode` en el PATCH (no hacía falta tocar la API ni la validación).
+  - Enlace cruzado: la ficha de un inmueble muestra un enlace a la hipoteca vinculada (`liabilities.linkedAssetId`) si existe, y la ficha de un pasivo muestra un enlace al inmueble vinculado, cuando lo hay.
+- **i18n:** `wealth.assets.linkedLiabilityLabel` y `wealth.liabilities.linkedAssetLabel` en los 7 idiomas.
+- **Verificado:** `astro check` (155 archivos, 0 errores) y build completo de `@inverdocs/web` en Docker. Sin migración de base de datos (reutiliza columnas/relaciones ya existentes).
+
 ## 2026-12-28 — Valor estimado también en la gráfica del resumen y en /history
 
 - **Motivo:** el propietario pidió que, además del número de patrimonio estimado (ya existente en el resumen), el valor estimado se viera también en la propia gráfica del resumen y en las tres gráficas de `/history` (patrimonio, activos, pasivos).

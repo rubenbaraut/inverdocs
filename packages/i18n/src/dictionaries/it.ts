@@ -704,6 +704,7 @@ export default {
       purchasePriceLabel: 'Prezzo d’acquisto',
       purchaseDateLabel: 'Data di acquisto',
       gainLabel: 'Guadagno',
+      linkedLiabilityLabel: 'Mutuo collegato:',
       property: {
         sectionTitle: 'Dati dell\u2019immobile',
         addressLabel: 'Indirizzo',
@@ -762,6 +763,7 @@ export default {
       trackingModeNotice:
         'In modalità automatica, il saldo residuo viene ricalcolato da solo a ogni visita a partire da capitale, tasso e durata del prestito: con il passare del tempo avrai automaticamente meno debito e più patrimonio, senza dover aggiornare nulla. In modalità manuale, decidi tu il saldo e devi registrarlo ogni volta che cambia.',
       autoCalculatedNote: '(calcolato automaticamente)',
+      linkedAssetLabel: 'Immobile collegato:',
       bankLabel: 'Banca',
       interestRateTypeLabel: "Tipo di tasso d'interesse",
       interestRateLabel: 'Tasso nominale (%)',

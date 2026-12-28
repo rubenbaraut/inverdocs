@@ -114,18 +114,24 @@ const propertyStats: { icon: string; label: string; value: string }[] = isInmueb
 const gainCents = asset.purchasePriceCents !== null && valueCents !== null ? valueCents - asset.purchasePriceCents : null;
 const gainPct = gainCents !== null && asset.purchasePriceCents! > 0 ? (gainCents / asset.purchasePriceCents!) * 100 : null;
 
+// Hipoteca vinculada a este inmueble (ver linkedAssetId): se busca siempre
+// que sea un inmueble, no solo cuando hay datos de rentabilidad, para poder
+// enlazar a su ficha desde aquí aunque la rentabilidad aún no se calcule.
+const linkedLiabilityRows = isInmueble
+  ? await db
+      .select()
+      .from(liabilities)
+      .where(and(eq(liabilities.linkedAssetId, id), eq(liabilities.userId, session.userId), isNull(liabilities.archivedAt)))
+      .limit(1)
+  : [];
+const linkedLiability = linkedLiabilityRows[0] ?? null;
+
 // Rentabilidad de inmueble: inversión real a partir de la ficha + ingresos y
 // gastos reales (movimientos de los últimos 12 meses) + hipoteca vinculada
 // (ver linkedAssetId), nunca datos inventados (ver DECISIONES de esta fase).
 let profitability: ReturnType<typeof computePropertyProfitability> | null = null;
 let mortgageEstimated = false;
 if (isInmueble && asset.purchasePriceCents !== null) {
-  const linkedLiabilityRows = await db
-    .select()
-    .from(liabilities)
-    .where(and(eq(liabilities.linkedAssetId, id), eq(liabilities.userId, session.userId), isNull(liabilities.archivedAt)))
-    .limit(1);
-  const linkedLiability = linkedLiabilityRows[0] ?? null;
   const linkedBonifications = linkedLiability ? await db.select().from(liabilityBonifications).where(eq(liabilityBonifications.liabilityId, linkedLiability.id)) : [];
 
   const yearAgoDate = new Date(`${today}T00:00:00Z`);
@@ -195,6 +201,13 @@ const pf = w.assets.profitability;
             <p class="mt-0.5 text-sm text-[#6b7280]">
               {w.assetTypes[asset.type as keyof typeof w.assetTypes] ?? asset.type} · {(asset.ownershipPermille / 10).toFixed(1)}% {w.assets.ownershipLabel.toLowerCase()}
             </p>
+            {linkedLiability && (
+              <p class="mt-0.5 text-sm">
+                <a href={`/${locale}/app/liabilities/${linkedLiability.id}`} class="font-medium text-[#12372A] hover:underline">
+                  🔗 {w.assets.linkedLiabilityLabel} {linkedLiability.name}
+                </a>
+              </p>
+            )}
             {isInmueble && asset.propertyAddress && (
               <p class="mt-0.5 text-sm text-[#9ca3af]">
                 📍 {asset.propertyAddress}

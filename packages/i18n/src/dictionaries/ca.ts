@@ -704,6 +704,7 @@ export default {
       purchasePriceLabel: 'Preu de compra',
       purchaseDateLabel: 'Data de compra',
       gainLabel: 'Guany',
+      linkedLiabilityLabel: 'Hipoteca vinculada:',
       property: {
         sectionTitle: 'Dades de l\u2019immoble',
         addressLabel: 'Adreça',
@@ -762,6 +763,7 @@ export default {
       trackingModeNotice:
         "En mode automàtic, el saldo pendent es recalcula sol a cada visita a partir del capital, el tipus i el termini del préstec: a mesura que passa el temps tindràs menys passiu i més patrimoni, sense haver d'actualitzar res. En mode manual, tu decideixes el saldo i l'has de registrar cada cop que canviï.",
       autoCalculatedNote: '(calculat automàticament)',
+      linkedAssetLabel: 'Immoble vinculat:',
       bankLabel: 'Banc',
       interestRateTypeLabel: "Tipus d'interès",
       interestRateLabel: 'Tipus nominal (%)',
