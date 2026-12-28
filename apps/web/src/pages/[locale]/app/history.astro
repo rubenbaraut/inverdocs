@@ -68,19 +68,20 @@ const assetHistoryItems: HistoricalItem[] = [];
 const estimatedAssetSnapshots: AssetSnapshot[] = [];
 let hasAnyEstimatedValue = false;
 for (const asset of allAssetRows) {
-  // En inmuebles no hay "Valor" (histórico manual): el valor oficial es el
-  // precio de compra (constante desde la fecha de compra), igual que en el resumen.
+  // En inmuebles, el valor oficial es el precio de compra una vez se ha
+  // introducido; si todavía no se ha rellenado, se sigue usando el
+  // histórico real de valoraciones (igual que en el resumen).
   const isAssetInmueble = asset.type === 'inmueble';
-  const valuations = isAssetInmueble
-    ? asset.purchasePriceCents !== null && asset.purchaseDate !== null
+  const realValuations = (
+    await db
+      .select({ valueCents: assetValuations.valueCents, asOfDate: assetValuations.asOfDate, enteredAt: assetValuations.enteredAt })
+      .from(assetValuations)
+      .where(eq(assetValuations.assetId, asset.id))
+  ).map((v) => ({ ...v, enteredAt: v.enteredAt.getTime() }));
+  const valuations =
+    isAssetInmueble && asset.purchasePriceCents !== null && asset.purchaseDate !== null
       ? [{ valueCents: asset.purchasePriceCents, asOfDate: asset.purchaseDate, enteredAt: 0 }]
-      : []
-    : (
-        await db
-          .select({ valueCents: assetValuations.valueCents, asOfDate: assetValuations.asOfDate, enteredAt: assetValuations.enteredAt })
-          .from(assetValuations)
-          .where(eq(assetValuations.assetId, asset.id))
-      ).map((v) => ({ ...v, enteredAt: v.enteredAt.getTime() }));
+      : realValuations;
   assetHistoryItems.push({
     id: asset.id,
     type: asset.type as AssetSnapshot['type'],

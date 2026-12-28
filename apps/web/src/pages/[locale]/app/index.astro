@@ -99,6 +99,7 @@ type DetailRow = {
   ownershipPermille: number;
   valueCents: number | null;
   estimatedValueCents?: number | null;
+  purchaseDate?: string | null;
   isAutoLiability?: boolean;
   property?: {
     address: string | null;
@@ -124,20 +125,21 @@ let hasAnyEstimatedValue = false;
 const assetDetails: DetailRow[] = [];
 const assetHistoryItems: HistoricalItem[] = [];
 for (const asset of allAssetRows) {
-  // En inmuebles no hay "Valor" (histórico manual): el valor oficial es el
-  // precio de compra (constante desde la fecha de compra); el resto de
-  // tipos sigue el histórico real de valoraciones.
+  // En inmuebles, el valor oficial es el precio de compra una vez se ha
+  // introducido; mientras no se haya rellenado, se sigue usando el
+  // histórico real de valoraciones (nunca se pierde un dato ya existente
+  // solo por no haber rellenado todavía el precio de compra).
   const isAssetInmueble = asset.type === 'inmueble';
-  const valuations = isAssetInmueble
-    ? asset.purchasePriceCents !== null && asset.purchaseDate !== null
+  const realValuations = (
+    await db
+      .select({ valueCents: assetValuations.valueCents, asOfDate: assetValuations.asOfDate, enteredAt: assetValuations.enteredAt })
+      .from(assetValuations)
+      .where(eq(assetValuations.assetId, asset.id))
+  ).map((v) => ({ ...v, enteredAt: v.enteredAt.getTime() }));
+  const valuations =
+    isAssetInmueble && asset.purchasePriceCents !== null && asset.purchaseDate !== null
       ? [{ valueCents: asset.purchasePriceCents, asOfDate: asset.purchaseDate, enteredAt: 0 }]
-      : []
-    : (
-        await db
-          .select({ valueCents: assetValuations.valueCents, asOfDate: assetValuations.asOfDate, enteredAt: assetValuations.enteredAt })
-          .from(assetValuations)
-          .where(eq(assetValuations.assetId, asset.id))
-      ).map((v) => ({ ...v, enteredAt: v.enteredAt.getTime() }));
+      : realValuations;
   assetHistoryItems.push({
     id: asset.id,
     type: asset.type as AssetSnapshot['type'],
@@ -146,7 +148,7 @@ for (const asset of allAssetRows) {
     valuations,
   });
   if (asset.archivedAt) continue;
-  const value = isAssetInmueble ? asset.purchasePriceCents : currentValue(valuations);
+  const value = isAssetInmueble ? (asset.purchasePriceCents ?? currentValue(realValuations)) : currentValue(realValuations);
   assetDetails.push({
     id: asset.id,
     name: asset.name,
@@ -156,6 +158,7 @@ for (const asset of allAssetRows) {
     ownershipPermille: asset.ownershipPermille,
     valueCents: value,
     estimatedValueCents: asset.type === 'inmueble' ? asset.estimatedValueCents : undefined,
+    purchaseDate: asset.type === 'inmueble' ? asset.purchaseDate : undefined,
     property:
       asset.type === 'inmueble'
         ? {
@@ -439,9 +442,11 @@ const liabilitySegmentsWithPct = withPercentage(liabilitySegments);
                       data-kind="assets"
                       data-id={row.id}
                       value={privacyMode ? w.common.hiddenValue : row.valueCents !== null ? (row.valueCents / 100).toFixed(2) : ''}
-                      disabled={privacyMode || row.type === 'inmueble'}
+                      disabled={privacyMode}
+                      data-is-purchase-price={row.type === 'inmueble' ? 'true' : undefined}
+                      data-purchase-date={row.type === 'inmueble' ? row.purchaseDate ?? '' : undefined}
                       title={row.type === 'inmueble' ? w.assets.purchasePriceLabel : undefined}
-                      aria-label={w.common.edit}
+                      aria-label={row.type === 'inmueble' ? w.assets.purchasePriceLabel : w.common.edit}
                     />
                     {row.type === 'inmueble' && (
                       <span class="flex items-center gap-1" title={w.assets.property.estimatedValueLabel}>
@@ -757,13 +762,21 @@ const liabilitySegmentsWithPct = withPercentage(liabilitySegments);
             input.value = input.dataset.original;
             return;
           }
-          const { kind, id } = input.dataset;
+          const { kind, id, isPurchasePrice, purchaseDate } = input.dataset;
           try {
-            const res = await fetch(`/api/v1/wealth/${kind}/${id}/valuations`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ valueCents: Math.round(euros * 100), asOfDate: todayISO }),
-            });
+            // En inmuebles, este campo es el precio de compra (no hay "Valor"/histórico manual).
+            const res =
+              isPurchasePrice === 'true'
+                ? await fetch(`/api/v1/wealth/assets/${id}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ purchasePriceCents: Math.round(euros * 100), purchaseDate: purchaseDate || todayISO }),
+                  })
+                : await fetch(`/api/v1/wealth/${kind}/${id}/valuations`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ valueCents: Math.round(euros * 100), asOfDate: todayISO }),
+                  });
             const data = await res.json();
             if (data.ok) window.location.reload();
             else input.value = input.dataset.original;

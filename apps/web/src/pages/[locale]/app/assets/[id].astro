@@ -287,35 +287,77 @@ const pf = w.assets.profitability;
               <div class="mt-2 border-t border-[#f1f2f4] pt-3">
                 <p class="text-xs font-semibold text-[#374151]">{w.assets.property.sectionTitle}</p>
                 <div class="mt-2 flex flex-col gap-3">
-                  <input id="edit-property-address" placeholder={w.assets.property.addressLabel} value={asset.propertyAddress ?? ''} class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
-                  {asset.propertyAddress && (
-                    <a
-                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(asset.propertyAddress)}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="-mt-2 self-start text-xs font-medium text-[#12372A] hover:underline"
-                    >
-                      📍 {w.assets.property.mapLinkLabel}
-                    </a>
-                  )}
+                  <div>
+                    <label class="text-xs font-medium text-[#6b7280]" for="edit-property-address">{w.assets.property.addressLabel}</label>
+                    <input id="edit-property-address" value={asset.propertyAddress ?? ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                    {asset.propertyAddress && (
+                      <a
+                        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(asset.propertyAddress)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="mt-1 inline-block text-xs font-medium text-[#12372A] hover:underline"
+                      >
+                        📍 {w.assets.property.mapLinkLabel}
+                      </a>
+                    )}
+                  </div>
                   <div class="grid grid-cols-2 gap-3">
-                    <input id="edit-property-size" type="number" min="0" step="0.1" placeholder={w.assets.property.sizeM2Label} value={asset.propertySizeM2 ?? ''} class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
-                    <input id="edit-property-rooms" type="number" min="0" step="1" placeholder={w.assets.property.roomsLabel} value={asset.propertyRooms ?? ''} class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
-                    <select id="edit-property-elevator" class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm">
-                      <option value="" selected={asset.propertyHasElevator === null}>{w.assets.property.elevatorLabel}</option>
-                      <option value="yes" selected={asset.propertyHasElevator === true}>{w.assets.property.elevatorYes}</option>
-                      <option value="no" selected={asset.propertyHasElevator === false}>{w.assets.property.elevatorNo}</option>
-                    </select>
-                    <input id="edit-property-year" type="number" min="1800" max="2100" step="1" placeholder={w.assets.property.yearBuiltLabel} value={asset.propertyYearBuilt ?? ''} class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
-                    <input id="edit-property-renovation" type="number" min="0" step="0.01" placeholder={w.assets.property.renovationCostLabel} value={asset.propertyRenovationCostCents !== null ? asset.propertyRenovationCostCents / 100 : ''} class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
-                    <input id="edit-property-ibi" type="number" min="0" step="0.01" placeholder={w.assets.property.ibiLabel} value={asset.propertyIbiCents !== null ? asset.propertyIbiCents / 100 : ''} class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
-                    <input id="edit-property-notary" type="number" min="0" step="0.01" placeholder={w.assets.property.notaryCostLabel} value={asset.propertyNotaryCostCents !== null ? asset.propertyNotaryCostCents / 100 : ''} class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
-                    <input id="edit-property-registry" type="number" min="0" step="0.01" placeholder={w.assets.property.registryCostLabel} value={asset.propertyRegistryCostCents !== null ? asset.propertyRegistryCostCents / 100 : ''} class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
-                    <input id="edit-property-community" type="number" min="0" step="0.01" placeholder={w.assets.property.communityFeeLabel} value={asset.propertyCommunityFeeCents !== null ? asset.propertyCommunityFeeCents / 100 : ''} class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
-                    <input id="edit-property-purchase-tax" type="number" min="0" step="0.01" placeholder={w.assets.property.purchaseTaxLabel} value={asset.propertyPurchaseTaxCents !== null ? asset.propertyPurchaseTaxCents / 100 : ''} class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
-                    <input id="edit-property-agency-fee" type="number" min="0" step="0.01" placeholder={w.assets.property.agencyFeeLabel} value={asset.propertyAgencyFeeCents !== null ? asset.propertyAgencyFeeCents / 100 : ''} class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
-                    <input id="edit-property-mortgage-fees" type="number" min="0" step="0.01" placeholder={w.assets.property.mortgageFeesLabel} value={asset.propertyMortgageFeesCents !== null ? asset.propertyMortgageFeesCents / 100 : ''} class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
-                    <input id="edit-property-furniture" type="number" min="0" step="0.01" placeholder={w.assets.property.furnitureLabel} value={asset.propertyFurnitureCents !== null ? asset.propertyFurnitureCents / 100 : ''} class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                    <div>
+                      <label class="text-xs font-medium text-[#6b7280]" for="edit-property-size">{w.assets.property.sizeM2Label}</label>
+                      <input id="edit-property-size" type="number" min="0" step="0.1" value={asset.propertySizeM2 ?? ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                    </div>
+                    <div>
+                      <label class="text-xs font-medium text-[#6b7280]" for="edit-property-rooms">{w.assets.property.roomsLabel}</label>
+                      <input id="edit-property-rooms" type="number" min="0" step="1" value={asset.propertyRooms ?? ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                    </div>
+                    <div>
+                      <label class="text-xs font-medium text-[#6b7280]" for="edit-property-elevator">{w.assets.property.elevatorLabel}</label>
+                      <select id="edit-property-elevator" class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm">
+                        <option value="" selected={asset.propertyHasElevator === null}>—</option>
+                        <option value="yes" selected={asset.propertyHasElevator === true}>{w.assets.property.elevatorYes}</option>
+                        <option value="no" selected={asset.propertyHasElevator === false}>{w.assets.property.elevatorNo}</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="text-xs font-medium text-[#6b7280]" for="edit-property-year">{w.assets.property.yearBuiltLabel}</label>
+                      <input id="edit-property-year" type="number" min="1800" max="2100" step="1" value={asset.propertyYearBuilt ?? ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                    </div>
+                    <div>
+                      <label class="text-xs font-medium text-[#6b7280]" for="edit-property-renovation">{w.assets.property.renovationCostLabel}</label>
+                      <input id="edit-property-renovation" type="number" min="0" step="0.01" value={asset.propertyRenovationCostCents !== null ? asset.propertyRenovationCostCents / 100 : ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                    </div>
+                    <div>
+                      <label class="text-xs font-medium text-[#6b7280]" for="edit-property-ibi">{w.assets.property.ibiLabel}</label>
+                      <input id="edit-property-ibi" type="number" min="0" step="0.01" value={asset.propertyIbiCents !== null ? asset.propertyIbiCents / 100 : ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                    </div>
+                    <div>
+                      <label class="text-xs font-medium text-[#6b7280]" for="edit-property-notary">{w.assets.property.notaryCostLabel}</label>
+                      <input id="edit-property-notary" type="number" min="0" step="0.01" value={asset.propertyNotaryCostCents !== null ? asset.propertyNotaryCostCents / 100 : ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                    </div>
+                    <div>
+                      <label class="text-xs font-medium text-[#6b7280]" for="edit-property-registry">{w.assets.property.registryCostLabel}</label>
+                      <input id="edit-property-registry" type="number" min="0" step="0.01" value={asset.propertyRegistryCostCents !== null ? asset.propertyRegistryCostCents / 100 : ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                    </div>
+                    <div>
+                      <label class="text-xs font-medium text-[#6b7280]" for="edit-property-community">{w.assets.property.communityFeeLabel}</label>
+                      <input id="edit-property-community" type="number" min="0" step="0.01" value={asset.propertyCommunityFeeCents !== null ? asset.propertyCommunityFeeCents / 100 : ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                    </div>
+                    <div>
+                      <label class="text-xs font-medium text-[#6b7280]" for="edit-property-purchase-tax">{w.assets.property.purchaseTaxLabel}</label>
+                      <input id="edit-property-purchase-tax" type="number" min="0" step="0.01" value={asset.propertyPurchaseTaxCents !== null ? asset.propertyPurchaseTaxCents / 100 : ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                    </div>
+                    <div>
+                      <label class="text-xs font-medium text-[#6b7280]" for="edit-property-agency-fee">{w.assets.property.agencyFeeLabel}</label>
+                      <input id="edit-property-agency-fee" type="number" min="0" step="0.01" value={asset.propertyAgencyFeeCents !== null ? asset.propertyAgencyFeeCents / 100 : ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                    </div>
+                    <div>
+                      <label class="text-xs font-medium text-[#6b7280]" for="edit-property-mortgage-fees">{w.assets.property.mortgageFeesLabel}</label>
+                      <input id="edit-property-mortgage-fees" type="number" min="0" step="0.01" value={asset.propertyMortgageFeesCents !== null ? asset.propertyMortgageFeesCents / 100 : ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                    </div>
+                    <div>
+                      <label class="text-xs font-medium text-[#6b7280]" for="edit-property-furniture">{w.assets.property.furnitureLabel}</label>
+                      <input id="edit-property-furniture" type="number" min="0" step="0.01" value={asset.propertyFurnitureCents !== null ? asset.propertyFurnitureCents / 100 : ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                    </div>
                   </div>
                 </div>
 
@@ -323,8 +365,14 @@ const pf = w.assets.profitability;
                   <p class="text-xs font-semibold text-[#374151]">{w.assets.property.estimatedValueLabel}</p>
                   <p class="mt-1 text-xs text-[#9ca3af]">{w.assets.property.estimatedValueNote}</p>
                   <div class="mt-2 grid grid-cols-2 gap-3">
-                    <input id="edit-estimated-value" type="number" min="0" step="0.01" placeholder={w.assets.property.estimatedValueLabel} value={asset.estimatedValueCents !== null ? asset.estimatedValueCents / 100 : ''} class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
-                    <input id="edit-estimated-value-date" type="date" max={today} value={asset.estimatedValueDate ?? ''} class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                    <div>
+                      <label class="text-xs font-medium text-[#6b7280]" for="edit-estimated-value">{w.assets.property.estimatedValueLabel}</label>
+                      <input id="edit-estimated-value" type="number" min="0" step="0.01" value={asset.estimatedValueCents !== null ? asset.estimatedValueCents / 100 : ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                    </div>
+                    <div>
+                      <label class="text-xs font-medium text-[#6b7280]" for="edit-estimated-value-date">{w.assets.property.estimatedValueDateLabel}</label>
+                      <input id="edit-estimated-value-date" type="date" max={today} value={asset.estimatedValueDate ?? ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                    </div>
                   </div>
                 </div>
               </div>
