@@ -23,6 +23,7 @@ import { env } from 'cloudflare:workers';
 import { localePath, dictionaries, isLocale, type Locale } from '@inverdocs/i18n';
 import { getCurrentSession } from '../../../../lib/auth';
 import AppHeader from '../../../../components/AppHeader.astro';
+import Icon from '../../../../components/Icon.astro';
 import { todayISO } from '../../../../lib/calendar';
 
 export const prerender = false;
@@ -454,9 +455,13 @@ const pf = w.assets.profitability;
                       <p class="truncate font-medium text-[#1f2937]">{s.title}</p>
                       <p class="text-xs text-[#9ca3af]">{c.category[s.category as keyof typeof c.category]} · {s.startDate} · {c.freq[s.freq as keyof typeof c.freq]}</p>
                     </div>
-                    <div class="flex shrink-0 items-center gap-3">
-                      <button type="button" class="series-edit-toggle text-xs font-medium text-[#12372A] hover:underline">{w.common.edit}</button>
-                      <button type="button" class="archive-series-btn text-xs font-medium text-[#b91c1c] hover:underline" data-id={s.id}>{w.common.archive}</button>
+                    <div class="flex shrink-0 items-center gap-1">
+                      <button type="button" class="series-edit-toggle rounded-md p-1.5 text-[#12372A] hover:bg-[#12372A]/10" title={w.common.edit} aria-label={w.common.edit}>
+                        <Icon name="pencil" class="h-4 w-4" />
+                      </button>
+                      <button type="button" class="archive-series-btn rounded-md p-1.5 text-[#b91c1c] hover:bg-[#b91c1c]/10" data-id={s.id} title={w.common.archive} aria-label={w.common.archive}>
+                        <Icon name="archive" class="h-4 w-4" />
+                      </button>
                     </div>
                   </div>
                   <div class="series-edit-form mt-2 hidden flex-col gap-2 rounded-md border border-[#e5e7eb] bg-[#f9fafb] p-3">
