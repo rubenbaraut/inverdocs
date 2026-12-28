@@ -1,5 +1,11 @@
 # Progreso
 
+## 2026-12-28 — Valor estimado editable directamente desde el resumen (solo inmuebles)
+
+- **Motivo:** el propietario pidió poder ver y actualizar el valor estimado desde la página de resumen, igual de rápido que ya se podía actualizar el valor oficial (campo editable en línea en la lista de activos) — limitado explícitamente a activos de tipo inmueble, que son los únicos con `estimatedValueCents`.
+- **Qué se cambió:** en `app/index.astro`, cada inmueble de la lista de activos del resumen muestra ahora una segunda línea con el valor estimado actual (punto naranja, mismo código de color que las gráficas) en un campo editable en línea. Al cambiarlo, hace `PATCH /api/v1/wealth/assets/:id` con `estimatedValueCents` + `estimatedValueDate` (hoy); vaciarlo lo borra (`null`). No se tocó la API ni la validación (ya aceptaban estos campos desde la sesión anterior).
+- **Verificado:** `astro check` (155 archivos, 0 errores) y build completo de `@inverdocs/web` en Docker.
+
 ## 2026-12-28 — Recupera el selector manual/automático del pasivo y enlaza activo↔pasivo
 
 - **Motivo:** al convertir la edición de pasivo al formato dashboard (ficha propia), se perdió el control para elegir si el saldo se actualiza manualmente o automáticamente por amortización (sí existía en el formulario de creación, pero no en el de edición tras crearlo) — regresión señalada por el propietario. Aprovechando el cambio, también pidió poder navegar de un inmueble a su hipoteca vinculada y viceversa.
