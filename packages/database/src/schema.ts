@@ -861,7 +861,7 @@ export const goals = sqliteTable(
 // contenido). "Eliminación coherente" (DECISIONES.md bloque 5): borrar la
 // fila sin borrar el objeto R2, o al revés, dejaría basura o un enlace roto —
 // ver apps/web/src/lib/documents.ts, que siempre borra ambos a la vez.
-export const DOCUMENT_CATEGORIES = ['poliza', 'contrato', 'hipoteca', 'factura', 'recibo', 'escritura', 'otro'] as const;
+export const DOCUMENT_CATEGORIES = ['poliza', 'contrato', 'hipoteca', 'factura', 'recibo', 'escritura', 'foto', 'video', 'otro'] as const;
 export type DocumentCategory = (typeof DOCUMENT_CATEGORIES)[number];
 
 export const documents = sqliteTable(

@@ -1,5 +1,16 @@
 # Progreso
 
+## 2026-12-28 — Fotos y vídeos en la ficha de activo (documentos)
+
+- **Motivo:** el propietario pidió poder añadir fotos y vídeos a los inmuebles.
+- **Qué se cambió:** se reutiliza el sistema de documentos ya existente (mismo endpoint, mismo almacenamiento en R2) en vez de construir uno nuevo — fotos (`image/*`) ya estaban soportadas pero se listaban como un documento más; ahora se muestran como miniaturas, y las fotos/vídeos no fuerzan descarga al abrirlos (`Content-Disposition: inline` en vez de `attachment`, solo para estos tipos).
+  - Vídeo soportado: `video/mp4`, `video/quicktime`, `video/webm`. Límite de tamaño propio para vídeo (100 MB) más alto que el de documentos/fotos (15 MB, sin cambios) — ver nota de riesgo abajo.
+  - Dos categorías nuevas en `DOCUMENT_CATEGORIES`: `foto`, `video` (constante compartida, sin migración de base de datos: `category` ya era una columna de texto libre).
+  - `app/assets/[id].astro`: las fotos se muestran como una fila de miniaturas (clic para abrir a tamaño completo); los vídeos aparecen en la lista de documentos con un reproductor `<video controls>` inline. El selector de `input[type=file]` acepta ahora también los tres tipos de vídeo.
+- **i18n:** `documents.category.foto` y `documents.category.video` en los 7 idiomas; `documents.errorTooLarge` actualizado para mencionar los dos límites (antes decía "15 MB" sin más, ahora confuso si se aplicaba a un vídeo).
+- **Riesgo/limitación, no resuelta a propósito:** 100 MB es una elección razonable, no un límite verificado contra la plataforma — Cloudflare Workers tiene sus propios límites de tamaño de petición que no se han comprobado en este entorno (macOS del propietario no soporta `wrangler dev` con todas las garantías, ver notas de entorno). Si una subida de vídeo grande falla en producción, revisar `MAX_VIDEO_SIZE_BYTES` en `packages/validation/src/documents.ts`.
+- **Verificado:** `astro check` (155 archivos, 0 errores), build completo de `@inverdocs/web` y tests de `@inverdocs/validation` (22/22) en Docker. Sin migración de base de datos. Sin verificación de una subida de vídeo real en producción en esta sesión.
+
 ## 2026-12-28 — Valor de compra vs. actual, rentabilidad de inmueble y patrimonio estimado
 
 - **Motivo:** el propietario pidió ver, para cada activo, el valor de compra frente al actual (y por tanto la ganancia); para inmuebles, la rentabilidad bruta/neta/ROCE como en la calculadora de Invertools; y en el resumen, poder ver el patrimonio tanto con los datos oficiales como con una valoración orientativa de los inmuebles.

@@ -962,6 +962,8 @@ export default {
       factura: 'Invoice',
       recibo: 'Receipt',
       escritura: 'Deed',
+      foto: 'Photo',
+      video: 'Video',
       otro: 'Other',
     },
     form: {
@@ -977,7 +979,7 @@ export default {
     deleteButton: 'Delete',
     deleteConfirm: 'This document will be permanently deleted.',
     errorUnsupportedType: 'Unsupported file type',
-    errorTooLarge: 'The file exceeds the maximum size (15 MB)',
+    errorTooLarge: 'The file exceeds the maximum size (15 MB for documents/photos, 100 MB for videos)',
   },
 
   onboarding: {

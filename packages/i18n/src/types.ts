@@ -616,7 +616,7 @@ export interface Dictionary {
     intro: string;
     uploadButton: string;
     emptyState: string;
-    category: Record<'poliza' | 'contrato' | 'hipoteca' | 'factura' | 'recibo' | 'escritura' | 'otro', string>;
+    category: Record<'poliza' | 'contrato' | 'hipoteca' | 'factura' | 'recibo' | 'escritura' | 'foto' | 'video' | 'otro', string>;
     form: {
       fileLabel: string;
       filenameLabel: string;

@@ -80,7 +80,7 @@ export const POST: APIRoute = async ({ request }) => {
   if (!isAllowedDocumentMimeType(file.type)) {
     return jsonResponse({ ok: false, error: 'unsupported_type' }, 400);
   }
-  if (!isAllowedDocumentSize(file.size)) {
+  if (!isAllowedDocumentSize(file.size, file.type)) {
     return jsonResponse({ ok: false, error: 'file_too_large' }, 400);
   }
 

@@ -963,6 +963,8 @@ export default {
       factura: 'Rechnung',
       recibo: 'Quittung',
       escritura: 'Urkunde',
+      foto: 'Foto',
+      video: 'Video',
       otro: 'Sonstiges',
     },
     form: {
@@ -978,7 +980,7 @@ export default {
     deleteButton: 'Löschen',
     deleteConfirm: 'Dieses Dokument wird endgültig gelöscht.',
     errorUnsupportedType: 'Dateityp nicht unterstützt',
-    errorTooLarge: 'Die Datei überschreitet die maximale Größe (15 MB)',
+    errorTooLarge: 'Die Datei überschreitet die maximale Größe (15 MB für Dokumente/Fotos, 100 MB für Videos)',
   },
 
   onboarding: {

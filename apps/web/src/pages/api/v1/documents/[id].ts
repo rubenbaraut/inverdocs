@@ -25,11 +25,15 @@ export const GET: APIRoute = async ({ request, params }) => {
   const object = await env.DOCUMENTS.get(doc.r2Key);
   if (!object) return jsonResponse({ ok: false, error: 'not_found' }, 404);
 
+  // Fotos y vídeos se muestran en la propia página (miniatura/reproductor);
+  // el resto de documentos se descargan, como hasta ahora.
+  const disposition = doc.mimeType.startsWith('image/') || doc.mimeType.startsWith('video/') ? 'inline' : 'attachment';
+
   return new Response(object.body, {
     status: 200,
     headers: {
       'Content-Type': doc.mimeType,
-      'Content-Disposition': `attachment; filename="${doc.filename.replace(/"/g, '')}"`,
+      'Content-Disposition': `${disposition}; filename="${doc.filename.replace(/"/g, '')}"`,
       'Cache-Control': 'private, no-store',
     },
   });

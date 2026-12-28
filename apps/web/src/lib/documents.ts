@@ -1,11 +1,16 @@
-import { ALLOWED_DOCUMENT_MIME_TYPES, MAX_DOCUMENT_SIZE_BYTES } from '@inverdocs/validation';
+import { ALLOWED_DOCUMENT_MIME_TYPES, VIDEO_MIME_TYPES, MAX_DOCUMENT_SIZE_BYTES, MAX_VIDEO_SIZE_BYTES } from '@inverdocs/validation';
 
 export function isAllowedDocumentMimeType(mimeType: string): mimeType is (typeof ALLOWED_DOCUMENT_MIME_TYPES)[number] {
   return (ALLOWED_DOCUMENT_MIME_TYPES as readonly string[]).includes(mimeType);
 }
 
-export function isAllowedDocumentSize(sizeBytes: number): boolean {
-  return sizeBytes > 0 && sizeBytes <= MAX_DOCUMENT_SIZE_BYTES;
+export function isVideoMimeType(mimeType: string): boolean {
+  return (VIDEO_MIME_TYPES as readonly string[]).includes(mimeType);
+}
+
+export function isAllowedDocumentSize(sizeBytes: number, mimeType: string): boolean {
+  const limit = isVideoMimeType(mimeType) ? MAX_VIDEO_SIZE_BYTES : MAX_DOCUMENT_SIZE_BYTES;
+  return sizeBytes > 0 && sizeBytes <= limit;
 }
 
 /** Clave R2 con prefijo por usuario: ningún documento de un usuario puede colisionar con el de otro ni listarse por error. */

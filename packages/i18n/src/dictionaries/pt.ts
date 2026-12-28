@@ -963,6 +963,8 @@ export default {
       factura: 'Fatura',
       recibo: 'Recibo',
       escritura: 'Escritura',
+      foto: 'Foto',
+      video: 'Vídeo',
       otro: 'Outro',
     },
     form: {
@@ -978,7 +980,7 @@ export default {
     deleteButton: 'Eliminar',
     deleteConfirm: 'Este documento será eliminado permanentemente.',
     errorUnsupportedType: 'Tipo de ficheiro não suportado',
-    errorTooLarge: 'O ficheiro excede o tamanho máximo (15 MB)',
+    errorTooLarge: 'O ficheiro excede o tamanho máximo permitido (15 MB documentos/fotos, 100 MB vídeos)',
   },
 
   onboarding: {
