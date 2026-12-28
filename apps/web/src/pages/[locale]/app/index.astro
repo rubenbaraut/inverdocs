@@ -407,68 +407,65 @@ const liabilitySegmentsWithPct = withPercentage(liabilitySegments);
             </div>
             <ul id="asset-detail-list" class="flex flex-col divide-y divide-[#f1f2f4]">
               {assetDetails.map((row) => (
-                <li class="flex flex-col gap-1.5 py-2 text-sm" data-asset-id={row.id}>
-                  <div class="flex items-center justify-between gap-2">
-                    <div class="flex min-w-0 items-center gap-2">
-                      <span class="text-lg leading-none" aria-hidden="true">{row.icon}</span>
-                      <div class="min-w-0">
-                        <p class="truncate font-medium text-[#1f2937]">{row.name}</p>
-                        <p class="text-xs text-[#9ca3af]">{w.assetTypes[row.type as keyof typeof w.assetTypes] ?? row.type}</p>
-                      </div>
-                    </div>
-                    <div class="flex items-center gap-2 whitespace-nowrap">
-                      <input
-                        type="text"
-                        inputmode="decimal"
-                        class="value-input w-24 rounded border border-transparent bg-transparent px-1.5 py-0.5 text-right text-sm text-[#1f2937] hover:border-[#d1d5db] focus:border-[#9ca3af] focus:bg-white focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
-                        data-amount
-                        data-kind="assets"
-                        data-id={row.id}
-                        value={privacyMode ? w.common.hiddenValue : row.valueCents !== null ? (row.valueCents / 100).toFixed(2) : ''}
-                        disabled={privacyMode}
-                        aria-label={w.common.edit}
-                      />
-                      <a
-                        href={`/${locale}/app/assets/${row.id}`}
-                        class="flex h-6 w-6 items-center justify-center rounded text-[#9ca3af] hover:bg-[#f1f2f4] hover:text-[#374151]"
-                        aria-label={w.common.edit}
-                        title={w.common.edit}
-                      >
-                        <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                          <path d="M12 20h9" />
-                          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
-                        </svg>
-                      </a>
-                      <button
-                        type="button"
-                        class="archive-btn flex h-6 w-6 items-center justify-center rounded text-[#9ca3af] hover:bg-[#fef2f2] hover:text-error"
-                        data-kind="assets"
-                        data-id={row.id}
-                        aria-label={w.common.archive}
-                        title={w.common.archive}
-                      >
-                        <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                          <path d="M3 6h18" />
-                          <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m2 0-1 13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1L5 6" />
-                        </svg>
-                      </button>
+                <li class="flex items-center justify-between gap-2 py-2 text-sm" data-asset-id={row.id}>
+                  <div class="flex min-w-0 items-center gap-2">
+                    <span class="text-lg leading-none" aria-hidden="true">{row.icon}</span>
+                    <div class="min-w-0">
+                      <p class="truncate font-medium text-[#1f2937]">{row.name}</p>
+                      <p class="text-xs text-[#9ca3af]">{w.assetTypes[row.type as keyof typeof w.assetTypes] ?? row.type}</p>
                     </div>
                   </div>
-                  {row.type === 'inmueble' && (
-                    <div class="flex items-center justify-end gap-1.5 whitespace-nowrap pl-8 text-xs text-[#9ca3af]">
-                      <span class="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#d97706]" aria-hidden="true"></span>
-                      {w.assets.property.estimatedValueLabel}:
-                      <input
-                        type="text"
-                        inputmode="decimal"
-                        class="estimated-value-input w-24 rounded border border-transparent bg-transparent px-1.5 py-0.5 text-right text-xs text-[#1f2937] hover:border-[#d1d5db] focus:border-[#9ca3af] focus:bg-white focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
-                        data-id={row.id}
-                        value={privacyMode ? w.common.hiddenValue : row.estimatedValueCents != null ? (row.estimatedValueCents / 100).toFixed(2) : ''}
-                        disabled={privacyMode}
-                        aria-label={w.assets.property.estimatedValueLabel}
-                      />
-                    </div>
-                  )}
+                  <div class="flex items-center gap-2 whitespace-nowrap">
+                    <input
+                      type="text"
+                      inputmode="decimal"
+                      class="value-input w-24 rounded border border-transparent bg-transparent px-1.5 py-0.5 text-right text-sm text-[#1f2937] hover:border-[#d1d5db] focus:border-[#9ca3af] focus:bg-white focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+                      data-amount
+                      data-kind="assets"
+                      data-id={row.id}
+                      value={privacyMode ? w.common.hiddenValue : row.valueCents !== null ? (row.valueCents / 100).toFixed(2) : ''}
+                      disabled={privacyMode}
+                      aria-label={w.common.edit}
+                    />
+                    {row.type === 'inmueble' && (
+                      <span class="flex items-center gap-1" title={w.assets.property.estimatedValueLabel}>
+                        <span class="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#d97706]" aria-hidden="true"></span>
+                        <input
+                          type="text"
+                          inputmode="decimal"
+                          class="estimated-value-input w-20 rounded border border-transparent bg-transparent px-1.5 py-0.5 text-right text-xs text-[#9ca3af] hover:border-[#d1d5db] focus:border-[#9ca3af] focus:bg-white focus:text-[#1f2937] focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+                          data-id={row.id}
+                          value={privacyMode ? w.common.hiddenValue : row.estimatedValueCents != null ? (row.estimatedValueCents / 100).toFixed(2) : ''}
+                          disabled={privacyMode}
+                          aria-label={w.assets.property.estimatedValueLabel}
+                        />
+                      </span>
+                    )}
+                    <a
+                      href={`/${locale}/app/assets/${row.id}`}
+                      class="flex h-6 w-6 items-center justify-center rounded text-[#9ca3af] hover:bg-[#f1f2f4] hover:text-[#374151]"
+                      aria-label={w.common.edit}
+                      title={w.common.edit}
+                    >
+                      <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 20h9" />
+                        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                      </svg>
+                    </a>
+                    <button
+                      type="button"
+                      class="archive-btn flex h-6 w-6 items-center justify-center rounded text-[#9ca3af] hover:bg-[#fef2f2] hover:text-error"
+                      data-kind="assets"
+                      data-id={row.id}
+                      aria-label={w.common.archive}
+                      title={w.common.archive}
+                    >
+                      <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 6h18" />
+                        <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m2 0-1 13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1L5 6" />
+                      </svg>
+                    </button>
+                  </div>
                 </li>
               ))}
             </ul>
