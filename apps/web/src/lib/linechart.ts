@@ -13,13 +13,30 @@ export interface EstimatedPoint {
 
 export function renderLineChart(
   points: readonly LineChartPoint[],
-  opts: { color?: string; width?: number; height?: number; estimatedPoint?: EstimatedPoint } = {},
+  opts: {
+    color?: string;
+    width?: number;
+    height?: number;
+    estimatedPoint?: EstimatedPoint;
+    // Ejes con valores (máximo/mínimo en Y, primera/última fecha en X):
+    // formatValue formatea los céntimos a texto (p.ej. a euros); sin ella se
+    // usan solo las fechas.
+    showAxes?: boolean;
+    formatValue?: (cents: number) => string;
+  } = {},
 ): string {
   const width = opts.width ?? 480;
   const height = opts.height ?? 120;
   const color = opts.color ?? '#1a5276';
   const estimatedColor = opts.estimatedPoint?.color ?? '#d97706';
-  const padding = 8;
+  const showAxes = opts.showAxes ?? false;
+  const formatValue = opts.formatValue ?? ((c: number) => String(Math.round(c / 100)));
+
+  // Con ejes, más margen a la izquierda (texto del valor) y abajo (fechas).
+  const padTop = 8;
+  const padRight = 8;
+  const padLeft = showAxes ? 44 : 8;
+  const padBottom = showAxes ? 16 : 8;
 
   if (points.length === 0) {
     return `<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="Sin datos"></svg>`;
@@ -38,12 +55,14 @@ export function renderLineChart(
   const min = Math.min(...values);
   const max = Math.max(...values);
   const range = max - min || 1;
-  const stepX = (width - padding * 2) / (points.length - 1);
-  const floorY = height - padding;
+  const plotWidth = width - padLeft - padRight;
+  const plotHeight = height - padTop - padBottom;
+  const stepX = plotWidth / (points.length - 1);
+  const floorY = height - padBottom;
 
   const coords = points.map((p, i) => ({
-    x: padding + i * stepX,
-    y: padding + (1 - (p.valueCents - min) / range) * (height - padding * 2),
+    x: padLeft + i * stepX,
+    y: padTop + (1 - (p.valueCents - min) / range) * plotHeight,
   }));
 
   const linePath = coords.map((c, i) => `${i === 0 ? 'M' : 'L'}${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
@@ -56,15 +75,28 @@ export function renderLineChart(
   // un histórico de estimaciones, solo se marca dónde estaría hoy.
   let estimatedMarkup = '';
   if (opts.estimatedPoint) {
-    const ey = padding + (1 - (opts.estimatedPoint.valueCents - min) / range) * (height - padding * 2);
+    const ey = padTop + (1 - (opts.estimatedPoint.valueCents - min) / range) * plotHeight;
     estimatedMarkup = `
     <line x1="${last.x.toFixed(1)}" y1="${last.y.toFixed(1)}" x2="${last.x.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="${estimatedColor}" stroke-width="2" stroke-dasharray="3,3" stroke-linecap="round" vector-effect="non-scaling-stroke" />
     <circle cx="${last.x.toFixed(1)}" cy="${ey.toFixed(1)}" r="3.5" fill="${estimatedColor}" stroke="white" stroke-width="1" />`;
   }
 
+  let axesMarkup = '';
+  if (showAxes) {
+    const firstDate = points[0].date;
+    const lastDate = points[points.length - 1].date;
+    axesMarkup = `
+    <line x1="${padLeft}" y1="${padTop}" x2="${padLeft}" y2="${floorY}" stroke="#e5e7eb" stroke-width="1" vector-effect="non-scaling-stroke" />
+    <line x1="${padLeft}" y1="${floorY}" x2="${width - padRight}" y2="${floorY}" stroke="#e5e7eb" stroke-width="1" vector-effect="non-scaling-stroke" />
+    <text x="${padLeft - 4}" y="${padTop + 8}" text-anchor="end" font-size="9" fill="#9ca3af">${formatValue(max)}</text>
+    <text x="${padLeft - 4}" y="${floorY}" text-anchor="end" font-size="9" fill="#9ca3af">${formatValue(min)}</text>
+    <text x="${padLeft}" y="${height - 2}" text-anchor="start" font-size="9" fill="#9ca3af">${firstDate}</text>
+    <text x="${width - padRight}" y="${height - 2}" text-anchor="end" font-size="9" fill="#9ca3af">${lastDate}</text>`;
+  }
+
   return `<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="Evolución" preserveAspectRatio="none">
     <path d="${areaPath}" fill="${color}" fill-opacity="0.12" stroke="none" />
     <path d="${linePath}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" />
-    <circle cx="${last.x.toFixed(1)}" cy="${last.y.toFixed(1)}" r="3" fill="${color}" />${estimatedMarkup}
+    <circle cx="${last.x.toFixed(1)}" cy="${last.y.toFixed(1)}" r="3" fill="${color}" />${estimatedMarkup}${axesMarkup}
   </svg>`;
 }

@@ -277,6 +277,9 @@ const privacyMode = prefRows[0]?.privacyMode ?? false;
 const hasData = assetRows.length > 0 || liabilityRows.length > 0;
 
 const formatEuro = (cents: number) => (cents / 100).toLocaleString(locale === 'en' ? 'en-GB' : locale, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+// Versión compacta para los ejes de la gráfica (p.ej. "12,3 k €"), donde el formato completo no cabe.
+const formatEuroCompact = (cents: number) =>
+  (cents / 100).toLocaleString(locale === 'en' ? 'en-GB' : locale, { style: 'currency', currency: 'EUR', notation: 'compact', maximumFractionDigits: 1 });
 
 const assetSegments = Object.entries(netWorth.assetsByType).map(([type, valueCents], i) => ({
   label: w.assetTypes[type as keyof typeof w.assetTypes] ?? type,
@@ -362,7 +365,7 @@ const liabilitySegmentsWithPct = withPercentage(liabilitySegments);
         <div class="border-t border-[#e5e7eb] bg-white p-4">
           {netWorthChartPoints.length >= 2 && !privacyMode ? (
             <>
-              <div set:html={renderLineChart(netWorthChartPoints, { color: '#16a34a', width: 1040, height: 100, estimatedPoint: estimatedNetWorth ? { valueCents: estimatedNetWorth.netWorthCents } : undefined })} />
+              <div set:html={renderLineChart(netWorthChartPoints, { color: '#16a34a', width: 1040, height: 100, estimatedPoint: estimatedNetWorth ? { valueCents: estimatedNetWorth.netWorthCents } : undefined, showAxes: true, formatValue: formatEuroCompact })} />
               {estimatedNetWorth !== null && (
                 <p class="mt-1 flex items-center gap-1.5 text-xs text-[#9ca3af]">
                   <span class="inline-block h-2 w-2 rounded-full bg-[#d97706]" aria-hidden="true"></span>
