@@ -1,5 +1,12 @@
 # Progreso
 
+## 2026-12-28 — Galería dedicada de fotos y vídeos para inmuebles
+
+- **Motivo:** el propietario pidió que la subida de fotos/vídeos de un inmueble tenga su propio apartado en forma de galería, en vez de aparecer mezclada en la lista genérica de documentos — pero guardando los archivos en el mismo sitio que ya existía (tabla `documents` + R2, categorías `foto`/`video` añadidas en la sesión anterior).
+- **Qué se cambió:** en `app/assets/[id].astro`, solo para activos de tipo inmueble, se separan los documentos de imagen/vídeo (`mediaRows`) del resto (`docRows`) y se añade una sección "📷 Fotos y vídeos" con una rejilla de miniaturas (imagen) o reproductor (vídeo), botón de eliminar al pasar el ratón, y su propio formulario de subida simplificado (solo el archivo; la categoría `foto`/`video` se asigna automáticamente según el tipo de archivo, sin selector). La lista genérica de documentos (📎) deja de mostrar fotos/vídeos para inmuebles, ya que ahora viven solo en la galería; para el resto de tipos de activo no cambia nada (seguía mostrando imágenes como miniaturas inline, sin galería dedicada, que no se pidió para ellos).
+- **i18n:** `wealth.assets.property.galleryTitle/galleryEmptyState/galleryUploadButton/galleryDeleteButton` en los 7 idiomas.
+- **Verificado:** `astro check` (155 archivos, 0 errores) y build completo de `@inverdocs/web` en Docker, tras corregir apóstrofes sin escapar en `ca`/`fr` (el build de Astro los detecta como error de sintaxis).
+
 ## 2026-12-28 — Valor estimado editable directamente desde el resumen (solo inmuebles)
 
 - **Motivo:** el propietario pidió poder ver y actualizar el valor estimado desde la página de resumen, igual de rápido que ya se podía actualizar el valor oficial (campo editable en línea en la lista de activos) — limitado explícitamente a activos de tipo inmueble, que son los únicos con `estimatedValueCents`.

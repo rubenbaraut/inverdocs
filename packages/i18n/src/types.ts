@@ -414,6 +414,10 @@ export interface Dictionary {
         estimatedValueLabel: string;
         estimatedValueDateLabel: string;
         estimatedValueNote: string;
+        galleryTitle: string;
+        galleryEmptyState: string;
+        galleryUploadButton: string;
+        galleryDeleteButton: string;
       };
       profitability: {
         sectionTitle: string;

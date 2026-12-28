@@ -728,6 +728,10 @@ export default {
         estimatedValueLabel: 'Valore attuale stimato',
         estimatedValueDateLabel: 'Data della stima',
         estimatedValueNote: 'Inseriscilo tu stesso (ad es. da comparabili di Idealista o prezzi di registro); non viene consultato automaticamente.',
+        galleryTitle: 'Foto e video',
+        galleryEmptyState: 'Non ci sono ancora foto o video di questo immobile.',
+        galleryUploadButton: 'Aggiungi foto o video',
+        galleryDeleteButton: 'Elimina',
       },
       profitability: {
         sectionTitle: 'Redditività',

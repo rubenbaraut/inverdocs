@@ -729,6 +729,10 @@ export default {
         estimatedValueLabel: 'Geschätzter aktueller Wert',
         estimatedValueDateLabel: 'Datum der Schätzung',
         estimatedValueNote: 'Gib ihn selbst ein (z. B. anhand von Idealista-Vergleichsobjekten oder Grundbuchpreisen); er wird nicht automatisch abgerufen.',
+        galleryTitle: 'Fotos und Videos',
+        galleryEmptyState: 'Es gibt noch keine Fotos oder Videos dieser Immobilie.',
+        galleryUploadButton: 'Foto oder Video hinzufügen',
+        galleryDeleteButton: 'Löschen',
       },
       profitability: {
         sectionTitle: 'Rendite',

@@ -729,6 +729,10 @@ export default {
         estimatedValueLabel: 'Valor atual estimado',
         estimatedValueDateLabel: 'Data da estimativa',
         estimatedValueNote: 'Introduz tu mesmo (p. ex. a partir de comparáveis do Idealista ou preços do registo); não é consultado automaticamente.',
+        galleryTitle: 'Fotos e vídeos',
+        galleryEmptyState: 'Ainda não há fotos nem vídeos deste imóvel.',
+        galleryUploadButton: 'Adicionar foto ou vídeo',
+        galleryDeleteButton: 'Eliminar',
       },
       profitability: {
         sectionTitle: 'Rentabilidade',

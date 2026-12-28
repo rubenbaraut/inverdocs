@@ -53,6 +53,7 @@ const asset = assetRows[0];
 if (!asset) {
   return Astro.redirect(`/${locale}/app`, 302);
 }
+const isInmueble = asset.type === 'inmueble';
 
 const valuationRows = await db
   .select({ valueCents: assetValuations.valueCents, asOfDate: assetValuations.asOfDate, enteredAt: assetValuations.enteredAt })
@@ -71,10 +72,17 @@ for (const v of valuationRows) {
 }
 const chartPoints = [...chartPointsByDate.values()].sort((a, b) => a.asOfDate.localeCompare(b.asOfDate)).map((p) => ({ date: p.asOfDate, valueCents: p.valueCents }));
 
-const docRows = await db
+const allDocRows = await db
   .select({ id: documents.id, filename: documents.filename, category: documents.category, sizeBytes: documents.sizeBytes, mimeType: documents.mimeType })
   .from(documents)
   .where(and(eq(documents.assetId, id), eq(documents.userId, session.userId), isNull(documents.archivedAt)));
+
+// En inmuebles, fotos y vídeos van en su propia galería (ver sección más
+// abajo), no en la lista genérica de documentos: mismo almacenamiento
+// (documents + R2), solo una presentación distinta.
+const isMedia = (mimeType: string) => mimeType.startsWith('image/') || mimeType.startsWith('video/');
+const mediaRows = isInmueble ? allDocRows.filter((d) => isMedia(d.mimeType)) : [];
+const docRows = isInmueble ? allDocRows.filter((d) => !isMedia(d.mimeType)) : allDocRows;
 
 const movementRows = await db
   .select()
@@ -92,7 +100,6 @@ const icon = asset.icon ?? ASSET_TYPE_ICONS[asset.type as keyof typeof ASSET_TYP
 const formatEuro = (cents: number) => (cents / 100).toLocaleString(locale === 'en' ? 'en-GB' : locale, { style: 'currency', currency: 'EUR' });
 const formatSize = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.round(bytes / 1024)} KB` : `${(bytes / (1024 * 1024)).toFixed(1)} MB`);
 const today = todayISO();
-const isInmueble = asset.type === 'inmueble';
 const chartSvg = renderLineChart(chartPoints, { width: 360, height: 90, color: '#12372A' });
 
 const propertyStats: { icon: string; label: string; value: string }[] = isInmueble
@@ -457,6 +464,46 @@ const pf = w.assets.profitability;
             </details>
           </section>
 
+          {isInmueble && (
+            <section class="rounded-xl border border-[#e5e7eb] bg-white p-5 shadow-sm">
+              <h2 class="text-sm font-semibold text-[#374151]">📷 {w.assets.property.galleryTitle}</h2>
+              <div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {mediaRows.map((doc) => (
+                  <div class="group relative overflow-hidden rounded-lg border border-[#e5e7eb]" data-doc-id={doc.id}>
+                    {doc.mimeType.startsWith('image/') ? (
+                      <a href={`/api/v1/documents/${doc.id}`} target="_blank" rel="noopener noreferrer" title={doc.filename}>
+                        <img src={`/api/v1/documents/${doc.id}`} alt={doc.filename} class="aspect-square w-full object-cover" />
+                      </a>
+                    ) : (
+                      <video controls preload="none" class="aspect-square w-full bg-black object-contain">
+                        <source src={`/api/v1/documents/${doc.id}`} type={doc.mimeType} />
+                      </video>
+                    )}
+                    <button
+                      type="button"
+                      class="delete-doc absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-xs font-medium text-white opacity-0 transition-opacity hover:bg-black/80 group-hover:opacity-100"
+                      data-id={doc.id}
+                      title={w.assets.property.galleryDeleteButton}
+                      aria-label={w.assets.property.galleryDeleteButton}
+                    >
+                      ✕
+                    </button>
+                  </div>
+                ))}
+              </div>
+              {mediaRows.length === 0 && <p class="mt-2 text-sm text-[#9ca3af]">{w.assets.property.galleryEmptyState}</p>}
+
+              <details class="mt-4 border-t border-[#f1f2f4] pt-3">
+                <summary class="cursor-pointer select-none text-xs font-semibold text-[#374151]">+ {w.assets.property.galleryUploadButton}</summary>
+                <div class="mt-3 flex flex-col gap-2">
+                  <input id="gallery-file" type="file" accept="image/png,image/jpeg,image/webp,video/mp4,video/quicktime,video/webm" class="rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                  <button type="button" id="gallery-save" class="btn btn-secondary self-start">{w.common.save}</button>
+                  <p id="gallery-error" class="hidden text-xs text-error"></p>
+                </div>
+              </details>
+            </section>
+          )}
+
           <section class="rounded-xl border border-[#e5e7eb] bg-white p-5 shadow-sm">
             <h2 class="text-sm font-semibold text-[#374151]">📎 {dd.title}</h2>
             {docRows.some((d) => d.mimeType.startsWith('image/')) && (
@@ -725,6 +772,38 @@ const pf = w.assets.profitability;
             // noop
           }
         });
+      });
+
+      document.getElementById('gallery-save')?.addEventListener('click', async () => {
+        const errorEl = document.getElementById('gallery-error');
+        errorEl.hidden = true;
+        const fileInput = document.getElementById('gallery-file');
+        const file = fileInput.files?.[0];
+        if (!file) {
+          errorEl.textContent = errorGeneric;
+          errorEl.hidden = false;
+          return;
+        }
+        const meta = {
+          filename: file.name,
+          category: file.type.startsWith('video/') ? 'video' : 'foto',
+          assetId,
+        };
+        const formData = new FormData();
+        formData.set('file', file);
+        formData.set('meta', JSON.stringify(meta));
+        try {
+          const res = await fetch('/api/v1/documents', { method: 'POST', body: formData });
+          const data = await res.json();
+          if (data.ok) window.location.reload();
+          else {
+            errorEl.textContent = data.error === 'unsupported_type' ? errorUnsupportedType : data.error === 'file_too_large' ? errorTooLarge : errorGeneric;
+            errorEl.hidden = false;
+          }
+        } catch {
+          errorEl.textContent = errorGeneric;
+          errorEl.hidden = false;
+        }
       });
 
       document.getElementById('doc-save')?.addEventListener('click', async () => {

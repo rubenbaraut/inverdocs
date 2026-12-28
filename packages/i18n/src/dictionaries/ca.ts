@@ -728,6 +728,10 @@ export default {
         estimatedValueLabel: 'Valor actual estimat',
         estimatedValueDateLabel: 'Data de l’estimació',
         estimatedValueNote: 'Introdueix-lo tu mateix (p. ex. a partir de comparables d’Idealista o del registre); no es consulta automàticament.',
+        galleryTitle: 'Fotos i vídeos',
+        galleryEmptyState: 'Encara no hi ha fotos ni vídeos d\'aquest immoble.',
+        galleryUploadButton: 'Afegir foto o vídeo',
+        galleryDeleteButton: 'Eliminar',
       },
       profitability: {
         sectionTitle: 'Rendibilitat',

@@ -728,6 +728,10 @@ export default {
         estimatedValueLabel: 'Estimated current value',
         estimatedValueDateLabel: 'Estimate date',
         estimatedValueNote: 'Enter it yourself (e.g. from Idealista comparables or registry prices); it is not looked up automatically.',
+        galleryTitle: 'Photos and videos',
+        galleryEmptyState: 'There are no photos or videos of this property yet.',
+        galleryUploadButton: 'Add photo or video',
+        galleryDeleteButton: 'Delete',
       },
       profitability: {
         sectionTitle: 'Profitability',
