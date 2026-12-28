@@ -868,6 +868,9 @@ export default {
     todayButton: 'Oggi',
     prevButton: 'Precedente',
     nextButton: 'Successivo',
+    jumpToDayLabel: 'Vai a un giorno',
+    jumpToMonthLabel: 'Vai a un mese',
+    jumpToYearLabel: 'Vai a un anno',
     moreLabel: '+{n} altri',
     form: {
       titleLabel: 'Titolo',

@@ -370,12 +370,16 @@ function categoryDotClass(status: Occurrence['effectiveStatus']): string {
       </div>
 
       <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           {isDateNavigable && (
             <>
               <a href={prevHref} class="btn btn-secondary btn-sm" aria-label={c.prevButton}>‹</a>
               <a href={todayHref} class="btn btn-secondary btn-sm">{c.todayButton}</a>
               <a href={nextHref} class="btn btn-secondary btn-sm" aria-label={c.nextButton}>›</a>
+              {/* Ir directamente a un día/mes/año concreto, sin tener que ir paso a paso con ‹ ›. */}
+              <input id="jump-day" type="date" value={refDate} aria-label={c.jumpToDayLabel} class="rounded-md border border-border-strong bg-surface px-2 py-1 text-sm" />
+              <input id="jump-month" type="month" value={refDate.slice(0, 7)} aria-label={c.jumpToMonthLabel} class="rounded-md border border-border-strong bg-surface px-2 py-1 text-sm" />
+              <input id="jump-year" type="number" min="2000" max="2100" value={refDate.slice(0, 4)} aria-label={c.jumpToYearLabel} class="w-20 rounded-md border border-border-strong bg-surface px-2 py-1 text-sm" />
             </>
           )}
           {periodTitle && <h2 class="ml-2 text-lg font-semibold capitalize">{periodTitle}</h2>}
@@ -663,6 +667,23 @@ function categoryDotClass(status: Occurrence['effectiveStatus']): string {
             window.location.href = loginHref;
           }
         });
+      });
+
+      function goToDate(view, date) {
+        const u = new URL(window.location.href);
+        u.searchParams.set('view', view);
+        u.searchParams.set('date', date);
+        window.location.href = u.pathname + u.search;
+      }
+      document.getElementById('jump-day')?.addEventListener('change', (e) => {
+        if (e.target.value) goToDate('day', e.target.value);
+      });
+      document.getElementById('jump-month')?.addEventListener('change', (e) => {
+        if (e.target.value) goToDate('month', `${e.target.value}-01`);
+      });
+      document.getElementById('jump-year')?.addEventListener('change', (e) => {
+        const year = parseInt(e.target.value, 10);
+        if (year >= 2000 && year <= 2100) goToDate('year', `${year}-01-01`);
       });
 
       const endMode = document.getElementById('s-end-mode');

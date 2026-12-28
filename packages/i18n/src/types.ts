@@ -538,6 +538,9 @@ export interface Dictionary {
     todayButton: string;
     prevButton: string;
     nextButton: string;
+    jumpToDayLabel: string;
+    jumpToMonthLabel: string;
+    jumpToYearLabel: string;
     moreLabel: string; // '{n}' se sustituye por el número de eventos ocultos en una celda del mes/año
     form: {
       titleLabel: string;
