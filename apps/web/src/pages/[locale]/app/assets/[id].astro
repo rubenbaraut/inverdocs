@@ -66,6 +66,26 @@ const valueCents = isInmueble ? (asset.estimatedValueCents ?? asset.purchasePric
   ).map((v) => ({ ...v, enteredAt: v.enteredAt.getTime() })),
 );
 
+// Si el inmueble todavía no tiene precio de compra relleno pero sí tiene un
+// histórico real de valoraciones (de antes de este cambio de modelo), se usa
+// la última como sugerencia para precio/fecha de compra, igual que en el
+// resumen — así ambas páginas muestran el mismo número, no uno vacío y otro
+// con el histórico.
+let prefillPurchasePriceCents = asset.purchasePriceCents;
+let prefillPurchaseDate = asset.purchaseDate;
+if (isInmueble && asset.purchasePriceCents === null) {
+  const lastValuationRows = await db
+    .select({ valueCents: assetValuations.valueCents, asOfDate: assetValuations.asOfDate })
+    .from(assetValuations)
+    .where(eq(assetValuations.assetId, id))
+    .orderBy(desc(assetValuations.asOfDate))
+    .limit(1);
+  if (lastValuationRows[0]) {
+    prefillPurchasePriceCents = lastValuationRows[0].valueCents;
+    prefillPurchaseDate = lastValuationRows[0].asOfDate;
+  }
+}
+
 const allDocRows = await db
   .select({ id: documents.id, filename: documents.filename, category: documents.category, sizeBytes: documents.sizeBytes, mimeType: documents.mimeType })
   .from(documents)
@@ -270,11 +290,11 @@ const pf = w.assets.profitability;
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="text-xs font-medium text-[#6b7280]" for="edit-purchase-price">{w.assets.purchasePriceLabel}</label>
-                <input id="edit-purchase-price" type="number" min="0" step="0.01" value={asset.purchasePriceCents !== null ? asset.purchasePriceCents / 100 : ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                <input id="edit-purchase-price" type="number" min="0" step="0.01" value={prefillPurchasePriceCents !== null ? prefillPurchasePriceCents / 100 : ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
               </div>
               <div>
                 <label class="text-xs font-medium text-[#6b7280]" for="edit-purchase-date">{w.assets.purchaseDateLabel}</label>
-                <input id="edit-purchase-date" type="date" max={today} value={asset.purchaseDate ?? ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                <input id="edit-purchase-date" type="date" max={today} value={prefillPurchaseDate ?? ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
               </div>
             </div>
             {gainCents !== null && (

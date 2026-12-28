@@ -1,5 +1,11 @@
 # Progreso
 
+## 2026-12-28 — Fix: precio de compra vacío en la ficha de inmueble cuando el resumen ya mostraba un valor
+
+- El propietario detectó que, para un inmueble sin `purchasePriceCents` relleno todavía, el campo "Precio de compra" de su ficha aparecía vacío, mientras que el resumen sí mostraba un valor (por el fallback al histórico real añadido en el fix anterior).
+- **Corrección:** la ficha del inmueble usa ahora la misma sugerencia que el resumen — si no hay precio de compra relleno, se precarga el campo con la última valoración real existente (y su fecha), para que ambas páginas muestren el mismo número. Al guardar el formulario sin tocar ese campo, ese valor queda fijado como precio de compra oficial (cierra la migración implícita del dato antiguo al nuevo modelo).
+- Verificado: `astro check` (155 archivos, 0 errores) y build completo de `@inverdocs/web` en Docker.
+
 ## 2026-12-28 — Fix: patrimonio/% endeudamiento erróneos tras quitar "Valor" de inmuebles; labels en el formulario de activo
 
 - **Bug real, detectado por el propietario en caliente:** el cambio anterior (quitar "Valor" de inmuebles) hacía que, para un inmueble que **todavía no tuviera precio de compra relleno**, el valor oficial pasara a ser `null` de golpe — perdiendo de la noche a la mañana una valoración real que ya existía (histórico de `asset_valuations`), y rompiendo el total de activos y el % de endeudamiento del resumen. Confirmado con datos reales: un inmueble con `purchase_price_cents = null` pero con una valoración de 300.000 € ya registrada se quedaba sin valor en el resumen.
