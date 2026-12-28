@@ -499,12 +499,27 @@ const pf = w.assets.profitability;
             <h2 class="text-sm font-semibold text-[#374151]">📅 {c.nav}</h2>
             <ul class="mt-3 flex flex-col divide-y divide-[#f1f2f4]">
               {seriesRows.map((s) => (
-                <li class="flex items-center justify-between gap-2 py-2 text-sm" data-series-id={s.id}>
-                  <div class="min-w-0">
-                    <p class="truncate font-medium text-[#1f2937]">{s.title}</p>
-                    <p class="text-xs text-[#9ca3af]">{c.category[s.category as keyof typeof c.category]} · {s.startDate} · {c.freq[s.freq as keyof typeof c.freq]}</p>
+                <li class="py-2 text-sm" data-series-id={s.id}>
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <p class="truncate font-medium text-[#1f2937]">{s.title}</p>
+                      <p class="text-xs text-[#9ca3af]">{c.category[s.category as keyof typeof c.category]} · {s.startDate} · {c.freq[s.freq as keyof typeof c.freq]}</p>
+                    </div>
+                    <div class="flex shrink-0 items-center gap-3">
+                      <button type="button" class="series-edit-toggle text-xs font-medium text-[#12372A] hover:underline">{w.common.edit}</button>
+                      <button type="button" class="archive-series-btn text-xs font-medium text-[#b91c1c] hover:underline" data-id={s.id}>{w.common.archive}</button>
+                    </div>
                   </div>
-                  <button type="button" class="archive-series-btn shrink-0 text-xs font-medium text-[#b91c1c] hover:underline" data-id={s.id}>{w.common.archive}</button>
+                  <div class="series-edit-form mt-2 hidden flex-col gap-2 rounded-md border border-[#e5e7eb] bg-[#f9fafb] p-3">
+                    <input class="series-edit-title rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" value={s.title} placeholder={c.form.titleLabel} />
+                    <input class="series-edit-date rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" type="date" value={s.startDate} />
+                    {s.amountCents !== null && (
+                      <input class="series-edit-amount rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" type="number" min="0" step="0.01" value={s.amountCents / 100} placeholder={c.form.amountLabel} />
+                    )}
+                    <input class="series-edit-notes rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" value={s.notes ?? ''} placeholder={c.form.notesLabel} />
+                    <button type="button" class="series-edit-save btn btn-secondary self-start" data-id={s.id}>{w.common.save}</button>
+                    <p class="series-edit-error hidden text-xs text-error"></p>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -901,6 +916,50 @@ const pf = w.assets.profitability;
             if (data.ok) window.location.reload();
           } catch {
             // noop
+          }
+        });
+      });
+
+      document.querySelectorAll('.series-edit-toggle').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const form = btn.closest('li').querySelector('.series-edit-form');
+          form.classList.toggle('hidden');
+          form.classList.toggle('flex');
+        });
+      });
+
+      document.querySelectorAll('.series-edit-save').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const seriesId = btn.dataset.id;
+          const form = btn.closest('.series-edit-form');
+          const errorEl = form.querySelector('.series-edit-error');
+          errorEl.hidden = true;
+          const title = form.querySelector('.series-edit-title').value.trim();
+          const startDate = form.querySelector('.series-edit-date').value;
+          const amountInput = form.querySelector('.series-edit-amount');
+          const notes = form.querySelector('.series-edit-notes').value.trim();
+          if (!title || !startDate) {
+            errorEl.textContent = errorGeneric;
+            errorEl.hidden = false;
+            return;
+          }
+          const body = { title, startDate, notes: notes || null };
+          if (amountInput) body.amountCents = Math.round(parseFloat(amountInput.value || '0') * 100);
+          try {
+            const res = await fetch(`/api/v1/calendar/series/${seriesId}`, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(body),
+            });
+            const data = await res.json();
+            if (data.ok) window.location.reload();
+            else {
+              errorEl.textContent = errorGeneric;
+              errorEl.hidden = false;
+            }
+          } catch {
+            errorEl.textContent = errorGeneric;
+            errorEl.hidden = false;
           }
         });
       });
