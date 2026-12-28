@@ -751,6 +751,9 @@ export default {
         netYieldBeforeFinancingLabel: 'Nettorendite (vor Finanzierung)',
         netYieldAfterFinancingLabel: 'Nettorendite (nach Finanzierung)',
         roceLabel: 'ROCE',
+        grossYieldCurrentValueLabel: 'Bruttorendite (aktueller Wert)',
+        netYieldCurrentValueLabel: 'Nettorendite (aktueller Wert)',
+        currentValueNote: 'Berechnet auf Basis des heute geschätzten Werts, nicht des Kaufpreises.',
         noDataNote: 'Noch nicht genug Daten (Kaufpreis oder erfasste Bewegungen), um die Rendite zu berechnen.',
       },
       rental: {

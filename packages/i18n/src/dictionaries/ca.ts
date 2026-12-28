@@ -750,6 +750,9 @@ export default {
         netYieldBeforeFinancingLabel: 'Rendibilitat neta (abans de finançament)',
         netYieldAfterFinancingLabel: 'Rendibilitat neta (després de finançament)',
         roceLabel: 'ROCE',
+        grossYieldCurrentValueLabel: 'Rendibilitat bruta (valor actual)',
+        netYieldCurrentValueLabel: 'Rendibilitat neta (valor actual)',
+        currentValueNote: 'Calculada sobre el valor estimat a dia d\'avui, no sobre el preu de compra.',
         noDataNote: 'Encara no hi ha prou dades (preu de compra o moviments registrats) per calcular la rendibilitat.',
       },
       rental: {

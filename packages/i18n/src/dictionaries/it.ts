@@ -750,6 +750,9 @@ export default {
         netYieldBeforeFinancingLabel: 'Redditività netta (prima del finanziamento)',
         netYieldAfterFinancingLabel: 'Redditività netta (dopo il finanziamento)',
         roceLabel: 'ROCE',
+        grossYieldCurrentValueLabel: 'Rendimento lordo (valore attuale)',
+        netYieldCurrentValueLabel: 'Rendimento netto (valore attuale)',
+        currentValueNote: "Calcolato sul valore stimato a oggi, non sul prezzo d'acquisto.",
         noDataNote: 'Non ci sono ancora abbastanza dati (prezzo d’acquisto o movimenti registrati) per calcolare la redditività.',
       },
       rental: {

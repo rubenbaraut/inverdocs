@@ -750,6 +750,9 @@ export default {
         netYieldBeforeFinancingLabel: 'Net yield (before financing)',
         netYieldAfterFinancingLabel: 'Net yield (after financing)',
         roceLabel: 'ROCE',
+        grossYieldCurrentValueLabel: 'Gross yield (current value)',
+        netYieldCurrentValueLabel: 'Net yield (current value)',
+        currentValueNote: "Calculated on today's estimated value, not on the purchase price.",
         noDataNote: 'Not enough data yet (purchase price or recorded movements) to calculate profitability.',
       },
       rental: {

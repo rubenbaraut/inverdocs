@@ -436,6 +436,9 @@ export interface Dictionary {
         netYieldBeforeFinancingLabel: string;
         netYieldAfterFinancingLabel: string;
         roceLabel: string;
+        grossYieldCurrentValueLabel: string;
+        netYieldCurrentValueLabel: string;
+        currentValueNote: string;
         noDataNote: string;
       };
       rental: {

@@ -751,6 +751,9 @@ export default {
         netYieldBeforeFinancingLabel: 'Rentabilidade líquida (antes do financiamento)',
         netYieldAfterFinancingLabel: 'Rentabilidade líquida (depois do financiamento)',
         roceLabel: 'ROCE',
+        grossYieldCurrentValueLabel: 'Rentabilidade bruta (valor atual)',
+        netYieldCurrentValueLabel: 'Rentabilidade líquida (valor atual)',
+        currentValueNote: 'Calculada sobre o valor estimado de hoje, não sobre o preço de compra.',
         noDataNote: 'Ainda não há dados suficientes (preço de compra ou movimentos registados) para calcular a rentabilidade.',
       },
       rental: {
