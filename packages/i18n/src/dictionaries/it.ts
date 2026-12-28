@@ -669,6 +669,7 @@ export default {
       emptyState: 'Non c\'è ancora abbastanza storico. Aggiungi valutazioni ai tuoi attivi e passivi nel tempo per vedere qui la loro evoluzione.',
       backToDashboardLink: 'Torna al riepilogo',
       sinceLabel: 'Dal',
+      estimatedLegend: 'Punto arancione: valutazione orientativa di oggi (non uno storico reale)',
     },
     assetTypes: {
       inmueble: 'Immobile',

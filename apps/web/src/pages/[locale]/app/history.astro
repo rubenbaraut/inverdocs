@@ -6,6 +6,8 @@ import {
   collectHistoryDates,
   liabilityBalanceAsOf,
   monthlyDateGrid,
+  currentValue,
+  computeNetWorth,
   type AssetSnapshot,
   type HistoricalItem,
   type LiabilitySnapshot,
@@ -61,23 +63,35 @@ const allAssetRows = await db.select().from(assets).where(eq(assets.userId, sess
 const allLiabilityRows = await db.select().from(liabilities).where(eq(liabilities.userId, session.userId));
 
 const assetHistoryItems: HistoricalItem[] = [];
+// Variante "estimada" de hoy: igual que en index.astro, sustituye el valor
+// oficial por estimatedValueCents cuando existe (nunca inventa histórico).
+const estimatedAssetSnapshots: AssetSnapshot[] = [];
+let hasAnyEstimatedValue = false;
 for (const asset of allAssetRows) {
   const valuationRows = await db
     .select({ valueCents: assetValuations.valueCents, asOfDate: assetValuations.asOfDate, enteredAt: assetValuations.enteredAt })
     .from(assetValuations)
     .where(eq(assetValuations.assetId, asset.id));
+  const valuations = valuationRows.map((v) => ({ ...v, enteredAt: v.enteredAt.getTime() }));
   assetHistoryItems.push({
     id: asset.id,
     type: asset.type as AssetSnapshot['type'],
     ownershipPermille: asset.ownershipPermille,
     archivedAt: asset.archivedAt ? asset.archivedAt.toISOString().slice(0, 10) : null,
-    valuations: valuationRows.map((v) => ({ ...v, enteredAt: v.enteredAt.getTime() })),
+    valuations,
   });
+  if (asset.archivedAt) continue;
+  if (asset.estimatedValueCents !== null) hasAnyEstimatedValue = true;
+  const estimatedValue = asset.estimatedValueCents ?? currentValue(valuations);
+  if (estimatedValue !== null) {
+    estimatedAssetSnapshots.push({ id: asset.id, type: asset.type as AssetSnapshot['type'], ownershipPermille: asset.ownershipPermille, valueCents: estimatedValue });
+  }
 }
 
 const today = todayISO();
 const liabilityAutoDates: string[] = [];
 const liabilityHistoryItems: HistoricalItem[] = [];
+const liabilityTodaySnapshots: LiabilitySnapshot[] = [];
 for (const liability of allLiabilityRows) {
   const valuationRows = await db
     .select({ valueCents: liabilityValuations.valueCents, asOfDate: liabilityValuations.asOfDate, enteredAt: liabilityValuations.enteredAt })
@@ -96,6 +110,10 @@ for (const liability of allLiabilityRows) {
     valuations,
     resolveValueAsOf: (date) => liabilityBalanceAsOf(liability, valuations, bonifications, date),
   });
+  if (!liability.archivedAt) {
+    const balance = liabilityBalanceAsOf(liability, valuations, bonifications, today);
+    if (balance !== null) liabilityTodaySnapshots.push({ id: liability.id, type: liability.type as LiabilitySnapshot['type'], ownershipPermille: liability.ownershipPermille, valueCents: balance });
+  }
 }
 
 const historyDates = collectHistoryDates([...assetHistoryItems, ...liabilityHistoryItems], liabilityAutoDates);
@@ -104,6 +122,11 @@ const hasHistory = netWorthHistory.length >= 2;
 
 const netWorthPoints = netWorthHistory.map((p) => ({ date: p.date, valueCents: p.netWorthCents }));
 const totalAssetsPoints = netWorthHistory.map((p) => ({ date: p.date, valueCents: p.totalAssetsCents }));
+
+// Valoración "de hoy" con estimatedValueCents cuando exista, para marcar un
+// punto orientativo al final de las gráficas de arriba (nunca un histórico
+// inventado: solo "si hoy usáramos la estimación, estaría aquí").
+const estimatedNetWorth = hasAnyEstimatedValue ? computeNetWorth(estimatedAssetSnapshots, liabilityTodaySnapshots) : null;
 const totalLiabilitiesPoints = netWorthHistory.map((p) => ({ date: p.date, valueCents: p.totalLiabilitiesCents }));
 
 const formatEuro = (cents: number) => (cents / 100).toLocaleString(locale === 'en' ? 'en-GB' : locale, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
@@ -145,7 +168,13 @@ const formatEuro = (cents: number) => (cents / 100).toLocaleString(locale === 'e
               </span>
             </div>
             <div class="border-t border-[#e5e7eb] bg-white p-4">
-              <div set:html={renderLineChart(netWorthPoints, { color: '#16a34a', width: 1040, height: 220 })} />
+              <div set:html={renderLineChart(netWorthPoints, { color: '#16a34a', width: 1040, height: 220, estimatedPoint: estimatedNetWorth ? { valueCents: estimatedNetWorth.netWorthCents } : undefined })} />
+              {estimatedNetWorth !== null && (
+                <p class="mt-1 flex items-center gap-1.5 text-xs text-[#9ca3af]">
+                  <span class="inline-block h-2 w-2 rounded-full bg-[#d97706]" aria-hidden="true"></span>
+                  {h.estimatedLegend} — {formatEuro(estimatedNetWorth.netWorthCents)}
+                </p>
+              )}
             </div>
           </section>
 
@@ -155,7 +184,13 @@ const formatEuro = (cents: number) => (cents / 100).toLocaleString(locale === 'e
               <span class="text-xs text-[#9ca3af]">{formatEuro(netWorthHistory[netWorthHistory.length - 1].totalAssetsCents)}</span>
             </div>
             <div class="border-t border-[#e5e7eb] bg-white p-4">
-              <div set:html={renderLineChart(totalAssetsPoints, { color: '#1a5276', width: 1040, height: 160 })} />
+              <div set:html={renderLineChart(totalAssetsPoints, { color: '#1a5276', width: 1040, height: 160, estimatedPoint: estimatedNetWorth ? { valueCents: estimatedNetWorth.totalAssetsCents } : undefined })} />
+              {estimatedNetWorth !== null && (
+                <p class="mt-1 flex items-center gap-1.5 text-xs text-[#9ca3af]">
+                  <span class="inline-block h-2 w-2 rounded-full bg-[#d97706]" aria-hidden="true"></span>
+                  {h.estimatedLegend} — {formatEuro(estimatedNetWorth.totalAssetsCents)}
+                </p>
+              )}
             </div>
           </section>
 

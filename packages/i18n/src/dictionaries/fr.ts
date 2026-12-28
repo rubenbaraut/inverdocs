@@ -670,6 +670,7 @@ export default {
       emptyState: "Il n'y a pas encore assez d'historique. Ajoutez des valorisations à vos actifs et passifs au fil du temps pour voir leur évolution ici.",
       backToDashboardLink: 'Retour au résumé',
       sinceLabel: 'Depuis',
+      estimatedLegend: 'Point orange : estimation indicative d\'aujourd\'hui (pas un historique réel)',
     },
     assetTypes: {
       inmueble: 'Bien immobilier',

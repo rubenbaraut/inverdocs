@@ -670,6 +670,7 @@ export default {
       emptyState: 'Ainda não há histórico suficiente. Adiciona valorizações aos teus ativos e passivos ao longo do tempo para veres aqui a evolução.',
       backToDashboardLink: 'Voltar ao resumo',
       sinceLabel: 'Desde',
+      estimatedLegend: 'Ponto laranja: avaliação orientativa de hoje (não um histórico real)',
     },
     assetTypes: {
       inmueble: 'Imóvel',

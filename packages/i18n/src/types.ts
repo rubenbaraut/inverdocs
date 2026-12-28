@@ -364,6 +364,7 @@ export interface Dictionary {
       emptyState: string;
       backToDashboardLink: string;
       sinceLabel: string;
+      estimatedLegend: string;
     };
     assetTypes: Record<
       'inmueble' | 'cuenta' | 'efectivo' | 'fondo' | 'etf' | 'acciones' | 'cripto' | 'deposito' | 'pension' | 'participacion_empresarial' | 'otro',

@@ -1,5 +1,15 @@
 # Progreso
 
+## 2026-12-28 — Valor estimado también en la gráfica del resumen y en /history
+
+- **Motivo:** el propietario pidió que, además del número de patrimonio estimado (ya existente en el resumen), el valor estimado se viera también en la propia gráfica del resumen y en las tres gráficas de `/history` (patrimonio, activos, pasivos).
+- **Qué se cambió:**
+  - `renderLineChart` (`apps/web/src/lib/linechart.ts`) acepta ahora un `estimatedPoint` opcional: dibuja, al final de la línea real, un punto naranja punteado en la posición que correspondería con la valoración orientativa de hoy. No crea ni inventa un histórico de estimaciones — solo marca "si usáramos hoy la estimación, el patrimonio/activos estarían aquí".
+  - `app/index.astro`: la gráfica de evolución de patrimonio del resumen pasa el `estimatedPoint` cuando hay algún inmueble con `estimatedValueCents`, con una leyenda debajo (punto naranja + cifra).
+  - `app/history.astro`: se replica el mismo patrón de "patrimonio hoy con valores oficiales vs. con estimaciones" que ya existía en el resumen (antes `history.astro` no lo calculaba) y se añade el marcador naranja + leyenda en la gráfica de patrimonio neto y en la de total de activos. La gráfica de pasivos no lleva marcador: los pasivos no tienen valor "estimado", solo los activos.
+- **i18n:** nueva clave `wealth.history.estimatedLegend` en los 7 idiomas.
+- **Verificado:** `astro check` (155 archivos, 0 errores) y build completo de `@inverdocs/web` en Docker, tras corregir apóstrofes sin escapar introducidos al traducir la nueva clave en `ca`/`en`/`fr` (el build de Astro sí los detectó como error de sintaxis; `astro check` por sí solo no lo había marcado en el primer intento).
+
 ## 2026-12-28 — Fotos y vídeos en la ficha de activo (documentos)
 
 - **Motivo:** el propietario pidió poder añadir fotos y vídeos a los inmuebles.

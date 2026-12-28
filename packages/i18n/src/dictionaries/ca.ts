@@ -669,6 +669,7 @@ export default {
       emptyState: "Encara no hi ha prou històric. Afegeix valoracions als teus actius i passius al llarg del temps per veure'n aquí l'evolució.",
       backToDashboardLink: 'Tornar al resum',
       sinceLabel: 'Des de',
+      estimatedLegend: 'Punt taronja: valoració orientativa d\'avui (no un històric real)',
     },
     assetTypes: {
       inmueble: 'Immoble',

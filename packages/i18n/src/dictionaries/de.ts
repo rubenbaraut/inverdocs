@@ -670,6 +670,7 @@ export default {
       emptyState: 'Es gibt noch nicht genug Verlauf. Füge im Laufe der Zeit Bewertungen zu deinen Vermögenswerten und Verbindlichkeiten hinzu, um hier ihre Entwicklung zu sehen.',
       backToDashboardLink: 'Zurück zur Übersicht',
       sinceLabel: 'Seit',
+      estimatedLegend: 'Oranger Punkt: heutige Richtwertschätzung (kein echter Verlauf)',
     },
     assetTypes: {
       inmueble: 'Immobilie',

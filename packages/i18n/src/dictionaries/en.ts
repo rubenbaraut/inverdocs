@@ -669,6 +669,7 @@ export default {
       emptyState: "There's not enough history yet. Add valuations to your assets and liabilities over time to see their evolution here.",
       backToDashboardLink: 'Back to dashboard',
       sinceLabel: 'Since',
+      estimatedLegend: 'Orange dot: today\'s orientative estimate (not a real history)',
     },
     assetTypes: {
       inmueble: 'Property',
