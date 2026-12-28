@@ -4,7 +4,7 @@ import { and, eq } from 'drizzle-orm';
 import { createDb, assets } from '@inverdocs/database';
 import { updateAssetSchema } from '@inverdocs/validation';
 import { requireSession, isSession, jsonResponse } from '../../../../../lib/api';
-import { syncRentalCalendarEntries, syncPropertyIbiCalendarEntries } from '../../../../../lib/calendar';
+import { syncRentalCalendarEntries, syncPropertyIbiCalendarEntries, resolveUserLocale } from '../../../../../lib/calendar';
 
 export const prerender = false;
 
@@ -42,21 +42,32 @@ export const PATCH: APIRoute = async ({ request, params }) => {
   // creen directamente, no como sugerencia aparte a confirmar.
   const updated = result[0];
   if (updated.type === 'inmueble') {
-    await syncRentalCalendarEntries(db, session.userId, {
-      id: updated.id,
-      name: updated.name,
-      propertyIsRented: updated.propertyIsRented,
-      propertyRentAmountCents: updated.propertyRentAmountCents,
-      propertyRentCollectionDay: updated.propertyRentCollectionDay,
-      propertyRentalContractDate: updated.propertyRentalContractDate,
-      propertyRentalRenewalMonths: updated.propertyRentalRenewalMonths,
-      propertyRentalRenewalUnit: updated.propertyRentalRenewalUnit,
-    });
-    await syncPropertyIbiCalendarEntries(db, session.userId, {
-      id: updated.id,
-      name: updated.name,
-      propertyIbiPaymentDate: updated.propertyIbiPaymentDate,
-    });
+    const locale = await resolveUserLocale(db, session.userId);
+    await syncRentalCalendarEntries(
+      db,
+      session.userId,
+      {
+        id: updated.id,
+        name: updated.name,
+        propertyIsRented: updated.propertyIsRented,
+        propertyRentAmountCents: updated.propertyRentAmountCents,
+        propertyRentCollectionDay: updated.propertyRentCollectionDay,
+        propertyRentalContractDate: updated.propertyRentalContractDate,
+        propertyRentalRenewalMonths: updated.propertyRentalRenewalMonths,
+        propertyRentalRenewalUnit: updated.propertyRentalRenewalUnit,
+      },
+      locale,
+    );
+    await syncPropertyIbiCalendarEntries(
+      db,
+      session.userId,
+      {
+        id: updated.id,
+        name: updated.name,
+        propertyIbiPaymentDate: updated.propertyIbiPaymentDate,
+      },
+      locale,
+    );
   }
 
   return jsonResponse({ ok: true }, 200);

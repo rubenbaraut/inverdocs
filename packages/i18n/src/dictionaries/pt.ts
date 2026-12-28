@@ -984,6 +984,15 @@ export default {
         decesos: 'Funeral',
         otro: 'Outra',
       },
+      autoTitles: {
+        rentCollection: 'Cobrança da renda de {name}',
+        contractRenewal: 'Renovação do contrato de arrendamento de {name}',
+        priceReview: 'Revisão do preço da renda de {name}',
+        ibiPayment: 'Pagamento do IMI de {name}',
+        insurancePremium: 'Pagamento do prémio de {name}',
+        insuranceRenewal: 'Vencimento de {name}',
+        loanInstallment: 'Prestação de {name}',
+      },
     },
   },
 

@@ -1,6 +1,7 @@
 import { and, eq, inArray, isNull } from 'drizzle-orm';
 import {
   createDb,
+  users,
   calendarOccurrences,
   calendarSeries,
   reminderTemplates,
@@ -22,6 +23,28 @@ import {
   type ExistingOccurrence,
   type RecurrenceRule,
 } from '@inverdocs/calendar';
+import { dictionaries, isLocale, DEFAULT_LOCALE } from '@inverdocs/i18n';
+
+/**
+ * Título de una entrada de calendario creada automáticamente (alquiler, IBI,
+ * seguro, cuota...), en el idioma del usuario (ver users.locale) en vez de
+ * siempre en castellano — ver dict.calendar.autoTitles de cada idioma.
+ */
+function autoTitle(locale: string, key: keyof (typeof dictionaries)[typeof DEFAULT_LOCALE]['calendar']['autoTitles'], name: string): string {
+  const resolvedLocale = isLocale(locale) ? locale : DEFAULT_LOCALE;
+  return dictionaries[resolvedLocale].calendar.autoTitles[key].replace('{name}', name);
+}
+
+/**
+ * Idioma preferido del usuario (ver users.locale, elegido en el desplegable
+ * de usuario), para localizar los títulos de las entradas de calendario
+ * creadas automáticamente desde un endpoint de API (que no tiene, a
+ * diferencia de una página Astro, el locale de la URL actual).
+ */
+export async function resolveUserLocale(db: Db, userId: string): Promise<string> {
+  const rows = await db.select({ locale: users.locale }).from(users).where(eq(users.id, userId)).limit(1);
+  return rows[0]?.locale ?? DEFAULT_LOCALE;
+}
 
 /** Mapea la unidad elegida por el usuario para "se renueva cada ___" a la frecuencia de la serie de calendario. */
 const RENTAL_RENEWAL_UNIT_TO_FREQ: Record<RentalRenewalUnit, CalendarFrequency> = {
@@ -310,6 +333,7 @@ export async function syncRentalCalendarEntries(
     propertyRentalRenewalMonths: number | null;
     propertyRentalRenewalUnit: string | null;
   },
+  locale: string,
 ): Promise<void> {
   await ensureDefaultReminderTemplates(db, userId);
   const rentKey = `alquiler_cobro_${asset.id}`;
@@ -319,7 +343,7 @@ export async function syncRentalCalendarEntries(
 
   if (asset.propertyIsRented && asset.propertyRentAmountCents != null && asset.propertyRentCollectionDay != null) {
     await createSeriesIfMissing(db, userId, {
-      title: `Cobro del alquiler de ${asset.name}`,
+      title: autoTitle(locale, 'rentCollection', asset.name),
       category: 'alquiler',
       cashflowKind: 'income',
       assetId: asset.id,
@@ -347,7 +371,7 @@ export async function syncRentalCalendarEntries(
     const renewalStart = nextRecurrenceOnOrAfterByFreq(asset.propertyRentalContractDate, renewalFreq, renewalInterval, today);
     const contractLeadDays = await findReminderLeadDays(db, userId, 'asset_type', 'inmueble', 'rental_contract_end');
     await createSeriesIfMissing(db, userId, {
-      title: `Renovación del contrato de alquiler de ${asset.name}`,
+      title: autoTitle(locale, 'contractRenewal', asset.name),
       category: 'contrato',
       cashflowKind: 'none',
       assetId: asset.id,
@@ -369,7 +393,7 @@ export async function syncRentalCalendarEntries(
     const priceReviewStart = nextRecurrenceOnOrAfter(asset.propertyRentalContractDate, 12, today);
     const priceReviewLeadDays = await findReminderLeadDays(db, userId, 'asset_type', 'inmueble', 'rental_price_review');
     await createSeriesIfMissing(db, userId, {
-      title: `Revisar el precio del alquiler de ${asset.name}`,
+      title: autoTitle(locale, 'priceReview', asset.name),
       category: 'preaviso',
       cashflowKind: 'none',
       assetId: asset.id,
@@ -398,13 +422,14 @@ export async function syncPropertyIbiCalendarEntries(
   db: Db,
   userId: string,
   asset: { id: string; name: string; propertyIbiPaymentDate: string | null },
+  locale: string,
 ): Promise<void> {
   await ensureDefaultReminderTemplates(db, userId);
   const ibiKey = `ibi_pago_${asset.id}`;
   if (asset.propertyIbiPaymentDate) {
     const leadDays = await findReminderLeadDays(db, userId, 'asset_type', 'inmueble', 'ibi_payment');
     await createSeriesIfMissing(db, userId, {
-      title: `Pago del IBI de ${asset.name}`,
+      title: autoTitle(locale, 'ibiPayment', asset.name),
       category: 'ibi',
       cashflowKind: 'expense',
       assetId: asset.id,
@@ -442,12 +467,13 @@ export async function createInsuranceCalendarEntries(
     renewalDate: string;
     autoRenews: boolean;
   },
+  locale: string,
 ): Promise<void> {
   await ensureDefaultReminderTemplates(db, userId);
   const renewalLeadDays = policy.category ? await findReminderLeadDays(db, userId, 'insurance_category', policy.category, 'insurance_renewal') : null;
 
   await createSeriesIfMissing(db, userId, {
-    title: `Pago de la prima de ${policy.name}`,
+    title: autoTitle(locale, 'insurancePremium', policy.name),
     category: 'seguro',
     cashflowKind: 'expense',
     assetId: policy.assetId ?? undefined,
@@ -465,7 +491,7 @@ export async function createInsuranceCalendarEntries(
   });
 
   await createSeriesIfMissing(db, userId, {
-    title: `Vencimiento de ${policy.name}`,
+    title: autoTitle(locale, 'insuranceRenewal', policy.name),
     category: 'vencimiento',
     cashflowKind: 'none',
     assetId: policy.assetId ?? undefined,

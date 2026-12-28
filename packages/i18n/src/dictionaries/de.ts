@@ -984,6 +984,15 @@ export default {
         decesos: 'Sterbegeld',
         otro: 'Sonstige',
       },
+      autoTitles: {
+        rentCollection: 'Mieteinzug für {name}',
+        contractRenewal: 'Verlängerung des Mietvertrags für {name}',
+        priceReview: 'Mietpreis für {name} überprüfen',
+        ibiPayment: 'Grundsteuerzahlung (IBI) für {name}',
+        insurancePremium: 'Prämienzahlung für {name}',
+        insuranceRenewal: 'Verlängerung von {name}',
+        loanInstallment: 'Rate für {name}',
+      },
     },
   },
 

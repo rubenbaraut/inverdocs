@@ -984,6 +984,15 @@ export default {
         decesos: 'Obsèques',
         otro: 'Autre',
       },
+      autoTitles: {
+        rentCollection: 'Encaissement du loyer de {name}',
+        contractRenewal: 'Renouvellement du bail de {name}',
+        priceReview: 'Révision du loyer de {name}',
+        ibiPayment: "Paiement de la taxe foncière (IBI) de {name}",
+        insurancePremium: 'Paiement de la prime de {name}',
+        insuranceRenewal: 'Échéance de {name}',
+        loanInstallment: 'Mensualité de {name}',
+      },
     },
   },
 

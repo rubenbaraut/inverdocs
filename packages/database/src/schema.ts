@@ -236,6 +236,13 @@ export const users = sqliteTable(
     disabledAt: integer('disabled_at', { mode: 'timestamp_ms' }), // baja (recuperación 30 días, Fase 9)
     // Fase 8: código de atribución de colaborador capturado en el registro, nunca reconstruido después.
     referredByCollaboratorCode: text('referred_by_collaborator_code'),
+    // Idioma elegido en el selector del menú de usuario (ver LOCALES de
+    // @inverdocs/i18n): null hasta que el usuario lo cambia explícitamente.
+    // Se usa, entre otras cosas, para el idioma de los títulos de eventos de
+    // calendario creados automáticamente (alquiler, IBI, seguros...), que de
+    // otro modo saldrían siempre en castellano sin importar en qué idioma
+    // navegue el usuario.
+    locale: text('locale'),
     createdAt: integer('created_at', { mode: 'timestamp_ms' })
       .notNull()
       .default(sql`(unixepoch('subsec') * 1000)`),

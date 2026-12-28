@@ -225,7 +225,7 @@ const suggestions: Suggestion[] = liabilityTypes
     templateKey: `cuota_recurrente_${l.id}`,
     liabilityId: l.id,
     category: 'hipoteca',
-    title: `Cuota de ${l.name}`,
+    title: c.autoTitles.loanInstallment.replace('{name}', l.name),
     cashflowKind: 'expense',
     amountCertain: false,
     dateCertain: true,

@@ -983,6 +983,15 @@ export default {
         decesos: 'Decessos',
         otro: 'Altra',
       },
+      autoTitles: {
+        rentCollection: 'Cobrament del lloguer de {name}',
+        contractRenewal: 'Renovació del contracte de lloguer de {name}',
+        priceReview: 'Revisió del preu del lloguer de {name}',
+        ibiPayment: "Pagament de l'IBI de {name}",
+        insurancePremium: 'Pagament de la prima de {name}',
+        insuranceRenewal: 'Venciment de {name}',
+        loanInstallment: 'Quota de {name}',
+      },
     },
   },
 

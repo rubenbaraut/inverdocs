@@ -983,6 +983,15 @@ export default {
         decesos: 'Funeral',
         otro: 'Other',
       },
+      autoTitles: {
+        rentCollection: 'Rent collection for {name}',
+        contractRenewal: 'Rental contract renewal for {name}',
+        priceReview: 'Review the rent price for {name}',
+        ibiPayment: 'Property tax (IBI) payment for {name}',
+        insurancePremium: 'Premium payment for {name}',
+        insuranceRenewal: 'Renewal of {name}',
+        loanInstallment: 'Installment for {name}',
+      },
     },
   },
 

@@ -633,6 +633,18 @@ export interface Dictionary {
       eventType: Record<'rental_contract_end' | 'rental_price_review' | 'ibi_payment' | 'insurance_renewal', string>;
       scopeValue: Record<'inmueble' | 'hogar' | 'vida' | 'coche' | 'salud' | 'decesos' | 'otro', string>;
     };
+    // Títulos de las entradas que crea el sistema solo (alquiler, IBI,
+    // seguros, cuota de préstamo...), en el idioma del usuario — '{name}' se
+    // sustituye por el nombre del activo/pasivo/póliza.
+    autoTitles: {
+      rentCollection: string;
+      contractRenewal: string;
+      priceReview: string;
+      ibiPayment: string;
+      insurancePremium: string;
+      insuranceRenewal: string;
+      loanInstallment: string;
+    };
   };
 
   preferences: {

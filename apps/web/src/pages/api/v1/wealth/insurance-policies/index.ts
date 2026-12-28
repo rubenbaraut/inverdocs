@@ -4,7 +4,7 @@ import { and, eq, isNull } from 'drizzle-orm';
 import { createDb, assets, liabilities, insurancePolicies } from '@inverdocs/database';
 import { createInsurancePolicySchema } from '@inverdocs/validation';
 import { requireSession, isSession, jsonResponse } from '../../../../../lib/api';
-import { createInsuranceCalendarEntries } from '../../../../../lib/calendar';
+import { createInsuranceCalendarEntries, resolveUserLocale } from '../../../../../lib/calendar';
 
 export const prerender = false;
 
@@ -63,17 +63,23 @@ export const POST: APIRoute = async ({ request }) => {
 
   // El propietario pidió que esto cree directamente las entradas de
   // calendario (prima + vencimiento), sin sugerencia aparte a confirmar.
-  await createInsuranceCalendarEntries(db, session.userId, {
-    id,
-    name: parsed.data.name,
-    category: parsed.data.category ?? null,
-    assetId: parsed.data.assetId ?? null,
-    liabilityId: parsed.data.liabilityId ?? null,
-    premiumCents: parsed.data.premiumCents,
-    paymentFrequency: parsed.data.paymentFrequency,
-    renewalDate: parsed.data.renewalDate,
-    autoRenews: parsed.data.autoRenews,
-  });
+  const locale = await resolveUserLocale(db, session.userId);
+  await createInsuranceCalendarEntries(
+    db,
+    session.userId,
+    {
+      id,
+      name: parsed.data.name,
+      category: parsed.data.category ?? null,
+      assetId: parsed.data.assetId ?? null,
+      liabilityId: parsed.data.liabilityId ?? null,
+      premiumCents: parsed.data.premiumCents,
+      paymentFrequency: parsed.data.paymentFrequency,
+      renewalDate: parsed.data.renewalDate,
+      autoRenews: parsed.data.autoRenews,
+    },
+    locale,
+  );
 
   return jsonResponse({ ok: true, id }, 201);
 };

@@ -6,7 +6,7 @@
 // añade un menú de hamburguesa (<details>, sin JS) por debajo de `md`, mismo
 // patrón que ya usa components/Header.astro en la web pública.
 import Icon from './Icon.astro';
-import { localePath, type Dictionary, type Locale } from '@inverdocs/i18n';
+import { localePath, LOCALES, LOCALE_NAMES, type Dictionary, type Locale } from '@inverdocs/i18n';
 
 export type AppNavKey =
   | 'dashboard'
@@ -56,6 +56,16 @@ const userLinks: { key: AppNavKey; href: string; label: string }[] = [
   { key: 'preferences', href: `/${locale}/app/preferences`, label: dict.preferences.nav },
   { key: 'security', href: `/${locale}/app/security`, label: dict.auth.app.securityLink },
 ];
+
+// Selector de idioma (desplegable de usuario): cambia solo el segmento de
+// locale de la URL actual, conservando el resto de la ruta y la query —
+// a diferencia de la web pública, las páginas privadas no tienen slugs
+// distintos por idioma (routeId), así que no hace falta @inverdocs/i18n's
+// localePath/RouteId aquí.
+const currentPathRest = Astro.url.pathname.replace(/^\/[a-z]{2}(?=\/|$)/, '');
+function localeSwitchHref(l: Locale): string {
+  return `/${l}${currentPathRest}${Astro.url.search}`;
+}
 ---
 
 <header class="flex items-center justify-between gap-3 border-b border-border px-4 py-4 sm:px-6">
@@ -91,6 +101,21 @@ const userLinks: { key: AppNavKey; href: string; label: string }[] = [
             {link.label}
           </a>
         ))}
+        <div class="my-1 border-t border-border" />
+        <p class="px-3 pt-1 text-xs text-text-muted">{dict.languageSwitchLabel}</p>
+        <div class="flex flex-wrap gap-1 px-3 pb-2 pt-1">
+          {LOCALES.map((l) => (
+            <a
+              href={localeSwitchHref(l)}
+              data-locale={l}
+              aria-current={l === locale ? 'true' : undefined}
+              title={LOCALE_NAMES[l]}
+              class={`locale-link rounded px-1.5 py-0.5 text-xs font-medium uppercase ${l === locale ? 'bg-ink text-white' : 'text-text-muted hover:bg-ink/10 hover:text-text'}`}
+            >
+              {l}
+            </a>
+          ))}
+        </div>
         <button type="button" class="logout-btn block w-full px-3 py-2 text-left text-sm text-text-muted hover:bg-ink/5 hover:text-text">
           {dict.auth.app.logout}
         </button>
@@ -116,6 +141,21 @@ const userLinks: { key: AppNavKey; href: string; label: string }[] = [
             {link.label}
           </a>
         ))}
+        <div class="my-1 border-t border-border" />
+        <p class="px-3 pt-1 text-xs text-text-muted">{dict.languageSwitchLabel}</p>
+        <div class="flex flex-wrap gap-1 px-3 pb-2 pt-1">
+          {LOCALES.map((l) => (
+            <a
+              href={localeSwitchHref(l)}
+              data-locale={l}
+              aria-current={l === locale ? 'true' : undefined}
+              title={LOCALE_NAMES[l]}
+              class={`locale-link rounded px-1.5 py-0.5 text-xs font-medium uppercase ${l === locale ? 'bg-ink text-white' : 'text-text-muted hover:bg-ink/10 hover:text-text'}`}
+            >
+              {l}
+            </a>
+          ))}
+        </div>
         <button type="button" class="logout-btn block w-full px-3 py-2 text-left text-sm text-text-muted hover:bg-ink/5 hover:text-text">
           {dict.auth.app.logout}
         </button>
@@ -123,3 +163,16 @@ const userLinks: { key: AppNavKey; href: string; label: string }[] = [
     </details>
   </div>
 </header>
+
+<script>
+  // Guarda el idioma elegido antes de navegar (sendBeacon sobrevive al
+  // cambio de página, a diferencia de un fetch normal que la navegación
+  // podría cancelar). No se usa preventDefault: el enlace navega igual.
+  document.querySelectorAll('.locale-link').forEach((link) => {
+    link.addEventListener('click', () => {
+      const locale = link.getAttribute('data-locale');
+      if (!locale) return;
+      navigator.sendBeacon('/api/v1/auth/locale', new Blob([JSON.stringify({ locale })], { type: 'text/plain' }));
+    });
+  });
+</script>
