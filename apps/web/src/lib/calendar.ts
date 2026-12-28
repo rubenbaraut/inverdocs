@@ -309,6 +309,11 @@ export async function syncRentalCalendarEntries(
       reminderLeadDays: contractLeadDays,
     });
 
+    // La revisión del precio es siempre anual (subida de la renta al cumplirse
+    // cada año de contrato), independiente de cada cuántos años toque renovar
+    // el contrato en sí: primera ocurrencia al cumplirse 1 año de la firma, y
+    // luego cada año sin fin (no se detiene en la fecha de renovación).
+    const priceReviewStart = nextRecurrenceOnOrAfter(asset.propertyRentalContractDate, 12, today);
     const priceReviewLeadDays = await findReminderLeadDays(db, userId, 'asset_type', 'inmueble', 'rental_price_review');
     await createSeriesIfMissing(db, userId, {
       title: `Revisar el precio del alquiler de ${asset.name}`,
@@ -317,9 +322,9 @@ export async function syncRentalCalendarEntries(
       assetId: asset.id,
       amountCertain: false,
       dateCertain: true,
-      startDate: renewalStart,
-      freq: renewalFreq,
-      intervalCount: renewalInterval,
+      startDate: priceReviewStart,
+      freq: 'yearly',
+      intervalCount: 1,
       endMode: 'never',
       source: 'suggested',
       templateKey: priceReviewKey,
