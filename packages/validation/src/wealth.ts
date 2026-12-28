@@ -66,6 +66,7 @@ const propertyDetailsUpdateShape = {
   propertyRentalRenewalMonths: z.number().int().min(1).max(3650).nullable().optional(),
   propertyRentalRenewalUnit: z.enum(RENTAL_RENEWAL_UNITS).nullable().optional(),
   propertyIbiPaymentDate: DATE.nullable().optional(),
+  propertyIbiPaymentDate2: DATE.nullable().optional(),
 };
 
 // Los inmuebles no tienen "Valor" (histórico manual de valoraciones): su

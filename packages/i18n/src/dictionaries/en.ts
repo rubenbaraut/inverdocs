@@ -719,6 +719,8 @@ export default {
         renovationCostLabel: 'Renovation cost',
         ibiLabel: 'Annual property tax (IBI)',
         ibiPaymentDateLabel: 'IBI payment date',
+        ibiPaymentDate2Label: 'Second IBI instalment (optional)',
+        ibiPaymentDate2Note: 'If your council lets you split it into two payments, enter the second date here.',
         notaryCostLabel: 'Notary fees (purchase)',
         registryCostLabel: 'Land registry fees (purchase)',
         communityFeeLabel: 'Community fee (monthly)',

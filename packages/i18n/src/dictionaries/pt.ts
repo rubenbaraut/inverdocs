@@ -720,6 +720,8 @@ export default {
         renovationCostLabel: 'Custo de remodelação',
         ibiLabel: 'IMI anual',
         ibiPaymentDateLabel: 'Data de pagamento do IMI',
+        ibiPaymentDate2Label: 'Segunda prestação do IMI (opcional)',
+        ibiPaymentDate2Note: 'Se a câmara municipal permitir dividir em duas prestações, indica aqui a data da segunda.',
         notaryCostLabel: 'Notário (compra)',
         registryCostLabel: 'Registo predial (compra)',
         communityFeeLabel: 'Condomínio (mensal)',

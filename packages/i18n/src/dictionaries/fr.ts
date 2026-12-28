@@ -720,6 +720,8 @@ export default {
         renovationCostLabel: 'Coût de rénovation',
         ibiLabel: 'Taxe foncière annuelle (IBI)',
         ibiPaymentDateLabel: 'Date de paiement de la taxe foncière (IBI)',
+        ibiPaymentDate2Label: 'Second versement de la taxe foncière (facultatif)',
+        ibiPaymentDate2Note: "Si la mairie permet de la fractionner en deux versements, indiquez ici la date du second.",
         notaryCostLabel: 'Frais de notaire (achat)',
         registryCostLabel: 'Frais de registre foncier (achat)',
         communityFeeLabel: 'Charges de copropriété (mensuel)',

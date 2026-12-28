@@ -467,8 +467,11 @@ export const assets = sqliteTable(
     propertyRentalRenewalUnit: text('property_rental_renewal_unit'),
     // Próxima fecha en que toca pagar el IBI (independiente de si está
     // alquilado): ancla de una serie anual de calendario, con aviso previo
-    // configurable vía reminder_templates (evento 'ibi_payment').
+    // configurable vía reminder_templates (evento 'ibi_payment'). Algunos
+    // ayuntamientos permiten fraccionarlo en dos recibos: si hay segunda
+    // fecha, se crea una segunda serie independiente con su propio aviso.
     propertyIbiPaymentDate: text('property_ibi_payment_date'), // 'YYYY-MM-DD'
+    propertyIbiPaymentDate2: text('property_ibi_payment_date_2'), // 'YYYY-MM-DD', segundo plazo (opcional)
     archivedAt: integer('archived_at', { mode: 'timestamp_ms' }),
     createdAt: integer('created_at', { mode: 'timestamp_ms' })
       .notNull()

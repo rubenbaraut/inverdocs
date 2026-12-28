@@ -405,6 +405,8 @@ export interface Dictionary {
         renovationCostLabel: string;
         ibiLabel: string;
         ibiPaymentDateLabel: string;
+        ibiPaymentDate2Label: string;
+        ibiPaymentDate2Note: string;
         notaryCostLabel: string;
         registryCostLabel: string;
         communityFeeLabel: string;

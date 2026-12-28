@@ -414,22 +414,29 @@ export async function syncRentalCalendarEntries(
 }
 
 /**
- * Al guardar la fecha de pago del IBI de un inmueble, crea directamente la
- * serie anual correspondiente (independiente de si está alquilado). Si se
- * borra la fecha, se archiva.
+ * Al guardar la(s) fecha(s) de pago del IBI de un inmueble, crea directamente
+ * la(s) serie(s) anual(es) correspondiente(s) (independiente de si está
+ * alquilado). El IBI a veces se puede fraccionar en dos recibos (p. ej.
+ * ayuntamientos que permiten pagarlo en dos plazos): si hay segunda fecha, se
+ * crean dos series distintas, cada una con su propio aviso; si se borra una
+ * fecha, se archiva solo esa serie (nunca se borran).
  */
 export async function syncPropertyIbiCalendarEntries(
   db: Db,
   userId: string,
-  asset: { id: string; name: string; propertyIbiPaymentDate: string | null },
+  asset: { id: string; name: string; propertyIbiPaymentDate: string | null; propertyIbiPaymentDate2: string | null },
   locale: string,
 ): Promise<void> {
   await ensureDefaultReminderTemplates(db, userId);
-  const ibiKey = `ibi_pago_${asset.id}`;
+  const ibiKey1 = `ibi_pago_${asset.id}`;
+  const ibiKey2 = `ibi_pago_2_${asset.id}`;
+  const hasSecondInstallment = Boolean(asset.propertyIbiPaymentDate2);
+  const leadDays = await findReminderLeadDays(db, userId, 'asset_type', 'inmueble', 'ibi_payment');
+  const baseTitle = autoTitle(locale, 'ibiPayment', asset.name);
+
   if (asset.propertyIbiPaymentDate) {
-    const leadDays = await findReminderLeadDays(db, userId, 'asset_type', 'inmueble', 'ibi_payment');
     await createSeriesIfMissing(db, userId, {
-      title: autoTitle(locale, 'ibiPayment', asset.name),
+      title: hasSecondInstallment ? `${baseTitle} (1/2)` : baseTitle,
       category: 'ibi',
       cashflowKind: 'expense',
       assetId: asset.id,
@@ -440,11 +447,31 @@ export async function syncPropertyIbiCalendarEntries(
       intervalCount: 12,
       endMode: 'never',
       source: 'suggested',
-      templateKey: ibiKey,
+      templateKey: ibiKey1,
       reminderLeadDays: leadDays,
     });
   } else {
-    await archiveSeriesByTemplateKey(db, userId, ibiKey);
+    await archiveSeriesByTemplateKey(db, userId, ibiKey1);
+  }
+
+  if (asset.propertyIbiPaymentDate2) {
+    await createSeriesIfMissing(db, userId, {
+      title: `${baseTitle} (2/2)`,
+      category: 'ibi',
+      cashflowKind: 'expense',
+      assetId: asset.id,
+      amountCertain: false,
+      dateCertain: true,
+      startDate: nextRecurrenceOnOrAfter(asset.propertyIbiPaymentDate2, 12, todayISO()),
+      freq: 'monthly',
+      intervalCount: 12,
+      endMode: 'never',
+      source: 'suggested',
+      templateKey: ibiKey2,
+      reminderLeadDays: leadDays,
+    });
+  } else {
+    await archiveSeriesByTemplateKey(db, userId, ibiKey2);
   }
 }
 

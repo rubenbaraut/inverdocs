@@ -719,6 +719,8 @@ export default {
         renovationCostLabel: 'Costo di ristrutturazione',
         ibiLabel: 'Imposta sulla casa annuale (IBI)',
         ibiPaymentDateLabel: "Data di pagamento dell'IBI",
+        ibiPaymentDate2Label: "Secondo versamento dell'IBI (facoltativo)",
+        ibiPaymentDate2Note: "Se il comune consente di rateizzarlo in due versamenti, indica qui la data del secondo.",
         notaryCostLabel: 'Notaio (acquisto)',
         registryCostLabel: 'Registro della proprietà (acquisto)',
         communityFeeLabel: 'Condominio (mensile)',

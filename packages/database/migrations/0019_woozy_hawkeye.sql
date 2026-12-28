@@ -1,0 +1,1 @@
+ALTER TABLE `assets` ADD `property_ibi_payment_date_2` text;

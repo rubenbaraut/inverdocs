@@ -720,6 +720,8 @@ export default {
         renovationCostLabel: 'Renovierungskosten',
         ibiLabel: 'Jährliche Grundsteuer (IBI)',
         ibiPaymentDateLabel: 'Zahlungsdatum der Grundsteuer (IBI)',
+        ibiPaymentDate2Label: 'Zweite Grundsteuerrate (optional)',
+        ibiPaymentDate2Note: 'Falls die Gemeinde die Zahlung in zwei Raten erlaubt, hier das zweite Datum eintragen.',
         notaryCostLabel: 'Notarkosten (Kauf)',
         registryCostLabel: 'Grundbuchkosten (Kauf)',
         communityFeeLabel: 'Gemeinschaftskosten (monatlich)',

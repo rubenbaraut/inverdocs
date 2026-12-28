@@ -65,6 +65,7 @@ export const PATCH: APIRoute = async ({ request, params }) => {
         id: updated.id,
         name: updated.name,
         propertyIbiPaymentDate: updated.propertyIbiPaymentDate,
+        propertyIbiPaymentDate2: updated.propertyIbiPaymentDate2,
       },
       locale,
     );

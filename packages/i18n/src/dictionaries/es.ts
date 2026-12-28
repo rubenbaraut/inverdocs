@@ -719,6 +719,8 @@ export default {
         renovationCostLabel: 'Coste de reforma',
         ibiLabel: 'IBI anual',
         ibiPaymentDateLabel: 'Fecha de pago del IBI',
+        ibiPaymentDate2Label: 'Segundo plazo del IBI (opcional)',
+        ibiPaymentDate2Note: 'Si el ayuntamiento permite fraccionarlo en dos recibos, indica aquí la fecha del segundo.',
         notaryCostLabel: 'Notaría (compra)',
         registryCostLabel: 'Registro de la propiedad (compra)',
         communityFeeLabel: 'Comunidad (mensual)',
