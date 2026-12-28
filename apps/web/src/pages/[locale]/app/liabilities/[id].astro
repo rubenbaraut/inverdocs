@@ -303,6 +303,14 @@ const chartSvg = renderLineChart(chartPoints, { width: 360, height: 90, color: '
                       <input class="series-edit-amount rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" type="number" min="0" step="0.01" value={s.amountCents / 100} placeholder={c.form.amountLabel} />
                     )}
                     <input class="series-edit-notes rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" value={s.notes ?? ''} placeholder={c.form.notesLabel} />
+                    <div class="flex gap-2">
+                      <select class="series-edit-freq rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm">
+                        {(['none', 'daily', 'weekly', 'monthly', 'yearly'] as const).map((f) => (
+                          <option value={f} selected={f === s.freq}>{c.freq[f]}</option>
+                        ))}
+                      </select>
+                      <input class="series-edit-interval w-20 rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" type="number" min="1" step="1" value={s.intervalCount} title={c.form.intervalLabel} aria-label={c.form.intervalLabel} />
+                    </div>
                     <button type="button" class="series-edit-save btn btn-secondary self-start" data-id={s.id}>{w.common.save}</button>
                     <p class="series-edit-error hidden text-xs text-error"></p>
                   </div>
@@ -580,12 +588,14 @@ const chartSvg = renderLineChart(chartPoints, { width: 360, height: 90, color: '
           const startDate = form.querySelector('.series-edit-date').value;
           const amountInput = form.querySelector('.series-edit-amount');
           const notes = form.querySelector('.series-edit-notes').value.trim();
+          const freq = form.querySelector('.series-edit-freq').value;
+          const intervalCount = parseInt(form.querySelector('.series-edit-interval').value || '1', 10);
           if (!title || !startDate) {
             errorEl.textContent = errorGeneric;
             errorEl.hidden = false;
             return;
           }
-          const body = { title, startDate, notes: notes || null };
+          const body = { title, startDate, notes: notes || null, freq, intervalCount };
           if (amountInput) body.amountCents = Math.round(parseFloat(amountInput.value || '0') * 100);
           try {
             const res = await fetch(`/api/v1/calendar/series/${seriesId}`, {

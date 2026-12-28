@@ -287,6 +287,11 @@ export async function syncRentalCalendarEntries(
 
   if (asset.propertyIsRented && asset.propertyRentalContractDate && asset.propertyRentalRenewalMonths) {
     const renewalStart = nextRecurrenceOnOrAfter(asset.propertyRentalContractDate, asset.propertyRentalRenewalMonths, today);
+    // La renovación se expresa en meses en la ficha, pero si son múltiplos de
+    // 12 se guarda como "cada N años" (freq 'yearly') para que la etiqueta de
+    // repetición sea correcta en vez de mostrar siempre "mensual".
+    const renewalFreq: CalendarFrequency = asset.propertyRentalRenewalMonths % 12 === 0 ? 'yearly' : 'monthly';
+    const renewalInterval = asset.propertyRentalRenewalMonths % 12 === 0 ? asset.propertyRentalRenewalMonths / 12 : asset.propertyRentalRenewalMonths;
     const contractLeadDays = await findReminderLeadDays(db, userId, 'asset_type', 'inmueble', 'rental_contract_end');
     await createSeriesIfMissing(db, userId, {
       title: `Renovación del contrato de alquiler de ${asset.name}`,
@@ -296,8 +301,8 @@ export async function syncRentalCalendarEntries(
       amountCertain: false,
       dateCertain: true,
       startDate: renewalStart,
-      freq: 'monthly',
-      intervalCount: asset.propertyRentalRenewalMonths,
+      freq: renewalFreq,
+      intervalCount: renewalInterval,
       endMode: 'never',
       source: 'suggested',
       templateKey: renewalKey,
@@ -313,8 +318,8 @@ export async function syncRentalCalendarEntries(
       amountCertain: false,
       dateCertain: true,
       startDate: renewalStart,
-      freq: 'monthly',
-      intervalCount: asset.propertyRentalRenewalMonths,
+      freq: renewalFreq,
+      intervalCount: renewalInterval,
       endMode: 'never',
       source: 'suggested',
       templateKey: priceReviewKey,
