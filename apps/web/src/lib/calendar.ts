@@ -144,6 +144,10 @@ const DEFAULT_REMINDER_TEMPLATES: {
   { scope: 'asset_type', scopeValue: 'inmueble', eventType: 'ibi_payment', label: 'Pago del IBI', leadDays: 7 },
   { scope: 'insurance_category', scopeValue: 'hogar', eventType: 'insurance_renewal', label: 'Renovación del seguro de hogar', leadDays: 45 },
   { scope: 'insurance_category', scopeValue: 'vida', eventType: 'insurance_renewal', label: 'Renovación del seguro de vida', leadDays: 45 },
+  { scope: 'insurance_category', scopeValue: 'coche', eventType: 'insurance_renewal', label: 'Renovación del seguro de coche', leadDays: 45 },
+  { scope: 'insurance_category', scopeValue: 'salud', eventType: 'insurance_renewal', label: 'Renovación del seguro de salud', leadDays: 45 },
+  { scope: 'insurance_category', scopeValue: 'decesos', eventType: 'insurance_renewal', label: 'Renovación del seguro de decesos', leadDays: 45 },
+  { scope: 'insurance_category', scopeValue: 'otro', eventType: 'insurance_renewal', label: 'Renovación del seguro', leadDays: 45 },
 ];
 
 /** Crea las plantillas por defecto que aún le falten al usuario (idempotente, nunca sobrescribe las que ya editó). */
@@ -497,7 +501,7 @@ export async function createInsuranceCalendarEntries(
   locale: string,
 ): Promise<void> {
   await ensureDefaultReminderTemplates(db, userId);
-  const renewalLeadDays = policy.category ? await findReminderLeadDays(db, userId, 'insurance_category', policy.category, 'insurance_renewal') : null;
+  const renewalLeadDays = await findReminderLeadDays(db, userId, 'insurance_category', policy.category ?? 'otro', 'insurance_renewal');
 
   await createSeriesIfMissing(db, userId, {
     title: autoTitle(locale, 'insurancePremium', policy.name),
