@@ -17,8 +17,9 @@ import {
   INSURANCE_PAYMENT_FREQUENCIES,
   INSURANCE_CATEGORIES,
   RENTAL_RENEWAL_UNITS,
+  SPANISH_PROVINCES,
 } from '@inverdocs/database';
-import { currentValue, computePropertyProfitability, estimateTrailingYearMortgageSplit, effectiveRateBasisPoints } from '@inverdocs/wealth';
+import { currentValue, computePropertyProfitability, estimateTrailingYearMortgageSplit, effectiveRateBasisPoints, estimateItpRateBasisPoints } from '@inverdocs/wealth';
 import { and, eq, isNull, desc } from 'drizzle-orm';
 import { env } from 'cloudflare:workers';
 import { localePath, dictionaries, isLocale, type Locale } from '@inverdocs/i18n';
@@ -185,6 +186,11 @@ const pf = w.assets.profitability;
 const currentGrossYieldPct = profitability !== null && valueCents !== null && valueCents > 0 ? (profitability.ingresoAnualCents / valueCents) * 100 : null;
 const currentNetYieldPct =
   profitability !== null && valueCents !== null && valueCents > 0 ? ((profitability.ingresoAnualCents - profitability.gastosAnualesCents - profitability.interesAnualHipotecaCents) / valueCents) * 100 : null;
+
+// Tipo general de ITP por provincia (ver packages/wealth/src/itp.ts), para
+// que el formulario pueda prellenar una estimación en el cliente sin tener
+// que ir al servidor en cada cambio.
+const itpRateBasisPointsByProvince: Record<string, number> = Object.fromEntries(SPANISH_PROVINCES.map((p) => [p, estimateItpRateBasisPoints(p) ?? 0]));
 ---
 
 <html lang={locale}>
@@ -357,6 +363,21 @@ const currentNetYieldPct =
                   </div>
                   <div class="grid grid-cols-2 gap-3">
                     <div>
+                      <label class="text-xs font-medium text-[#6b7280]" for="edit-property-municipality">{w.assets.property.municipalityLabel}</label>
+                      <input id="edit-property-municipality" value={asset.propertyMunicipality ?? ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                    </div>
+                    <div>
+                      <label class="text-xs font-medium text-[#6b7280]" for="edit-property-province">{w.assets.property.provinceLabel}</label>
+                      <select id="edit-property-province" class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm">
+                        <option value="" selected={!asset.propertyProvince}>{w.assets.property.provinceNone}</option>
+                        {SPANISH_PROVINCES.map((prov) => (
+                          <option value={prov} selected={asset.propertyProvince === prov}>{prov}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-2 gap-3">
+                    <div>
                       <label class="text-xs font-medium text-[#6b7280]" for="edit-property-size">{w.assets.property.sizeM2Label}</label>
                       <input id="edit-property-size" type="number" min="0" step="0.1" value={asset.propertySizeM2 ?? ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
                     </div>
@@ -421,7 +442,12 @@ const currentNetYieldPct =
                       <label class="text-xs font-medium text-[#6b7280]" for="edit-property-furniture">{w.assets.property.furnitureLabel}</label>
                       <input id="edit-property-furniture" type="number" min="0" step="0.01" value={asset.propertyFurnitureCents !== null ? asset.propertyFurnitureCents / 100 : ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
                     </div>
+                    <div>
+                      <label class="text-xs font-medium text-[#6b7280]" for="edit-property-appraisal">{w.assets.property.appraisalCostLabel}</label>
+                      <input id="edit-property-appraisal" type="number" min="0" step="0.01" value={asset.propertyAppraisalCostCents !== null ? asset.propertyAppraisalCostCents / 100 : ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                    </div>
                   </div>
+                  <p id="itp-estimate-note" class="hidden text-xs text-[#9ca3af]">{w.assets.property.itpEstimateNote}</p>
                 </div>
               </div>
 
@@ -693,8 +719,31 @@ const currentNetYieldPct =
         errorUnsupportedType: dd.errorUnsupportedType,
         errorTooLarge: dd.errorTooLarge,
         deleteConfirm: dd.deleteConfirm,
+        itpRateBasisPointsByProvince,
       }}
     >
+      // Estimación orientativa del ITP: al elegir provincia o cambiar el
+      // precio de compra, si el campo de ITP está vacío lo prellena con el
+      // tipo general de la comunidad autónoma (ver packages/wealth/src/itp.ts).
+      // Nunca sobrescribe un valor que el usuario ya haya introducido o corregido.
+      (() => {
+        const provinceEl = document.getElementById('edit-property-province');
+        const priceEl = document.getElementById('edit-purchase-price');
+        const itpEl = document.getElementById('edit-property-purchase-tax');
+        const noteEl = document.getElementById('itp-estimate-note');
+        if (!provinceEl || !priceEl || !itpEl) return;
+        const estimate = () => {
+          if (itpEl.value.trim() !== '') return;
+          const rate = itpRateBasisPointsByProvince[provinceEl.value];
+          const price = Number(priceEl.value);
+          if (!rate || !price) return;
+          itpEl.value = ((price * rate) / 10_000).toFixed(2);
+          noteEl?.classList.remove('hidden');
+        };
+        provinceEl.addEventListener('change', estimate);
+        priceEl.addEventListener('change', estimate);
+      })();
+
       document.querySelectorAll('.logout-btn').forEach((btn) => {
         btn.addEventListener('click', async () => {
           try {
@@ -741,6 +790,8 @@ const currentNetYieldPct =
           const elevator = document.getElementById('edit-property-elevator').value;
           Object.assign(patchBody, {
             propertyAddress: propertyAddress.value.trim() || null,
+            propertyMunicipality: document.getElementById('edit-property-municipality').value.trim() || null,
+            propertyProvince: document.getElementById('edit-property-province').value || null,
             propertySizeM2: num('edit-property-size'),
             propertyRooms: num('edit-property-rooms'),
             propertyHasElevator: elevator === 'yes' ? true : elevator === 'no' ? false : null,
@@ -756,6 +807,7 @@ const currentNetYieldPct =
             propertyAgencyFeeCents: euros('edit-property-agency-fee'),
             propertyMortgageFeesCents: euros('edit-property-mortgage-fees'),
             propertyFurnitureCents: euros('edit-property-furniture'),
+            propertyAppraisalCostCents: euros('edit-property-appraisal'),
             estimatedValueCents: euros('edit-estimated-value'),
             estimatedValueDate: dateOrNull('edit-estimated-value-date'),
           });

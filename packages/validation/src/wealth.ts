@@ -10,6 +10,7 @@ import {
   INSURANCE_PAYMENT_FREQUENCIES,
   INSURANCE_CATEGORIES,
   RENTAL_RENEWAL_UNITS,
+  SPANISH_PROVINCES,
 } from '@inverdocs/database';
 
 const DATE = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Fecha inválida (se espera YYYY-MM-DD)');
@@ -25,6 +26,8 @@ const ICON = z.enum(ICON_OPTIONS);
 // porque el usuario puede ir rellenándola poco a poco).
 const propertyDetailsShape = {
   propertyAddress: z.string().trim().max(300).optional(),
+  propertyMunicipality: z.string().trim().max(150).optional(),
+  propertyProvince: z.enum(SPANISH_PROVINCES).optional(),
   propertySizeM2: z.number().positive().max(100_000).optional(),
   propertyRooms: z.number().int().min(0).max(100).optional(),
   propertyHasElevator: z.boolean().optional(),
@@ -38,6 +41,7 @@ const propertyDetailsShape = {
   propertyAgencyFeeCents: CENTS.optional(),
   propertyMortgageFeesCents: CENTS.optional(),
   propertyFurnitureCents: CENTS.optional(),
+  propertyAppraisalCostCents: CENTS.optional(),
 };
 
 // En la edición, el modal reenvía siempre el valor actual de cada campo:
@@ -45,6 +49,8 @@ const propertyDetailsShape = {
 // a diferencia de la creación, cada campo también acepta null.
 const propertyDetailsUpdateShape = {
   propertyAddress: z.string().trim().max(300).nullable().optional(),
+  propertyMunicipality: z.string().trim().max(150).nullable().optional(),
+  propertyProvince: z.enum(SPANISH_PROVINCES).nullable().optional(),
   propertySizeM2: z.number().positive().max(100_000).nullable().optional(),
   propertyRooms: z.number().int().min(0).max(100).nullable().optional(),
   propertyHasElevator: z.boolean().nullable().optional(),
@@ -58,6 +64,7 @@ const propertyDetailsUpdateShape = {
   propertyAgencyFeeCents: CENTS.nullable().optional(),
   propertyMortgageFeesCents: CENTS.nullable().optional(),
   propertyFurnitureCents: CENTS.nullable().optional(),
+  propertyAppraisalCostCents: CENTS.nullable().optional(),
   propertyIsRented: z.boolean().optional(),
   propertyRentalType: z.enum(PROPERTY_RENTAL_TYPES).nullable().optional(),
   propertyRentAmountCents: CENTS.nullable().optional(),

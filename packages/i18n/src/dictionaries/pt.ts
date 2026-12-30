@@ -711,6 +711,11 @@ export default {
       property: {
         sectionTitle: 'Dados do imóvel',
         addressLabel: 'Morada',
+        municipalityLabel: 'Localidade',
+        provinceLabel: 'Província',
+        provinceNone: 'Selecione uma província',
+        appraisalCostLabel: 'Custo da avaliação',
+        itpEstimateNote: 'Estimativa indicativa com base na taxa geral da comunidade autónoma: pode variar por escalões ou bonificações. Verifique e corrija se necessário.',
         sizeM2Label: 'Metros quadrados',
         roomsLabel: 'Quartos',
         elevatorLabel: 'Elevador',

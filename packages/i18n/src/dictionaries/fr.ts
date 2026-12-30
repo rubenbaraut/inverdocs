@@ -711,6 +711,11 @@ export default {
       property: {
         sectionTitle: 'Détails du bien',
         addressLabel: 'Adresse',
+        municipalityLabel: 'Ville',
+        provinceLabel: 'Province',
+        provinceNone: 'Sélectionner une province',
+        appraisalCostLabel: "Coût de l'expertise",
+        itpEstimateNote: "Estimation indicative basée sur le taux général de la communauté autonome : peut varier selon les tranches ou abattements. Vérifiez-la et corrigez-la si besoin.",
         sizeM2Label: 'Surface (m²)',
         roomsLabel: 'Pièces',
         elevatorLabel: 'Ascenseur',

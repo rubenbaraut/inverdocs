@@ -711,6 +711,11 @@ export default {
       property: {
         sectionTitle: 'Immobiliendaten',
         addressLabel: 'Adresse',
+        municipalityLabel: 'Stadt/Gemeinde',
+        provinceLabel: 'Provinz',
+        provinceNone: 'Provinz auswählen',
+        appraisalCostLabel: 'Gutachterkosten',
+        itpEstimateNote: 'Grobe Schätzung anhand des allgemeinen Steuersatzes der autonomen Region: kann je nach Staffelung oder Vergünstigung abweichen. Bitte prüfen und bei Bedarf korrigieren.',
         sizeM2Label: 'Quadratmeter',
         roomsLabel: 'Zimmer',
         elevatorLabel: 'Aufzug',

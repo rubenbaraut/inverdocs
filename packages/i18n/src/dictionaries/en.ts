@@ -710,6 +710,11 @@ export default {
       property: {
         sectionTitle: 'Property details',
         addressLabel: 'Address',
+        municipalityLabel: 'Town/city',
+        provinceLabel: 'Province',
+        provinceNone: 'Select a province',
+        appraisalCostLabel: 'Appraisal cost',
+        itpEstimateNote: "Rough estimate based on the region's general transfer-tax rate: it may vary by bracket or rebate. Check it and correct it if needed.",
         sizeM2Label: 'Size (m²)',
         roomsLabel: 'Rooms',
         elevatorLabel: 'Elevator',

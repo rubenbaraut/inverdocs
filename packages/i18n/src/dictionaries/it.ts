@@ -710,6 +710,11 @@ export default {
       property: {
         sectionTitle: 'Dati dell\u2019immobile',
         addressLabel: 'Indirizzo',
+        municipalityLabel: 'Città',
+        provinceLabel: 'Provincia',
+        provinceNone: 'Seleziona una provincia',
+        appraisalCostLabel: 'Costo della perizia',
+        itpEstimateNote: "Stima indicativa basata sull'aliquota generale della comunità autonoma: può variare per scaglioni o agevolazioni. Verificala e correggila se necessario.",
         sizeM2Label: 'Metri quadrati',
         roomsLabel: 'Stanze',
         elevatorLabel: 'Ascensore',

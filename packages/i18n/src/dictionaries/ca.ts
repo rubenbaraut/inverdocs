@@ -710,6 +710,11 @@ export default {
       property: {
         sectionTitle: 'Dades de l\u2019immoble',
         addressLabel: 'Adreça',
+        municipalityLabel: 'Població',
+        provinceLabel: 'Província',
+        provinceNone: 'Selecciona una província',
+        appraisalCostLabel: 'Cost de la taxació',
+        itpEstimateNote: 'Estimació orientativa segons el tipus general de la comunitat autònoma: pot variar per trams o bonificacions. Verifica-la i corregeix-la si cal.',
         sizeM2Label: 'Metres quadrats',
         roomsLabel: 'Habitacions',
         elevatorLabel: 'Ascensor',

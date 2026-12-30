@@ -11,6 +11,7 @@ const ACQUISITION: PropertyAcquisitionCosts = {
   propertyRegistryCostCents: 500_00,
   propertyRenovationCostCents: 5_000_00,
   propertyFurnitureCents: 2_500_00,
+  propertyAppraisalCostCents: 0,
 };
 
 describe('totalAcquisitionCostCents', () => {
@@ -18,8 +19,24 @@ describe('totalAcquisitionCostCents', () => {
     expect(totalAcquisitionCostCents(ACQUISITION)).toBe(120_000_00);
   });
 
+  it('incluye el coste de la tasación', () => {
+    expect(totalAcquisitionCostCents({ ...ACQUISITION, propertyAppraisalCostCents: 300_00 })).toBe(120_300_00);
+  });
+
   it('trata los campos null como 0', () => {
-    expect(totalAcquisitionCostCents({ purchasePriceCents: 100_000_00, propertyPurchaseTaxCents: null, propertyAgencyFeeCents: null, propertyMortgageFeesCents: null, propertyNotaryCostCents: null, propertyRegistryCostCents: null, propertyRenovationCostCents: null, propertyFurnitureCents: null })).toBe(100_000_00);
+    expect(
+      totalAcquisitionCostCents({
+        purchasePriceCents: 100_000_00,
+        propertyPurchaseTaxCents: null,
+        propertyAgencyFeeCents: null,
+        propertyMortgageFeesCents: null,
+        propertyNotaryCostCents: null,
+        propertyRegistryCostCents: null,
+        propertyRenovationCostCents: null,
+        propertyFurnitureCents: null,
+        propertyAppraisalCostCents: null,
+      }),
+    ).toBe(100_000_00);
   });
 });
 

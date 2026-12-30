@@ -344,6 +344,21 @@ export type PropertyRentalType = (typeof PROPERTY_RENTAL_TYPES)[number];
 export const RENTAL_RENEWAL_UNITS = ['days', 'weeks', 'months', 'years'] as const;
 export type RentalRenewalUnit = (typeof RENTAL_RENEWAL_UNITS)[number];
 
+// Las 52 provincias de España (dato geográfico/administrativo, no fiscal):
+// permite estimar el tipo general de ITP por comunidad autónoma en
+// packages/wealth/src/itp.ts. El campo es de solo texto libre en BD; esta
+// lista es la que ofrece el desplegable del formulario.
+export const SPANISH_PROVINCES = [
+  'Álava/Araba', 'Albacete', 'Alicante', 'Almería', 'Asturias', 'Ávila', 'Badajoz', 'Barcelona',
+  'Bizkaia', 'Burgos', 'Cáceres', 'Cádiz', 'Cantabria', 'Castellón', 'Ceuta', 'Ciudad Real',
+  'Córdoba', 'Cuenca', 'Gipuzkoa', 'Girona', 'Granada', 'Guadalajara', 'Huelva', 'Huesca',
+  'Illes Balears', 'Jaén', 'La Rioja', 'Las Palmas', 'León', 'Lleida', 'Lugo', 'Madrid', 'Málaga',
+  'Melilla', 'Murcia', 'Navarra', 'Ourense', 'Palencia', 'Pontevedra', 'Salamanca',
+  'Santa Cruz de Tenerife', 'Segovia', 'Sevilla', 'Soria', 'Tarragona', 'Teruel', 'Toledo',
+  'Valencia', 'Valladolid', 'Zamora', 'Zaragoza', 'A Coruña',
+] as const;
+export type SpanishProvince = (typeof SPANISH_PROVINCES)[number];
+
 // Icono por defecto de cada tipo (emoji: sin librería de iconos ni fuente
 // nueva, coherente con el resto del stack — SVG servido desde el servidor,
 // sin dependencias de cliente). El usuario puede sustituirlo por ficha
@@ -435,6 +450,8 @@ export const assets = sqliteTable(
     // pidió estos datos explícitamente: dirección, características físicas
     // y los costes de compra/mantenimiento que ya controla en Invertools.
     propertyAddress: text('property_address'),
+    propertyMunicipality: text('property_municipality'), // población, solo informativo
+    propertyProvince: text('property_province'), // ver SPANISH_PROVINCES; permite estimar el ITP
     propertySizeM2: real('property_size_m2'),
     propertyRooms: integer('property_rooms'),
     propertyHasElevator: integer('property_has_elevator', { mode: 'boolean' }),
@@ -450,6 +467,7 @@ export const assets = sqliteTable(
     propertyAgencyFeeCents: integer('property_agency_fee_cents'), // comisión inmobiliaria/PSI
     propertyMortgageFeesCents: integer('property_mortgage_fees_cents'), // gastos de hipoteca/broker
     propertyFurnitureCents: integer('property_furniture_cents'), // mobiliario
+    propertyAppraisalCostCents: integer('property_appraisal_cost_cents'), // tasación (requerida por el banco si hay hipoteca)
     // Alquiler del inmueble (solo type='inmueble'): el propietario pidió poder
     // registrar que está alquilado y que eso alimente el calendario (cobro
     // mensual + renovación del contrato) como sugerencias editables, igual

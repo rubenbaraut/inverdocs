@@ -396,6 +396,11 @@ export interface Dictionary {
       property: {
         sectionTitle: string;
         addressLabel: string;
+        municipalityLabel: string;
+        provinceLabel: string;
+        provinceNone: string;
+        appraisalCostLabel: string;
+        itpEstimateNote: string;
         sizeM2Label: string;
         roomsLabel: string;
         elevatorLabel: string;

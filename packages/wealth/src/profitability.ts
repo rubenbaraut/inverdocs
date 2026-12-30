@@ -18,6 +18,7 @@ export interface PropertyAcquisitionCosts {
   propertyRegistryCostCents: number | null;
   propertyRenovationCostCents: number | null;
   propertyFurnitureCents: number | null;
+  propertyAppraisalCostCents: number | null; // tasación
 }
 
 export function totalAcquisitionCostCents(c: PropertyAcquisitionCosts): number {
@@ -29,7 +30,8 @@ export function totalAcquisitionCostCents(c: PropertyAcquisitionCosts): number {
     (c.propertyNotaryCostCents ?? 0) +
     (c.propertyRegistryCostCents ?? 0) +
     (c.propertyRenovationCostCents ?? 0) +
-    (c.propertyFurnitureCents ?? 0)
+    (c.propertyFurnitureCents ?? 0) +
+    (c.propertyAppraisalCostCents ?? 0)
   );
 }
 

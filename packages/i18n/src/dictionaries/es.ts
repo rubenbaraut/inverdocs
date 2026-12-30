@@ -710,6 +710,11 @@ export default {
       property: {
         sectionTitle: 'Datos del inmueble',
         addressLabel: 'Dirección',
+        municipalityLabel: 'Población',
+        provinceLabel: 'Provincia',
+        provinceNone: 'Selecciona una provincia',
+        appraisalCostLabel: 'Coste de la tasación',
+        itpEstimateNote: 'Estimación orientativa según el tipo general de la comunidad autónoma: puede variar por tramos o bonificaciones. Verifícala y corrígela si hace falta.',
         sizeM2Label: 'Metros cuadrados',
         roomsLabel: 'Habitaciones',
         elevatorLabel: 'Ascensor',
