@@ -510,10 +510,6 @@ const itpRateBasisPointsByProvince: Record<string, number> = Object.fromEntries(
                       <input id="edit-property-ibi" type="number" min="0" step="0.01" value={asset.propertyIbiCents !== null ? asset.propertyIbiCents / 100 : ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
                     </div>
                     <div>
-                      <label class="text-xs font-medium text-[#6b7280]" for="edit-property-waste-tax">{w.assets.property.wasteTaxLabel}</label>
-                      <input id="edit-property-waste-tax" type="number" min="0" step="0.01" value={asset.propertyWasteTaxCents !== null ? asset.propertyWasteTaxCents / 100 : ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
-                    </div>
-                    <div>
                       <label class="text-xs font-medium text-[#6b7280]">{w.assets.property.ibiPaymentDateLabel}</label>
                       <div class="mt-1 flex gap-2">
                         <input id="edit-property-ibi-day" type="number" min="1" max="31" placeholder={w.assets.property.dayPlaceholder} value={asset.propertyIbiPaymentDate ? Number(asset.propertyIbiPaymentDate.slice(3, 5)) : ''} class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
@@ -528,6 +524,10 @@ const itpRateBasisPointsByProvince: Record<string, number> = Object.fromEntries(
                         <input id="edit-property-ibi-month-2" type="number" min="1" max="12" placeholder={w.assets.property.monthPlaceholder} value={asset.propertyIbiPaymentDate2 ? Number(asset.propertyIbiPaymentDate2.slice(0, 2)) : ''} class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
                       </div>
                       <p class="mt-1 text-xs text-[#9ca3af]">{w.assets.property.ibiPaymentDate2Note}</p>
+                    </div>
+                    <div>
+                      <label class="text-xs font-medium text-[#6b7280]" for="edit-property-waste-tax">{w.assets.property.wasteTaxLabel}</label>
+                      <input id="edit-property-waste-tax" type="number" min="0" step="0.01" value={asset.propertyWasteTaxCents !== null ? asset.propertyWasteTaxCents / 100 : ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
                     </div>
                     <div>
                       <label class="text-xs font-medium text-[#6b7280]" for="edit-property-notary">{w.assets.property.notaryCostLabel}</label>
