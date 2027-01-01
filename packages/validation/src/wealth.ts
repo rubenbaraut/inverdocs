@@ -176,6 +176,7 @@ export type CreateLiabilityInput = z.infer<typeof createLiabilitySchema>;
 export const updateLiabilitySchema = z.object({
   name: z.string().trim().min(1).max(200).optional(),
   ownershipPermille: OWNERSHIP_PERMILLE.optional(),
+  linkedAssetId: z.string().trim().min(1).max(100).nullable().optional(),
   icon: ICON.nullable().optional(),
   notes: z.string().trim().max(2000).optional(),
   trackingMode: z.enum(LIABILITY_TRACKING_MODES).optional(),

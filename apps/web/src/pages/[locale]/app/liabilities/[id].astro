@@ -78,6 +78,13 @@ const linkedAssetRows = liability.linkedAssetId
   : [];
 const linkedAsset = linkedAssetRows[0] ?? null;
 
+// Para el selector de vinculación: todos los activos activos del usuario,
+// no solo inmuebles (un pasivo puede vincularse a cualquier tipo de activo).
+const allUserAssets = await db
+  .select({ id: assets.id, name: assets.name })
+  .from(assets)
+  .where(and(eq(assets.userId, session.userId), isNull(assets.archivedAt)));
+
 const valuationRows = await db
   .select({ valueCents: liabilityValuations.valueCents, asOfDate: liabilityValuations.asOfDate, enteredAt: liabilityValuations.enteredAt })
   .from(liabilityValuations)
@@ -244,6 +251,15 @@ const chartSvg = renderLineChart(chartPoints, { width: 360, height: 90, color: '
             <div>
               <label class="text-xs font-medium text-[#6b7280]" for="edit-bank">{w.liabilities.bankLabel}</label>
               <input id="edit-bank" value={liability.bank ?? ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="text-xs font-medium text-[#6b7280]" for="edit-linked-asset">{w.liabilities.linkedAssetSelectLabel}</label>
+              <select id="edit-linked-asset" class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm">
+                <option value="" selected={!liability.linkedAssetId}>{w.liabilities.linkedAssetNone}</option>
+                {allUserAssets.map((a) => (
+                  <option value={a.id} selected={liability.linkedAssetId === a.id}>{a.name}</option>
+                ))}
+              </select>
             </div>
 
             <fieldset class="rounded-md border border-[#e5e7eb] p-3">
@@ -469,9 +485,10 @@ const chartSvg = renderLineChart(chartPoints, { width: 360, height: 90, color: '
         const icon = document.getElementById('edit-icon').value || null;
         const ownershipPct = parseFloat(document.getElementById('edit-ownership').value || '0');
         const bank = document.getElementById('edit-bank').value.trim() || undefined;
+        const linkedAssetId = document.getElementById('edit-linked-asset').value || null;
         const trackingMode = document.querySelector('input[name="edit-liability-tracking-mode"]:checked').value;
 
-        const patchBody = { name, icon, ownershipPermille: Math.round(ownershipPct * 10), bank, trackingMode };
+        const patchBody = { name, icon, ownershipPermille: Math.round(ownershipPct * 10), bank, linkedAssetId, trackingMode };
 
         const rateType = document.getElementById('edit-interest-rate-type').value;
         if (rateType) patchBody.interestRateType = rateType;

@@ -832,6 +832,8 @@ export default {
         "En mode automàtic, el saldo pendent es recalcula sol a cada visita a partir del capital, el tipus i el termini del préstec: a mesura que passa el temps tindràs menys passiu i més patrimoni, sense haver d'actualitzar res. En mode manual, tu decideixes el saldo i l'has de registrar cada cop que canviï.",
       autoCalculatedNote: '(calculat automàticament)',
       linkedAssetLabel: 'Immoble vinculat:',
+      linkedAssetSelectLabel: "Vincula un actiu (p. ex. l'immoble d'aquesta hipoteca)",
+      linkedAssetNone: 'Cap',
       bankLabel: 'Banc',
       interestRateTypeLabel: "Tipus d'interès",
       interestRateLabel: 'Tipus nominal (%)',

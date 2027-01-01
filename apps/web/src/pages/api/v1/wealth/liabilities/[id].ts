@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { and, eq } from 'drizzle-orm';
-import { createDb, liabilities } from '@inverdocs/database';
+import { createDb, liabilities, assets } from '@inverdocs/database';
 import { updateLiabilitySchema } from '@inverdocs/validation';
 import { requireSession, isSession, jsonResponse } from '../../../../../lib/api';
 import { deleteLiabilityCascade } from '../../../../../lib/hardDelete';
@@ -26,6 +26,12 @@ export const PATCH: APIRoute = async ({ request, params }) => {
   }
 
   const db = createDb(env.DB);
+
+  if (parsed.data.linkedAssetId) {
+    const owned = await db.select({ id: assets.id }).from(assets).where(and(eq(assets.id, parsed.data.linkedAssetId), eq(assets.userId, session.userId))).limit(1);
+    if (owned.length === 0) return jsonResponse({ ok: false, error: 'asset_not_found' }, 400);
+  }
+
   const result = await db
     .update(liabilities)
     .set({ ...parsed.data, updatedAt: new Date() })

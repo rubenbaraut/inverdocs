@@ -833,6 +833,8 @@ export default {
         'No modo automático, o saldo em dívida é recalculado sozinho a cada visita a partir do capital, da taxa e do prazo do empréstimo: com o passar do tempo terás automaticamente menos dívida e mais património, sem teres de atualizar nada. No modo manual, és tu que decides o saldo e tens de o registar sempre que mudar.',
       autoCalculatedNote: '(calculado automaticamente)',
       linkedAssetLabel: 'Imóvel associado:',
+      linkedAssetSelectLabel: "Associar um ativo (p. ex. o imóvel desta hipoteca)",
+      linkedAssetNone: 'Nenhum',
       bankLabel: 'Banco',
       interestRateTypeLabel: 'Tipo de taxa de juro',
       interestRateLabel: 'Taxa nominal (%)',

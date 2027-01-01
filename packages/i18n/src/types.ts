@@ -510,6 +510,8 @@ export interface Dictionary {
       trackingModeNotice: string;
       autoCalculatedNote: string;
       linkedAssetLabel: string;
+      linkedAssetSelectLabel: string; // selector para vincular/desvincular un activo, en el formulario de crear/editar
+      linkedAssetNone: string; // opción "ninguno" del selector
       bankLabel: string;
       interestRateTypeLabel: string;
       interestRateLabel: string;

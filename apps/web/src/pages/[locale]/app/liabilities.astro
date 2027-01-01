@@ -1,6 +1,6 @@
 ---
 import '../../../styles/global.css';
-import { createDb, users, liabilities, liabilityValuations, liabilityBonifications, LIABILITY_TYPES, INTEREST_RATE_TYPES, LIABILITY_TYPE_ICONS } from '@inverdocs/database';
+import { createDb, users, liabilities, liabilityValuations, liabilityBonifications, assets, LIABILITY_TYPES, INTEREST_RATE_TYPES, LIABILITY_TYPE_ICONS } from '@inverdocs/database';
 import { liabilityBalanceAsOf } from '@inverdocs/wealth';
 import { and, eq, isNull } from 'drizzle-orm';
 import { env } from 'cloudflare:workers';
@@ -38,6 +38,11 @@ const liabilityRows = await db
   .select()
   .from(liabilities)
   .where(and(eq(liabilities.userId, session.userId), isNull(liabilities.archivedAt)));
+
+const allUserAssets = await db
+  .select({ id: assets.id, name: assets.name })
+  .from(assets)
+  .where(and(eq(assets.userId, session.userId), isNull(assets.archivedAt)));
 
 const today = new Date().toISOString().slice(0, 10);
 
@@ -184,6 +189,12 @@ const formatPct = (basisPoints: number) => (basisPoints / 100).toFixed(2);
         <label class="text-sm" for="liability-bank">{w.liabilities.bankLabel}</label>
         <input id="liability-bank" class="rounded-md border border-border-strong bg-surface px-3 py-2" />
 
+        <label class="text-sm" for="liability-linked-asset">{w.liabilities.linkedAssetSelectLabel}</label>
+        <select id="liability-linked-asset" class="rounded-md border border-border-strong bg-surface px-3 py-2">
+          <option value="">{w.liabilities.linkedAssetNone}</option>
+          {allUserAssets.map((asset) => <option value={asset.id}>{asset.name}</option>)}
+        </select>
+
         <fieldset class="rounded-md border border-border p-3">
           <legend class="px-1 text-sm font-semibold">{w.liabilities.trackingModeLabel}</legend>
           <label class="flex items-center gap-2 text-sm">
@@ -267,9 +278,10 @@ const formatPct = (basisPoints: number) => (basisPoints / 100).toFixed(2);
         const type = document.getElementById('liability-type').value;
         const ownershipPct = parseFloat(document.getElementById('liability-ownership').value || '100');
         const bank = document.getElementById('liability-bank').value || undefined;
+        const linkedAssetId = document.getElementById('liability-linked-asset').value || undefined;
         const trackingMode = document.querySelector('input[name="tracking-mode"]:checked').value;
 
-        const body = { name, type, ownershipPermille: Math.round(ownershipPct * 10), bank, trackingMode };
+        const body = { name, type, ownershipPermille: Math.round(ownershipPct * 10), bank, linkedAssetId, trackingMode };
 
         if (trackingMode === 'manual') {
           const valueEuros = parseFloat(document.getElementById('liability-value').value || '0');

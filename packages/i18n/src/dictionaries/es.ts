@@ -832,6 +832,8 @@ export default {
         'En modo automático, el saldo pendiente se recalcula solo con cada visita a partir del capital, el tipo y el plazo del préstamo: a medida que pasa el tiempo tendrás menos pasivo y más patrimonio, sin que tengas que actualizar nada. En modo manual, tú decides el saldo y tienes que registrarlo cada vez que cambie.',
       autoCalculatedNote: '(calculado automáticamente)',
       linkedAssetLabel: 'Inmueble vinculado:',
+      linkedAssetSelectLabel: "Vincula un activo (p. ej. el inmueble de esta hipoteca)",
+      linkedAssetNone: 'Ninguno',
       bankLabel: 'Banco',
       interestRateTypeLabel: 'Tipo de interés',
       interestRateLabel: 'Tipo nominal (%)',

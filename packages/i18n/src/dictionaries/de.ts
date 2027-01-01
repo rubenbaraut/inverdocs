@@ -833,6 +833,8 @@ export default {
         'Im automatischen Modus wird der offene Saldo bei jedem Besuch allein aus Kreditbetrag, Zinssatz und Laufzeit neu berechnet: mit der Zeit hast du automatisch weniger Schulden und mehr Vermögen, ohne selbst etwas zu aktualisieren. Im manuellen Modus bestimmst du den Saldo selbst und musst ihn bei jeder Änderung neu erfassen.',
       autoCalculatedNote: '(automatisch berechnet)',
       linkedAssetLabel: 'Verknüpfte Immobilie:',
+      linkedAssetSelectLabel: "Einen Vermögenswert verknüpfen (z. B. die Immobilie dieser Hypothek)",
+      linkedAssetNone: 'Keine',
       bankLabel: 'Bank',
       interestRateTypeLabel: 'Zinstyp',
       interestRateLabel: 'Nominalzins (%)',

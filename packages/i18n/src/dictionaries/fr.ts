@@ -833,6 +833,8 @@ export default {
         "En mode automatique, le solde restant est recalculé seul à chaque visite à partir du capital, du taux et de la durée du prêt : avec le temps, vous aurez automatiquement moins de dette et plus de patrimoine, sans rien avoir à mettre à jour. En mode manuel, c'est vous qui décidez du solde et devez le ressaisir à chaque changement.",
       autoCalculatedNote: '(calculé automatiquement)',
       linkedAssetLabel: 'Bien immobilier lié :',
+      linkedAssetSelectLabel: "Lier un actif (p. ex. le bien de ce prêt hypothécaire)",
+      linkedAssetNone: 'Aucun',
       bankLabel: 'Banque',
       interestRateTypeLabel: "Type de taux d'intérêt",
       interestRateLabel: 'Taux nominal (%)',
