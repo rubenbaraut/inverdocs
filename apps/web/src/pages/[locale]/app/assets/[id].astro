@@ -454,6 +454,14 @@ const itpRateBasisPointsByProvince: Record<string, number> = Object.fromEntries(
                       </select>
                     </div>
                     <div>
+                      <label class="text-xs font-medium text-[#6b7280]" for="edit-rental-amount">{w.assets.rental.amountLabel}</label>
+                      <input id="edit-rental-amount" type="number" min="0" step="0.01" value={asset.propertyRentAmountCents !== null ? asset.propertyRentAmountCents / 100 : ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                    </div>
+                    <div>
+                      <label class="text-xs font-medium text-[#6b7280]" for="edit-rental-collection-day">{w.assets.rental.collectionDayLabel}</label>
+                      <input id="edit-rental-collection-day" type="number" min="1" max="28" value={asset.propertyRentCollectionDay ?? ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                    </div>
+                    <div>
                       <label class="text-xs font-medium text-[#6b7280]" for="edit-rental-contract-date">{w.assets.rental.contractDateLabel}</label>
                       <input id="edit-rental-contract-date" type="date" max={today} value={asset.propertyRentalContractDate ?? ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
                     </div>
@@ -469,6 +477,7 @@ const itpRateBasisPointsByProvince: Record<string, number> = Object.fromEntries(
                       </div>
                     </div>
                   </div>
+                  <p class="text-xs text-[#9ca3af]">{w.assets.rental.calendarNote}</p>
                 </div>
               </div>
             )}
@@ -492,14 +501,6 @@ const itpRateBasisPointsByProvince: Record<string, number> = Object.fromEntries(
                     </div>
                   </div>
                   <div class="grid grid-cols-2 gap-3">
-                    <div>
-                      <label class="text-xs font-medium text-[#6b7280]" for="edit-rental-amount">{w.assets.rental.amountLabel}</label>
-                      <input id="edit-rental-amount" type="number" min="0" step="0.01" value={asset.propertyRentAmountCents !== null ? asset.propertyRentAmountCents / 100 : ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
-                    </div>
-                    <div>
-                      <label class="text-xs font-medium text-[#6b7280]" for="edit-rental-collection-day">{w.assets.rental.collectionDayLabel}</label>
-                      <input id="edit-rental-collection-day" type="number" min="1" max="28" value={asset.propertyRentCollectionDay ?? ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
-                    </div>
                     <div>
                       <label class="text-xs font-medium text-[#6b7280]" for="edit-property-renovation">{w.assets.property.renovationCostLabel}</label>
                       <input id="edit-property-renovation" type="number" min="0" step="0.01" value={asset.propertyRenovationCostCents !== null ? asset.propertyRenovationCostCents / 100 : ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
@@ -562,7 +563,6 @@ const itpRateBasisPointsByProvince: Record<string, number> = Object.fromEntries(
                     </div>
                   </div>
                   <p id="itp-estimate-note" class="hidden text-xs text-[#9ca3af]">{w.assets.property.itpEstimateNote}</p>
-                  <p class="text-xs text-[#9ca3af]">{w.assets.rental.calendarNote}</p>
                 </div>
               </div>
             )}
