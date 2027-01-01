@@ -233,6 +233,10 @@ const itpRateBasisPointsByProvince: Record<string, number> = Object.fromEntries(
     <main class="mx-auto max-w-[1600px] px-6 py-12">
       <a href={`/${locale}/app`} class="text-xs font-medium text-[#6b7280] hover:text-[#12372A]">← {h.backToDashboardLink}</a>
 
+      <div id="local-saved-banner" class="mt-3 hidden rounded-lg border border-[var(--color-accent)] bg-[var(--color-soft)] px-4 py-3 text-sm font-medium text-[var(--color-ink)]">
+        ✅ {w.common.savedConfirmation}
+      </div>
+
       <!-- Cabecera simple: todo lo editable vive en el formulario de abajo, nada aquí se repite sin poderse modificar. -->
       <div class="mt-4 flex items-center justify-between gap-3">
         <div class="flex min-w-0 items-center gap-2">
@@ -632,17 +636,49 @@ const itpRateBasisPointsByProvince: Record<string, number> = Object.fromEntries(
             <h2 class="text-sm font-semibold text-[#374151]">🛡️ {w.assets.insurance.title}</h2>
             <ul class="mt-3 flex flex-col divide-y divide-[#f1f2f4]">
               {policyRows.map((p) => (
-                <li class="flex items-center justify-between gap-2 py-2 text-sm" data-policy-id={p.id}>
-                  <div class="min-w-0">
-                    <p class="truncate font-medium text-[#1f2937]">{p.name}{p.insurer ? ` · ${p.insurer}` : ''}</p>
-                    <p class="text-xs text-[#9ca3af]">
-                      {p.category ? `${w.assets.insurance.categories[p.category as keyof typeof w.assets.insurance.categories]} · ` : ''}
-                      {formatEuro(p.premiumCents)} / {w.assets.insurance.frequency[p.paymentFrequency as keyof typeof w.assets.insurance.frequency]}
-                      · {w.assets.insurance.renewalDateLabel}: {p.renewalDate}
-                      {p.autoRenews ? '' : ` · ${w.assets.insurance.noAutoRenewLabel}`}
-                    </p>
+                <li class="flex flex-col gap-2 py-2 text-sm" data-policy-id={p.id}>
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <p class="truncate font-medium text-[#1f2937]">{p.name}{p.insurer ? ` · ${p.insurer}` : ''}</p>
+                      <p class="text-xs text-[#9ca3af]">
+                        {p.category ? `${w.assets.insurance.categories[p.category as keyof typeof w.assets.insurance.categories]} · ` : ''}
+                        {formatEuro(p.premiumCents)} / {w.assets.insurance.frequency[p.paymentFrequency as keyof typeof w.assets.insurance.frequency]}
+                        · {w.assets.insurance.renewalDateLabel}: {p.renewalDate}
+                        {p.autoRenews ? '' : ` · ${w.assets.insurance.noAutoRenewLabel}`}
+                      </p>
+                    </div>
+                    <div class="flex shrink-0 items-center gap-1">
+                      <button type="button" class="policy-edit-toggle rounded-md p-1.5 text-[#12372A] hover:bg-[#12372A]/10" title={w.common.edit} aria-label={w.common.edit}>
+                        <Icon name="pencil" class="h-4 w-4" />
+                      </button>
+                      <button type="button" class="archive-policy-btn rounded-md p-1.5 text-[#b91c1c] hover:bg-[#b91c1c]/10" data-id={p.id} title={w.common.archive} aria-label={w.common.archive}>
+                        <Icon name="archive" class="h-4 w-4" />
+                      </button>
+                    </div>
                   </div>
-                  <button type="button" class="delete-policy-btn shrink-0 text-xs font-medium text-[#b91c1c] hover:underline" data-id={p.id}>{w.common.archive}</button>
+                  <div class="policy-edit-form hidden flex-col gap-2 rounded-md border border-[#e5e7eb] bg-[#f9fafb] p-3">
+                    <input class="policy-edit-name rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" value={p.name} placeholder={w.assets.insurance.nameLabel} />
+                    <select class="policy-edit-category rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm">
+                      <option value="" selected={!p.category}>{w.assets.insurance.categoryNone}</option>
+                      {INSURANCE_CATEGORIES.map((cat) => <option value={cat} selected={p.category === cat}>{w.assets.insurance.categories[cat]}</option>)}
+                    </select>
+                    <input class="policy-edit-insurer rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" value={p.insurer ?? ''} placeholder={w.assets.insurance.insurerLabel} />
+                    <input class="policy-edit-number rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" value={p.policyNumber ?? ''} placeholder={w.assets.insurance.policyNumberLabel} />
+                    <input class="policy-edit-premium rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" type="number" min="0" step="0.01" value={(p.premiumCents / 100).toString()} placeholder={w.assets.insurance.premiumLabel} />
+                    <select class="policy-edit-frequency rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm">
+                      {INSURANCE_PAYMENT_FREQUENCIES.map((f) => <option value={f} selected={p.paymentFrequency === f}>{w.assets.insurance.frequency[f]}</option>)}
+                    </select>
+                    <input class="policy-edit-renewal-date rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" type="date" value={p.renewalDate} />
+                    <label class="flex items-center gap-2 text-xs font-medium text-[#6b7280]">
+                      <input class="policy-edit-auto-renews" type="checkbox" checked={p.autoRenews} />
+                      {w.assets.insurance.autoRenewsLabel}
+                    </label>
+                    <div class="flex gap-2">
+                      <button type="button" class="policy-edit-save btn btn-secondary btn-sm" data-id={p.id}>{w.common.save}</button>
+                      <button type="button" class="policy-edit-cancel btn btn-sm">{w.common.cancel}</button>
+                    </div>
+                    <p class="policy-edit-error hidden text-xs text-error"></p>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -1031,6 +1067,12 @@ const itpRateBasisPointsByProvince: Record<string, number> = Object.fromEntries(
         });
       });
 
+      function reloadWithSavedBanner() {
+        const u = new URL(window.location.href);
+        u.searchParams.set('saved', '1');
+        window.location.href = u.pathname + u.search;
+      }
+
       document.getElementById('policy-save')?.addEventListener('click', async () => {
         const errorEl = document.getElementById('policy-error');
         errorEl.hidden = true;
@@ -1060,7 +1102,7 @@ const itpRateBasisPointsByProvince: Record<string, number> = Object.fromEntries(
             body: JSON.stringify(body),
           });
           const data = await res.json();
-          if (data.ok) window.location.reload();
+          if (data.ok) reloadWithSavedBanner();
           else {
             errorEl.textContent = errorGeneric;
             errorEl.hidden = false;
@@ -1071,18 +1113,87 @@ const itpRateBasisPointsByProvince: Record<string, number> = Object.fromEntries(
         }
       });
 
-      document.querySelectorAll('.delete-policy-btn').forEach((btn) => {
+      document.querySelectorAll('.archive-policy-btn').forEach((btn) => {
         btn.addEventListener('click', async () => {
+          if (!window.confirm(archiveConfirm)) return;
           const policyId = btn.dataset.id;
           try {
             const res = await fetch(`/api/v1/wealth/insurance-policies/${policyId}`, { method: 'DELETE' });
             const data = await res.json();
-            if (data.ok) window.location.reload();
+            if (data.ok) reloadWithSavedBanner();
           } catch {
             // noop
           }
         });
       });
+
+      document.querySelectorAll('.policy-edit-toggle').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const form = btn.closest('li').querySelector('.policy-edit-form');
+          form?.classList.toggle('hidden');
+          form?.classList.toggle('flex');
+        });
+      });
+
+      document.querySelectorAll('.policy-edit-cancel').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const form = btn.closest('.policy-edit-form');
+          form?.classList.add('hidden');
+          form?.classList.remove('flex');
+        });
+      });
+
+      document.querySelectorAll('.policy-edit-save').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const form = btn.closest('.policy-edit-form');
+          const errorEl = form.querySelector('.policy-edit-error');
+          errorEl.hidden = true;
+          const policyId = btn.dataset.id;
+          const name = form.querySelector('.policy-edit-name').value.trim();
+          const renewalDate = form.querySelector('.policy-edit-renewal-date').value;
+          const premiumEuros = form.querySelector('.policy-edit-premium').value;
+          if (!name || !renewalDate || !premiumEuros) {
+            errorEl.textContent = errorGeneric;
+            errorEl.hidden = false;
+            return;
+          }
+          const body = {
+            name,
+            category: form.querySelector('.policy-edit-category').value || null,
+            insurer: form.querySelector('.policy-edit-insurer').value.trim() || null,
+            policyNumber: form.querySelector('.policy-edit-number').value.trim() || null,
+            premiumCents: Math.round(parseFloat(premiumEuros) * 100),
+            paymentFrequency: form.querySelector('.policy-edit-frequency').value,
+            renewalDate,
+            autoRenews: form.querySelector('.policy-edit-auto-renews').checked,
+          };
+          try {
+            const res = await fetch(`/api/v1/wealth/insurance-policies/${policyId}`, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(body),
+            });
+            const data = await res.json();
+            if (data.ok) reloadWithSavedBanner();
+            else {
+              errorEl.textContent = errorGeneric;
+              errorEl.hidden = false;
+            }
+          } catch {
+            errorEl.textContent = errorGeneric;
+            errorEl.hidden = false;
+          }
+        });
+      });
+
+      {
+        const u = new URL(window.location.href);
+        if (u.searchParams.get('saved') === '1') {
+          document.getElementById('local-saved-banner')?.classList.remove('hidden');
+          u.searchParams.delete('saved');
+          window.history.replaceState({}, '', u.pathname + u.search);
+        }
+      }
 
       document.getElementById('gallery-save')?.addEventListener('click', async () => {
         const errorEl = document.getElementById('gallery-error');
