@@ -1,0 +1,1 @@
+ALTER TABLE `assets` ADD `property_waste_tax_cents` integer;

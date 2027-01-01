@@ -163,7 +163,7 @@ if (isInmueble && asset.purchasePriceCents !== null) {
     }
   }
 
-  const fixedAnnualCostsCents = (asset.propertyIbiCents ?? 0) + (asset.propertyCommunityFeeCents ?? 0) * 12;
+  const fixedAnnualCostsCents = (asset.propertyIbiCents ?? 0) + (asset.propertyWasteTaxCents ?? 0) + (asset.propertyCommunityFeeCents ?? 0) * 12;
   const rentalIncomeCents = asset.propertyIsRented ? (asset.propertyRentAmountCents ?? 0) * 12 : 0;
   const insuranceExpenseCents = policyRows.reduce((sum, p) => sum + (p.paymentFrequency === 'monthly' ? p.premiumCents * 12 : p.premiumCents), 0);
 
@@ -404,6 +404,10 @@ const itpRateBasisPointsByProvince: Record<string, number> = Object.fromEntries(
                     <div>
                       <label class="text-xs font-medium text-[#6b7280]" for="edit-property-ibi">{w.assets.property.ibiLabel}</label>
                       <input id="edit-property-ibi" type="number" min="0" step="0.01" value={asset.propertyIbiCents !== null ? asset.propertyIbiCents / 100 : ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                    </div>
+                    <div>
+                      <label class="text-xs font-medium text-[#6b7280]" for="edit-property-waste-tax">{w.assets.property.wasteTaxLabel}</label>
+                      <input id="edit-property-waste-tax" type="number" min="0" step="0.01" value={asset.propertyWasteTaxCents !== null ? asset.propertyWasteTaxCents / 100 : ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
                     </div>
                     <div>
                       <label class="text-xs font-medium text-[#6b7280]" for="edit-property-ibi-date">{w.assets.property.ibiPaymentDateLabel}</label>
@@ -798,6 +802,7 @@ const itpRateBasisPointsByProvince: Record<string, number> = Object.fromEntries(
             propertyYearBuilt: num('edit-property-year'),
             propertyRenovationCostCents: euros('edit-property-renovation'),
             propertyIbiCents: euros('edit-property-ibi'),
+            propertyWasteTaxCents: euros('edit-property-waste-tax'),
             propertyIbiPaymentDate: dateOrNull('edit-property-ibi-date'),
             propertyIbiPaymentDate2: dateOrNull('edit-property-ibi-date-2'),
             propertyNotaryCostCents: euros('edit-property-notary'),

@@ -409,6 +409,7 @@ export interface Dictionary {
         yearBuiltLabel: string;
         renovationCostLabel: string;
         ibiLabel: string;
+        wasteTaxLabel: string;
         ibiPaymentDateLabel: string;
         ibiPaymentDate2Label: string;
         ibiPaymentDate2Note: string;

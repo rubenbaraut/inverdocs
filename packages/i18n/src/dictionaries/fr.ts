@@ -724,6 +724,7 @@ export default {
         yearBuiltLabel: 'Année de construction',
         renovationCostLabel: 'Coût de rénovation',
         ibiLabel: 'Taxe foncière annuelle (IBI)',
+        wasteTaxLabel: "Taxe annuelle d'ordures ménagères",
         ibiPaymentDateLabel: 'Date de paiement de la taxe foncière (IBI)',
         ibiPaymentDate2Label: 'Second versement de la taxe foncière (facultatif)',
         ibiPaymentDate2Note: "Si la mairie permet de la fractionner en deux versements, indiquez ici la date du second.",

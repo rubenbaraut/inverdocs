@@ -148,6 +148,13 @@
       "when": 1798659591984,
       "tag": "0020_fair_wendigo",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "6",
+      "when": 1798840082971,
+      "tag": "0021_mushy_pretty_boy",
+      "breakpoints": true
     }
   ]
 }

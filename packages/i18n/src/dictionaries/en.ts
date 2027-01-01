@@ -723,6 +723,7 @@ export default {
         yearBuiltLabel: 'Year built',
         renovationCostLabel: 'Renovation cost',
         ibiLabel: 'Annual property tax (IBI)',
+        wasteTaxLabel: 'Annual waste/rubbish tax',
         ibiPaymentDateLabel: 'IBI payment date',
         ibiPaymentDate2Label: 'Second IBI instalment (optional)',
         ibiPaymentDate2Note: 'If your council lets you split it into two payments, enter the second date here.',

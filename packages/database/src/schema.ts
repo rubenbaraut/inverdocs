@@ -458,6 +458,7 @@ export const assets = sqliteTable(
     propertyYearBuilt: integer('property_year_built'),
     propertyRenovationCostCents: integer('property_renovation_cost_cents'), // reforma, coste total histórico
     propertyIbiCents: integer('property_ibi_cents'), // IBI anual
+    propertyWasteTaxCents: integer('property_waste_tax_cents'), // tasa/impuesto de basuras, anual
     propertyNotaryCostCents: integer('property_notary_cost_cents'), // notaría en la compra
     propertyRegistryCostCents: integer('property_registry_cost_cents'), // registro de la propiedad en la compra
     propertyCommunityFeeCents: integer('property_community_fee_cents'), // comunidad de propietarios, mensual

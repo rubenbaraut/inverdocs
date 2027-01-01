@@ -723,6 +723,7 @@ export default {
         yearBuiltLabel: 'Anno di costruzione',
         renovationCostLabel: 'Costo di ristrutturazione',
         ibiLabel: 'Imposta sulla casa annuale (IBI)',
+        wasteTaxLabel: 'Tassa sui rifiuti annuale',
         ibiPaymentDateLabel: "Data di pagamento dell'IBI",
         ibiPaymentDate2Label: "Secondo versamento dell'IBI (facoltativo)",
         ibiPaymentDate2Note: "Se il comune consente di rateizzarlo in due versamenti, indica qui la data del secondo.",

@@ -724,6 +724,7 @@ export default {
         yearBuiltLabel: 'Ano de construção',
         renovationCostLabel: 'Custo de remodelação',
         ibiLabel: 'IMI anual',
+        wasteTaxLabel: 'Taxa de lixo anual',
         ibiPaymentDateLabel: 'Data de pagamento do IMI',
         ibiPaymentDate2Label: 'Segunda prestação do IMI (opcional)',
         ibiPaymentDate2Note: 'Se a câmara municipal permitir dividir em duas prestações, indica aqui a data da segunda.',
