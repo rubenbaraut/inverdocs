@@ -708,6 +708,7 @@ export default {
       purchaseDateLabel: 'Purchase date',
       gainLabel: 'Gain',
       linkedLiabilityLabel: 'Linked mortgage:',
+      linkedLiabilitySummaryTitle: 'Linked mortgage data',
       property: {
         sectionTitle: 'Property details',
         addressLabel: 'Address',
@@ -831,6 +832,8 @@ export default {
       referenceIndexPlaceholder: 'e.g. Euribor',
       spreadLabel: 'Spread (%)',
       originalAmountLabel: 'Original principal (€)',
+      monthlyPaymentLabel: 'Monthly payment',
+      linkedAssetSummaryTitle: 'Linked property data',
       termYearsLabel: 'Term (years)',
       startDateLabel: 'Start date',
       conditionsTitle: 'Loan conditions',

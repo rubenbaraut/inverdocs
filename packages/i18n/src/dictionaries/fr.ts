@@ -709,6 +709,7 @@ export default {
       purchaseDateLabel: 'Date d’achat',
       gainLabel: 'Plus-value',
       linkedLiabilityLabel: 'Prêt hypothécaire lié :',
+      linkedLiabilitySummaryTitle: 'Données du prêt hypothécaire lié',
       property: {
         sectionTitle: 'Détails du bien',
         addressLabel: 'Adresse',
@@ -832,6 +833,8 @@ export default {
       referenceIndexPlaceholder: 'p. ex. Euribor',
       spreadLabel: 'Marge (%)',
       originalAmountLabel: 'Capital emprunté (€)',
+      monthlyPaymentLabel: 'Mensualité',
+      linkedAssetSummaryTitle: 'Données du bien lié',
       termYearsLabel: 'Durée (années)',
       startDateLabel: 'Date de début',
       conditionsTitle: 'Conditions du prêt',

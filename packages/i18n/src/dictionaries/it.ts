@@ -708,6 +708,7 @@ export default {
       purchaseDateLabel: 'Data di acquisto',
       gainLabel: 'Guadagno',
       linkedLiabilityLabel: 'Mutuo collegato:',
+      linkedLiabilitySummaryTitle: 'Dati del mutuo collegato',
       property: {
         sectionTitle: 'Dati dell\u2019immobile',
         addressLabel: 'Indirizzo',
@@ -831,6 +832,8 @@ export default {
       referenceIndexPlaceholder: 'es. Euribor',
       spreadLabel: 'Spread (%)',
       originalAmountLabel: 'Capitale concesso (€)',
+      monthlyPaymentLabel: 'Rata mensile',
+      linkedAssetSummaryTitle: "Dati dell'immobile collegato",
       termYearsLabel: 'Durata (anni)',
       startDateLabel: 'Data di inizio',
       conditionsTitle: 'Condizioni del prestito',

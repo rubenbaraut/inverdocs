@@ -708,6 +708,7 @@ export default {
       purchaseDateLabel: 'Data de compra',
       gainLabel: 'Guany',
       linkedLiabilityLabel: 'Hipoteca vinculada:',
+      linkedLiabilitySummaryTitle: 'Dades de la hipoteca vinculada',
       property: {
         sectionTitle: 'Dades de l\u2019immoble',
         addressLabel: 'Adreça',
@@ -831,6 +832,8 @@ export default {
       referenceIndexPlaceholder: 'p. ex. Euríbor',
       spreadLabel: 'Diferencial (%)',
       originalAmountLabel: 'Capital concedit (€)',
+      monthlyPaymentLabel: 'Quota mensual',
+      linkedAssetSummaryTitle: 'Dades de l\'immoble vinculat',
       termYearsLabel: 'Termini (anys)',
       startDateLabel: "Data d'inici",
       conditionsTitle: 'Condicions del préstec',

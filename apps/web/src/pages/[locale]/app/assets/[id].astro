@@ -9,6 +9,7 @@ import {
   calendarSeries,
   liabilities,
   liabilityBonifications,
+  liabilityValuations,
   insurancePolicies,
   ASSET_TYPE_ICONS,
   ICON_OPTIONS,
@@ -19,7 +20,7 @@ import {
   RENTAL_RENEWAL_UNITS,
   SPANISH_PROVINCES,
 } from '@inverdocs/database';
-import { currentValue, computePropertyProfitability, estimateTrailingYearMortgageSplit, effectiveRateBasisPoints, estimateItpRateBasisPoints } from '@inverdocs/wealth';
+import { currentValue, computePropertyProfitability, estimateTrailingYearMortgageSplit, effectiveRateBasisPoints, estimateItpRateBasisPoints, liabilityBalanceAsOf, monthlyPaymentCents } from '@inverdocs/wealth';
 import { and, eq, isNull, desc } from 'drizzle-orm';
 import { env } from 'cloudflare:workers';
 import { localePath, dictionaries, isLocale, type Locale } from '@inverdocs/i18n';
@@ -137,17 +138,40 @@ const policyRows = await db
   .from(insurancePolicies)
   .where(and(eq(insurancePolicies.assetId, id), eq(insurancePolicies.userId, session.userId), isNull(insurancePolicies.archivedAt)));
 
+// Datos de la hipoteca vinculada (ver linkedAssetId), para mostrarlos en la
+// propia ficha del inmueble: el propietario pidió ver aquí el pasivo (y al
+// revés, el activo en la ficha del pasivo) para poder juzgar la
+// rentabilidad con el contexto completo, no solo el enlace.
+const linkedBonifications = linkedLiability ? await db.select().from(liabilityBonifications).where(eq(liabilityBonifications.liabilityId, linkedLiability.id)) : [];
+const linkedValuationRows = linkedLiability
+  ? await db
+      .select({ valueCents: liabilityValuations.valueCents, asOfDate: liabilityValuations.asOfDate, enteredAt: liabilityValuations.enteredAt })
+      .from(liabilityValuations)
+      .where(eq(liabilityValuations.liabilityId, linkedLiability.id))
+  : [];
+const linkedLiabilityBalanceCents = linkedLiability
+  ? liabilityBalanceAsOf(
+      linkedLiability,
+      linkedValuationRows.map((v) => ({ ...v, enteredAt: v.enteredAt.getTime() })),
+      linkedBonifications,
+      today,
+    )
+  : null;
+const linkedLiabilityEffectiveRateBasisPoints = linkedLiability?.interestRateBasisPoints != null ? effectiveRateBasisPoints(linkedLiability.interestRateBasisPoints, linkedBonifications) : null;
+const linkedLiabilityMonthlyPaymentCents =
+  linkedLiability?.trackingMode === 'auto' && linkedLiabilityEffectiveRateBasisPoints !== null && linkedLiability.originalAmountCents !== null && linkedLiability.termYears !== null
+    ? monthlyPaymentCents(linkedLiability.originalAmountCents, linkedLiabilityEffectiveRateBasisPoints, linkedLiability.termYears * 12)
+    : null;
+
 // Rentabilidad de inmueble: inversión real a partir de la ficha + ingreso de
 // alquiler teórico (precio de alquiler configurado × 12, escenario "todo va
 // bien", no lo que se haya cobrado de verdad) + gastos estructurados
 // (IBI/comunidad de la ficha + seguros ligados a este activo) + hipoteca
-// vinculada (ver linkedAssetId), nunca datos inventados (ver DECISIONES de
-// esta fase). No usa movimientos: la app no hace control de ingresos/gastos.
+// vinculada, nunca datos inventados (ver DECISIONES de esta fase). No usa
+// movimientos: la app no hace control de ingresos/gastos.
 let profitability: ReturnType<typeof computePropertyProfitability> | null = null;
 let mortgageEstimated = false;
 if (isInmueble && asset.purchasePriceCents !== null) {
-  const linkedBonifications = linkedLiability ? await db.select().from(liabilityBonifications).where(eq(liabilityBonifications.liabilityId, linkedLiability.id)) : [];
-
   let mortgageInterestCents = 0;
   let mortgagePrincipalCents = 0;
   let capitalFinanciadoCents = 0;
@@ -221,6 +245,27 @@ const itpRateBasisPointsByProvince: Record<string, number> = Object.fromEntries(
           </a>
         )}
       </div>
+
+      {linkedLiability && (
+        <section class="mt-4 rounded-xl border border-[#e5e7eb] bg-white p-5 shadow-sm">
+          <h2 class="text-sm font-semibold text-[#374151]">🏦 {w.assets.linkedLiabilitySummaryTitle}</h2>
+          <div class="mt-3 grid grid-cols-2 gap-3 text-xs text-[#6b7280] sm:grid-cols-4">
+            <p>
+              {w.liabilities.currentValueLabel}:{' '}
+              <span class="rounded-full bg-[var(--color-error-soft)] px-2 py-0.5 font-semibold text-[var(--color-error)]">{linkedLiabilityBalanceCents !== null ? formatEuro(linkedLiabilityBalanceCents) : '—'}</span>
+            </p>
+            <p>
+              {w.liabilities.originalAmountLabel}: <span class="font-medium text-[#374151]">{linkedLiability.originalAmountCents !== null ? formatEuro(linkedLiability.originalAmountCents) : '—'}</span>
+            </p>
+            <p>
+              {w.liabilities.interestRateLabel}: <span class="font-medium text-[#374151]">{linkedLiabilityEffectiveRateBasisPoints !== null ? `${(linkedLiabilityEffectiveRateBasisPoints / 100).toFixed(2)}%` : '—'}</span>
+            </p>
+            <p>
+              {w.liabilities.monthlyPaymentLabel}: <span class="font-medium text-[#374151]">{linkedLiabilityMonthlyPaymentCents !== null ? formatEuro(linkedLiabilityMonthlyPaymentCents) : '—'}</span>
+            </p>
+          </div>
+        </section>
+      )}
 
       {isInmueble && (
         <section class="mt-4 rounded-xl border border-[#e5e7eb] bg-white p-5 shadow-sm">

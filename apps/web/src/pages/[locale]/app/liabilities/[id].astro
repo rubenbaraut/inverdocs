@@ -57,8 +57,24 @@ if (!liability) {
 const today = todayISO();
 const isAuto = liability.trackingMode === 'auto';
 
+// El propietario pidió ver aquí los datos del activo vinculado (y al revés,
+// el pasivo en la ficha del activo): da el contexto completo para juzgar la
+// rentabilidad, no solo un enlace a la otra ficha.
 const linkedAssetRows = liability.linkedAssetId
-  ? await db.select({ id: assets.id, name: assets.name }).from(assets).where(and(eq(assets.id, liability.linkedAssetId), eq(assets.userId, session.userId))).limit(1)
+  ? await db
+      .select({
+        id: assets.id,
+        name: assets.name,
+        purchasePriceCents: assets.purchasePriceCents,
+        estimatedValueCents: assets.estimatedValueCents,
+        estimatedValueDate: assets.estimatedValueDate,
+        propertyAddress: assets.propertyAddress,
+        propertyIsRented: assets.propertyIsRented,
+        propertyRentAmountCents: assets.propertyRentAmountCents,
+      })
+      .from(assets)
+      .where(and(eq(assets.id, liability.linkedAssetId), eq(assets.userId, session.userId)))
+      .limit(1)
   : [];
 const linkedAsset = linkedAssetRows[0] ?? null;
 
@@ -135,6 +151,31 @@ const chartSvg = renderLineChart(chartPoints, { width: 360, height: 90, color: '
           {chartPoints.length > 1 && <div set:html={chartSvg} />}
         </div>
       </div>
+
+      {linkedAsset && (
+        <section class="mt-4 rounded-xl border border-[#e5e7eb] bg-white p-5 shadow-sm">
+          <h2 class="text-sm font-semibold text-[#374151]">🏠 {w.liabilities.linkedAssetSummaryTitle}</h2>
+          <div class="mt-3 grid grid-cols-2 gap-3 text-xs text-[#6b7280] sm:grid-cols-4">
+            <p>
+              {w.assets.purchasePriceLabel}: <span class="font-medium text-[#374151]">{linkedAsset.purchasePriceCents !== null ? formatEuro(linkedAsset.purchasePriceCents) : '—'}</span>
+            </p>
+            <p>
+              {w.assets.property.estimatedValueLabel}:{' '}
+              <span class="rounded-full bg-[var(--color-soft)] px-2 py-0.5 font-semibold text-[var(--color-ink)]">{linkedAsset.estimatedValueCents !== null ? formatEuro(linkedAsset.estimatedValueCents) : '—'}</span>
+            </p>
+            {linkedAsset.propertyAddress && (
+              <p>
+                {w.assets.property.addressLabel}: <span class="font-medium text-[#374151]">{linkedAsset.propertyAddress}</span>
+              </p>
+            )}
+            {linkedAsset.propertyIsRented && (
+              <p>
+                {w.assets.rental.amountLabel}: <span class="font-medium text-[#374151]">{linkedAsset.propertyRentAmountCents !== null ? formatEuro(linkedAsset.propertyRentAmountCents) : '—'}</span>
+              </p>
+            )}
+          </div>
+        </section>
+      )}
 
       {(liability.bank || liability.interestRateType) && (
         <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">

@@ -708,6 +708,7 @@ export default {
       purchaseDateLabel: 'Fecha de compra',
       gainLabel: 'Ganancia',
       linkedLiabilityLabel: 'Hipoteca vinculada:',
+      linkedLiabilitySummaryTitle: 'Datos de la hipoteca vinculada',
       property: {
         sectionTitle: 'Datos del inmueble',
         addressLabel: 'Dirección',
@@ -831,6 +832,8 @@ export default {
       referenceIndexPlaceholder: 'p. ej. Euríbor',
       spreadLabel: 'Diferencial (%)',
       originalAmountLabel: 'Capital concedido (€)',
+      monthlyPaymentLabel: 'Cuota mensual',
+      linkedAssetSummaryTitle: 'Datos del inmueble vinculado',
       termYearsLabel: 'Plazo (años)',
       startDateLabel: 'Fecha de inicio',
       conditionsTitle: 'Condiciones del préstamo',

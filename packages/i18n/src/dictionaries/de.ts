@@ -709,6 +709,7 @@ export default {
       purchaseDateLabel: 'Kaufdatum',
       gainLabel: 'Gewinn',
       linkedLiabilityLabel: 'Verknüpfte Hypothek:',
+      linkedLiabilitySummaryTitle: 'Daten der verknüpften Hypothek',
       property: {
         sectionTitle: 'Immobiliendaten',
         addressLabel: 'Adresse',
@@ -832,6 +833,8 @@ export default {
       referenceIndexPlaceholder: 'z. B. Euribor',
       spreadLabel: 'Aufschlag (%)',
       originalAmountLabel: 'Ursprünglicher Kreditbetrag (€)',
+      monthlyPaymentLabel: 'Monatliche Rate',
+      linkedAssetSummaryTitle: 'Daten der verknüpften Immobilie',
       termYearsLabel: 'Laufzeit (Jahre)',
       startDateLabel: 'Startdatum',
       conditionsTitle: 'Kreditkonditionen',
