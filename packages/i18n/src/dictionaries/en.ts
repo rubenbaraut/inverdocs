@@ -715,6 +715,7 @@ export default {
       viewLiabilityLink: 'View loan details',
       property: {
         sectionTitle: 'Property details',
+        financialSectionTitle: 'Financial details',
         addressLabel: 'Address',
         municipalityLabel: 'Town/city',
         provinceLabel: 'Province',

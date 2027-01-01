@@ -715,6 +715,7 @@ export default {
       viewLiabilityLink: 'Vedi la scheda del prestito',
       property: {
         sectionTitle: 'Dati dell\u2019immobile',
+        financialSectionTitle: 'Dati economici',
         addressLabel: 'Indirizzo',
         municipalityLabel: 'Città',
         provinceLabel: 'Provincia',

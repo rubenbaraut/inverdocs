@@ -716,6 +716,7 @@ export default {
       viewLiabilityLink: 'Kreditdetails ansehen',
       property: {
         sectionTitle: 'Immobiliendaten',
+        financialSectionTitle: 'Finanzielle Daten',
         addressLabel: 'Adresse',
         municipalityLabel: 'Stadt/Gemeinde',
         provinceLabel: 'Provinz',

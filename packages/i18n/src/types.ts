@@ -401,6 +401,7 @@ export interface Dictionary {
       viewLiabilityLink: string;
       property: {
         sectionTitle: string;
+        financialSectionTitle: string; // agrupa todos los importes (IBI, compra, gastos...) aparte de las características físicas
         addressLabel: string;
         municipalityLabel: string;
         provinceLabel: string;

@@ -716,6 +716,7 @@ export default {
       viewLiabilityLink: 'Ver a ficha do empréstimo',
       property: {
         sectionTitle: 'Dados do imóvel',
+        financialSectionTitle: 'Dados económicos',
         addressLabel: 'Morada',
         municipalityLabel: 'Localidade',
         provinceLabel: 'Província',

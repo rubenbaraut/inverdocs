@@ -716,6 +716,7 @@ export default {
       viewLiabilityLink: 'Voir la fiche du prêt',
       property: {
         sectionTitle: 'Détails du bien',
+        financialSectionTitle: 'Données financières',
         addressLabel: 'Adresse',
         municipalityLabel: 'Ville',
         provinceLabel: 'Province',

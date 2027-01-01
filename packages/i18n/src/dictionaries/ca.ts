@@ -715,6 +715,7 @@ export default {
       viewLiabilityLink: 'Veure la fitxa del préstec',
       property: {
         sectionTitle: 'Dades de l\u2019immoble',
+        financialSectionTitle: 'Dades econòmiques',
         addressLabel: 'Adreça',
         municipalityLabel: 'Població',
         provinceLabel: 'Província',
