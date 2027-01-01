@@ -710,6 +710,7 @@ export default {
       gainLabel: 'Gewinn',
       linkedLiabilityLabel: 'Verknüpfte Hypothek:',
       linkedLiabilitySummaryTitle: 'Daten der verknüpften Hypothek',
+      viewLiabilityLink: 'Kreditdetails ansehen',
       property: {
         sectionTitle: 'Immobiliendaten',
         addressLabel: 'Adresse',
@@ -835,6 +836,7 @@ export default {
       originalAmountLabel: 'Ursprünglicher Kreditbetrag (€)',
       monthlyPaymentLabel: 'Monatliche Rate',
       linkedAssetSummaryTitle: 'Daten der verknüpften Immobilie',
+      viewAssetLink: 'Immobiliendetails ansehen',
       termYearsLabel: 'Laufzeit (Jahre)',
       startDateLabel: 'Startdatum',
       conditionsTitle: 'Kreditkonditionen',

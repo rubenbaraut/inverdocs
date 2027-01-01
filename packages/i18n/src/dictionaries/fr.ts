@@ -710,6 +710,7 @@ export default {
       gainLabel: 'Plus-value',
       linkedLiabilityLabel: 'Prêt hypothécaire lié :',
       linkedLiabilitySummaryTitle: 'Données du prêt hypothécaire lié',
+      viewLiabilityLink: 'Voir la fiche du prêt',
       property: {
         sectionTitle: 'Détails du bien',
         addressLabel: 'Adresse',
@@ -835,6 +836,7 @@ export default {
       originalAmountLabel: 'Capital emprunté (€)',
       monthlyPaymentLabel: 'Mensualité',
       linkedAssetSummaryTitle: 'Données du bien lié',
+      viewAssetLink: 'Voir la fiche du bien',
       termYearsLabel: 'Durée (années)',
       startDateLabel: 'Date de début',
       conditionsTitle: 'Conditions du prêt',

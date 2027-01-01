@@ -709,6 +709,7 @@ export default {
       gainLabel: 'Guany',
       linkedLiabilityLabel: 'Hipoteca vinculada:',
       linkedLiabilitySummaryTitle: 'Dades de la hipoteca vinculada',
+      viewLiabilityLink: 'Veure la fitxa del préstec',
       property: {
         sectionTitle: 'Dades de l\u2019immoble',
         addressLabel: 'Adreça',
@@ -834,6 +835,7 @@ export default {
       originalAmountLabel: 'Capital concedit (€)',
       monthlyPaymentLabel: 'Quota mensual',
       linkedAssetSummaryTitle: 'Dades de l\'immoble vinculat',
+      viewAssetLink: 'Veure la fitxa de l\'immoble',
       termYearsLabel: 'Termini (anys)',
       startDateLabel: "Data d'inici",
       conditionsTitle: 'Condicions del préstec',

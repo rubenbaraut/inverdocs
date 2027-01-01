@@ -395,6 +395,7 @@ export interface Dictionary {
       gainLabel: string;
       linkedLiabilityLabel: string;
       linkedLiabilitySummaryTitle: string;
+      viewLiabilityLink: string;
       property: {
         sectionTitle: string;
         addressLabel: string;
@@ -512,6 +513,7 @@ export interface Dictionary {
       originalAmountLabel: string;
       monthlyPaymentLabel: string;
       linkedAssetSummaryTitle: string;
+      viewAssetLink: string;
       termYearsLabel: string;
       startDateLabel: string;
       conditionsTitle: string;

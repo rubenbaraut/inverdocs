@@ -709,6 +709,7 @@ export default {
       gainLabel: 'Gain',
       linkedLiabilityLabel: 'Linked mortgage:',
       linkedLiabilitySummaryTitle: 'Linked mortgage data',
+      viewLiabilityLink: 'View loan details',
       property: {
         sectionTitle: 'Property details',
         addressLabel: 'Address',
@@ -834,6 +835,7 @@ export default {
       originalAmountLabel: 'Original principal (€)',
       monthlyPaymentLabel: 'Monthly payment',
       linkedAssetSummaryTitle: 'Linked property data',
+      viewAssetLink: 'View property details',
       termYearsLabel: 'Term (years)',
       startDateLabel: 'Start date',
       conditionsTitle: 'Loan conditions',

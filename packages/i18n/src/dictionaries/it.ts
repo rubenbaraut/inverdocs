@@ -709,6 +709,7 @@ export default {
       gainLabel: 'Guadagno',
       linkedLiabilityLabel: 'Mutuo collegato:',
       linkedLiabilitySummaryTitle: 'Dati del mutuo collegato',
+      viewLiabilityLink: 'Vedi la scheda del prestito',
       property: {
         sectionTitle: 'Dati dell\u2019immobile',
         addressLabel: 'Indirizzo',
@@ -834,6 +835,7 @@ export default {
       originalAmountLabel: 'Capitale concesso (€)',
       monthlyPaymentLabel: 'Rata mensile',
       linkedAssetSummaryTitle: "Dati dell'immobile collegato",
+      viewAssetLink: "Vedi la scheda dell'immobile",
       termYearsLabel: 'Durata (anni)',
       startDateLabel: 'Data di inizio',
       conditionsTitle: 'Condizioni del prestito',

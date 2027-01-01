@@ -710,6 +710,7 @@ export default {
       gainLabel: 'Ganho',
       linkedLiabilityLabel: 'Hipoteca associada:',
       linkedLiabilitySummaryTitle: 'Dados da hipoteca associada',
+      viewLiabilityLink: 'Ver a ficha do empréstimo',
       property: {
         sectionTitle: 'Dados do imóvel',
         addressLabel: 'Morada',
@@ -835,6 +836,7 @@ export default {
       originalAmountLabel: 'Capital concedido (€)',
       monthlyPaymentLabel: 'Prestação mensal',
       linkedAssetSummaryTitle: 'Dados do imóvel associado',
+      viewAssetLink: 'Ver a ficha do imóvel',
       termYearsLabel: 'Prazo (anos)',
       startDateLabel: 'Data de início',
       conditionsTitle: 'Condições do empréstimo',

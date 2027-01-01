@@ -709,6 +709,7 @@ export default {
       gainLabel: 'Ganancia',
       linkedLiabilityLabel: 'Hipoteca vinculada:',
       linkedLiabilitySummaryTitle: 'Datos de la hipoteca vinculada',
+      viewLiabilityLink: 'Ver la ficha del préstamo',
       property: {
         sectionTitle: 'Datos del inmueble',
         addressLabel: 'Dirección',
@@ -834,6 +835,7 @@ export default {
       originalAmountLabel: 'Capital concedido (€)',
       monthlyPaymentLabel: 'Cuota mensual',
       linkedAssetSummaryTitle: 'Datos del inmueble vinculado',
+      viewAssetLink: 'Ver la ficha del inmueble',
       termYearsLabel: 'Plazo (años)',
       startDateLabel: 'Fecha de inicio',
       conditionsTitle: 'Condiciones del préstamo',
