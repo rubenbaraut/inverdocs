@@ -664,6 +664,7 @@ export interface Dictionary {
       insurancePremium: string;
       insuranceRenewal: string;
       loanInstallment: string;
+      reminderPrefix: string; // usa '{name}' como el resto de autoTitles
     };
   };
 

@@ -318,6 +318,45 @@ async function createSeriesIfMissing(
 }
 
 /**
+ * El usuario pidió ver el aviso (leadDays) como una entrada aparte y visible
+ * en el propio Calendario, no solo como metadato para un email manual (ver
+ * reminderLeadDays / /api/v1/calendar/reminders/run): crea una entrada
+ * suelta (sin repetición) en la fecha exacta del aviso, con su propio
+ * templateKey derivado del de la serie original para poder archivarla junto
+ * a ella. Si la fecha del aviso ya ha pasado, no se crea (no aporta nada).
+ */
+async function createLeadReminderEntry(
+  db: Db,
+  userId: string,
+  locale: string,
+  opts: { parentTemplateKey: string; title: string; anchorDate: string; leadDays: number | null; assetId?: string; liabilityId?: string },
+): Promise<void> {
+  if (!opts.leadDays || opts.leadDays <= 0) return;
+  const reminderDate = toISODate(addDays(parseISODate(opts.anchorDate), -opts.leadDays));
+  if (compareYMD(parseISODate(reminderDate), parseISODate(todayISO())) < 0) return;
+  await createSeriesIfMissing(db, userId, {
+    title: autoTitle(locale, 'reminderPrefix', opts.title),
+    category: 'preaviso',
+    cashflowKind: 'none',
+    assetId: opts.assetId,
+    liabilityId: opts.liabilityId,
+    amountCertain: false,
+    dateCertain: true,
+    startDate: reminderDate,
+    freq: 'none',
+    intervalCount: 1,
+    endMode: 'count',
+    endCount: 1,
+    source: 'suggested',
+    templateKey: `${opts.parentTemplateKey}_aviso`,
+  });
+}
+
+async function archiveLeadReminderEntry(db: Db, userId: string, parentTemplateKey: string): Promise<void> {
+  await archiveSeriesByTemplateKey(db, userId, `${parentTemplateKey}_aviso`);
+}
+
+/**
  * Al guardar un inmueble como alquilado (con los datos suficientes), crea
  * directamente las entradas de calendario del cobro mensual y de la
  * renovación del contrato — a diferencia de la hipoteca, el propietario pidió
@@ -389,6 +428,13 @@ export async function syncRentalCalendarEntries(
       templateKey: renewalKey,
       reminderLeadDays: contractLeadDays,
     });
+    await createLeadReminderEntry(db, userId, locale, {
+      parentTemplateKey: renewalKey,
+      title: autoTitle(locale, 'contractRenewal', asset.name),
+      anchorDate: renewalStart,
+      leadDays: contractLeadDays,
+      assetId: asset.id,
+    });
 
     // La revisión del precio es siempre anual (subida de la renta al cumplirse
     // cada año de contrato), independiente de cada cuántos años toque renovar
@@ -411,9 +457,18 @@ export async function syncRentalCalendarEntries(
       templateKey: priceReviewKey,
       reminderLeadDays: priceReviewLeadDays,
     });
+    await createLeadReminderEntry(db, userId, locale, {
+      parentTemplateKey: priceReviewKey,
+      title: autoTitle(locale, 'priceReview', asset.name),
+      anchorDate: priceReviewStart,
+      leadDays: priceReviewLeadDays,
+      assetId: asset.id,
+    });
   } else {
     await archiveSeriesByTemplateKey(db, userId, renewalKey);
     await archiveSeriesByTemplateKey(db, userId, priceReviewKey);
+    await archiveLeadReminderEntry(db, userId, renewalKey);
+    await archiveLeadReminderEntry(db, userId, priceReviewKey);
   }
 }
 
@@ -451,14 +506,16 @@ export async function syncPropertyIbiCalendarEntries(
   const baseTitle = autoTitle(locale, 'ibiPayment', asset.name);
 
   if (asset.propertyIbiPaymentDate) {
+    const startDate1 = nextRecurrenceOnOrAfter(monthDayToAnchorDate(asset.propertyIbiPaymentDate, todayISO()), 12, todayISO());
+    const title1 = hasSecondInstallment ? `${baseTitle} (1/2)` : baseTitle;
     await createSeriesIfMissing(db, userId, {
-      title: hasSecondInstallment ? `${baseTitle} (1/2)` : baseTitle,
+      title: title1,
       category: 'ibi',
       cashflowKind: 'expense',
       assetId: asset.id,
       amountCertain: false,
       dateCertain: true,
-      startDate: nextRecurrenceOnOrAfter(monthDayToAnchorDate(asset.propertyIbiPaymentDate, todayISO()), 12, todayISO()),
+      startDate: startDate1,
       freq: 'monthly',
       intervalCount: 12,
       endMode: 'never',
@@ -466,19 +523,23 @@ export async function syncPropertyIbiCalendarEntries(
       templateKey: ibiKey1,
       reminderLeadDays: leadDays,
     });
+    await createLeadReminderEntry(db, userId, locale, { parentTemplateKey: ibiKey1, title: title1, anchorDate: startDate1, leadDays, assetId: asset.id });
   } else {
     await archiveSeriesByTemplateKey(db, userId, ibiKey1);
+    await archiveLeadReminderEntry(db, userId, ibiKey1);
   }
 
   if (asset.propertyIbiPaymentDate2) {
+    const startDate2 = nextRecurrenceOnOrAfter(monthDayToAnchorDate(asset.propertyIbiPaymentDate2, todayISO()), 12, todayISO());
+    const title2 = `${baseTitle} (2/2)`;
     await createSeriesIfMissing(db, userId, {
-      title: `${baseTitle} (2/2)`,
+      title: title2,
       category: 'ibi',
       cashflowKind: 'expense',
       assetId: asset.id,
       amountCertain: false,
       dateCertain: true,
-      startDate: nextRecurrenceOnOrAfter(monthDayToAnchorDate(asset.propertyIbiPaymentDate2, todayISO()), 12, todayISO()),
+      startDate: startDate2,
       freq: 'monthly',
       intervalCount: 12,
       endMode: 'never',
@@ -486,8 +547,10 @@ export async function syncPropertyIbiCalendarEntries(
       templateKey: ibiKey2,
       reminderLeadDays: leadDays,
     });
+    await createLeadReminderEntry(db, userId, locale, { parentTemplateKey: ibiKey2, title: title2, anchorDate: startDate2, leadDays, assetId: asset.id });
   } else {
     await archiveSeriesByTemplateKey(db, userId, ibiKey2);
+    await archiveLeadReminderEntry(db, userId, ibiKey2);
   }
 }
 
@@ -533,8 +596,10 @@ export async function createInsuranceCalendarEntries(
     templateKey: `seguro_prima_${policy.id}`,
   });
 
+  const renewalKey = `seguro_vencimiento_${policy.id}`;
+  const renewalTitle = autoTitle(locale, 'insuranceRenewal', policy.name);
   await createSeriesIfMissing(db, userId, {
-    title: autoTitle(locale, 'insuranceRenewal', policy.name),
+    title: renewalTitle,
     category: 'vencimiento',
     cashflowKind: 'none',
     assetId: policy.assetId ?? undefined,
@@ -546,8 +611,16 @@ export async function createInsuranceCalendarEntries(
     intervalCount: 1,
     endMode: 'never',
     source: 'suggested',
-    templateKey: `seguro_vencimiento_${policy.id}`,
+    templateKey: renewalKey,
     reminderLeadDays: renewalLeadDays,
+  });
+  await createLeadReminderEntry(db, userId, locale, {
+    parentTemplateKey: renewalKey,
+    title: renewalTitle,
+    anchorDate: policy.renewalDate,
+    leadDays: renewalLeadDays,
+    assetId: policy.assetId ?? undefined,
+    liabilityId: policy.liabilityId ?? undefined,
   });
 }
 
@@ -555,4 +628,5 @@ export async function createInsuranceCalendarEntries(
 export async function archiveInsuranceCalendarEntries(db: Db, userId: string, policyId: string): Promise<void> {
   await archiveSeriesByTemplateKey(db, userId, `seguro_prima_${policyId}`);
   await archiveSeriesByTemplateKey(db, userId, `seguro_vencimiento_${policyId}`);
+  await archiveLeadReminderEntry(db, userId, `seguro_vencimiento_${policyId}`);
 }

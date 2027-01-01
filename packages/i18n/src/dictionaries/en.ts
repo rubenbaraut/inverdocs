@@ -1011,6 +1011,7 @@ export default {
         insurancePremium: 'Premium payment for {name}',
         insuranceRenewal: 'Renewal of {name}',
         loanInstallment: 'Installment for {name}',
+        reminderPrefix: 'Reminder: {name}',
       },
     },
   },

@@ -1011,6 +1011,7 @@ export default {
         insurancePremium: 'Pago de la prima de {name}',
         insuranceRenewal: 'Vencimiento de {name}',
         loanInstallment: 'Cuota de {name}',
+        reminderPrefix: 'Aviso: {name}',
       },
     },
   },
