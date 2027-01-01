@@ -60,6 +60,7 @@ export const POST: APIRoute = async ({ request }) => {
     spreadBasisPoints,
     originalAmountCents,
     termYears,
+    fixedPeriodYears,
     startDate,
     reviewDate,
     initialValueCents,
@@ -97,6 +98,7 @@ export const POST: APIRoute = async ({ request }) => {
     spreadBasisPoints,
     originalAmountCents,
     termYears,
+    fixedPeriodYears,
     startDate,
     reviewDate,
   });

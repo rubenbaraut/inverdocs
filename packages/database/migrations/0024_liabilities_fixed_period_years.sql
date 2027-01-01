@@ -1,0 +1,1 @@
+ALTER TABLE `liabilities` ADD `fixed_period_years` integer;

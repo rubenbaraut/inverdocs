@@ -241,6 +241,12 @@ const formatPct = (basisPoints: number) => (basisPoints / 100).toFixed(2);
           <label class="text-sm" for="liability-term-years">{w.liabilities.termYearsLabel}</label>
           <input id="liability-term-years" type="number" min="1" step="1" class="rounded-md border border-border-strong bg-surface px-3 py-2" />
 
+          <div id="mixed-fields" class="hidden flex-col gap-3">
+            <label class="text-sm" for="liability-fixed-period-years">{w.liabilities.fixedPeriodYearsLabel}</label>
+            <input id="liability-fixed-period-years" type="number" min="1" step="1" class="rounded-md border border-border-strong bg-surface px-3 py-2" />
+            <p id="liability-variable-years-note" class="text-xs text-text-muted"></p>
+          </div>
+
           <label class="text-sm" for="liability-start-date">{w.liabilities.startDateLabel}</label>
           <input id="liability-start-date" type="date" max={today} class="rounded-md border border-border-strong bg-surface px-3 py-2" />
         </div>
@@ -254,7 +260,7 @@ const formatPct = (basisPoints: number) => (basisPoints / 100).toFixed(2);
       </form>
     </main>
 
-    <script define:vars={{ loginHref: localePath(locale, 'login'), errorGeneric: w.common.errorGeneric, deletePermanentlyConfirm: w.common.deletePermanentlyConfirm }}>
+    <script define:vars={{ loginHref: localePath(locale, 'login'), errorGeneric: w.common.errorGeneric, deletePermanentlyConfirm: w.common.deletePermanentlyConfirm, variablePeriodYearsNote: w.liabilities.variablePeriodYearsNote }}>
       document.querySelectorAll('.logout-btn').forEach((btn) => {
         btn.addEventListener('click', async () => {
           try {
@@ -273,6 +279,22 @@ const formatPct = (basisPoints: number) => (basisPoints / 100).toFixed(2);
           document.getElementById('auto-fields').classList.toggle('flex', mode === 'auto');
         });
       });
+
+      // Años a tipo fijo (hipoteca mixta): solo se pide cuando interestRateType='mixed';
+      // los años a tipo variable se calculan solos (termYears - fixedPeriodYears), no se piden aparte.
+      function updateVariableYearsNote() {
+        const termYears = parseInt(document.getElementById('liability-term-years').value || '0', 10);
+        const fixedYears = parseInt(document.getElementById('liability-fixed-period-years').value || '0', 10);
+        const note = document.getElementById('liability-variable-years-note');
+        note.textContent = termYears > 0 && fixedYears > 0 ? variablePeriodYearsNote.replace('{years}', Math.max(0, termYears - fixedYears)) : '';
+      }
+      document.getElementById('liability-interest-rate-type')?.addEventListener('change', (event) => {
+        const mixedFields = document.getElementById('mixed-fields');
+        mixedFields.classList.toggle('hidden', event.target.value !== 'mixed');
+        mixedFields.classList.toggle('flex', event.target.value === 'mixed');
+      });
+      document.getElementById('liability-term-years')?.addEventListener('input', updateVariableYearsNote);
+      document.getElementById('liability-fixed-period-years')?.addEventListener('input', updateVariableYearsNote);
 
       document.getElementById('liability-form')?.addEventListener('submit', async (event) => {
         event.preventDefault();
@@ -304,6 +326,10 @@ const formatPct = (basisPoints: number) => (basisPoints / 100).toFixed(2);
             if (spreadPct) body.spreadBasisPoints = Math.round(parseFloat(spreadPct) * 100);
             body.originalAmountCents = Math.round(parseFloat(document.getElementById('liability-original-amount').value || '0') * 100);
             body.termYears = parseInt(document.getElementById('liability-term-years').value || '0', 10);
+            if (body.interestRateType === 'mixed') {
+              const fixedPeriodYears = document.getElementById('liability-fixed-period-years').value;
+              if (fixedPeriodYears) body.fixedPeriodYears = parseInt(fixedPeriodYears, 10);
+            }
             body.startDate = document.getElementById('liability-start-date').value;
           }
           const reviewDate = document.getElementById('liability-review-date').value;

@@ -846,6 +846,8 @@ export default {
       linkedAssetSummaryTitle: 'Dades de l\'immoble vinculat',
       viewAssetLink: 'Veure la fitxa de l\'immoble',
       termYearsLabel: 'Termini (anys)',
+      fixedPeriodYearsLabel: 'Anys a tipus fix',
+      variablePeriodYearsNote: 'Anys a tipus variable: {years} (la resta del termini)',
       startDateLabel: "Data d'inici",
       reviewDateLabel: "Propera revisió (p. ex. del tipus d'interès)",
       reviewDateNote: "En desar, es crea un esdeveniment al calendari en aquesta data i un avís 45 dies abans.",

@@ -142,12 +142,19 @@ const loanTermsShape = {
   spreadBasisPoints: BASIS_POINTS.optional(),
   originalAmountCents: CENTS.optional(),
   termYears: TERM_YEARS.optional(),
+  // Solo aplica a interestRateType='mixed': años iniciales a tipo fijo.
+  fixedPeriodYears: z.number().int().min(1).max(100).optional(),
   startDate: DATE.optional(),
   reviewDate: DATE.optional(),
 };
 
-const hasFullLoanTerms = (data: { interestRateType?: string; interestRateBasisPoints?: number; originalAmountCents?: number; termYears?: number; startDate?: string }) =>
-  data.interestRateType !== undefined && data.interestRateBasisPoints !== undefined && data.originalAmountCents !== undefined && data.termYears !== undefined && data.startDate !== undefined;
+const hasFullLoanTerms = (data: { interestRateType?: string; interestRateBasisPoints?: number; originalAmountCents?: number; termYears?: number; startDate?: string; fixedPeriodYears?: number }) =>
+  data.interestRateType !== undefined &&
+  data.interestRateBasisPoints !== undefined &&
+  data.originalAmountCents !== undefined &&
+  data.termYears !== undefined &&
+  data.startDate !== undefined &&
+  (data.interestRateType !== 'mixed' || data.fixedPeriodYears !== undefined);
 
 export const createLiabilitySchema = z
   .object({

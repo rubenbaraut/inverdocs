@@ -846,6 +846,8 @@ export default {
       linkedAssetSummaryTitle: 'Datos del inmueble vinculado',
       viewAssetLink: 'Ver la ficha del inmueble',
       termYearsLabel: 'Plazo (años)',
+      fixedPeriodYearsLabel: 'Años a tipo fijo',
+      variablePeriodYearsNote: 'Años a tipo variable: {years} (el resto del plazo)',
       startDateLabel: 'Fecha de inicio',
       reviewDateLabel: 'Próxima revisión (p. ej. del tipo de interés)',
       reviewDateNote: 'Al guardar, se crea un evento en el calendario en esta fecha y un aviso 45 días antes.',

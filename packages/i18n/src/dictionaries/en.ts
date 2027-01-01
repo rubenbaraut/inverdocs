@@ -846,6 +846,8 @@ export default {
       linkedAssetSummaryTitle: 'Linked property data',
       viewAssetLink: 'View property details',
       termYearsLabel: 'Term (years)',
+      fixedPeriodYearsLabel: 'Years at fixed rate',
+      variablePeriodYearsNote: 'Years at variable rate: {years} (the rest of the term)',
       startDateLabel: 'Start date',
       reviewDateLabel: 'Next review (e.g. of the interest rate)',
       reviewDateNote: 'When saved, a calendar event is created on this date along with a reminder 45 days before.',

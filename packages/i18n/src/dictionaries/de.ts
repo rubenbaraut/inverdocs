@@ -847,6 +847,8 @@ export default {
       linkedAssetSummaryTitle: 'Daten der verknüpften Immobilie',
       viewAssetLink: 'Immobiliendetails ansehen',
       termYearsLabel: 'Laufzeit (Jahre)',
+      fixedPeriodYearsLabel: 'Jahre mit Festzins',
+      variablePeriodYearsNote: 'Jahre mit variablem Zins: {years} (der Rest der Laufzeit)',
       startDateLabel: 'Startdatum',
       reviewDateLabel: 'Nächste Überprüfung (z. B. des Zinssatzes)',
       reviewDateNote: 'Beim Speichern wird ein Kalenderereignis an diesem Datum sowie eine Erinnerung 45 Tage vorher erstellt.',

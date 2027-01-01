@@ -847,6 +847,8 @@ export default {
       linkedAssetSummaryTitle: 'Données du bien lié',
       viewAssetLink: 'Voir la fiche du bien',
       termYearsLabel: 'Durée (années)',
+      fixedPeriodYearsLabel: 'Années à taux fixe',
+      variablePeriodYearsNote: 'Années à taux variable : {years} (le reste de la durée)',
       startDateLabel: 'Date de début',
       reviewDateLabel: "Prochaine révision (p. ex. du taux d'intérêt)",
       reviewDateNote: "En enregistrant, un événement est créé dans le calendrier à cette date ainsi qu'un rappel 45 jours avant.",

@@ -319,6 +319,11 @@ const chartSvg = renderLineChart(chartPoints, { width: 360, height: 90, color: '
                   <label class="text-xs font-medium text-[#6b7280]" for="edit-term-years">{w.liabilities.termYearsLabel}</label>
                   <input id="edit-term-years" type="number" min="1" step="1" value={liability.termYears ?? ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
                 </div>
+                <div id="edit-mixed-fields" class={liability.interestRateType === 'mixed' ? '' : 'hidden'}>
+                  <label class="text-xs font-medium text-[#6b7280]" for="edit-fixed-period-years">{w.liabilities.fixedPeriodYearsLabel}</label>
+                  <input id="edit-fixed-period-years" type="number" min="1" step="1" value={liability.fixedPeriodYears ?? ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                  <p id="edit-variable-years-note" class="mt-1 text-xs text-[#9ca3af]"></p>
+                </div>
                 <div>
                   <label class="text-xs font-medium text-[#6b7280]" for="edit-start-date">{w.liabilities.startDateLabel}</label>
                   <input id="edit-start-date" type="date" max={today} value={liability.startDate ?? ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
@@ -485,6 +490,7 @@ const chartSvg = renderLineChart(chartPoints, { width: 360, height: 90, color: '
         errorUnsupportedType: dd.errorUnsupportedType,
         errorTooLarge: dd.errorTooLarge,
         deleteConfirm: dd.deleteConfirm,
+        variablePeriodYearsNote: w.liabilities.variablePeriodYearsNote,
       }}
     >
       document.querySelectorAll('.logout-btn').forEach((btn) => {
@@ -503,6 +509,21 @@ const chartSvg = renderLineChart(chartPoints, { width: 360, height: 90, color: '
           document.getElementById('edit-manual-value-fields').classList.toggle('hidden', mode !== 'manual');
         });
       });
+
+      // Años a tipo fijo (hipoteca mixta): solo se pide cuando interestRateType='mixed';
+      // los años a tipo variable se calculan solos (termYears - fixedPeriodYears), no se piden aparte.
+      function updateEditVariableYearsNote() {
+        const termYears = parseInt(document.getElementById('edit-term-years').value || '0', 10);
+        const fixedYears = parseInt(document.getElementById('edit-fixed-period-years').value || '0', 10);
+        const note = document.getElementById('edit-variable-years-note');
+        note.textContent = termYears > 0 && fixedYears > 0 ? variablePeriodYearsNote.replace('{years}', Math.max(0, termYears - fixedYears)) : '';
+      }
+      document.getElementById('edit-interest-rate-type')?.addEventListener('change', (event) => {
+        document.getElementById('edit-mixed-fields').classList.toggle('hidden', event.target.value !== 'mixed');
+      });
+      document.getElementById('edit-term-years')?.addEventListener('input', updateEditVariableYearsNote);
+      document.getElementById('edit-fixed-period-years')?.addEventListener('input', updateEditVariableYearsNote);
+      updateEditVariableYearsNote();
 
       document.getElementById('edit-liability-form')?.addEventListener('submit', async (event) => {
         event.preventDefault();
@@ -533,6 +554,10 @@ const chartSvg = renderLineChart(chartPoints, { width: 360, height: 90, color: '
           if (originalAmount) patchBody.originalAmountCents = Math.round(parseFloat(originalAmount) * 100);
           const termYears = document.getElementById('edit-term-years').value;
           if (termYears) patchBody.termYears = parseInt(termYears, 10);
+          if (rateType === 'mixed') {
+            const fixedPeriodYears = document.getElementById('edit-fixed-period-years').value;
+            if (fixedPeriodYears) patchBody.fixedPeriodYears = parseInt(fixedPeriodYears, 10);
+          }
           const startDate = document.getElementById('edit-start-date').value;
           if (startDate) patchBody.startDate = startDate;
           const reviewDate = document.getElementById('edit-review-date').value;

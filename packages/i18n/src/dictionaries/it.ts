@@ -846,6 +846,8 @@ export default {
       linkedAssetSummaryTitle: "Dati dell'immobile collegato",
       viewAssetLink: "Vedi la scheda dell'immobile",
       termYearsLabel: 'Durata (anni)',
+      fixedPeriodYearsLabel: 'Anni a tasso fisso',
+      variablePeriodYearsNote: 'Anni a tasso variabile: {years} (il resto della durata)',
       startDateLabel: 'Data di inizio',
       reviewDateLabel: "Prossima revisione (es. del tasso d'interesse)",
       reviewDateNote: 'Al salvataggio viene creato un evento in calendario in questa data e un promemoria 45 giorni prima.',

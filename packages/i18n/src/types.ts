@@ -524,6 +524,8 @@ export interface Dictionary {
       linkedAssetSummaryTitle: string;
       viewAssetLink: string;
       termYearsLabel: string;
+      fixedPeriodYearsLabel: string; // solo interestRateType='mixed': años iniciales a tipo fijo
+      variablePeriodYearsNote: string; // usa '{years}' con el resto del plazo, a tipo variable, calculado a partir de termYears - fixedPeriodYears
       startDateLabel: string;
       reviewDateLabel: string; // próxima revisión del pasivo (p.ej. revisión del tipo de interés)
       reviewDateNote: string; // explica que se crea un evento de calendario + aviso 45 días antes
