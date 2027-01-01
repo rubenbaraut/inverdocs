@@ -291,17 +291,38 @@ const chartSvg = renderLineChart(chartPoints, { width: 360, height: 90, color: '
             <div class="mt-2 border-t border-[#f1f2f4] pt-3">
               <p class="text-xs font-semibold text-[#374151]">{w.liabilities.conditionsTitle}</p>
               <div class="mt-2 grid grid-cols-2 gap-3">
-                <select id="edit-interest-rate-type" class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm">
-                  {INTEREST_RATE_TYPES.map((t) => (
-                    <option value={t} selected={liability.interestRateType === t}>{w.interestRateTypes[t as keyof typeof w.interestRateTypes]}</option>
-                  ))}
-                </select>
-                <input id="edit-rate" type="number" min="0" step="0.01" placeholder={w.liabilities.interestRateLabel} value={liability.interestRateBasisPoints !== null ? formatPct(liability.interestRateBasisPoints) : ''} class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
-                <input id="edit-reference-index" placeholder={w.liabilities.referenceIndexPlaceholder} value={liability.referenceIndexName ?? ''} class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
-                <input id="edit-spread" type="number" min="0" step="0.01" placeholder={w.liabilities.spreadLabel} value={liability.spreadBasisPoints !== null ? formatPct(liability.spreadBasisPoints) : ''} class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
-                <input id="edit-original-amount" type="number" min="0" step="0.01" placeholder={w.liabilities.originalAmountLabel} value={liability.originalAmountCents !== null ? liability.originalAmountCents / 100 : ''} class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
-                <input id="edit-term-years" type="number" min="1" step="1" placeholder={w.liabilities.termYearsLabel} value={liability.termYears ?? ''} class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
-                <input id="edit-start-date" type="date" max={today} value={liability.startDate ?? ''} placeholder={w.liabilities.startDateLabel} class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                <div>
+                  <label class="text-xs font-medium text-[#6b7280]" for="edit-interest-rate-type">{w.liabilities.interestRateTypeLabel}</label>
+                  <select id="edit-interest-rate-type" class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm">
+                    {INTEREST_RATE_TYPES.map((t) => (
+                      <option value={t} selected={liability.interestRateType === t}>{w.interestRateTypes[t as keyof typeof w.interestRateTypes]}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label class="text-xs font-medium text-[#6b7280]" for="edit-rate">{w.liabilities.interestRateLabel}</label>
+                  <input id="edit-rate" type="number" min="0" step="0.01" value={liability.interestRateBasisPoints !== null ? formatPct(liability.interestRateBasisPoints) : ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label class="text-xs font-medium text-[#6b7280]" for="edit-reference-index">{w.liabilities.referenceIndexLabel}</label>
+                  <input id="edit-reference-index" placeholder={w.liabilities.referenceIndexPlaceholder} value={liability.referenceIndexName ?? ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label class="text-xs font-medium text-[#6b7280]" for="edit-spread">{w.liabilities.spreadLabel}</label>
+                  <input id="edit-spread" type="number" min="0" step="0.01" value={liability.spreadBasisPoints !== null ? formatPct(liability.spreadBasisPoints) : ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label class="text-xs font-medium text-[#6b7280]" for="edit-original-amount">{w.liabilities.originalAmountLabel}</label>
+                  <input id="edit-original-amount" type="number" min="0" step="0.01" value={liability.originalAmountCents !== null ? liability.originalAmountCents / 100 : ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label class="text-xs font-medium text-[#6b7280]" for="edit-term-years">{w.liabilities.termYearsLabel}</label>
+                  <input id="edit-term-years" type="number" min="1" step="1" value={liability.termYears ?? ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label class="text-xs font-medium text-[#6b7280]" for="edit-start-date">{w.liabilities.startDateLabel}</label>
+                  <input id="edit-start-date" type="date" max={today} value={liability.startDate ?? ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                </div>
               </div>
             </div>
 
@@ -538,7 +559,7 @@ const chartSvg = renderLineChart(chartPoints, { width: 360, height: 90, color: '
             if (!valData.ok) throw new Error('valuation_failed');
           }
 
-          window.location.reload();
+          window.location.href = dashboardHref;
         } catch {
           errorEl.textContent = errorGeneric;
           errorEl.hidden = false;
