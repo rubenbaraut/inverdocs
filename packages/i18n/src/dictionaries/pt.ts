@@ -636,6 +636,8 @@ export default {
       today: 'hoje',
       totalLabel: 'Total',
       archiveConfirm: 'Arquivar este elemento? Fica fora do património atual, mas mantém o seu histórico.',
+      deletePermanently: 'Eliminar definitivamente',
+      deletePermanentlyConfirm: "Isto vai eliminar definitivamente {details}. Esta ação NÃO pode ser desfeita. Queres continuar?",
     },
     dashboard: {
       title: 'O teu património',
@@ -701,6 +703,7 @@ export default {
       currentValueLabel: 'Valor atual',
       emptyState: 'Ainda não tens nenhum ativo registado.',
       archiveConfirm: 'Queres arquivar este ativo? Deixará de contar no património, mas o histórico mantém-se.',
+      deletePermanentlyDetails: "este ativo, as suas avaliações, apólices de seguro, entradas de calendário e documentos associados",
       updateValueButton: 'Atualizar valor',
       valueDateLabel: 'Data do valor',
       iconLabel: 'Ícone',
@@ -801,6 +804,7 @@ export default {
         renewalDateLabel: 'Data de vencimento/renovação',
         autoRenewsLabel: 'Renova-se automaticamente',
         noAutoRenewLabel: 'não se renova',
+        deletePermanentlyDetails: "esta apólice e as suas entradas de calendário associadas",
         frequency: {
           monthly: 'mensal',
           yearly: 'anual',
@@ -818,6 +822,7 @@ export default {
       currentValueLabel: 'Saldo atual',
       emptyState: 'Ainda não tens nenhum passivo registado.',
       archiveConfirm: 'Queres arquivar este passivo? Deixará de contar no património, mas o histórico mantém-se.',
+      deletePermanentlyDetails: "este passivo, as suas avaliações, bonificações, apólices de seguro, entradas de calendário e documentos associados",
       updateValueButton: 'Atualizar saldo',
       valueDateLabel: 'Data do saldo',
       trackingModeLabel: 'Como queres acompanhar o saldo em dívida?',
@@ -883,6 +888,7 @@ export default {
     nav: 'Calendário',
     title: 'O teu calendário',
     intro: 'Eventos previstos, confirmados e vencidos do teu património, num só lugar.',
+    deletePermanentlyDetails: "esta entrada de calendário e os seus lembretes associados",
     views: { day: 'Dia', month: 'Mês', week: 'Semana', agenda: 'Agenda', year: 'Ano', timeline: 'Linha do tempo' },
     filters: { all: 'Todos', asset: 'Ativo', category: 'Categoria', status: 'Estado' },
     addButton: 'Adicionar evento',
@@ -1059,6 +1065,8 @@ export default {
     projectionUnknown: 'Dados insuficientes para estimar',
     archiveButton: 'Arquivar',
     archiveConfirm: 'Este objetivo deixará de ser acompanhado.',
+    deletePermanentlyButton: 'Eliminar definitivamente',
+    deletePermanentlyDetails: "este objetivo. Esta ação NÃO pode ser desfeita.",
   },
 
   documents: {

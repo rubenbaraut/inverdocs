@@ -635,6 +635,8 @@ export default {
       today: 'today',
       totalLabel: 'Total',
       archiveConfirm: 'Archive this item? It stays out of your current net worth but keeps its history.',
+      deletePermanently: 'Delete permanently',
+      deletePermanentlyConfirm: "This will permanently delete {details}. This action CANNOT be undone. Do you want to continue?",
     },
     dashboard: {
       title: 'Your net worth',
@@ -700,6 +702,7 @@ export default {
       currentValueLabel: 'Current value',
       emptyState: "You don't have any assets yet.",
       archiveConfirm: "Archive this asset? It will stop counting toward your net worth, but its history is kept.",
+      deletePermanentlyDetails: "this asset, its valuations, insurance policies, calendar entries and attached documents",
       updateValueButton: 'Update value',
       valueDateLabel: 'Value date',
       iconLabel: 'Icon',
@@ -800,6 +803,7 @@ export default {
         renewalDateLabel: 'Renewal/expiry date',
         autoRenewsLabel: 'Renews automatically',
         noAutoRenewLabel: 'does not renew',
+        deletePermanentlyDetails: "this policy and its associated calendar entries",
         frequency: {
           monthly: 'monthly',
           yearly: 'yearly',
@@ -817,6 +821,7 @@ export default {
       currentValueLabel: 'Current balance',
       emptyState: "You don't have any liabilities yet.",
       archiveConfirm: "Archive this liability? It will stop counting toward your net worth, but its history is kept.",
+      deletePermanentlyDetails: "this liability, its valuations, discounts, insurance policies, calendar entries and attached documents",
       updateValueButton: 'Update balance',
       valueDateLabel: 'Balance date',
       trackingModeLabel: 'How do you want to track the outstanding balance?',
@@ -882,6 +887,7 @@ export default {
     nav: 'Calendar',
     title: 'Your calendar',
     intro: 'Planned, confirmed and overdue events for your wealth, all in one place.',
+    deletePermanentlyDetails: "this calendar entry and its associated reminders",
     views: { day: 'Day', month: 'Month', week: 'Week', agenda: 'Agenda', year: 'Year', timeline: 'Timeline' },
     filters: { all: 'All', asset: 'Asset', category: 'Category', status: 'Status' },
     addButton: 'Add event',
@@ -1058,6 +1064,8 @@ export default {
     projectionUnknown: 'Not enough data to estimate',
     archiveButton: 'Archive',
     archiveConfirm: 'This goal will no longer be tracked.',
+    deletePermanentlyButton: 'Delete permanently',
+    deletePermanentlyDetails: "this goal. This action CANNOT be undone.",
   },
 
   documents: {

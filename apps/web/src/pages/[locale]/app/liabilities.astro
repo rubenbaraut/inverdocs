@@ -99,6 +99,7 @@ const formatPct = (basisPoints: number) => (basisPoints / 100).toFixed(2);
                   <p class="font-semibold">{liability.currentValueCents !== null ? formatEuro(liability.currentValueCents) : '—'}</p>
                   {liability.trackingMode === 'auto' && <p class="text-[10px] text-text-muted">{w.liabilities.autoCalculatedNote}</p>}
                   <button type="button" class="archive-btn text-xs text-text-muted hover:text-error" data-id={liability.id}>{w.common.archive}</button>
+                  <button type="button" class="delete-permanent-btn ml-2 text-xs text-text-muted hover:text-error" data-id={liability.id} data-details={w.liabilities.deletePermanentlyDetails}>{w.common.deletePermanently}</button>
                 </div>
               </div>
 
@@ -238,7 +239,7 @@ const formatPct = (basisPoints: number) => (basisPoints / 100).toFixed(2);
       </form>
     </main>
 
-    <script define:vars={{ loginHref: localePath(locale, 'login'), errorGeneric: w.common.errorGeneric }}>
+    <script define:vars={{ loginHref: localePath(locale, 'login'), errorGeneric: w.common.errorGeneric, deletePermanentlyConfirm: w.common.deletePermanentlyConfirm }}>
       document.querySelectorAll('.logout-btn').forEach((btn) => {
         btn.addEventListener('click', async () => {
           try {
@@ -310,6 +311,20 @@ const formatPct = (basisPoints: number) => (basisPoints / 100).toFixed(2);
           const id = btn.dataset.id;
           try {
             const res = await fetch(`/api/v1/wealth/liabilities/${id}`, { method: 'DELETE' });
+            const data = await res.json();
+            if (data.ok) window.location.reload();
+          } catch {
+            // noop: el usuario puede reintentar
+          }
+        });
+      });
+
+      document.querySelectorAll('.delete-permanent-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const { id, details } = btn.dataset;
+          if (!window.confirm(deletePermanentlyConfirm.replace('{details}', details))) return;
+          try {
+            const res = await fetch(`/api/v1/wealth/liabilities/${id}?hard=1`, { method: 'DELETE' });
             const data = await res.json();
             if (data.ok) window.location.reload();
           } catch {

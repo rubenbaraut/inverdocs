@@ -562,7 +562,10 @@ const itpRateBasisPointsByProvince: Record<string, number> = Object.fromEntries(
 
             <div class="mt-1 flex items-center justify-between">
               <button type="submit" class="btn btn-primary">{w.common.save}</button>
-              <button type="button" id="archive-asset-btn" class="text-xs font-medium text-[#b91c1c] hover:underline">{w.common.archive}</button>
+              <div class="flex items-center gap-3">
+                <button type="button" id="archive-asset-btn" class="text-xs font-medium text-[#b91c1c] hover:underline">{w.common.archive}</button>
+                <button type="button" id="delete-permanent-asset-btn" class="text-xs font-medium text-[#b91c1c] hover:underline">{w.common.deletePermanently}</button>
+              </div>
             </div>
             <p id="edit-asset-error" class="hidden text-sm text-error"></p>
           </form>
@@ -585,6 +588,9 @@ const itpRateBasisPointsByProvince: Record<string, number> = Object.fromEntries(
                       </button>
                       <button type="button" class="archive-series-btn rounded-md p-1.5 text-[#b91c1c] hover:bg-[#b91c1c]/10" data-id={s.id} title={w.common.archive} aria-label={w.common.archive}>
                         <Icon name="archive" class="h-4 w-4" />
+                      </button>
+                      <button type="button" class="delete-permanent-series-btn rounded-md p-1.5 text-[#b91c1c] hover:bg-[#b91c1c]/10" data-id={s.id} title={w.common.deletePermanently} aria-label={w.common.deletePermanently}>
+                        <Icon name="trash" class="h-4 w-4" />
                       </button>
                     </div>
                   </div>
@@ -653,6 +659,9 @@ const itpRateBasisPointsByProvince: Record<string, number> = Object.fromEntries(
                       </button>
                       <button type="button" class="archive-policy-btn rounded-md p-1.5 text-[#b91c1c] hover:bg-[#b91c1c]/10" data-id={p.id} title={w.common.archive} aria-label={w.common.archive}>
                         <Icon name="archive" class="h-4 w-4" />
+                      </button>
+                      <button type="button" class="delete-permanent-policy-btn rounded-md p-1.5 text-[#b91c1c] hover:bg-[#b91c1c]/10" data-id={p.id} title={w.common.deletePermanently} aria-label={w.common.deletePermanently}>
+                        <Icon name="trash" class="h-4 w-4" />
                       </button>
                     </div>
                   </div>
@@ -811,6 +820,10 @@ const itpRateBasisPointsByProvince: Record<string, number> = Object.fromEntries(
         loginHref: localePath(locale, 'login'),
         errorGeneric: w.common.errorGeneric,
         archiveConfirm: w.common.archiveConfirm,
+        deletePermanentlyConfirm: w.common.deletePermanentlyConfirm,
+        deletePermanentlyAssetDetails: w.assets.deletePermanentlyDetails,
+        deletePermanentlySeriesDetails: c.deletePermanentlyDetails,
+        deletePermanentlyPolicyDetails: w.assets.insurance.deletePermanentlyDetails,
         dashboardHref: `/${locale}/app`,
         assetId: id,
         errorUnsupportedType: dd.errorUnsupportedType,
@@ -967,6 +980,17 @@ const itpRateBasisPointsByProvince: Record<string, number> = Object.fromEntries(
         }
       });
 
+      document.getElementById('delete-permanent-asset-btn')?.addEventListener('click', async () => {
+        if (!window.confirm(deletePermanentlyConfirm.replace('{details}', deletePermanentlyAssetDetails))) return;
+        try {
+          const res = await fetch(`/api/v1/wealth/assets/${assetId}?hard=1`, { method: 'DELETE' });
+          const data = await res.json();
+          if (data.ok) window.location.href = dashboardHref;
+        } catch {
+          // noop: el usuario puede reintentar
+        }
+      });
+
       document.getElementById('edit-rental-is-rented')?.addEventListener('change', (event) => {
         document.getElementById('edit-rental-fields')?.classList.toggle('hidden', !event.target.checked);
       });
@@ -1013,6 +1037,20 @@ const itpRateBasisPointsByProvince: Record<string, number> = Object.fromEntries(
           const seriesId = btn.dataset.id;
           try {
             const res = await fetch(`/api/v1/calendar/series/${seriesId}`, { method: 'DELETE' });
+            const data = await res.json();
+            if (data.ok) window.location.reload();
+          } catch {
+            // noop
+          }
+        });
+      });
+
+      document.querySelectorAll('.delete-permanent-series-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          if (!window.confirm(deletePermanentlyConfirm.replace('{details}', deletePermanentlySeriesDetails))) return;
+          const seriesId = btn.dataset.id;
+          try {
+            const res = await fetch(`/api/v1/calendar/series/${seriesId}?hard=1`, { method: 'DELETE' });
             const data = await res.json();
             if (data.ok) window.location.reload();
           } catch {
@@ -1119,6 +1157,20 @@ const itpRateBasisPointsByProvince: Record<string, number> = Object.fromEntries(
           const policyId = btn.dataset.id;
           try {
             const res = await fetch(`/api/v1/wealth/insurance-policies/${policyId}`, { method: 'DELETE' });
+            const data = await res.json();
+            if (data.ok) reloadWithSavedBanner();
+          } catch {
+            // noop
+          }
+        });
+      });
+
+      document.querySelectorAll('.delete-permanent-policy-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          if (!window.confirm(deletePermanentlyConfirm.replace('{details}', deletePermanentlyPolicyDetails))) return;
+          const policyId = btn.dataset.id;
+          try {
+            const res = await fetch(`/api/v1/wealth/insurance-policies/${policyId}?hard=1`, { method: 'DELETE' });
             const data = await res.json();
             if (data.ok) reloadWithSavedBanner();
           } catch {

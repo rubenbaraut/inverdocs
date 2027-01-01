@@ -5,6 +5,7 @@ import { createDb, assets } from '@inverdocs/database';
 import { updateAssetSchema } from '@inverdocs/validation';
 import { requireSession, isSession, jsonResponse } from '../../../../../lib/api';
 import { syncRentalCalendarEntries, syncPropertyIbiCalendarEntries, resolveUserLocale } from '../../../../../lib/calendar';
+import { deleteAssetCascade } from '../../../../../lib/hardDelete';
 
 export const prerender = false;
 
@@ -81,7 +82,17 @@ export const DELETE: APIRoute = async ({ request, params }) => {
   if (!id) return jsonResponse({ ok: false, error: 'not_found' }, 404);
 
   const db = createDb(env.DB);
-  // "Archivar", nunca borrar: conserva el histórico de valoraciones y movimientos ligados.
+  const hard = new URL(request.url).searchParams.get('hard') === '1';
+
+  if (hard) {
+    // Borrado definitivo, a petición explícita del propietario: ver apps/web/src/lib/hardDelete.ts.
+    const existing = await db.select({ id: assets.id }).from(assets).where(and(eq(assets.id, id), eq(assets.userId, session.userId))).limit(1);
+    if (existing.length === 0) return jsonResponse({ ok: false, error: 'not_found' }, 404);
+    await deleteAssetCascade(db, env, session.userId, id);
+    return jsonResponse({ ok: true }, 200);
+  }
+
+  // "Archivar", nunca borrar (por defecto): conserva el histórico de valoraciones y movimientos ligados.
   const result = await db
     .update(assets)
     .set({ archivedAt: new Date() })

@@ -42,6 +42,14 @@ export const DELETE: APIRoute = async ({ request, params }) => {
   if (!id) return jsonResponse({ ok: false, error: 'not_found' }, 404);
 
   const db = createDb(env.DB);
+  const hard = new URL(request.url).searchParams.get('hard') === '1';
+  if (hard) {
+    const existing = await db.select({ id: goals.id }).from(goals).where(and(eq(goals.id, id), eq(goals.userId, session.userId))).limit(1);
+    if (existing.length === 0) return jsonResponse({ ok: false, error: 'not_found' }, 404);
+    await db.delete(goals).where(and(eq(goals.id, id), eq(goals.userId, session.userId)));
+    return jsonResponse({ ok: true }, 200);
+  }
+
   const result = await db
     .update(goals)
     .set({ archivedAt: new Date() })

@@ -6,6 +6,7 @@ import { updateCalendarSeriesSchema } from '@inverdocs/validation';
 import type { RecurrenceRule } from '@inverdocs/calendar';
 import { requireSession, isSession, jsonResponse } from '../../../../../lib/api';
 import { regenerateSeriesOccurrences, todayISO } from '../../../../../lib/calendar';
+import { deleteCalendarSeriesCascade } from '../../../../../lib/hardDelete';
 
 export const prerender = false;
 
@@ -86,6 +87,14 @@ export const DELETE: APIRoute = async ({ request, params }) => {
   if (!id) return jsonResponse({ ok: false, error: 'not_found' }, 404);
 
   const db = createDb(env.DB);
+  const hard = new URL(request.url).searchParams.get('hard') === '1';
+  if (hard) {
+    const existing = await db.select({ id: calendarSeries.id }).from(calendarSeries).where(and(eq(calendarSeries.id, id), eq(calendarSeries.userId, session.userId))).limit(1);
+    if (existing.length === 0) return jsonResponse({ ok: false, error: 'not_found' }, 404);
+    await deleteCalendarSeriesCascade(db, session.userId, id);
+    return jsonResponse({ ok: true }, 200);
+  }
+
   const result = await db
     .update(calendarSeries)
     .set({ archivedAt: new Date() })

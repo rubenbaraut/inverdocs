@@ -5,6 +5,7 @@ import { createDb, insurancePolicies } from '@inverdocs/database';
 import { updateInsurancePolicySchema } from '@inverdocs/validation';
 import { requireSession, isSession, jsonResponse } from '../../../../../lib/api';
 import { archiveInsuranceCalendarEntries } from '../../../../../lib/calendar';
+import { deleteInsurancePolicyCascade } from '../../../../../lib/hardDelete';
 
 export const prerender = false;
 
@@ -45,7 +46,15 @@ export const DELETE: APIRoute = async ({ request, params }) => {
   if (!id) return jsonResponse({ ok: false, error: 'not_found' }, 404);
 
   const db = createDb(env.DB);
-  // Archivar, nunca borrar: coherente con el resto del histórico (asset/liability).
+  const hard = new URL(request.url).searchParams.get('hard') === '1';
+  if (hard) {
+    const existing = await db.select({ id: insurancePolicies.id }).from(insurancePolicies).where(and(eq(insurancePolicies.id, id), eq(insurancePolicies.userId, session.userId))).limit(1);
+    if (existing.length === 0) return jsonResponse({ ok: false, error: 'not_found' }, 404);
+    await deleteInsurancePolicyCascade(db, session.userId, id);
+    return jsonResponse({ ok: true }, 200);
+  }
+
+  // Archivar, nunca borrar (por defecto): coherente con el resto del histórico (asset/liability).
   const result = await db
     .update(insurancePolicies)
     .set({ archivedAt: new Date() })

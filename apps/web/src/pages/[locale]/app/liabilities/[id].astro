@@ -316,7 +316,10 @@ const chartSvg = renderLineChart(chartPoints, { width: 360, height: 90, color: '
 
             <div class="mt-1 flex items-center justify-between">
               <button type="submit" class="btn btn-primary">{w.common.save}</button>
-              <button type="button" id="archive-liability-btn" class="text-xs font-medium text-[#b91c1c] hover:underline">{w.common.archive}</button>
+              <div class="flex items-center gap-3">
+                <button type="button" id="archive-liability-btn" class="text-xs font-medium text-[#b91c1c] hover:underline">{w.common.archive}</button>
+                <button type="button" id="delete-permanent-liability-btn" class="text-xs font-medium text-[#b91c1c] hover:underline">{w.common.deletePermanently}</button>
+              </div>
             </div>
             <p id="edit-liability-error" class="hidden text-sm text-error"></p>
           </form>
@@ -339,6 +342,9 @@ const chartSvg = renderLineChart(chartPoints, { width: 360, height: 90, color: '
                       </button>
                       <button type="button" class="archive-series-btn rounded-md p-1.5 text-[#b91c1c] hover:bg-[#b91c1c]/10" data-id={s.id} title={w.common.archive} aria-label={w.common.archive}>
                         <Icon name="archive" class="h-4 w-4" />
+                      </button>
+                      <button type="button" class="delete-permanent-series-btn rounded-md p-1.5 text-[#b91c1c] hover:bg-[#b91c1c]/10" data-id={s.id} title={w.common.deletePermanently} aria-label={w.common.deletePermanently}>
+                        <Icon name="trash" class="h-4 w-4" />
                       </button>
                     </div>
                   </div>
@@ -427,6 +433,9 @@ const chartSvg = renderLineChart(chartPoints, { width: 360, height: 90, color: '
         loginHref: localePath(locale, 'login'),
         errorGeneric: w.common.errorGeneric,
         archiveConfirm: w.common.archiveConfirm,
+        deletePermanentlyConfirm: w.common.deletePermanentlyConfirm,
+        deletePermanentlyLiabilityDetails: w.liabilities.deletePermanentlyDetails,
+        deletePermanentlySeriesDetails: c.deletePermanentlyDetails,
         dashboardHref: `/${locale}/app`,
         liabilityId: id,
         isAuto,
@@ -512,6 +521,17 @@ const chartSvg = renderLineChart(chartPoints, { width: 360, height: 90, color: '
         if (!window.confirm(archiveConfirm)) return;
         try {
           const res = await fetch(`/api/v1/wealth/liabilities/${liabilityId}`, { method: 'DELETE' });
+          const data = await res.json();
+          if (data.ok) window.location.href = dashboardHref;
+        } catch {
+          // noop: el usuario puede reintentar
+        }
+      });
+
+      document.getElementById('delete-permanent-liability-btn')?.addEventListener('click', async () => {
+        if (!window.confirm(deletePermanentlyConfirm.replace('{details}', deletePermanentlyLiabilityDetails))) return;
+        try {
+          const res = await fetch(`/api/v1/wealth/liabilities/${liabilityId}?hard=1`, { method: 'DELETE' });
           const data = await res.json();
           if (data.ok) window.location.href = dashboardHref;
         } catch {
@@ -608,6 +628,20 @@ const chartSvg = renderLineChart(chartPoints, { width: 360, height: 90, color: '
           const seriesId = btn.dataset.id;
           try {
             const res = await fetch(`/api/v1/calendar/series/${seriesId}`, { method: 'DELETE' });
+            const data = await res.json();
+            if (data.ok) window.location.reload();
+          } catch {
+            // noop
+          }
+        });
+      });
+
+      document.querySelectorAll('.delete-permanent-series-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          if (!window.confirm(deletePermanentlyConfirm.replace('{details}', deletePermanentlySeriesDetails))) return;
+          const seriesId = btn.dataset.id;
+          try {
+            const res = await fetch(`/api/v1/calendar/series/${seriesId}?hard=1`, { method: 'DELETE' });
             const data = await res.json();
             if (data.ok) window.location.reload();
           } catch {

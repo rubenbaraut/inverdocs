@@ -636,6 +636,8 @@ export default {
       today: 'heute',
       totalLabel: 'Gesamt',
       archiveConfirm: 'Dieses Element archivieren? Es zählt nicht mehr zum aktuellen Vermögen, behält aber seine Historie.',
+      deletePermanently: 'Endgültig löschen',
+      deletePermanentlyConfirm: "Dies löscht dauerhaft {details}. Diese Aktion kann NICHT rückgängig gemacht werden. Möchten Sie fortfahren?",
     },
     dashboard: {
       title: 'Dein Vermögen',
@@ -701,6 +703,7 @@ export default {
       currentValueLabel: 'Aktueller Wert',
       emptyState: 'Du hast noch keinen Vermögenswert erfasst.',
       archiveConfirm: 'Diesen Vermögenswert archivieren? Er zählt dann nicht mehr zum Vermögen, aber der Verlauf bleibt erhalten.',
+      deletePermanentlyDetails: "diesen Vermögenswert, seine Bewertungen, Versicherungspolicen, Kalendereinträge und zugehörigen Dokumente",
       updateValueButton: 'Wert aktualisieren',
       valueDateLabel: 'Datum des Werts',
       iconLabel: 'Symbol',
@@ -801,6 +804,7 @@ export default {
         renewalDateLabel: 'Fälligkeits-/Verlängerungsdatum',
         autoRenewsLabel: 'Verlängert sich automatisch',
         noAutoRenewLabel: 'verlängert sich nicht',
+        deletePermanentlyDetails: "diese Police und die zugehörigen Kalendereinträge",
         frequency: {
           monthly: 'monatlich',
           yearly: 'jährlich',
@@ -818,6 +822,7 @@ export default {
       currentValueLabel: 'Aktueller Saldo',
       emptyState: 'Du hast noch keine Verbindlichkeit erfasst.',
       archiveConfirm: 'Diese Verbindlichkeit archivieren? Sie zählt dann nicht mehr zum Vermögen, aber der Verlauf bleibt erhalten.',
+      deletePermanentlyDetails: "diese Verbindlichkeit, ihre Bewertungen, Boni, Versicherungspolicen, Kalendereinträge und zugehörigen Dokumente",
       updateValueButton: 'Saldo aktualisieren',
       valueDateLabel: 'Datum des Saldos',
       trackingModeLabel: 'Wie möchtest du den offenen Saldo erfassen?',
@@ -883,6 +888,7 @@ export default {
     nav: 'Kalender',
     title: 'Dein Kalender',
     intro: 'Geplante, bestätigte und überfällige Ereignisse deines Vermögens, an einem Ort.',
+    deletePermanentlyDetails: "diesen Kalendereintrag und die zugehörigen Erinnerungen",
     views: { day: 'Tag', month: 'Monat', week: 'Woche', agenda: 'Agenda', year: 'Jahr', timeline: 'Zeitleiste' },
     filters: { all: 'Alle', asset: 'Vermögenswert', category: 'Kategorie', status: 'Status' },
     addButton: 'Ereignis hinzufügen',
@@ -1059,6 +1065,8 @@ export default {
     projectionUnknown: 'Nicht genug Daten zur Schätzung',
     archiveButton: 'Archivieren',
     archiveConfirm: 'Dieses Ziel wird nicht mehr verfolgt.',
+    deletePermanentlyButton: 'Endgültig löschen',
+    deletePermanentlyDetails: "dieses Ziel. Diese Aktion kann NICHT rückgängig gemacht werden.",
   },
 
   documents: {

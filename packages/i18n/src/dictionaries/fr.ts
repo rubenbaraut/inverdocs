@@ -636,6 +636,8 @@ export default {
       today: "aujourd'hui",
       totalLabel: 'Total',
       archiveConfirm: 'Archiver cet élément ? Il sort de votre patrimoine actuel mais conserve son historique.',
+      deletePermanently: 'Supprimer définitivement',
+      deletePermanentlyConfirm: "Ceci supprimera définitivement {details}. Cette action est IRRÉVERSIBLE. Voulez-vous continuer ?",
     },
     dashboard: {
       title: 'Votre patrimoine',
@@ -701,6 +703,7 @@ export default {
       currentValueLabel: 'Valeur actuelle',
       emptyState: "Vous n'avez encore aucun actif enregistré.",
       archiveConfirm: 'Archiver cet actif ? Il ne comptera plus dans votre patrimoine, mais son historique est conservé.',
+      deletePermanentlyDetails: "cet actif, ses évaluations, polices d'assurance, entrées de calendrier et documents associés",
       updateValueButton: 'Mettre à jour la valeur',
       valueDateLabel: 'Date de la valeur',
       iconLabel: 'Icône',
@@ -801,6 +804,7 @@ export default {
         renewalDateLabel: "Date d'échéance/renouvellement",
         autoRenewsLabel: "Se renouvelle automatiquement",
         noAutoRenewLabel: "ne se renouvelle pas",
+        deletePermanentlyDetails: "cette police et ses entrées de calendrier associées",
         frequency: {
           monthly: "mensuelle",
           yearly: "annuelle",
@@ -818,6 +822,7 @@ export default {
       currentValueLabel: 'Solde actuel',
       emptyState: "Vous n'avez encore aucun passif enregistré.",
       archiveConfirm: 'Archiver ce passif ? Il ne comptera plus dans votre patrimoine, mais son historique est conservé.',
+      deletePermanentlyDetails: "ce passif, ses évaluations, bonifications, polices d'assurance, entrées de calendrier et documents associés",
       updateValueButton: 'Mettre à jour le solde',
       valueDateLabel: 'Date du solde',
       trackingModeLabel: 'Comment voulez-vous suivre le solde restant ?',
@@ -883,6 +888,7 @@ export default {
     nav: 'Calendrier',
     title: 'Votre calendrier',
     intro: 'Événements prévus, confirmés et échus de votre patrimoine, au même endroit.',
+    deletePermanentlyDetails: "cette entrée de calendrier et ses rappels associés",
     views: { day: 'Jour', month: 'Mois', week: 'Semaine', agenda: 'Agenda', year: 'Année', timeline: 'Chronologie' },
     filters: { all: 'Tous', asset: 'Actif', category: 'Catégorie', status: 'Statut' },
     addButton: 'Ajouter un événement',
@@ -1059,6 +1065,8 @@ export default {
     projectionUnknown: 'Données insuffisantes pour estimer',
     archiveButton: 'Archiver',
     archiveConfirm: 'Cet objectif ne sera plus suivi.',
+    deletePermanentlyButton: 'Supprimer définitivement',
+    deletePermanentlyDetails: "cet objectif. Cette action est IRRÉVERSIBLE.",
   },
 
   documents: {

@@ -330,6 +330,8 @@ export interface Dictionary {
       today: string;
       totalLabel: string; // centro del donut de activos/pasivos
       archiveConfirm: string; // antes de archivar un activo/pasivo desde el dashboard
+      deletePermanently: string; // botón/enlace de borrado definitivo, junto al de archivar
+      deletePermanentlyConfirm: string; // usa '{details}' para la lista de lo que se perderá
     };
     dashboard: {
       title: string;
@@ -386,6 +388,7 @@ export interface Dictionary {
       currentValueLabel: string;
       emptyState: string;
       archiveConfirm: string;
+      deletePermanentlyDetails: string; // usado en el confirm() del borrado definitivo del dashboard
       updateValueButton: string;
       valueDateLabel: string;
       iconLabel: string; // modal de editar, compartido con pasivos
@@ -483,6 +486,7 @@ export interface Dictionary {
           monthly: string;
           yearly: string;
         };
+        deletePermanentlyDetails: string; // usado en el confirm() del borrado definitivo de una póliza
       };
     };
     liabilities: {
@@ -496,6 +500,7 @@ export interface Dictionary {
       currentValueLabel: string;
       emptyState: string;
       archiveConfirm: string;
+      deletePermanentlyDetails: string; // usado en el confirm() del borrado definitivo del dashboard
       updateValueButton: string;
       valueDateLabel: string;
       trackingModeLabel: string;
@@ -552,6 +557,7 @@ export interface Dictionary {
     nav: string; // enlace en la navegación privada
     title: string;
     intro: string;
+    deletePermanentlyDetails: string; // usado en el confirm() del borrado definitivo de una serie de calendario
     views: { day: string; month: string; week: string; agenda: string; year: string; timeline: string };
     filters: { all: string; asset: string; category: string; status: string };
     addButton: string;
@@ -702,6 +708,8 @@ export interface Dictionary {
     projectionUnknown: string;
     archiveButton: string;
     archiveConfirm: string;
+    deletePermanentlyButton: string;
+    deletePermanentlyDetails: string;
   };
 
   documents: {

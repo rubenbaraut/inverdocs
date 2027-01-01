@@ -79,9 +79,14 @@ const formatEuro = (cents: number) => (cents / 100).toLocaleString(locale === 'e
             <li class="rounded-lg border border-border bg-surface p-4 text-sm" data-goal-id={goal.id}>
               <div class="flex items-center justify-between">
                 <p class="font-medium">{goal.title}</p>
-                <button type="button" class="btn btn-secondary archive-goal" data-id={goal.id}>
-                  {g.archiveButton}
-                </button>
+                <div class="flex items-center gap-2">
+                  <button type="button" class="btn btn-secondary archive-goal" data-id={goal.id}>
+                    {g.archiveButton}
+                  </button>
+                  <button type="button" class="btn btn-secondary delete-permanent-goal" data-id={goal.id}>
+                    {g.deletePermanentlyButton}
+                  </button>
+                </div>
               </div>
               <p class="mt-1 text-xs text-text-muted">
                 {g.type[goal.type as keyof typeof g.type]} · {g.metric[goal.metric as keyof typeof g.metric]} · {g.direction[goal.direction as keyof typeof g.direction]}
@@ -147,7 +152,7 @@ const formatEuro = (cents: number) => (cents / 100).toLocaleString(locale === 'e
       </form>
     </main>
 
-    <script define:vars={{ loginHref: localePath(locale, 'login'), errorGeneric: w.common.errorGeneric, archiveConfirm: g.archiveConfirm }}>
+    <script define:vars={{ loginHref: localePath(locale, 'login'), errorGeneric: w.common.errorGeneric, archiveConfirm: g.archiveConfirm, deletePermanentlyConfirm: w.common.deletePermanentlyConfirm, deletePermanentlyGoalDetails: g.deletePermanentlyDetails }}>
       document.querySelectorAll('.logout-btn').forEach((btn) => {
         btn.addEventListener('click', async () => {
           try {
@@ -207,6 +212,17 @@ const formatEuro = (cents: number) => (cents / 100).toLocaleString(locale === 'e
           if (!window.confirm(archiveConfirm)) return;
           const id = btn.getAttribute('data-id');
           const res = await fetch(`/api/v1/goals/${id}`, { method: 'DELETE' });
+          const data = await res.json();
+          if (data.ok) window.location.reload();
+          else window.alert(errorGeneric);
+        });
+      });
+
+      document.querySelectorAll('.delete-permanent-goal').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          if (!window.confirm(deletePermanentlyConfirm.replace('{details}', deletePermanentlyGoalDetails))) return;
+          const id = btn.getAttribute('data-id');
+          const res = await fetch(`/api/v1/goals/${id}?hard=1`, { method: 'DELETE' });
           const data = await res.json();
           if (data.ok) window.location.reload();
           else window.alert(errorGeneric);

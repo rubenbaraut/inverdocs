@@ -635,6 +635,8 @@ export default {
       today: 'avui',
       totalLabel: 'Total',
       archiveConfirm: 'Vols arxivar aquest element? Es manté fora del patrimoni actual, però conserva el seu històric.',
+      deletePermanently: 'Eliminar definitivament',
+      deletePermanentlyConfirm: "S'eliminarà definitivament {details}. Aquesta acció NO es pot desfer. Vols continuar?",
     },
     dashboard: {
       title: 'El teu patrimoni',
@@ -700,6 +702,7 @@ export default {
       currentValueLabel: 'Valor actual',
       emptyState: 'Encara no tens cap actiu registrat.',
       archiveConfirm: "Vols arxivar aquest actiu? Deixarà de comptar en el patrimoni, però l'històric es conserva.",
+      deletePermanentlyDetails: "aquest actiu, les seves valoracions, pòlisses d'assegurança, entrades de calendari i documents associats",
       updateValueButton: 'Actualitza el valor',
       valueDateLabel: 'Data del valor',
       iconLabel: 'Icona',
@@ -800,6 +803,7 @@ export default {
         renewalDateLabel: 'Data de venciment/renovacio',
         autoRenewsLabel: 'Es renova automaticament',
         noAutoRenewLabel: 'no es renova',
+        deletePermanentlyDetails: "aquesta pòlissa i les seves entrades de calendari associades",
         frequency: {
           monthly: 'mensual',
           yearly: 'anual',
@@ -817,6 +821,7 @@ export default {
       currentValueLabel: 'Saldo actual',
       emptyState: 'Encara no tens cap passiu registrat.',
       archiveConfirm: "Vols arxivar aquest passiu? Deixarà de comptar en el patrimoni, però l'històric es conserva.",
+      deletePermanentlyDetails: "aquest passiu, les seves valoracions, bonificacions, pòlisses d'assegurança, entrades de calendari i documents associats",
       updateValueButton: 'Actualitza el saldo',
       valueDateLabel: 'Data del saldo',
       trackingModeLabel: 'Com vols fer el seguiment del saldo pendent?',
@@ -882,6 +887,7 @@ export default {
     nav: 'Calendari',
     title: 'El teu calendari',
     intro: 'Esdeveniments previstos, confirmats i vençuts del teu patrimoni, en un sol lloc.',
+    deletePermanentlyDetails: "aquesta entrada del calendari i els seus recordatoris associats",
     views: { day: 'Dia', month: 'Mes', week: 'Setmana', agenda: 'Agenda', year: 'Any', timeline: 'Línia de temps' },
     filters: { all: 'Tots', asset: 'Actiu', category: 'Categoria', status: 'Estat' },
     addButton: 'Afegir esdeveniment',
@@ -1058,6 +1064,8 @@ export default {
     projectionUnknown: 'Sense dades suficients per estimar',
     archiveButton: 'Arxivar',
     archiveConfirm: 'Es deixarà de fer seguiment d\'aquest objectiu.',
+    deletePermanentlyButton: 'Eliminar definitivament',
+    deletePermanentlyDetails: "aquest objectiu. Aquesta acció NO es pot desfer.",
   },
 
   documents: {

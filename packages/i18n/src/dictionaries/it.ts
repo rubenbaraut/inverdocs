@@ -635,6 +635,8 @@ export default {
       today: 'oggi',
       totalLabel: 'Totale',
       archiveConfirm: 'Archiviare questo elemento? Esce dal patrimonio attuale ma mantiene la sua cronologia.',
+      deletePermanently: 'Elimina definitivamente',
+      deletePermanentlyConfirm: "Questo eliminerà definitivamente {details}. Questa azione NON può essere annullata. Vuoi continuare?",
     },
     dashboard: {
       title: 'Il tuo patrimonio',
@@ -700,6 +702,7 @@ export default {
       currentValueLabel: 'Valore attuale',
       emptyState: 'Non hai ancora registrato nessuna attività.',
       archiveConfirm: 'Vuoi archiviare questa attività? Non conterà più nel patrimonio, ma lo storico resta conservato.',
+      deletePermanentlyDetails: "questo bene, le sue valutazioni, polizze assicurative, voci di calendario e documenti associati",
       updateValueButton: 'Aggiorna valore',
       valueDateLabel: 'Data del valore',
       iconLabel: 'Icona',
@@ -800,6 +803,7 @@ export default {
         renewalDateLabel: 'Data di scadenza/rinnovo',
         autoRenewsLabel: 'Si rinnova automaticamente',
         noAutoRenewLabel: 'non si rinnova',
+        deletePermanentlyDetails: "questa polizza e le relative voci di calendario",
         frequency: {
           monthly: 'mensile',
           yearly: 'annuale',
@@ -817,6 +821,7 @@ export default {
       currentValueLabel: 'Saldo attuale',
       emptyState: 'Non hai ancora registrato nessuna passività.',
       archiveConfirm: 'Vuoi archiviare questa passività? Non conterà più nel patrimonio, ma lo storico resta conservato.',
+      deletePermanentlyDetails: "questa passività, le sue valutazioni, agevolazioni, polizze assicurative, voci di calendario e documenti associati",
       updateValueButton: 'Aggiorna saldo',
       valueDateLabel: 'Data del saldo',
       trackingModeLabel: 'Come vuoi monitorare il saldo residuo?',
@@ -882,6 +887,7 @@ export default {
     nav: 'Calendario',
     title: 'Il tuo calendario',
     intro: 'Eventi previsti, confermati e scaduti del tuo patrimonio, in un unico posto.',
+    deletePermanentlyDetails: "questa voce di calendario e i relativi promemoria",
     views: { day: 'Giorno', month: 'Mese', week: 'Settimana', agenda: 'Agenda', year: 'Anno', timeline: 'Linea temporale' },
     filters: { all: 'Tutti', asset: 'Attivo', category: 'Categoria', status: 'Stato' },
     addButton: 'Aggiungi evento',
@@ -1058,6 +1064,8 @@ export default {
     projectionUnknown: 'Dati insufficienti per stimare',
     archiveButton: 'Archivia',
     archiveConfirm: 'Questo obiettivo non verrà più monitorato.',
+    deletePermanentlyButton: 'Elimina definitivamente',
+    deletePermanentlyDetails: "questo obiettivo. Questa azione NON può essere annullata.",
   },
 
   documents: {

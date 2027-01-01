@@ -492,6 +492,22 @@ const liabilitySegmentsWithPct = withPercentage(liabilitySegments);
                         <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m2 0-1 13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1L5 6" />
                       </svg>
                     </button>
+                    <button
+                      type="button"
+                      class="delete-permanent-btn flex h-6 w-6 items-center justify-center rounded text-[#9ca3af] hover:bg-[#fef2f2] hover:text-error"
+                      data-kind="assets"
+                      data-id={row.id}
+                      data-details={w.assets.deletePermanentlyDetails}
+                      aria-label={w.common.deletePermanently}
+                      title={w.common.deletePermanently}
+                    >
+                      <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 7h16" />
+                        <path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                        <path d="M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13" />
+                        <path d="M10 11v6M14 11v6" />
+                      </svg>
+                    </button>
                   </div>
                 </li>
               ))}
@@ -586,6 +602,22 @@ const liabilitySegmentsWithPct = withPercentage(liabilitySegments);
                       <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M3 6h18" />
                         <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m2 0-1 13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1L5 6" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      class="delete-permanent-btn flex h-6 w-6 items-center justify-center rounded text-[#9ca3af] hover:bg-[#fef2f2] hover:text-error"
+                      data-kind="liabilities"
+                      data-id={row.id}
+                      data-details={w.liabilities.deletePermanentlyDetails}
+                      aria-label={w.common.deletePermanently}
+                      title={w.common.deletePermanently}
+                    >
+                      <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 7h16" />
+                        <path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                        <path d="M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13" />
+                        <path d="M10 11v6M14 11v6" />
                       </svg>
                     </button>
                   </div>
@@ -684,6 +716,7 @@ const liabilitySegmentsWithPct = withPercentage(liabilitySegments);
         errorGeneric: w.common.errorGeneric,
         todayISO: today,
         archiveConfirm: w.common.archiveConfirm,
+        deletePermanentlyConfirm: w.common.deletePermanentlyConfirm,
       }}>
       document.querySelectorAll('.logout-btn').forEach((btn) => {
         btn.addEventListener('click', async () => {
@@ -747,6 +780,20 @@ const liabilitySegmentsWithPct = withPercentage(liabilitySegments);
           const { kind, id } = btn.dataset;
           try {
             const res = await fetch(`/api/v1/wealth/${kind}/${id}`, { method: 'DELETE' });
+            const data = await res.json();
+            if (data.ok) window.location.reload();
+          } catch {
+            // noop: l'usuari pot reintentar
+          }
+        });
+      });
+
+      document.querySelectorAll('.delete-permanent-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const { kind, id, details } = btn.dataset;
+          if (!window.confirm(deletePermanentlyConfirm.replace('{details}', details))) return;
+          try {
+            const res = await fetch(`/api/v1/wealth/${kind}/${id}?hard=1`, { method: 'DELETE' });
             const data = await res.json();
             if (data.ok) window.location.reload();
           } catch {
