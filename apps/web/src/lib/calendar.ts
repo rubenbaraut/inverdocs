@@ -418,6 +418,18 @@ export async function syncRentalCalendarEntries(
 }
 
 /**
+ * El IBI se cobra cada año en el mismo día y mes, nunca en un año concreto
+ * (no tendría sentido pedirle al propietario que elija un año): los campos
+ * propertyIbiPaymentDate/2 se guardan como 'MM-DD'. Para reutilizar
+ * nextRecurrenceOnOrAfter (que espera una fecha completa) se construye un
+ * ancla con el año de hoy; el propio bucle de nextRecurrenceOnOrAfter avanza
+ * al año que corresponda si ese día ya pasó este año.
+ */
+function monthDayToAnchorDate(monthDay: string, today: string): string {
+  return `${today.slice(0, 4)}-${monthDay}`;
+}
+
+/**
  * Al guardar la(s) fecha(s) de pago del IBI de un inmueble, crea directamente
  * la(s) serie(s) anual(es) correspondiente(s) (independiente de si está
  * alquilado). El IBI a veces se puede fraccionar en dos recibos (p. ej.
@@ -446,7 +458,7 @@ export async function syncPropertyIbiCalendarEntries(
       assetId: asset.id,
       amountCertain: false,
       dateCertain: true,
-      startDate: nextRecurrenceOnOrAfter(asset.propertyIbiPaymentDate, 12, todayISO()),
+      startDate: nextRecurrenceOnOrAfter(monthDayToAnchorDate(asset.propertyIbiPaymentDate, todayISO()), 12, todayISO()),
       freq: 'monthly',
       intervalCount: 12,
       endMode: 'never',
@@ -466,7 +478,7 @@ export async function syncPropertyIbiCalendarEntries(
       assetId: asset.id,
       amountCertain: false,
       dateCertain: true,
-      startDate: nextRecurrenceOnOrAfter(asset.propertyIbiPaymentDate2, 12, todayISO()),
+      startDate: nextRecurrenceOnOrAfter(monthDayToAnchorDate(asset.propertyIbiPaymentDate2, todayISO()), 12, todayISO()),
       freq: 'monthly',
       intervalCount: 12,
       endMode: 'never',

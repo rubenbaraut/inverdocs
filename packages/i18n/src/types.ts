@@ -326,6 +326,7 @@ export interface Dictionary {
       edit: string;
       errorGeneric: string;
       errorInvalidAmount: string;
+      savedConfirmation: string;
       today: string;
       totalLabel: string; // centro del donut de activos/pasivos
       archiveConfirm: string; // antes de archivar un activo/pasivo desde el dashboard
@@ -413,6 +414,9 @@ export interface Dictionary {
         ibiPaymentDateLabel: string;
         ibiPaymentDate2Label: string;
         ibiPaymentDate2Note: string;
+        ibiDayMonthNote: string;
+        dayPlaceholder: string;
+        monthPlaceholder: string;
         notaryCostLabel: string;
         registryCostLabel: string;
         communityFeeLabel: string;

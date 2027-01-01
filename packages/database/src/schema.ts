@@ -489,8 +489,11 @@ export const assets = sqliteTable(
     // configurable vía reminder_templates (evento 'ibi_payment'). Algunos
     // ayuntamientos permiten fraccionarlo en dos recibos: si hay segunda
     // fecha, se crea una segunda serie independiente con su propio aviso.
-    propertyIbiPaymentDate: text('property_ibi_payment_date'), // 'YYYY-MM-DD'
-    propertyIbiPaymentDate2: text('property_ibi_payment_date_2'), // 'YYYY-MM-DD', segundo plazo (opcional)
+    // Formato 'MM-DD', sin año: el IBI se cobra cada año en el mismo día, así
+    // que pedir un año concreto no tiene sentido (ver migración 0022, que
+    // convirtió los valores previos de 'YYYY-MM-DD' a 'MM-DD').
+    propertyIbiPaymentDate: text('property_ibi_payment_date'),
+    propertyIbiPaymentDate2: text('property_ibi_payment_date_2'), // segundo plazo (opcional)
     archivedAt: integer('archived_at', { mode: 'timestamp_ms' }),
     createdAt: integer('created_at', { mode: 'timestamp_ms' })
       .notNull()

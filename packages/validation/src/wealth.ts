@@ -14,6 +14,10 @@ import {
 } from '@inverdocs/database';
 
 const DATE = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Fecha inválida (se espera YYYY-MM-DD)');
+// El IBI se cobra cada año en el mismo día: no tiene sentido pedir un año
+// concreto (se repite siempre), así que estos dos campos solo guardan mes y
+// día.
+const MONTH_DAY = z.string().regex(/^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, 'Fecha inválida (se espera MM-DD)');
 const OWNERSHIP_PERMILLE = z.number().int().min(0).max(1000);
 const CENTS = z.number().int().min(0).max(1_000_000_000_00); // tope defensivo: 1.000M€
 const BASIS_POINTS = z.number().int().min(0).max(100_00); // tope defensivo: 100% en puntos básicos
@@ -74,8 +78,8 @@ const propertyDetailsUpdateShape = {
   propertyRentalContractDate: DATE.nullable().optional(),
   propertyRentalRenewalMonths: z.number().int().min(1).max(3650).nullable().optional(),
   propertyRentalRenewalUnit: z.enum(RENTAL_RENEWAL_UNITS).nullable().optional(),
-  propertyIbiPaymentDate: DATE.nullable().optional(),
-  propertyIbiPaymentDate2: DATE.nullable().optional(),
+  propertyIbiPaymentDate: MONTH_DAY.nullable().optional(),
+  propertyIbiPaymentDate2: MONTH_DAY.nullable().optional(),
 };
 
 // Los inmuebles no tienen "Valor" (histórico manual de valoraciones): su

@@ -410,12 +410,19 @@ const itpRateBasisPointsByProvince: Record<string, number> = Object.fromEntries(
                       <input id="edit-property-waste-tax" type="number" min="0" step="0.01" value={asset.propertyWasteTaxCents !== null ? asset.propertyWasteTaxCents / 100 : ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
                     </div>
                     <div>
-                      <label class="text-xs font-medium text-[#6b7280]" for="edit-property-ibi-date">{w.assets.property.ibiPaymentDateLabel}</label>
-                      <input id="edit-property-ibi-date" type="date" value={asset.propertyIbiPaymentDate ?? ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                      <label class="text-xs font-medium text-[#6b7280]">{w.assets.property.ibiPaymentDateLabel}</label>
+                      <div class="mt-1 flex gap-2">
+                        <input id="edit-property-ibi-day" type="number" min="1" max="31" placeholder={w.assets.property.dayPlaceholder} value={asset.propertyIbiPaymentDate ? Number(asset.propertyIbiPaymentDate.slice(3, 5)) : ''} class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                        <input id="edit-property-ibi-month" type="number" min="1" max="12" placeholder={w.assets.property.monthPlaceholder} value={asset.propertyIbiPaymentDate ? Number(asset.propertyIbiPaymentDate.slice(0, 2)) : ''} class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                      </div>
+                      <p class="mt-1 text-xs text-[#9ca3af]">{w.assets.property.ibiDayMonthNote}</p>
                     </div>
                     <div>
-                      <label class="text-xs font-medium text-[#6b7280]" for="edit-property-ibi-date-2">{w.assets.property.ibiPaymentDate2Label}</label>
-                      <input id="edit-property-ibi-date-2" type="date" value={asset.propertyIbiPaymentDate2 ?? ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                      <label class="text-xs font-medium text-[#6b7280]">{w.assets.property.ibiPaymentDate2Label}</label>
+                      <div class="mt-1 flex gap-2">
+                        <input id="edit-property-ibi-day-2" type="number" min="1" max="31" placeholder={w.assets.property.dayPlaceholder} value={asset.propertyIbiPaymentDate2 ? Number(asset.propertyIbiPaymentDate2.slice(3, 5)) : ''} class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                        <input id="edit-property-ibi-month-2" type="number" min="1" max="12" placeholder={w.assets.property.monthPlaceholder} value={asset.propertyIbiPaymentDate2 ? Number(asset.propertyIbiPaymentDate2.slice(0, 2)) : ''} class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
+                      </div>
                       <p class="mt-1 text-xs text-[#9ca3af]">{w.assets.property.ibiPaymentDate2Note}</p>
                     </div>
                     <div>
@@ -777,6 +784,12 @@ const itpRateBasisPointsByProvince: Record<string, number> = Object.fromEntries(
           const v = document.getElementById(elId).value.trim();
           return v === '' ? null : v;
         };
+        const monthDayOrNull = (dayElId, monthElId) => {
+          const day = document.getElementById(dayElId).value.trim();
+          const month = document.getElementById(monthElId).value.trim();
+          if (day === '' || month === '') return null;
+          return `${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+        };
 
         const patchBody = {
           name,
@@ -803,8 +816,8 @@ const itpRateBasisPointsByProvince: Record<string, number> = Object.fromEntries(
             propertyRenovationCostCents: euros('edit-property-renovation'),
             propertyIbiCents: euros('edit-property-ibi'),
             propertyWasteTaxCents: euros('edit-property-waste-tax'),
-            propertyIbiPaymentDate: dateOrNull('edit-property-ibi-date'),
-            propertyIbiPaymentDate2: dateOrNull('edit-property-ibi-date-2'),
+            propertyIbiPaymentDate: monthDayOrNull('edit-property-ibi-day', 'edit-property-ibi-month'),
+            propertyIbiPaymentDate2: monthDayOrNull('edit-property-ibi-day-2', 'edit-property-ibi-month-2'),
             propertyNotaryCostCents: euros('edit-property-notary'),
             propertyRegistryCostCents: euros('edit-property-registry'),
             propertyCommunityFeeCents: euros('edit-property-community'),
@@ -850,7 +863,7 @@ const itpRateBasisPointsByProvince: Record<string, number> = Object.fromEntries(
             if (!valData.ok) throw new Error('valuation_failed');
           }
 
-          window.location.reload();
+          window.location.href = `${dashboardHref}?saved=1`;
         } catch {
           errorEl.textContent = errorGeneric;
           errorEl.hidden = false;

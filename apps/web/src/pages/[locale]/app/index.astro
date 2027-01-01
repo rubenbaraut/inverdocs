@@ -314,6 +314,9 @@ const liabilitySegmentsWithPct = withPercentage(liabilitySegments);
     <AppHeader locale={locale} dict={dict} active="dashboard" />
 
     <main class="mx-auto max-w-[1600px] px-6 py-12">
+      <div id="saved-banner" class="mb-4 hidden rounded-lg border border-[var(--color-accent)] bg-[var(--color-soft)] px-4 py-3 text-sm font-medium text-[var(--color-ink)]">
+        ✅ {w.common.savedConfirmation}
+      </div>
       <div class="flex items-center justify-between gap-4">
         <h1 class="text-section-title">{w.dashboard.title}</h1>
         <button id="privacy-toggle" type="button" class="btn btn-secondary btn-sm" data-privacy={String(privacyMode)}>
@@ -691,6 +694,16 @@ const liabilitySegmentsWithPct = withPercentage(liabilitySegments);
           }
         });
       });
+
+      // Al guardar un activo/pasivo desde su ficha, se vuelve aquí con
+      // ?saved=1 para confirmar al usuario que todo se guardó bien; se
+      // limpia el parámetro para que un refresco no vuelva a mostrarlo.
+      const url = new URL(window.location.href);
+      if (url.searchParams.get('saved') === '1') {
+        document.getElementById('saved-banner')?.classList.remove('hidden');
+        url.searchParams.delete('saved');
+        window.history.replaceState({}, '', url.pathname + url.search);
+      }
 
       const toggle = document.getElementById('privacy-toggle');
       toggle?.addEventListener('click', async () => {
