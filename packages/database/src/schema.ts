@@ -572,6 +572,7 @@ export const liabilities = sqliteTable(
     originalAmountCents: integer('original_amount_cents'), // capital concedido en origen
     termYears: integer('term_years'),
     startDate: text('start_date'), // 'YYYY-MM-DD'
+    reviewDate: text('review_date'), // 'YYYY-MM-DD'; próxima revisión (p.ej. del tipo de interés), ver syncLiabilityReviewCalendarEntries
     archivedAt: integer('archived_at', { mode: 'timestamp_ms' }),
     createdAt: integer('created_at', { mode: 'timestamp_ms' })
       .notNull()

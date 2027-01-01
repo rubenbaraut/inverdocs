@@ -630,3 +630,51 @@ export async function archiveInsuranceCalendarEntries(db: Db, userId: string, po
   await archiveSeriesByTemplateKey(db, userId, `seguro_vencimiento_${policyId}`);
   await archiveLeadReminderEntry(db, userId, `seguro_vencimiento_${policyId}`);
 }
+
+// Días de aviso fijos para la revisión de un pasivo (p.ej. revisión anual del
+// tipo de interés): el propietario pidió "un mes i mig abans", sin que sea
+// configurable por el usuario (a diferencia del aviso de seguros, que sí usa
+// una plantilla de recordatorio propia).
+const LIABILITY_REVIEW_LEAD_DAYS = 45;
+
+/**
+ * Fecha de revisión de un pasivo (p.ej. revisión del tipo de interés de una
+ * hipoteca variable): crea un evento en esa fecha y, si aún no ha pasado, un
+ * aviso visible 45 días antes. Se repite cada año porque este tipo de
+ * revisión suele ser periódica.
+ */
+export async function syncLiabilityReviewCalendarEntries(
+  db: Db,
+  userId: string,
+  liability: { id: string; name: string; reviewDate: string | null },
+  locale: string,
+): Promise<void> {
+  const reviewKey = `pasivo_revision_${liability.id}`;
+  if (!liability.reviewDate) {
+    await archiveSeriesByTemplateKey(db, userId, reviewKey);
+    await archiveLeadReminderEntry(db, userId, reviewKey);
+    return;
+  }
+  const reviewTitle = autoTitle(locale, 'liabilityReview', liability.name);
+  await createSeriesIfMissing(db, userId, {
+    title: reviewTitle,
+    category: 'revision_tipo',
+    cashflowKind: 'none',
+    liabilityId: liability.id,
+    amountCertain: false,
+    dateCertain: true,
+    startDate: liability.reviewDate,
+    freq: 'yearly',
+    intervalCount: 1,
+    endMode: 'never',
+    source: 'suggested',
+    templateKey: reviewKey,
+  });
+  await createLeadReminderEntry(db, userId, locale, {
+    parentTemplateKey: reviewKey,
+    title: reviewTitle,
+    anchorDate: liability.reviewDate,
+    leadDays: LIABILITY_REVIEW_LEAD_DAYS,
+    liabilityId: liability.id,
+  });
+}

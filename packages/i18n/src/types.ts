@@ -525,6 +525,8 @@ export interface Dictionary {
       viewAssetLink: string;
       termYearsLabel: string;
       startDateLabel: string;
+      reviewDateLabel: string; // próxima revisión del pasivo (p.ej. revisión del tipo de interés)
+      reviewDateNote: string; // explica que se crea un evento de calendario + aviso 45 días antes
       conditionsTitle: string;
       detailsLabel: string;
       bonificationsTitle: string;
@@ -674,6 +676,7 @@ export interface Dictionary {
       insurancePremium: string;
       insuranceRenewal: string;
       loanInstallment: string;
+      liabilityReview: string; // revisión periódica de un pasivo (p.ej. tipo de interés)
       reminderPrefix: string; // usa '{name}' como el resto de autoTitles
     };
   };

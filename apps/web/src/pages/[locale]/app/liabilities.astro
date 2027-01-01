@@ -245,6 +245,10 @@ const formatPct = (basisPoints: number) => (basisPoints / 100).toFixed(2);
           <input id="liability-start-date" type="date" max={today} class="rounded-md border border-border-strong bg-surface px-3 py-2" />
         </div>
 
+        <label class="text-sm" for="liability-review-date">{w.liabilities.reviewDateLabel}</label>
+        <input id="liability-review-date" type="date" class="rounded-md border border-border-strong bg-surface px-3 py-2" />
+        <p class="text-xs text-text-muted">{w.liabilities.reviewDateNote}</p>
+
         <button type="submit" class="btn btn-primary">{w.common.save}</button>
         <p id="liability-form-error" class="hidden text-sm text-error"></p>
       </form>
@@ -274,32 +278,37 @@ const formatPct = (basisPoints: number) => (basisPoints / 100).toFixed(2);
         event.preventDefault();
         const errorEl = document.getElementById('liability-form-error');
         errorEl.hidden = true;
-        const name = document.getElementById('liability-name').value;
-        const type = document.getElementById('liability-type').value;
-        const ownershipPct = parseFloat(document.getElementById('liability-ownership').value || '100');
-        const bank = document.getElementById('liability-bank').value || undefined;
-        const linkedAssetId = document.getElementById('liability-linked-asset').value || undefined;
-        const trackingMode = document.querySelector('input[name="tracking-mode"]:checked').value;
-
-        const body = { name, type, ownershipPermille: Math.round(ownershipPct * 10), bank, linkedAssetId, trackingMode };
-
-        if (trackingMode === 'manual') {
-          const valueEuros = parseFloat(document.getElementById('liability-value').value || '0');
-          body.initialValueCents = Math.round(valueEuros * 100);
-          body.asOfDate = document.getElementById('liability-date').value;
-        } else {
-          body.interestRateType = document.getElementById('liability-interest-rate-type').value;
-          body.interestRateBasisPoints = Math.round(parseFloat(document.getElementById('liability-rate').value || '0') * 100);
-          const referenceIndexName = document.getElementById('liability-reference-index').value;
-          if (referenceIndexName) body.referenceIndexName = referenceIndexName;
-          const spreadPct = document.getElementById('liability-spread').value;
-          if (spreadPct) body.spreadBasisPoints = Math.round(parseFloat(spreadPct) * 100);
-          body.originalAmountCents = Math.round(parseFloat(document.getElementById('liability-original-amount').value || '0') * 100);
-          body.termYears = parseInt(document.getElementById('liability-term-years').value || '0', 10);
-          body.startDate = document.getElementById('liability-start-date').value;
-        }
-
+        // Todo el formulario dentro del try: si falta algún campo o hay un
+        // error de JS inesperado, el usuario ve el aviso en vez de que el
+        // botón "Guardar" no haga nada (ver reporte del propietario).
         try {
+          const name = document.getElementById('liability-name').value;
+          const type = document.getElementById('liability-type').value;
+          const ownershipPct = parseFloat(document.getElementById('liability-ownership').value || '100');
+          const bank = document.getElementById('liability-bank').value || undefined;
+          const linkedAssetId = document.getElementById('liability-linked-asset').value || undefined;
+          const trackingMode = document.querySelector('input[name="tracking-mode"]:checked').value;
+
+          const body = { name, type, ownershipPermille: Math.round(ownershipPct * 10), bank, linkedAssetId, trackingMode };
+
+          if (trackingMode === 'manual') {
+            const valueEuros = parseFloat(document.getElementById('liability-value').value || '0');
+            body.initialValueCents = Math.round(valueEuros * 100);
+            body.asOfDate = document.getElementById('liability-date').value;
+          } else {
+            body.interestRateType = document.getElementById('liability-interest-rate-type').value;
+            body.interestRateBasisPoints = Math.round(parseFloat(document.getElementById('liability-rate').value || '0') * 100);
+            const referenceIndexName = document.getElementById('liability-reference-index').value;
+            if (referenceIndexName) body.referenceIndexName = referenceIndexName;
+            const spreadPct = document.getElementById('liability-spread').value;
+            if (spreadPct) body.spreadBasisPoints = Math.round(parseFloat(spreadPct) * 100);
+            body.originalAmountCents = Math.round(parseFloat(document.getElementById('liability-original-amount').value || '0') * 100);
+            body.termYears = parseInt(document.getElementById('liability-term-years').value || '0', 10);
+            body.startDate = document.getElementById('liability-start-date').value;
+          }
+          const reviewDate = document.getElementById('liability-review-date').value;
+          if (reviewDate) body.reviewDate = reviewDate;
+
           const res = await fetch('/api/v1/wealth/liabilities', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },

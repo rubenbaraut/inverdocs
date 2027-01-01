@@ -5,6 +5,7 @@ import { createDb, liabilities, assets } from '@inverdocs/database';
 import { updateLiabilitySchema } from '@inverdocs/validation';
 import { requireSession, isSession, jsonResponse } from '../../../../../lib/api';
 import { deleteLiabilityCascade } from '../../../../../lib/hardDelete';
+import { syncLiabilityReviewCalendarEntries, resolveUserLocale } from '../../../../../lib/calendar';
 
 export const prerender = false;
 
@@ -36,11 +37,18 @@ export const PATCH: APIRoute = async ({ request, params }) => {
     .update(liabilities)
     .set({ ...parsed.data, updatedAt: new Date() })
     .where(and(eq(liabilities.id, id), eq(liabilities.userId, session.userId)))
-    .returning({ id: liabilities.id });
+    .returning();
 
   if (result.length === 0) {
     return jsonResponse({ ok: false, error: 'not_found' }, 404);
   }
+
+  if (parsed.data.reviewDate) {
+    const updated = result[0];
+    const locale = await resolveUserLocale(db, session.userId);
+    await syncLiabilityReviewCalendarEntries(db, session.userId, { id: updated.id, name: updated.name, reviewDate: parsed.data.reviewDate }, locale);
+  }
+
   return jsonResponse({ ok: true }, 200);
 };
 

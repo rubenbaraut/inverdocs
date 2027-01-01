@@ -1,0 +1,1 @@
+ALTER TABLE `liabilities` ADD `review_date` text;

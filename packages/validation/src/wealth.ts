@@ -143,6 +143,7 @@ const loanTermsShape = {
   originalAmountCents: CENTS.optional(),
   termYears: TERM_YEARS.optional(),
   startDate: DATE.optional(),
+  reviewDate: DATE.optional(),
 };
 
 const hasFullLoanTerms = (data: { interestRateType?: string; interestRateBasisPoints?: number; originalAmountCents?: number; termYears?: number; startDate?: string }) =>

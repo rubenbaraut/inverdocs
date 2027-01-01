@@ -4,6 +4,7 @@ import { and, eq, isNull } from 'drizzle-orm';
 import { createDb, liabilities, liabilityValuations, liabilityBonifications, assets } from '@inverdocs/database';
 import { createLiabilitySchema } from '@inverdocs/validation';
 import { requireSession, isSession, jsonResponse } from '../../../../../lib/api';
+import { syncLiabilityReviewCalendarEntries, resolveUserLocale } from '../../../../../lib/calendar';
 
 export const prerender = false;
 
@@ -60,6 +61,7 @@ export const POST: APIRoute = async ({ request }) => {
     originalAmountCents,
     termYears,
     startDate,
+    reviewDate,
     initialValueCents,
     asOfDate,
   } = parsed.data;
@@ -96,6 +98,7 @@ export const POST: APIRoute = async ({ request }) => {
     originalAmountCents,
     termYears,
     startDate,
+    reviewDate,
   });
   // En modo 'auto' el saldo se calcula siempre por amortización (ver
   // @inverdocs/wealth): no se registra ninguna valoración manual inicial.
@@ -103,6 +106,11 @@ export const POST: APIRoute = async ({ request }) => {
     await db
       .insert(liabilityValuations)
       .values({ id: crypto.randomUUID(), liabilityId, valueCents: initialValueCents, asOfDate, source: 'manual' });
+  }
+
+  if (reviewDate) {
+    const locale = await resolveUserLocale(db, session.userId);
+    await syncLiabilityReviewCalendarEntries(db, session.userId, { id: liabilityId, name, reviewDate }, locale);
   }
 
   return jsonResponse({ ok: true, id: liabilityId }, 201);
