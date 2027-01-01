@@ -4,7 +4,7 @@ import { and, eq } from 'drizzle-orm';
 import { createDb, insurancePolicies } from '@inverdocs/database';
 import { updateInsurancePolicySchema } from '@inverdocs/validation';
 import { requireSession, isSession, jsonResponse } from '../../../../../lib/api';
-import { archiveInsuranceCalendarEntries } from '../../../../../lib/calendar';
+import { archiveInsuranceCalendarEntries, createInsuranceCalendarEntries, resolveUserLocale } from '../../../../../lib/calendar';
 import { deleteInsurancePolicyCascade } from '../../../../../lib/hardDelete';
 
 export const prerender = false;
@@ -31,11 +31,38 @@ export const PATCH: APIRoute = async ({ request, params }) => {
     .update(insurancePolicies)
     .set({ ...parsed.data, updatedAt: new Date() })
     .where(and(eq(insurancePolicies.id, id), eq(insurancePolicies.userId, session.userId)))
-    .returning({ id: insurancePolicies.id });
+    .returning();
 
   if (result.length === 0) {
     return jsonResponse({ ok: false, error: 'not_found' }, 404);
   }
+
+  // Al editar una póliza, crea las entradas de calendario que falten (prima,
+  // vencimiento, aviso previo): createSeriesIfMissing es idempotente, así que
+  // no duplica las que ya existen, pero sí añade las que se introdujeron más
+  // tarde (p. ej. el aviso previo como entrada visible) y que una póliza
+  // creada antes de ese cambio nunca llegó a tener. No actualiza los valores
+  // de una serie ya existente (fecha/importe) si cambian aquí — ver
+  // docs/known-issues.md.
+  const policy = result[0];
+  const locale = await resolveUserLocale(db, session.userId);
+  await createInsuranceCalendarEntries(
+    db,
+    session.userId,
+    {
+      id: policy.id,
+      name: policy.name,
+      category: policy.category,
+      assetId: policy.assetId,
+      liabilityId: policy.liabilityId,
+      premiumCents: policy.premiumCents,
+      paymentFrequency: policy.paymentFrequency,
+      renewalDate: policy.renewalDate,
+      autoRenews: policy.autoRenews,
+    },
+    locale,
+  );
+
   return jsonResponse({ ok: true }, 200);
 };
 
