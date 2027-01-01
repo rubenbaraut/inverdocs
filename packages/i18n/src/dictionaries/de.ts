@@ -712,6 +712,7 @@ export default {
       purchaseDateLabel: 'Kaufdatum',
       gainLabel: 'Gewinn',
       linkedLiabilityLabel: 'Verknüpfte Hypothek:',
+      linkedLiabilitySelectLabel: "Eine Verbindlichkeit verknüpfen (z. B. die Hypothek dieser Immobilie)",
       linkedLiabilitySummaryTitle: 'Daten der verknüpften Hypothek',
       viewLiabilityLink: 'Kreditdetails ansehen',
       property: {

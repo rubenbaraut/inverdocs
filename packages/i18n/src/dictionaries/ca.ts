@@ -711,6 +711,7 @@ export default {
       purchaseDateLabel: 'Data de compra',
       gainLabel: 'Guany',
       linkedLiabilityLabel: 'Hipoteca vinculada:',
+      linkedLiabilitySelectLabel: "Vincula un passiu (p. ex. la hipoteca d'aquest immoble)",
       linkedLiabilitySummaryTitle: 'Dades de la hipoteca vinculada',
       viewLiabilityLink: 'Veure la fitxa del préstec',
       property: {

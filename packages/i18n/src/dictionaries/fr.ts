@@ -712,6 +712,7 @@ export default {
       purchaseDateLabel: 'Date d’achat',
       gainLabel: 'Plus-value',
       linkedLiabilityLabel: 'Prêt hypothécaire lié :',
+      linkedLiabilitySelectLabel: "Lier un passif (p. ex. le prêt hypothécaire de ce bien)",
       linkedLiabilitySummaryTitle: 'Données du prêt hypothécaire lié',
       viewLiabilityLink: 'Voir la fiche du prêt',
       property: {

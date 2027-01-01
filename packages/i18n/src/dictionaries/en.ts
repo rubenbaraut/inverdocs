@@ -711,6 +711,7 @@ export default {
       purchaseDateLabel: 'Purchase date',
       gainLabel: 'Gain',
       linkedLiabilityLabel: 'Linked mortgage:',
+      linkedLiabilitySelectLabel: "Link a liability (e.g. this property's mortgage)",
       linkedLiabilitySummaryTitle: 'Linked mortgage data',
       viewLiabilityLink: 'View loan details',
       property: {

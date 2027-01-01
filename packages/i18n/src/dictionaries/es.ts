@@ -711,6 +711,7 @@ export default {
       purchaseDateLabel: 'Fecha de compra',
       gainLabel: 'Ganancia',
       linkedLiabilityLabel: 'Hipoteca vinculada:',
+      linkedLiabilitySelectLabel: "Vincula un pasivo (p. ej. la hipoteca de este inmueble)",
       linkedLiabilitySummaryTitle: 'Datos de la hipoteca vinculada',
       viewLiabilityLink: 'Ver la ficha del préstamo',
       property: {

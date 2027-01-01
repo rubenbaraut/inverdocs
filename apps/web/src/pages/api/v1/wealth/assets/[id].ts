@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { and, eq } from 'drizzle-orm';
-import { createDb, assets } from '@inverdocs/database';
+import { createDb, assets, liabilities } from '@inverdocs/database';
 import { updateAssetSchema } from '@inverdocs/validation';
 import { requireSession, isSession, jsonResponse } from '../../../../../lib/api';
 import { syncRentalCalendarEntries, syncPropertyIbiCalendarEntries, resolveUserLocale } from '../../../../../lib/calendar';
@@ -36,6 +36,28 @@ export const PATCH: APIRoute = async ({ request, params }) => {
 
   if (result.length === 0) {
     return jsonResponse({ ok: false, error: 'not_found' }, 404);
+  }
+
+  // Vínculo con un pasivo: linkedAssetId vive en la tabla liabilities, no en
+  // assets, así que editarlo "desde el activo" (petición del propietario: ver
+  // también el vínculo desde aquí, no solo desde el pasivo) significa
+  // actualizar el pasivo correspondiente. Desvincula primero cualquier otro
+  // pasivo que apuntara a este activo (un activo solo tiene un vínculo a la
+  // vez desde esta pantalla).
+  const body = rawBody as Record<string, unknown>;
+  if ('linkedLiabilityId' in body) {
+    const linkedLiabilityId = typeof body.linkedLiabilityId === 'string' && body.linkedLiabilityId.length > 0 ? body.linkedLiabilityId : null;
+    const currentlyLinked = await db.select({ id: liabilities.id }).from(liabilities).where(and(eq(liabilities.linkedAssetId, id), eq(liabilities.userId, session.userId)));
+    for (const row of currentlyLinked) {
+      if (row.id !== linkedLiabilityId) {
+        await db.update(liabilities).set({ linkedAssetId: null, updatedAt: new Date() }).where(and(eq(liabilities.id, row.id), eq(liabilities.userId, session.userId)));
+      }
+    }
+    if (linkedLiabilityId) {
+      const owned = await db.select({ id: liabilities.id }).from(liabilities).where(and(eq(liabilities.id, linkedLiabilityId), eq(liabilities.userId, session.userId))).limit(1);
+      if (owned.length === 0) return jsonResponse({ ok: false, error: 'liability_not_found' }, 400);
+      await db.update(liabilities).set({ linkedAssetId: id, updatedAt: new Date() }).where(and(eq(liabilities.id, linkedLiabilityId), eq(liabilities.userId, session.userId)));
+    }
   }
 
   // Alquiler: al guardar un inmueble como alquilado, el propietario pidió que

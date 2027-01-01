@@ -711,6 +711,7 @@ export default {
       purchaseDateLabel: 'Data di acquisto',
       gainLabel: 'Guadagno',
       linkedLiabilityLabel: 'Mutuo collegato:',
+      linkedLiabilitySelectLabel: "Collega una passività (es. il mutuo di questo immobile)",
       linkedLiabilitySummaryTitle: 'Dati del mutuo collegato',
       viewLiabilityLink: 'Vedi la scheda del prestito',
       property: {

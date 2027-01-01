@@ -399,6 +399,7 @@ export interface Dictionary {
       linkedLiabilityLabel: string;
       linkedLiabilitySummaryTitle: string;
       viewLiabilityLink: string;
+      linkedLiabilitySelectLabel: string; // selector para vincular/desvincular un pasivo, en el formulario de editar un activo
       property: {
         sectionTitle: string;
         financialSectionTitle: string; // agrupa todos los importes (IBI, compra, gastos...) aparte de las características físicas

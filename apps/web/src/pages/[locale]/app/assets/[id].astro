@@ -118,17 +118,23 @@ const today = todayISO();
 const gainCents = asset.purchasePriceCents !== null && valueCents !== null ? valueCents - asset.purchasePriceCents : null;
 const gainPct = gainCents !== null && asset.purchasePriceCents! > 0 ? (gainCents / asset.purchasePriceCents!) * 100 : null;
 
-// Hipoteca vinculada a este inmueble (ver linkedAssetId): se busca siempre
-// que sea un inmueble, no solo cuando hay datos de rentabilidad, para poder
-// enlazar a su ficha desde aquí aunque la rentabilidad aún no se calcule.
-const linkedLiabilityRows = isInmueble
-  ? await db
-      .select()
-      .from(liabilities)
-      .where(and(eq(liabilities.linkedAssetId, id), eq(liabilities.userId, session.userId), isNull(liabilities.archivedAt)))
-      .limit(1)
-  : [];
+// Pasivo vinculado a este activo (ver linkedAssetId): no se restringe a
+// inmuebles, cualquier tipo de activo puede tener un préstamo vinculado
+// (p. ej. un coche financiado), para poder enlazar a su ficha desde aquí.
+const linkedLiabilityRows = await db
+  .select()
+  .from(liabilities)
+  .where(and(eq(liabilities.linkedAssetId, id), eq(liabilities.userId, session.userId), isNull(liabilities.archivedAt)))
+  .limit(1);
 const linkedLiability = linkedLiabilityRows[0] ?? null;
+
+// Para el selector "vincula un pasivo" del formulario de edición: el
+// propietario pidió poder ver y establecer el vínculo también desde la
+// propia ficha del activo (hasta ahora solo se podía desde el pasivo).
+const allUserLiabilities = await db
+  .select({ id: liabilities.id, name: liabilities.name })
+  .from(liabilities)
+  .where(and(eq(liabilities.userId, session.userId), isNull(liabilities.archivedAt)));
 
 // Pólizas de seguro de este activo: sección propia (ver insurancePolicies),
 // disponible para cualquier tipo de activo, no solo inmuebles (un coche, un
@@ -351,6 +357,15 @@ const itpRateBasisPointsByProvince: Record<string, number> = Object.fromEntries(
                 <label class="text-xs font-medium text-[#6b7280]" for="edit-ownership">{w.assets.ownershipLabel}</label>
                 <input id="edit-ownership" type="number" min="0" max="100" step="0.1" value={(asset.ownershipPermille / 10).toString()} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
               </div>
+            </div>
+            <div>
+              <label class="text-xs font-medium text-[#6b7280]" for="edit-linked-liability">{w.assets.linkedLiabilitySelectLabel}</label>
+              <select id="edit-linked-liability" class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm">
+                <option value="" selected={!linkedLiability}>{w.liabilities.linkedAssetNone}</option>
+                {allUserLiabilities.map((l) => (
+                  <option value={l.id} selected={linkedLiability?.id === l.id}>{l.name}</option>
+                ))}
+              </select>
             </div>
             {!isInmueble && (
               <div class="grid grid-cols-2 gap-3">
@@ -901,6 +916,7 @@ const itpRateBasisPointsByProvince: Record<string, number> = Object.fromEntries(
           name,
           icon,
           ownershipPermille: Math.round(ownershipPct * 10),
+          linkedLiabilityId: document.getElementById('edit-linked-liability').value || null,
           purchasePriceCents: euros('edit-purchase-price'),
           purchaseDate: dateOrNull('edit-purchase-date'),
         };
