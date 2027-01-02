@@ -860,6 +860,7 @@ export default {
       bonificationDiscountLabel: 'Desconto (%)',
       bonificationActiveLabel: 'Cumprido atualmente',
       bonificationAnnualSavingsLabel: 'Poupança anual',
+      bonificationTotalSavingsLabel: 'Poupança total bonificações',
       perYearSuffix: 'ano',
       bonificationsEmptyState: 'Ainda não adicionaste nenhuma bonificação.',
       removeBonificationButton: 'Remover',

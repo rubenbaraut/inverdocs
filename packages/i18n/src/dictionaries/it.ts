@@ -859,6 +859,7 @@ export default {
       bonificationDiscountLabel: 'Sconto (%)',
       bonificationActiveLabel: 'Attualmente soddisfatto',
       bonificationAnnualSavingsLabel: 'Risparmio annuo',
+      bonificationTotalSavingsLabel: 'Risparmio totale bonus',
       perYearSuffix: 'anno',
       bonificationsEmptyState: 'Non hai ancora aggiunto nessuno sconto sul tasso.',
       removeBonificationButton: 'Rimuovi',

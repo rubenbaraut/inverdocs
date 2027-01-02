@@ -537,6 +537,7 @@ export interface Dictionary {
       bonificationDiscountLabel: string;
       bonificationActiveLabel: string;
       bonificationAnnualSavingsLabel: string; // estalvi anual en euros si es compleix la bonificació, per decidir si val la pena mantenir-la
+      bonificationTotalSavingsLabel: string; // suma de l'estalvi anual de totes les bonificacions actives d'un mateix pasiu
       perYearSuffix: string; // sufix '/any' (o equivalent) darrere d'un import per indicar que és una xifra anual
       bonificationsEmptyState: string;
       removeBonificationButton: string;

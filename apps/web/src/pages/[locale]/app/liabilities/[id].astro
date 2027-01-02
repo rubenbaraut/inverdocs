@@ -91,6 +91,7 @@ const valuationRows = await db
   .where(eq(liabilityValuations.liabilityId, id));
 const bonificationRows = await db.select().from(liabilityBonifications).where(eq(liabilityBonifications.liabilityId, id));
 const valueCents = liabilityBalanceAsOf(liability, valuationRows.map((v) => ({ ...v, enteredAt: v.enteredAt.getTime() })), bonificationRows, today);
+const activeBonificationBasisPoints = bonificationRows.filter((b) => b.active).reduce((sum, b) => sum + b.discountBasisPoints, 0);
 
 const chartPointsByDate = new Map<string, { asOfDate: string; valueCents: number; enteredAt: number }>();
 for (const v of valuationRows) {
@@ -329,7 +330,12 @@ const chartSvg = renderLineChart(chartPoints, { width: 360, height: 90, color: '
             </div>
 
             <div class="mt-2 border-t border-[#f1f2f4] pt-3">
-              <p class="text-xs font-semibold text-[#374151]">{w.liabilities.bonificationsTitle}</p>
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-xs font-semibold text-[#374151]">{w.liabilities.bonificationsTitle}</p>
+                {valueCents !== null && activeBonificationBasisPoints > 0 && (
+                  <p class="text-xs font-semibold text-[#12372A]">{w.liabilities.bonificationTotalSavingsLabel}: {formatEuro(Math.round((valueCents * activeBonificationBasisPoints) / 10000))}/{w.liabilities.perYearSuffix}</p>
+                )}
+              </div>
               <ul class="bonification-list mt-2 flex flex-col gap-1">
                 {bonificationRows.map((b) => (
                   <li class="flex items-center justify-between gap-2 rounded border border-[#e5e7eb] px-2 py-1 text-sm" data-bonification-id={b.id}>

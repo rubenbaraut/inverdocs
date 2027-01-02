@@ -860,6 +860,7 @@ export default {
       bonificationDiscountLabel: 'Réduction (%)',
       bonificationActiveLabel: 'Actuellement respecté',
       bonificationAnnualSavingsLabel: 'Économie annuelle',
+      bonificationTotalSavingsLabel: 'Économie totale (avantages)',
       perYearSuffix: 'an',
       bonificationsEmptyState: "Vous n'avez encore ajouté aucune réduction de taux.",
       removeBonificationButton: 'Retirer',

@@ -859,6 +859,7 @@ export default {
       bonificationDiscountLabel: 'Discount (%)',
       bonificationActiveLabel: 'Currently met',
       bonificationAnnualSavingsLabel: 'Annual saving',
+      bonificationTotalSavingsLabel: 'Total bonification savings',
       perYearSuffix: 'year',
       bonificationsEmptyState: "You haven't added any rate discount yet.",
       removeBonificationButton: 'Remove',

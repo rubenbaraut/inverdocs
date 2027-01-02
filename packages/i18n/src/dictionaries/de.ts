@@ -860,6 +860,7 @@ export default {
       bonificationDiscountLabel: 'Rabatt (%)',
       bonificationActiveLabel: 'Wird aktuell erfüllt',
       bonificationAnnualSavingsLabel: 'Jährliche Ersparnis',
+      bonificationTotalSavingsLabel: 'Gesamtersparnis Boni',
       perYearSuffix: 'Jahr',
       bonificationsEmptyState: 'Du hast noch keinen Zinsrabatt hinzugefügt.',
       removeBonificationButton: 'Entfernen',

@@ -859,6 +859,7 @@ export default {
       bonificationDiscountLabel: 'Descompte (%)',
       bonificationActiveLabel: 'Es compleix actualment',
       bonificationAnnualSavingsLabel: 'Estalvi anual',
+      bonificationTotalSavingsLabel: 'Estalvi total bonificacions',
       perYearSuffix: 'any',
       bonificationsEmptyState: 'Encara no has afegit cap bonificació.',
       removeBonificationButton: 'Treu-la',
