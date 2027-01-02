@@ -354,12 +354,12 @@ const chartSvg = renderLineChart(chartPoints, { width: 360, height: 90, color: '
                 ))}
               </ul>
               {bonificationRows.length === 0 && <p class="mt-1 text-xs text-[#9ca3af]">{w.liabilities.bonificationsEmptyState}</p>}
-              <form id="bonification-form" class="mt-2 flex flex-wrap items-end gap-2">
-                <input required placeholder={w.liabilities.bonificationLabelPlaceholder} id="bonification-label-input" class="w-32 rounded border border-[#d1d5db] bg-white px-2 py-1 text-xs" />
-                <input required type="number" min="0" step="0.01" placeholder={w.liabilities.bonificationDiscountLabel} id="bonification-discount-input" class="w-20 rounded border border-[#d1d5db] bg-white px-2 py-1 text-xs" />
+              <div id="bonification-form" class="mt-2 flex flex-wrap items-end gap-2">
+                <input placeholder={w.liabilities.bonificationLabelPlaceholder} id="bonification-label-input" class="w-32 rounded border border-[#d1d5db] bg-white px-2 py-1 text-xs" />
+                <input type="number" min="0" step="0.01" placeholder={w.liabilities.bonificationDiscountLabel} id="bonification-discount-input" class="w-20 rounded border border-[#d1d5db] bg-white px-2 py-1 text-xs" />
                 <input placeholder={w.liabilities.bonificationNotesLabel} id="bonification-notes-input" class="w-28 rounded border border-[#d1d5db] bg-white px-2 py-1 text-xs" />
-                <button type="submit" class="btn btn-secondary text-xs">{w.liabilities.addBonificationButton}</button>
-              </form>
+                <button type="button" id="bonification-add-btn" class="btn btn-secondary text-xs">{w.liabilities.addBonificationButton}</button>
+              </div>
             </div>
 
             <div class="mt-1 flex items-center justify-between">
@@ -613,10 +613,11 @@ const chartSvg = renderLineChart(chartPoints, { width: 360, height: 90, color: '
         }
       });
 
-      document.getElementById('bonification-form')?.addEventListener('submit', async (event) => {
-        event.preventDefault();
-        const label = document.getElementById('bonification-label-input').value;
-        const discountPct = parseFloat(document.getElementById('bonification-discount-input').value || '0');
+      document.getElementById('bonification-add-btn')?.addEventListener('click', async () => {
+        const label = document.getElementById('bonification-label-input').value.trim();
+        const discountInput = document.getElementById('bonification-discount-input').value;
+        if (!label || !discountInput) return;
+        const discountPct = parseFloat(discountInput);
         const notes = document.getElementById('bonification-notes-input').value || undefined;
         try {
           const res = await fetch(`/api/v1/wealth/liabilities/${liabilityId}/bonifications`, {
