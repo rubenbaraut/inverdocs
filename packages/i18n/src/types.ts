@@ -516,8 +516,6 @@ export interface Dictionary {
       bankLabel: string;
       interestRateTypeLabel: string;
       interestRateLabel: string;
-      referenceIndexLabel: string;
-      referenceIndexPlaceholder: string;
       spreadLabel: string;
       originalAmountLabel: string;
       monthlyPaymentLabel: string;
@@ -538,6 +536,8 @@ export interface Dictionary {
       bonificationLabelPlaceholder: string;
       bonificationDiscountLabel: string;
       bonificationActiveLabel: string;
+      bonificationAnnualSavingsLabel: string; // estalvi anual en euros si es compleix la bonificació, per decidir si val la pena mantenir-la
+      perYearSuffix: string; // sufix '/any' (o equivalent) darrere d'un import per indicar que és una xifra anual
       bonificationsEmptyState: string;
       removeBonificationButton: string;
     };

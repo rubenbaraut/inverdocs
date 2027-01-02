@@ -299,10 +299,6 @@ const chartSvg = renderLineChart(chartPoints, { width: 360, height: 90, color: '
                   <input id="edit-rate" type="number" min="0" step="0.01" value={liability.interestRateBasisPoints !== null ? formatPct(liability.interestRateBasisPoints) : ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
                 </div>
                 <div>
-                  <label class="text-xs font-medium text-[#6b7280]" for="edit-reference-index">{w.liabilities.referenceIndexLabel}</label>
-                  <input id="edit-reference-index" placeholder={w.liabilities.referenceIndexPlaceholder} value={liability.referenceIndexName ?? ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
-                </div>
-                <div>
                   <label class="text-xs font-medium text-[#6b7280]" for="edit-spread">{w.liabilities.spreadLabel}</label>
                   <input id="edit-spread" type="number" min="0" step="0.01" value={liability.spreadBasisPoints !== null ? formatPct(liability.spreadBasisPoints) : ''} class="mt-1 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
                 </div>
@@ -337,7 +333,12 @@ const chartSvg = renderLineChart(chartPoints, { width: 360, height: 90, color: '
               <ul class="bonification-list mt-2 flex flex-col gap-1">
                 {bonificationRows.map((b) => (
                   <li class="flex items-center justify-between gap-2 rounded border border-[#e5e7eb] px-2 py-1 text-sm" data-bonification-id={b.id}>
-                    <span>{b.label} (-{formatPct(b.discountBasisPoints)}%){b.notes ? ` · ${b.notes}` : ''}</span>
+                    <div class="flex flex-col">
+                      <span>{b.label} (-{formatPct(b.discountBasisPoints)}%){b.notes ? ` · ${b.notes}` : ''}</span>
+                      {valueCents !== null && (
+                        <span class="text-[11px] text-[#9ca3af]">{w.liabilities.bonificationAnnualSavingsLabel}: {formatEuro(Math.round((valueCents * b.discountBasisPoints) / 10000))}/{w.liabilities.perYearSuffix}</span>
+                      )}
+                    </div>
                     <span class="flex items-center gap-2 text-xs">
                       <label class="flex items-center gap-1">
                         <input type="checkbox" class="bonification-active-toggle" checked={b.active} />
@@ -546,8 +547,7 @@ const chartSvg = renderLineChart(chartPoints, { width: 360, height: 90, color: '
           if (rateType) patchBody.interestRateType = rateType;
           const rate = document.getElementById('edit-rate').value;
           if (rate) patchBody.interestRateBasisPoints = Math.round(parseFloat(rate) * 100);
-          const refIndex = document.getElementById('edit-reference-index').value.trim();
-          if (refIndex) patchBody.referenceIndexName = refIndex;
+          patchBody.referenceIndexName = 'euribor';
           const spread = document.getElementById('edit-spread').value;
           if (spread) patchBody.spreadBasisPoints = Math.round(parseFloat(spread) * 100);
           const originalAmount = document.getElementById('edit-original-amount').value;

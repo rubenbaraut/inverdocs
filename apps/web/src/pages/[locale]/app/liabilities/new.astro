@@ -106,7 +106,6 @@ const today = todayISO();
               ))}
             </select>
             <input id="create-liability-rate" type="number" min="0" step="0.01" placeholder={w.liabilities.interestRateLabel} class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
-            <input id="create-liability-reference-index" placeholder={w.liabilities.referenceIndexPlaceholder} class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
             <input id="create-liability-spread" type="number" min="0" step="0.01" placeholder={w.liabilities.spreadLabel} class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
             <input id="create-liability-original-amount" type="number" min="0" step="0.01" placeholder={w.liabilities.originalAmountLabel} class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
             <input id="create-liability-term-years" type="number" min="1" step="1" placeholder={w.liabilities.termYearsLabel} class="w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm" />
@@ -167,8 +166,7 @@ const today = todayISO();
         } else {
           body.interestRateType = document.getElementById('create-liability-interest-rate-type').value;
           body.interestRateBasisPoints = Math.round(parseFloat(document.getElementById('create-liability-rate').value || '0') * 100);
-          const referenceIndexName = document.getElementById('create-liability-reference-index').value;
-          if (referenceIndexName) body.referenceIndexName = referenceIndexName;
+          body.referenceIndexName = 'euribor';
           const spreadPct = document.getElementById('create-liability-spread').value;
           if (spreadPct) body.spreadBasisPoints = Math.round(parseFloat(spreadPct) * 100);
           body.originalAmountCents = Math.round(parseFloat(document.getElementById('create-liability-original-amount').value || '0') * 100);
