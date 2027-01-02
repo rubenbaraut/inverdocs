@@ -156,11 +156,7 @@ const formatPct = (basisPoints: number) => (basisPoints / 100).toFixed(2);
                         <label class="text-[10px]">{w.liabilities.bonificationDiscountLabel}</label>
                         <input required type="number" min="0" step="0.01" class="bonification-discount-input w-20 rounded border border-border-strong bg-surface px-2 py-1" />
                       </div>
-                      <div class="flex flex-col">
-                        <label class="text-[10px]">{w.liabilities.bonificationNotesLabel}</label>
-                        <input class="bonification-notes-input w-32 rounded border border-border-strong bg-surface px-2 py-1" />
-                      </div>
-                      <button type="submit" class="btn btn-secondary text-xs">{w.liabilities.addBonificationButton}</button>
+                      <button type="submit" title={w.liabilities.addBonificationButton} aria-label={w.liabilities.addBonificationButton} class="btn btn-secondary px-2.5 py-1.5 text-sm leading-none">+</button>
                     </form>
                   </div>
                 </details>
@@ -386,12 +382,11 @@ const formatPct = (basisPoints: number) => (basisPoints / 100).toFixed(2);
           const liabilityId = form.dataset.liabilityId;
           const label = form.querySelector('.bonification-label-input').value;
           const discountPct = parseFloat(form.querySelector('.bonification-discount-input').value || '0');
-          const notes = form.querySelector('.bonification-notes-input').value || undefined;
           try {
             const res = await fetch(`/api/v1/wealth/liabilities/${liabilityId}/bonifications`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ label, discountBasisPoints: Math.round(discountPct * 100), notes }),
+              body: JSON.stringify({ label, discountBasisPoints: Math.round(discountPct * 100) }),
             });
             const data = await res.json();
             if (data.ok) window.location.reload();

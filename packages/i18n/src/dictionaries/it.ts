@@ -859,7 +859,6 @@ export default {
       bonificationLabelLabel: 'Requisito',
       bonificationLabelPlaceholder: 'es. Accredito stipendio',
       bonificationDiscountLabel: 'Sconto (%)',
-      bonificationNotesLabel: 'Note',
       bonificationActiveLabel: 'Attualmente soddisfatto',
       bonificationsEmptyState: 'Non hai ancora aggiunto nessuno sconto sul tasso.',
       removeBonificationButton: 'Rimuovi',

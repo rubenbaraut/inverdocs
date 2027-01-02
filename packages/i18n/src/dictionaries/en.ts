@@ -859,7 +859,6 @@ export default {
       bonificationLabelLabel: 'Requirement',
       bonificationLabelPlaceholder: 'e.g. Payroll deposit',
       bonificationDiscountLabel: 'Discount (%)',
-      bonificationNotesLabel: 'Notes',
       bonificationActiveLabel: 'Currently met',
       bonificationsEmptyState: "You haven't added any rate discount yet.",
       removeBonificationButton: 'Remove',

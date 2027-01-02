@@ -355,10 +355,15 @@ const chartSvg = renderLineChart(chartPoints, { width: 360, height: 90, color: '
               </ul>
               {bonificationRows.length === 0 && <p class="mt-1 text-xs text-[#9ca3af]">{w.liabilities.bonificationsEmptyState}</p>}
               <div id="bonification-form" class="mt-2 flex flex-wrap items-end gap-2">
-                <input placeholder={w.liabilities.bonificationLabelPlaceholder} id="bonification-label-input" class="w-32 rounded border border-[#d1d5db] bg-white px-2 py-1 text-xs" />
-                <input type="number" min="0" step="0.01" placeholder={w.liabilities.bonificationDiscountLabel} id="bonification-discount-input" class="w-20 rounded border border-[#d1d5db] bg-white px-2 py-1 text-xs" />
-                <input placeholder={w.liabilities.bonificationNotesLabel} id="bonification-notes-input" class="w-28 rounded border border-[#d1d5db] bg-white px-2 py-1 text-xs" />
-                <button type="button" id="bonification-add-btn" class="btn btn-secondary text-xs">{w.liabilities.addBonificationButton}</button>
+                <div>
+                  <label class="text-xs font-medium text-[#6b7280]" for="bonification-label-input">{w.liabilities.bonificationLabelLabel}</label>
+                  <input placeholder={w.liabilities.bonificationLabelPlaceholder} id="bonification-label-input" class="mt-1 w-36 rounded border border-[#d1d5db] bg-white px-2 py-1 text-xs" />
+                </div>
+                <div>
+                  <label class="text-xs font-medium text-[#6b7280]" for="bonification-discount-input">{w.liabilities.bonificationDiscountLabel}</label>
+                  <input type="number" min="0" step="0.01" id="bonification-discount-input" class="mt-1 w-20 rounded border border-[#d1d5db] bg-white px-2 py-1 text-xs" />
+                </div>
+                <button type="button" id="bonification-add-btn" title={w.liabilities.addBonificationButton} aria-label={w.liabilities.addBonificationButton} class="btn btn-secondary px-2.5 py-1.5 text-sm leading-none">+</button>
               </div>
             </div>
 
@@ -618,12 +623,11 @@ const chartSvg = renderLineChart(chartPoints, { width: 360, height: 90, color: '
         const discountInput = document.getElementById('bonification-discount-input').value;
         if (!label || !discountInput) return;
         const discountPct = parseFloat(discountInput);
-        const notes = document.getElementById('bonification-notes-input').value || undefined;
         try {
           const res = await fetch(`/api/v1/wealth/liabilities/${liabilityId}/bonifications`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ label, discountBasisPoints: Math.round(discountPct * 100), notes }),
+            body: JSON.stringify({ label, discountBasisPoints: Math.round(discountPct * 100) }),
           });
           const data = await res.json();
           if (data.ok) window.location.reload();

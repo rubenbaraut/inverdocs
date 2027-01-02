@@ -860,7 +860,6 @@ export default {
       bonificationLabelLabel: 'Critère',
       bonificationLabelPlaceholder: 'p. ex. Domiciliation du salaire',
       bonificationDiscountLabel: 'Réduction (%)',
-      bonificationNotesLabel: 'Notes',
       bonificationActiveLabel: 'Actuellement respecté',
       bonificationsEmptyState: "Vous n'avez encore ajouté aucune réduction de taux.",
       removeBonificationButton: 'Retirer',

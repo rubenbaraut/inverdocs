@@ -860,7 +860,6 @@ export default {
       bonificationLabelLabel: 'Requisito',
       bonificationLabelPlaceholder: 'p. ex. Ordenado domiciliado',
       bonificationDiscountLabel: 'Desconto (%)',
-      bonificationNotesLabel: 'Notas',
       bonificationActiveLabel: 'Cumprido atualmente',
       bonificationsEmptyState: 'Ainda não adicionaste nenhuma bonificação.',
       removeBonificationButton: 'Remover',

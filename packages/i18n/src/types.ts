@@ -537,7 +537,6 @@ export interface Dictionary {
       bonificationLabelLabel: string;
       bonificationLabelPlaceholder: string;
       bonificationDiscountLabel: string;
-      bonificationNotesLabel: string;
       bonificationActiveLabel: string;
       bonificationsEmptyState: string;
       removeBonificationButton: string;

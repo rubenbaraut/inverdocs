@@ -860,7 +860,6 @@ export default {
       bonificationLabelLabel: 'Bedingung',
       bonificationLabelPlaceholder: 'z. B. Gehaltseingang',
       bonificationDiscountLabel: 'Rabatt (%)',
-      bonificationNotesLabel: 'Notizen',
       bonificationActiveLabel: 'Wird aktuell erfüllt',
       bonificationsEmptyState: 'Du hast noch keinen Zinsrabatt hinzugefügt.',
       removeBonificationButton: 'Entfernen',

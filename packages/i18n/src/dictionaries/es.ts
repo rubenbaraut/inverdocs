@@ -859,7 +859,6 @@ export default {
       bonificationLabelLabel: 'Requisito',
       bonificationLabelPlaceholder: 'p. ej. Nómina domiciliada',
       bonificationDiscountLabel: 'Descuento (%)',
-      bonificationNotesLabel: 'Notas',
       bonificationActiveLabel: 'Se cumple actualmente',
       bonificationsEmptyState: 'Todavía no has añadido ninguna bonificación.',
       removeBonificationButton: 'Quitar',
