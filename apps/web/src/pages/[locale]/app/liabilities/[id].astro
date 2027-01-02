@@ -164,7 +164,7 @@ const chartSvg = renderLineChart(chartPoints, { width: 360, height: 90, color: '
         <section class="mt-4 rounded-xl border border-[#e5e7eb] bg-white p-5 shadow-sm">
           <div class="flex items-center justify-between gap-2">
             <h2 class="text-sm font-semibold text-[#374151]">🏠 {w.liabilities.linkedAssetSummaryTitle}</h2>
-            <a href={`/${locale}/app/assets/${linkedAsset.id}`} class="shrink-0 whitespace-nowrap text-xs font-medium text-[#12372A] hover:underline">
+            <a href={`/${locale}/app/assets/${linkedAsset.id}`} class="btn btn-secondary btn-sm shrink-0 whitespace-nowrap">
               {w.liabilities.viewAssetLink} →
             </a>
           </div>
@@ -372,8 +372,8 @@ const chartSvg = renderLineChart(chartPoints, { width: 360, height: 90, color: '
             <div class="mt-1 flex items-center justify-between">
               <button type="submit" class="btn btn-primary">{w.common.save}</button>
               <div class="flex items-center gap-3">
-                <button type="button" id="archive-liability-btn" class="text-xs font-medium text-[#b91c1c] hover:underline">{w.common.archive}</button>
-                <button type="button" id="delete-permanent-liability-btn" class="text-xs font-medium text-[#b91c1c] hover:underline">{w.common.deletePermanently}</button>
+                <button type="button" id="archive-liability-btn" class="btn btn-danger btn-sm">{w.common.archive}</button>
+                <button type="button" id="delete-permanent-liability-btn" class="btn btn-danger btn-sm">{w.common.deletePermanently}</button>
               </div>
             </div>
             <p id="edit-liability-error" class="hidden text-sm text-error"></p>
