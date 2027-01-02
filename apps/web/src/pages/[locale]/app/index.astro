@@ -226,6 +226,31 @@ for (const liability of allLiabilityRows) {
   }
 }
 
+// Agrupa els actius/pasius per categoria (tipus) amb el subtotal de cada
+// grup, per poder-los mostrar col·lapsats per defecte al resum: amb moltes
+// files, veure-ho tot desplegat fa el dashboard inusable — agrupat i amb
+// subtotals es veu d'un cop d'ull on hi ha el gruix del patrimoni.
+type DetailGroup = { type: string; label: string; icon: string; totalCents: number; items: DetailRow[] };
+function groupDetailsByType(rows: DetailRow[], typeIcons: Record<string, string>, typeLabels: Record<string, string>): DetailGroup[] {
+  const byType = new Map<string, DetailRow[]>();
+  for (const row of rows) {
+    const list = byType.get(row.type) ?? [];
+    list.push(row);
+    byType.set(row.type, list);
+  }
+  return [...byType.entries()]
+    .map(([type, items]) => ({
+      type,
+      label: typeLabels[type] ?? type,
+      icon: typeIcons[type] ?? '',
+      totalCents: items.reduce((sum, row) => sum + (row.valueCents ?? 0), 0),
+      items,
+    }))
+    .sort((x, y) => y.totalCents - x.totalCents);
+}
+const assetGroups = groupDetailsByType(assetDetails, ASSET_TYPE_ICONS, w.assetTypes);
+const liabilityGroups = groupDetailsByType(liabilityDetails, LIABILITY_TYPE_ICONS, w.liabilityTypes);
+
 const netWorth = computeNetWorth(assetSnapshots, liabilitySnapshots);
 const estimatedNetWorth = hasAnyEstimatedValue ? computeNetWorth(estimatedAssetSnapshots, liabilitySnapshots) : null;
 const debtRatioPct = netWorth.totalAssetsCents > 0 ? Math.round((netWorth.totalLiabilitiesCents / netWorth.totalAssetsCents) * 100) : 0;
@@ -429,8 +454,30 @@ const liabilitySegmentsWithPct = withPercentage(liabilitySegments);
               <p class="text-sm font-semibold text-[#374151]">{w.dashboard.assetsDetailTitle}</p>
               <a href={`/${locale}/app/assets/new`} class="rounded-md bg-[#4caf50] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#439a46]">+ {w.assets.addButton}</a>
             </div>
-            <ul id="asset-detail-list" class="flex flex-col divide-y divide-[#f1f2f4]">
-              {assetDetails.map((row) => (
+            {assetDetails.length > 0 && (
+              <div class="mb-1 flex items-center justify-between gap-2 border-b border-[#f1f2f4] pb-1.5 text-[10px] font-semibold uppercase tracking-wide text-[#9ca3af]">
+                <span>{w.dashboard.categoryColumnLabel}</span>
+                <div class="flex items-center gap-2">
+                  <span class="w-24 text-right" title={w.dashboard.currentValueColumnHint}>{w.dashboard.currentValueColumnLabel}</span>
+                  <span class="w-20 text-right" title={w.dashboard.estimatedValueColumnHint}>{w.dashboard.estimatedValueColumnLabel}</span>
+                  <span class="w-[84px]" aria-hidden="true"></span>
+                </div>
+              </div>
+            )}
+            <div id="asset-detail-list" class="flex flex-col divide-y divide-[#f1f2f4]">
+              {assetGroups.map((group) => (
+                <details class="group py-1.5">
+                  <summary class="flex cursor-pointer list-none items-center justify-between gap-2 py-1 [&::-webkit-details-marker]:hidden">
+                    <span class="flex min-w-0 items-center gap-2">
+                      <svg class="h-3 w-3 shrink-0 text-[#9ca3af] transition-transform group-open:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6" /></svg>
+                      <span class="text-base leading-none" aria-hidden="true">{group.icon}</span>
+                      <span class="truncate text-sm font-semibold text-[#374151]">{group.label}</span>
+                      <span class="shrink-0 text-xs text-[#9ca3af]">({group.items.length})</span>
+                    </span>
+                    <span class="shrink-0 text-sm font-semibold text-[#1f2937]">{privacyMode ? w.common.hiddenValue : formatEuro(group.totalCents)}</span>
+                  </summary>
+                  <ul class="flex flex-col divide-y divide-[#f1f2f4] pl-5">
+                    {group.items.map((row) => (
                 <li class="flex items-center justify-between gap-2 py-2 text-sm" data-asset-id={row.id}>
                   <div class="flex min-w-0 items-center gap-2">
                     <span class="text-lg leading-none" aria-hidden="true">{row.icon}</span>
@@ -510,8 +557,11 @@ const liabilitySegmentsWithPct = withPercentage(liabilitySegments);
                     </button>
                   </div>
                 </li>
+                    ))}
+                  </ul>
+                </details>
               ))}
-            </ul>
+            </div>
             {assetDetails.length === 0 && <p class="text-sm text-[#9ca3af]">{w.assets.emptyState}</p>}
             <a href={`/${locale}/app/assets/new`} class="mt-4 inline-block rounded-md bg-[#4caf50] px-4 py-2 text-sm font-semibold text-white hover:bg-[#439a46]">+ {w.assets.addButton}</a>
           </div>
@@ -556,8 +606,29 @@ const liabilitySegmentsWithPct = withPercentage(liabilitySegments);
               <p class="text-sm font-semibold text-[#374151]">{w.dashboard.liabilitiesDetailTitle}</p>
               <a href={`/${locale}/app/liabilities/new`} class="rounded-md bg-[#4b5563] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#374151]">+ {w.liabilities.addButton}</a>
             </div>
-            <ul id="liability-detail-list" class="flex flex-col divide-y divide-[#f1f2f4]">
-              {liabilityDetails.map((row) => (
+            {liabilityDetails.length > 0 && (
+              <div class="mb-1 flex items-center justify-between gap-2 border-b border-[#f1f2f4] pb-1.5 text-[10px] font-semibold uppercase tracking-wide text-[#9ca3af]">
+                <span>{w.dashboard.categoryColumnLabel}</span>
+                <div class="flex items-center gap-2">
+                  <span class="w-24 text-right" title={w.dashboard.currentValueColumnHint}>{w.dashboard.currentValueColumnLabel}</span>
+                  <span class="w-[84px]" aria-hidden="true"></span>
+                </div>
+              </div>
+            )}
+            <div id="liability-detail-list" class="flex flex-col divide-y divide-[#f1f2f4]">
+              {liabilityGroups.map((group) => (
+                <details class="group py-1.5">
+                  <summary class="flex cursor-pointer list-none items-center justify-between gap-2 py-1 [&::-webkit-details-marker]:hidden">
+                    <span class="flex min-w-0 items-center gap-2">
+                      <svg class="h-3 w-3 shrink-0 text-[#9ca3af] transition-transform group-open:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6" /></svg>
+                      <span class="text-base leading-none" aria-hidden="true">{group.icon}</span>
+                      <span class="truncate text-sm font-semibold text-[#374151]">{group.label}</span>
+                      <span class="shrink-0 text-xs text-[#9ca3af]">({group.items.length})</span>
+                    </span>
+                    <span class="shrink-0 text-sm font-semibold text-[#1f2937]">{privacyMode ? w.common.hiddenValue : formatEuro(group.totalCents)}</span>
+                  </summary>
+                  <ul class="flex flex-col divide-y divide-[#f1f2f4] pl-5">
+                    {group.items.map((row) => (
                 <li class="flex items-center justify-between gap-2 py-2 text-sm" data-liability-id={row.id}>
                   <div class="flex min-w-0 items-center gap-2">
                     <span class="text-lg leading-none" aria-hidden="true">{row.icon}</span>
@@ -622,8 +693,11 @@ const liabilitySegmentsWithPct = withPercentage(liabilitySegments);
                     </button>
                   </div>
                 </li>
+                    ))}
+                  </ul>
+                </details>
               ))}
-            </ul>
+            </div>
             {liabilityDetails.length === 0 && <p class="text-sm text-[#9ca3af]">{w.liabilities.emptyState}</p>}
             <a href={`/${locale}/app/liabilities/new`} class="mt-4 inline-block rounded-md bg-[#4b5563] px-4 py-2 text-sm font-semibold text-white hover:bg-[#374151]">+ {w.liabilities.addButton}</a>
           </div>

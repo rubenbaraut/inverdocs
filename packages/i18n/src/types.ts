@@ -349,6 +349,11 @@ export interface Dictionary {
       manageMovementsLink: string;
       assetsDetailTitle: string;
       liabilitiesDetailTitle: string;
+      categoryColumnLabel: string; // capçalera de columna: nom/categoria de cada actiu o pasiu agrupat
+      currentValueColumnLabel: string; // capçalera de columna: el valor que compta pel patrimoni net
+      currentValueColumnHint: string; // tooltip que explica currentValueColumnLabel
+      estimatedValueColumnLabel: string; // capçalera de columna: valor orientatiu (només immobles), no compta pel patrimoni net oficial
+      estimatedValueColumnHint: string; // tooltip que explica estimatedValueColumnLabel
       recentMovementsTitle: string;
       viewAllMovementsLink: string;
       upcomingEventsTitle: string;
